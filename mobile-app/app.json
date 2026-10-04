@@ -2,7 +2,7 @@
   "expo": {
     "name": "Я-Зарядка AI",
     "slug": "ya-zaryadka-ai",
-    "version": "0.3.0",
+    "version": "0.9.1",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
     "icon": "./assets/icon.png",
