@@ -1,0 +1,13 @@
+{
+  "appId": "com.yazaryadka.ai",
+  "appName": "ЯЗарядка AI",
+  "webDir": "www",
+  "loggingBehavior": "none",
+  "server": { "androidScheme": "https", "iosScheme": "capacitor" },
+  "android": { "allowMixedContent": false, "captureInput": false, "webContentsDebuggingEnabled": false, "backgroundColor": "#3a9c39" },
+  "ios": { "contentInset": "never", "backgroundColor": "#3a9c39", "scrollEnabled": true },
+  "plugins": {
+    "SplashScreen": { "launchShowDuration": 2000, "launchAutoHide": false, "backgroundColor": "#3a9c39", "showSpinner": false, "androidScaleType": "CENTER_CROP" },
+    "StatusBar": { "backgroundColor": "#3a9c39", "style": "DARK", "overlaysWebView": false }
+  }
+}
