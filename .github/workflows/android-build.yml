@@ -1,0 +1,100 @@
+name: Build Я-Зарядка AI for Android
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "web-app/**"
+      - ".github/workflows/android-build.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-build
+  cancel-in-progress: true
+
+jobs:
+  android:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK platform
+        run: |
+          sdkmanager "platforms;android-36" "build-tools;36.0.0"
+          yes | sdkmanager --licenses >/dev/null || true
+
+      - name: Install dependencies
+        working-directory: web-app
+        run: npm install
+
+      - name: Run release smoke
+        working-directory: web-app
+        run: npm test
+
+      - name: Prepare Capacitor web assets
+        working-directory: web-app
+        run: |
+          set -euo pipefail
+          rm -rf www
+          mkdir -p www/assets www/fonts
+          cp index.html app.js core.js detector.js style.css bg-green.jpg bg-lines.png privacy.html www/
+          cp manifest.webmanifest www/
+          cp -R assets/. www/assets/
+          cp -R fonts/. www/fonts/
+
+      - name: Create Android project
+        working-directory: web-app
+        run: npx cap add android
+
+      - name: Sync Android
+        working-directory: web-app
+        run: npx cap sync android
+
+      - name: Ensure camera permission
+        working-directory: web-app
+        run: |
+          set -euo pipefail
+          MANIFEST="android/app/src/main/AndroidManifest.xml"
+          if ! grep -q 'android.permission.CAMERA' "$MANIFEST"; then
+            sed -i '/<manifest[^>]*>/a\    <uses-permission android:name="android.permission.CAMERA" />' "$MANIFEST"
+          fi
+
+      - name: Build debug APK
+        working-directory: web-app/android
+        run: ./gradlew --no-daemon assembleDebug
+
+      - name: Build release APK
+        working-directory: web-app/android
+        run: ./gradlew --no-daemon assembleRelease
+
+      - name: Package artifacts
+        working-directory: web-app
+        run: |
+          set -euo pipefail
+          mkdir -p build/artifacts
+          cp android/app/build/outputs/apk/debug/app-debug.apk build/artifacts/Ya-Zaryadka-AI-1.0.1-debug.apk
+          cp android/app/build/outputs/apk/release/app-release-unsigned.apk build/artifacts/Ya-Zaryadka-AI-1.0.1-release-unsigned.apk
+
+      - name: Upload Android artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: ya-zaryadka-ai-android-1.0.1
+          path: web-app/build/artifacts/*
+          if-no-files-found: error
