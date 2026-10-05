@@ -6,7 +6,7 @@
   "scripts": {
     "start": "python3 -m http.server 8080",
     "vendor": "bash scripts/vendor-mediapipe.sh",
-    "test": "node --test test/detector.test.js && node test/core.test.js && node test/session.flow.test.js && node test/tasks.flow.test.js && node test/onboarding.flow.test.js && node test/voice.flow.test.js && node test/music.flow.test.js && node test/native.flow.test.js && node test/patch-native.test.mjs",
+    "test": "node scripts/release-smoke.mjs",
     "build:www": "node scripts/prepare-www.mjs",
     "assets": "capacitor-assets generate --iconBackgroundColor '#3a9c39' --iconBackgroundColorDark '#1d5c21' --splashBackgroundColor '#3a9c39' --splashBackgroundColorDark '#1d5c21'",
     "native:add": "npm run build:www && (test -d android || cap add android) && (test -d ios || cap add ios || true)",
