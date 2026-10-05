@@ -21,16 +21,43 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Checkout
+      - name: Checkout website
         uses: actions/checkout@v4
 
-      - name: Configure GitHub Pages
+      - name: Fetch canonical v0.9.1 source
+        run: |
+          set -euo pipefail
+          git fetch --no-tags --depth=1 origin apk-build
+          mkdir -p "$RUNNER_TEMP/yz-runtime"
+          git ls-tree -r --name-only origin/apk-build source-v0.9.1/chunks/ | sort |
+            while IFS= read -r f; do git show "origin/apk-build:$f"; done |
+            base64 -d > "$RUNNER_TEMP/yz-runtime.tar.zst"
+          echo "26069f2acb86584525d2151ee24e323f7745a1664fef1b1585a2257957f04a52  $RUNNER_TEMP/yz-runtime.tar.zst" | sha256sum -c -
+          tar --zstd -xf "$RUNNER_TEMP/yz-runtime.tar.zst" -C "$RUNNER_TEMP/yz-runtime"
+
+      - name: Assemble canonical web app
+        run: |
+          set -euo pipefail
+          rm -rf site
+          mkdir -p site/app
+          cp "$RUNNER_TEMP/yz-runtime/index.html" site/app/
+          cp "$RUNNER_TEMP/yz-runtime/app.js" "$RUNNER_TEMP/yz-runtime/core.js" "$RUNNER_TEMP/yz-runtime/detector.js" "$RUNNER_TEMP/yz-runtime/style.css" site/app/
+          cp "$RUNNER_TEMP/yz-runtime/bg-green.jpg" "$RUNNER_TEMP/yz-runtime/bg-lines.png" "$RUNNER_TEMP/yz-runtime/manifest.webmanifest" "$RUNNER_TEMP/yz-runtime/sw.js" site/app/
+          cp -R "$RUNNER_TEMP/yz-runtime/fonts" site/app/
+          cp -R "$RUNNER_TEMP/yz-runtime/assets" site/app/
+          test -f site/app/app.js
+          test -f site/app/core.js
+          test -f site/app/detector.js
+          test -f site/app/style.css
+          echo "Canonical v0.9.1 web runtime assembled."
+
+      - name: Prepare GitHub Pages
         uses: actions/configure-pages@v5
 
       - name: Upload site artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: site
 
       - name: Deploy to GitHub Pages
         id: deployment
