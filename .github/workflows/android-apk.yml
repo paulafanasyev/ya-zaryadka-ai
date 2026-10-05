@@ -10,6 +10,8 @@ on:
     branches: [apk-build]
     paths:
       - 'source-v0.9.1/**'
+      - 'camera-fix/**'
+      - 'voice-fix/**'
       - '.github/workflows/android-apk.yml'
 
 jobs:
@@ -79,6 +81,34 @@ jobs:
           test -f android/app/src/main/java/com/yazaryadka/ai/CameraPermissionPlugin.java
           grep -q "registerPlugin(CameraPermissionPlugin.class)" android/app/src/main/java/com/yazaryadka/ai/MainActivity.java
           echo "Android camera permission preflight installed."
+
+      - name: Bundle offline Russian Piko voice
+        run: |
+          set -euo pipefail
+          AAR="$RUNNER_TEMP/sherpa-onnx-1.13.8.aar"
+          VOICE="$RUNNER_TEMP/vits-piper-ru_RU-irina-medium.tar.bz2"
+          curl -fL --retry 3 --retry-delay 2 -o "$AAR"             https://github.com/k2-fsa/sherpa-onnx/releases/download/v1.13.8/sherpa-onnx-1.13.8.aar
+          echo "633c24321e06b1fe79feafa03ea16cbc0f8a286641e2da3559bac91bdb13bd96  $AAR" | sha256sum -c -
+          curl -fL --retry 3 --retry-delay 2 -o "$VOICE"             https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-ru_RU-irina-medium.tar.bz2
+          mkdir -p android/app/libs android/app/src/main/assets
+          cp "$AAR" android/app/libs/sherpa-onnx-1.13.8.aar
+          rm -rf android/app/src/main/assets/vits-piper-ru_RU-irina-medium
+          tar -xjf "$VOICE" -C android/app/src/main/assets
+          test -f android/app/src/main/assets/vits-piper-ru_RU-irina-medium/ru_RU-irina-medium.onnx
+          test -f android/app/src/main/assets/vits-piper-ru_RU-irina-medium/tokens.txt
+          test -d android/app/src/main/assets/vits-piper-ru_RU-irina-medium/espeak-ng-data
+          echo "Offline Russian Piko voice model bundled into APK assets."
+
+      - name: Apply embedded Piko TTS plugin
+        run: |
+          set -euo pipefail
+          python3 voice-fix/apply-runtime-patch.py
+          mkdir -p android/app/src/main/java/com/yazaryadka/ai
+          cp voice-fix/android/PicoLocalTTSPlugin.java android/app/src/main/java/com/yazaryadka/ai/PicoLocalTTSPlugin.java
+          grep -q "PicoLocalTTS" app.js
+          grep -q "PicoLocalTTSPlugin" android/app/src/main/java/com/yazaryadka/ai/MainActivity.java
+          grep -q "sherpa-onnx-1.13.8.aar" android/app/build.gradle
+          echo "Embedded PicoLocalTTS plugin registered."
 
       - name: Restore keystore
         if: ${{ env.KS != '' }}
