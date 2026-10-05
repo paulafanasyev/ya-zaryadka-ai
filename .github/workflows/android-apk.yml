@@ -46,11 +46,7 @@ jobs:
           java-version: 21
       - name: Install dependencies
         run: |
-          if [ -f package-lock.json ]; then
-            npm ci --no-audit --no-fund
-          else
-            npm install --no-audit --no-fund
-          fi
+          npm install --no-audit --no-fund --package-lock=false
 
       - name: Run canonical archive tests
         run: npm test
