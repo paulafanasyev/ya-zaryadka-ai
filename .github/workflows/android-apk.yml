@@ -148,7 +148,5 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: ya-zaryadka-android-v0.9.1-canonical-camera-fix
-          path: |
-            android/app/build/outputs/apk/release/*.apk
-            android/app/build/outputs/bundle/release/*.aab
+          name: ya-zaryadka-android-v0.9.1-piko-apk-only
+          path: android/app/build/outputs/apk/release/app-release.apk
