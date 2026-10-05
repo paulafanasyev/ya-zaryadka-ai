@@ -1,6 +1,6 @@
 {
   "name": "ya-zaryadka-ai",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "private": true,
   "description": "ЯЗарядка AI: детская зарядка с тренером Пико (веб, Android, iOS)",
   "scripts": {
@@ -24,10 +24,13 @@
     "@capacitor/splash-screen": "^8.0.0",
     "@capacitor/status-bar": "^8.0.0",
     "@capacitor-community/keep-awake": "^8.0.1",
-    "@capacitor-community/text-to-speech": "^8.0.2"
+    "@capacitor-community/text-to-speech": "^8.0.2",
+    "@jtsage/piper-tts-web": "1.2.0",
+    "onnxruntime-web": "1.22.0"
   },
   "devDependencies": {
     "@capacitor/assets": "^3.0.5",
-    "@capacitor/cli": "^8.5.2"
+    "@capacitor/cli": "^8.5.2",
+    "esbuild": "0.25.11"
   }
 }
