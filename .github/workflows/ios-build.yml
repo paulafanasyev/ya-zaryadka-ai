@@ -1,0 +1,87 @@
+name: Build Я-Зарядка AI for iPhone
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "web-app/**"
+      - ".github/workflows/ios-build.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-build
+  cancel-in-progress: true
+
+jobs:
+  ios:
+    runs-on: macos-15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install dependencies
+        working-directory: web-app
+        run: npm install
+
+      - name: Prepare Capacitor web assets
+        working-directory: web-app
+        run: |
+          set -euo pipefail
+          rm -rf www
+          mkdir -p www/assets www/fonts
+          cp index.html app.js core.js detector.js style.css bg-green.jpg bg-lines.png privacy.html www/
+          cp manifest.webmanifest www/
+          cp -R assets/. www/assets/
+          cp -R fonts/. www/fonts/
+
+      - name: Add iOS platform
+        working-directory: web-app
+        run: npx cap add ios
+
+      - name: Sync iOS
+        working-directory: web-app
+        run: npx cap sync ios
+
+      - name: Enable camera permission
+        working-directory: web-app
+        run: |
+          set -euo pipefail
+          PLIST="ios/App/App/Info.plist"
+          /usr/libexec/PlistBuddy -c "Add :NSCameraUsageDescription string Я-Зарядка AI использует камеру для анализа упражнений" "$PLIST" 2>/dev/null || true
+          /usr/libexec/PlistBuddy -c "Set :NSCameraUsageDescription Я-Зарядка AI использует камеру для анализа упражнений" "$PLIST"
+
+      - name: Build iOS simulator app
+        working-directory: web-app
+        run: |
+          set -euo pipefail
+          xcodebuild \
+            -workspace ios/App/App.xcworkspace \
+            -scheme App \
+            -sdk iphonesimulator \
+            -configuration Debug \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+
+      - name: Package simulator app
+        working-directory: web-app
+        run: |
+          set -euo pipefail
+          mkdir -p build/artifacts
+          ditto -c -k --sequesterRsrc --keepParent \
+            "build/DerivedData/Build/Products/Debug-iphonesimulator/App.app" \
+            "build/artifacts/Ya-Zaryadka-AI-iOS-Simulator.zip"
+
+      - name: Upload iOS artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ya-zaryadka-ai-ios-simulator
+          path: web-app/build/artifacts/Ya-Zaryadka-AI-iOS-Simulator.zip
+          if-no-files-found: error
