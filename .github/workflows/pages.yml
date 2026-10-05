@@ -24,19 +24,25 @@ jobs:
       - name: Checkout website
         uses: actions/checkout@v4
 
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Build bundled offline Piko voice
+        working-directory: web-app
+        run: |
+          set -euo pipefail
+          npm install
+          node scripts/build-piko-tts.mjs
+
       - name: Prepare existing site
         run: |
           set -euo pipefail
           rm -rf site
           mkdir -p site
-          rsync -a --exclude='.git/' --exclude='.github/' --exclude='yz-runtime-transfer.txt' ./ site/
-          
-          # The latest web archive is kept in the repository as the source of truth.
-          # Restore it directly into a separate /web-app/ page during Pages build.
-          rm -rf site/web-app
-          mkdir -p site/web-app
-          base64 -d yz-runtime-transfer.txt | zstd -d | tar -xf - -C site/web-app
-          
+          rsync -a --exclude='.git/' --exclude='.github/' --exclude='yz-runtime-transfer.txt' --exclude='web-app/node_modules/' --exclude='web-app/android/' --exclude='web-app/ios/' ./ site/
+
           test -f site/index.html
           test -f site/privacy.html
           test -f site/terms.html
@@ -45,9 +51,12 @@ jobs:
           test -f site/web-app/core.js
           test -f site/web-app/detector.js
           test -f site/web-app/style.css
+          test -f site/web-app/assets/tts/piko-tts.js
+          test -f site/web-app/assets/tts/ru_RU-irina-medium.onnx
+          test -f site/web-app/assets/tts/piper_phonemize.wasm
           test -f site/web-app/bg-green.jpg
           test -f site/web-app/bg-lines.png
-          echo "Landing page preserved; exact web app published separately at /web-app/."
+          echo "Landing page and exact web app published from repository source."
 
       - name: Prepare GitHub Pages
         uses: actions/configure-pages@v5
