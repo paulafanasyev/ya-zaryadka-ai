@@ -80,7 +80,7 @@ jobs:
             sed -i '/<manifest[^>]*>/a\    <uses-permission android:name="android.permission.CAMERA" />' "$MANIFEST"
           fi
 
-      - name: Configure release signing
+      - name: Configure permanent release signing
         working-directory: web-app
         env:
           YZ_KEYSTORE_B64: ${{ secrets.YZ_KEYSTORE_B64 }}
@@ -91,22 +91,17 @@ jobs:
           set -euo pipefail
           KS="$RUNNER_TEMP/ya-zaryadka-release.jks"
 
-          if [ -n "${YZ_KEYSTORE_B64:-}" ] && [ -n "${YZ_KEYSTORE_PASSWORD:-}" ] && [ -n "${YZ_KEY_ALIAS:-}" ] && [ -n "${YZ_KEY_PASSWORD:-}" ]; then
-            printf "%s" "$YZ_KEYSTORE_B64" | base64 --decode > "$KS"
-            echo "Release signing: configured from YZ_KEYSTORE_* GitHub secrets."
-          else
-            export YZ_KEYSTORE_PASSWORD="ya-zaryadka-ci"
-            export YZ_KEY_ALIAS="ya-zaryadka-release"
-            export YZ_KEY_PASSWORD="ya-zaryadka-ci"
-            keytool -genkeypair -v \
-              -keystore "$KS" \
-              -storepass "$YZ_KEYSTORE_PASSWORD" \
-              -alias "$YZ_KEY_ALIAS" \
-              -keypass "$YZ_KEY_PASSWORD" \
-              -keyalg RSA -keysize 2048 -validity 10000 \
-              -dname "CN=Ya-Zaryadka AI, OU=CI, O=Ya-Zaryadka AI, L=Hanoi, ST=HN, C=VN"
-            echo "::warning::YZ_KEYSTORE_* secrets are not configured; a temporary CI release key was generated for this test build."
-          fi
+          test -n "${YZ_KEYSTORE_B64:-}" || { echo "::error::Missing GitHub secret YZ_KEYSTORE_B64"; exit 1; }
+          test -n "${YZ_KEYSTORE_PASSWORD:-}" || { echo "::error::Missing GitHub secret YZ_KEYSTORE_PASSWORD"; exit 1; }
+          test -n "${YZ_KEY_ALIAS:-}" || { echo "::error::Missing GitHub secret YZ_KEY_ALIAS"; exit 1; }
+          test -n "${YZ_KEY_PASSWORD:-}" || { echo "::error::Missing GitHub secret YZ_KEY_PASSWORD"; exit 1; }
+
+          printf "%s" "$YZ_KEYSTORE_B64" | base64 --decode > "$KS"
+          chmod 600 "$KS"
+          test -s "$KS"
+
+          keytool -list -keystore "$KS" -storepass "$YZ_KEYSTORE_PASSWORD" -alias "$YZ_KEY_ALIAS" >/dev/null
+          echo "Release signing: permanent keystore loaded and alias verified."
 
           BUILD_FILE="android/app/build.gradle"
           test -f "$BUILD_FILE"
