@@ -1,8 +1,7 @@
-name: Import exact web app archive
+name: Import exact web app (disabled) archive
 
 on:
-  push:
-    branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: write
