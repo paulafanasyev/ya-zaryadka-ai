@@ -44,13 +44,6 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
-
-      - name: Check Android SDK
-        run: |
-          echo "ANDROID_HOME=$ANDROID_HOME"
-          sdkmanager --version
-          sdkmanager --list_installed | head -80
-
       - name: Install dependencies
         run: |
           if [ -f package-lock.json ]; then
