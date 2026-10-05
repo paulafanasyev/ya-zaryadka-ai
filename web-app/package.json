@@ -1,6 +1,6 @@
 {
   "name": "ya-zaryadka-ai",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "private": true,
   "description": "ЯЗарядка AI: детская зарядка с тренером Пико (веб, Android, iOS)",
   "scripts": {
