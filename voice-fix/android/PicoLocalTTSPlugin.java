@@ -11,7 +11,6 @@ import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
-import com.k2fsa.sherpa.onnx.GeneratedAudio;
 import com.k2fsa.sherpa.onnx.GenerationConfig;
 import com.k2fsa.sherpa.onnx.OfflineTts;
 import com.k2fsa.sherpa.onnx.OfflineTtsConfig;
@@ -25,6 +24,7 @@ import java.io.InputStream;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicLong;
 
 @CapacitorPlugin(name = "PicoLocalTTS")
 public class PicoLocalTTSPlugin extends Plugin {
@@ -106,7 +106,8 @@ public class PicoLocalTTSPlugin extends Plugin {
             config.setModel(model);
             config.setMaxNumSentences(1);
 
-            current = new OfflineTts(config);
+            // null AssetManager selects sherpa-onnx's file-based native loader.
+            current = new OfflineTts(null, config);
             tts = current;
             return current;
         }
@@ -159,12 +160,14 @@ public class PicoLocalTTSPlugin extends Plugin {
                 playback.play();
 
                 final AudioTrack output = playback;
+                final AtomicLong writtenSamples = new AtomicLong(0);
+
                 GenerationConfig gen = new GenerationConfig();
                 gen.setSid(0);
                 gen.setSpeed(speed);
                 gen.setSilenceScale(0.2f);
 
-                GeneratedAudio audio = engine.generateWithConfigAndCallback(
+                engine.generateWithConfigAndCallback(
                     text,
                     gen,
                     samples -> {
@@ -180,6 +183,7 @@ public class PicoLocalTTSPlugin extends Plugin {
 
                         if (!stopped.get()) {
                             output.write(pcm, 0, pcm.length);
+                            writtenSamples.addAndGet(pcm.length);
                         }
                         return stopped.get() ? 0 : 1;
                     }
@@ -187,13 +191,12 @@ public class PicoLocalTTSPlugin extends Plugin {
 
                 while (!stopped.get()
                     && output.getPlayState() == AudioTrack.PLAYSTATE_PLAYING
-                    && audio != null
-                    && output.getPlaybackHeadPosition() < audio.samples.length) {
+                    && output.getPlaybackHeadPosition() < writtenSamples.get()) {
                     Thread.sleep(25);
                 }
 
                 call.resolve();
-            } catch (Throwable e) {
+            } catch (Exception e) {
                 call.reject("Встроенный голос Пико не запустился", e);
             } finally {
                 if (playback != null) {
