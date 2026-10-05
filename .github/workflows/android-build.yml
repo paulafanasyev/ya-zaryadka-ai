@@ -43,6 +43,10 @@ jobs:
         working-directory: web-app
         run: npm install
 
+      - name: Build bundled offline Piko voice
+        working-directory: web-app
+        run: node scripts/build-piko-tts.mjs
+
       - name: Run release smoke
         working-directory: web-app
         run: npm test
@@ -88,12 +92,12 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p build/artifacts
-          cp android/app/build/outputs/apk/debug/app-debug.apk build/artifacts/Ya-Zaryadka-AI-1.0.1-debug.apk
-          cp android/app/build/outputs/apk/release/app-release-unsigned.apk build/artifacts/Ya-Zaryadka-AI-1.0.1-release-unsigned.apk
+          cp android/app/build/outputs/apk/debug/app-debug.apk build/artifacts/Ya-Zaryadka-AI-1.0.2-debug.apk
+          cp android/app/build/outputs/apk/release/app-release-unsigned.apk build/artifacts/Ya-Zaryadka-AI-1.0.2-release-unsigned.apk
 
       - name: Upload Android artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: ya-zaryadka-ai-android-1.0.1
+          name: ya-zaryadka-ai-android-1.0.2
           path: web-app/build/artifacts/*
           if-no-files-found: error
