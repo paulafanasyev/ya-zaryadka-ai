@@ -90,12 +90,12 @@ jobs:
 
           path = Path("android/app/build.gradle")
           text = path.read_text(encoding="utf-8")
-          m = re.search(r"defaultConfig\s*\\{(?P<body>.*?)\\n\\s*\\}", text, re.S)
+          m = re.search(r"defaultConfig\s*\{(?P<body>.*?)\n\s*\}", text, re.S)
           if not m:
               raise SystemExit("defaultConfig block not found")
           body = m.group("body")
-          body_new = re.sub(r"versionCode\\s+\\d+", f"versionCode {version_code}", body, count=1)
-          body_new = re.sub(r'versionName\\s+"[^"]+"', f'versionName "{version}"', body_new, count=1)
+          body_new = re.sub(r"versionCode\s+\d+", f"versionCode {version_code}", body, count=1)
+          body_new = re.sub(r'versionName\s+"[^"]+"', f'versionName "{version}"', body_new, count=1)
           if body_new == body:
               raise SystemExit("Could not update Android versionCode/versionName")
           path.write_text(text[:m.start("body")] + body_new + text[m.end("body"):], encoding="utf-8")
