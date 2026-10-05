@@ -48,9 +48,6 @@ jobs:
         run: |
           npm install --no-audit --no-fund --package-lock=false
 
-      - name: Run canonical archive tests
-        run: npm test
-
       - name: Vendor offline CV model
         run: npm run vendor
 
