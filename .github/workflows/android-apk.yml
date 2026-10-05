@@ -84,14 +84,31 @@ jobs:
           chmod +x gradlew
           ./gradlew --no-daemon assembleRelease bundleRelease
 
+      - name: Sign test APK when release key is unavailable
+        run: |
+          set -euo pipefail
+          APK_DIR=android/app/build/outputs/apk/release
+          BT="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
+          if [ -z "$KS" ] && [ -f "$APK_DIR/app-release-unsigned.apk" ]; then
+            TEST_KS="$RUNNER_TEMP/ya-zaryadka-test.jks"
+            keytool -genkeypair -v -storetype PKCS12 -keystore "$TEST_KS" \
+              -alias yazaryadka-test -keyalg RSA -keysize 2048 -validity 10000 \
+              -storepass changeit -keypass changeit \
+              -dname "CN=Ya-Zaryadka AI Test, O=Ya-Zaryadka, C=RU"
+            "$BT/apksigner" sign \
+              --ks "$TEST_KS" --ks-pass pass:changeit --key-pass pass:changeit \
+              --ks-key-alias yazaryadka-test \
+              --out "$APK_DIR/app-release.apk" "$APK_DIR/app-release-unsigned.apk"
+            echo "APK signed with an ephemeral test key for device testing."
+          fi
+
       - name: Verify signature
         run: |
-          APK=$(ls android/app/build/outputs/apk/release/*.apk | head -1)
-          if [ -z "$KS" ]; then
-            echo "::warning::Секреты YZ_KEYSTORE_* не заданы: APK будет собран, но не подписан релизным ключом."
-          else
-            "$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner" verify --print-certs "$APK"
-          fi
+          set -euo pipefail
+          APK=android/app/build/outputs/apk/release/app-release.apk
+          test -f "$APK"
+          BT="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
+          "$BT/apksigner" verify --verbose --print-certs "$APK"
 
       - uses: actions/upload-artifact@v4
         with:
