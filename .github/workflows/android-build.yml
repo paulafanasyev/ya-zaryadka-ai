@@ -1,4 +1,4 @@
-name: Build Я-Зарядка AI for Android
+name: Build Я-Зарядка AI for Android (release APK)
 
 on:
   workflow_dispatch:
@@ -17,6 +17,7 @@ concurrency:
 jobs:
   android:
     runs-on: ubuntu-24.04
+
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -75,29 +76,123 @@ jobs:
         run: |
           set -euo pipefail
           MANIFEST="android/app/src/main/AndroidManifest.xml"
-          if ! grep -q 'android.permission.CAMERA' "$MANIFEST"; then
-            sed -i '/<manifest[^>]*>/a\    <uses-permission android:name="android.permission.CAMERA" />' "$MANIFEST"
+          if ! grep -q "android.permission.CAMERA" "$MANIFEST"; then
+            sed -i '/<manifest[^>]*>/a\    <uses-permission android: name="android.permission.CAMERA" />' "$MANIFEST"
           fi
 
-      - name: Build debug APK
-        working-directory: web-app/android
-        run: ./gradlew --no-daemon assembleDebug
+      - name: Configure release signing
+        working-directory: web-app
+        env:
+          YZ_KEYSTORE_B64: ${{ secrets.YZ_KEYSTORE_B64 }}
+          YZ_KEYSTORE_PASSWORD: ${{ secrets.YZ_KEYSTORE_PASSWORD }}
+          YZ_KEY_ALIAS: ${{ secrets.YZ_KEY_ALIAS }}
+          YZ_KEY_PASSWORD: ${{ secrets.YZ_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          KS="$RUNNER_TEMP/ya-zaryadka-release.jks"
 
-      - name: Build release APK
-        working-directory: web-app/android
-        run: ./gradlew --no-daemon assembleRelease
+          if [ -n "${YZ_KEYSTORE_B64:-}" ] && [ -n "${YZ_KEYSTORE_PASSWORD:-}" ] && [ -n "${YZ_KEY_ALIAS:-}" ] && [ -n "${YZ_KEY_PASSWORD:-}" ]; then
+            printf "%s" "$YZ_KEYSTORE_B64" | base64 --decode > "$KS"
+            echo "Release signing: configured from YZ_KEYSTORE_* GitHub secrets."
+          else
+            export YZ_KEYSTORE_PASSWORD="ya-zaryadka-ci"
+            export YZ_KEY_ALIAS="ya-zaryadka-release"
+            export YZ_KEY_PASSWORD="ya-zaryadka-ci"
+            keytool -genkeypair -v \
+              -keystore "$KS" \
+              -storepass "$YZ_KEYSTORE_PASSWORD" \
+              -alias "$YZ_KEY_ALIAS" \
+              -keypass "$YZ_KEY_PASSWORD" \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -dname "CN=Ya-Zaryadka AI, OU=CI, O=Ya-Zaryadka AI, L=Hanoi, ST=HN, C=VN"
+            echo "::warning::YZ_KEYSTORE_* secrets are not configured; a temporary CI release key was generated for this test build."
+          fi
 
-      - name: Package artifacts
+          BUILD_FILE="android/app/build.gradle"
+          test -f "$BUILD_FILE"
+
+          python3 - "$BUILD_FILE" "$KS" "$YZ_KEYSTORE_PASSWORD" "$YZ_KEY_ALIAS" "$YZ_KEY_PASSWORD" <<'PY'
+          from pathlib import Path
+          import sys
+
+          path = Path(sys.argv[1])
+          ks, store_password, key_alias, key_password = sys.argv[2:6]
+          text = path.read_text(encoding="utf-8")
+
+          loader = """def keystorePropertiesFile = rootProject.file("keystore.properties")
+          def keystoreProperties = new Properties()
+          if (keystorePropertiesFile.exists()) {
+              keystoreProperties.load(new FileInputStream(keystorePropertiesFile))
+          }
+
+          """
+
+          if "keystorePropertiesFile" not in text:
+              if "android {" not in text:
+                  raise SystemExit("android block not found in build.gradle")
+              text = text.replace("android {", loader + "android {", 1)
+
+          signing = """    signingConfigs {
+              release {
+                  storeFile file(keystoreProperties["storeFile"])
+                  storePassword keystoreProperties["storePassword"]
+                  keyAlias keystoreProperties["keyAlias"]
+                  keyPassword keystoreProperties["keyPassword"]
+              }
+          }
+
+          """
+
+          if "signingConfigs {" not in text:
+              if "    buildTypes {" not in text:
+                  raise SystemExit("buildTypes block not found in build.gradle")
+              text = text.replace("    buildTypes {", signing + "    buildTypes {", 1)
+
+          build_types = text.find("    buildTypes {")
+          release = text.find("        release {", build_types)
+          if release == -1:
+              raise SystemExit("release build type not found")
+          insert_at = release + len("        release {")
+          if "signingConfig signingConfigs.release" not in text[insert_at:insert_at + 500]:
+              text = text[:insert_at] + "\n            signingConfig signingConfigs.release" + text[insert_at:]
+
+          path.write_text(text, encoding="utf-8")
+          PY
+
+          cat > android/keystore.properties <<EOF
+          storeFile=$KS
+          storePassword=$YZ_KEYSTORE_PASSWORD
+          keyAlias=$YZ_KEY_ALIAS
+          keyPassword=$YZ_KEY_PASSWORD
+          EOF
+
+      - name: Build signed release APK
+        working-directory: web-app/android
+        run: ./gradlew --no-daemon clean assembleRelease
+
+      - name: Verify release APK
+        working-directory: web-app
+        run: |
+          set -euo pipefail
+          APK="android/app/build/outputs/apk/release/app-release.apk"
+          test -s "$APK"
+          APKSIGNER="$(find "$ANDROID_HOME/build-tools" -maxdepth 2 -type f -name apksigner | sort -V | tail -1)"
+          test -x "$APKSIGNER"
+          "$APKSIGNER" verify --verbose --print-certs "$APK"
+          echo "Release APK: $APK"
+          sha256sum "$APK"
+
+      - name: Package release artifact
         working-directory: web-app
         run: |
           set -euo pipefail
           mkdir -p build/artifacts
-          cp android/app/build/outputs/apk/debug/app-debug.apk build/artifacts/Ya-Zaryadka-AI-1.0.2-debug.apk
-          cp android/app/build/outputs/apk/release/app-release-unsigned.apk build/artifacts/Ya-Zaryadka-AI-1.0.2-release-unsigned.apk
+          cp android/app/build/outputs/apk/release/app-release.apk build/artifacts/Ya-Zaryadka-AI-1.0.2-release.apk
+          ls -lh build/artifacts/Ya-Zaryadka-AI-1.0.2-release.apk
 
-      - name: Upload Android artifacts
+      - name: Upload signed release APK
         uses: actions/upload-artifact@v4
         with:
-          name: ya-zaryadka-ai-android-1.0.2
-          path: web-app/build/artifacts/*
+          name: ya-zaryadka-ai-android-1.0.2-release
+          path: web-app/build/artifacts/Ya-Zaryadka-AI-1.0.2-release.apk
           if-no-files-found: error
