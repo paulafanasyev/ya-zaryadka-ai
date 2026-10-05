@@ -100,7 +100,7 @@ const wrapper = [
   '}',
   '',
   'window.PikoBundledTTS = { voiceId: VOICE_ID, ready: getSession, stop, speak, isBundled: true };',
-].join("\\n");
+].join("\n");
 
 await build({
   stdin: { contents: wrapper, resolveDir: ROOT, sourcefile: "piko-tts-entry.js", loader: "js" },
