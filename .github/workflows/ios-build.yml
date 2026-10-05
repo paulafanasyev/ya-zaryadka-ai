@@ -98,7 +98,7 @@ jobs:
         working-directory: web-app
         run: |
           set -euo pipefail
-          xcodebuild             -project ios/App/App.xcodeproj             -scheme App             -sdk iphoneos             -configuration Debug             -derivedDataPath build/DeviceDerivedData             CODE_SIGNING_ALLOWED=NO             CODE_SIGNING_REQUIRED=NO             IPHONEOS_DEPLOYMENT_TARGET=16.0             MARKETING_VERSION=1.0.0             CURRENT_PROJECT_VERSION=1             build
+          xcodebuild             -project ios/App/App.xcodeproj             -scheme App             -sdk iphoneos             -configuration Debug             -derivedDataPath build/DeviceDerivedData             CODE_SIGNING_ALLOWED=NO             CODE_SIGNING_REQUIRED=NO             IPHONEOS_DEPLOYMENT_TARGET=16.0             MARKETING_VERSION=1.0.1             CURRENT_PROJECT_VERSION=1             build
 
       - name: Package unsigned iPhone IPA
         working-directory: web-app
