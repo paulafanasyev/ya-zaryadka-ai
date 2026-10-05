@@ -1,4 +1,4 @@
-name: Build Я-Зарядка AI for Android (release APK)
+name: Build Я-Зарядка AI for Android (permanent release APK)
 
 on:
   workflow_dispatch:
@@ -70,6 +70,38 @@ jobs:
       - name: Sync Android
         working-directory: web-app
         run: npx cap sync android
+
+      - name: Set release version
+        working-directory: web-app
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import json
+          import re
+
+          pkg = json.loads(Path("package.json").read_text(encoding="utf-8"))
+          version = pkg["version"]
+          parts = version.split(".")
+          if len(parts) != 3 or not all(p.isdigit() for p in parts):
+              raise SystemExit(f"Invalid semver: {version}")
+          major, minor, patch = map(int, parts)
+          version_code = major * 10000 + minor * 100 + patch
+
+          path = Path("android/app/build.gradle")
+          text = path.read_text(encoding="utf-8")
+          m = re.search(r"defaultConfig\s*\\{(?P<body>.*?)\\n\\s*\\}", text, re.S)
+          if not m:
+              raise SystemExit("defaultConfig block not found")
+          body = m.group("body")
+          body_new = re.sub(r"versionCode\\s+\\d+", f"versionCode {version_code}", body, count=1)
+          body_new = re.sub(r'versionName\\s+"[^"]+"', f'versionName "{version}"', body_new, count=1)
+          if body_new == body:
+              raise SystemExit("Could not update Android versionCode/versionName")
+          path.write_text(text[:m.start("body")] + body_new + text[m.end("body"):], encoding="utf-8")
+
+          print(f"Android release version: {version} (versionCode={version_code})")
+          PY
 
       - name: Ensure camera permission
         working-directory: web-app
@@ -182,12 +214,12 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p build/artifacts
-          cp android/app/build/outputs/apk/release/app-release.apk build/artifacts/Ya-Zaryadka-AI-1.0.2-release.apk
+          cp android/app/build/outputs/apk/release/app-release.apk build/artifacts/Ya-Zaryadka-AI-1.0.3-release.apk
           ls -lh build/artifacts/Ya-Zaryadka-AI-1.0.2-release.apk
 
       - name: Upload signed release APK
         uses: actions/upload-artifact@v4
         with:
-          name: ya-zaryadka-ai-android-1.0.2-release
+          name: ya-zaryadka-ai-android-1.0.3-release
           path: web-app/build/artifacts/Ya-Zaryadka-AI-1.0.2-release.apk
           if-no-files-found: error
