@@ -79,9 +79,30 @@ jobs:
             "build/DerivedData/Build/Products/Debug-iphonesimulator/App.app" \
             "build/artifacts/Ya-Zaryadka-AI-iOS-Simulator.zip"
 
+
+      - name: Build iPhone device app
+        working-directory: web-app
+        run: |
+          set -euo pipefail
+          xcodebuild             -project ios/App/App.xcodeproj             -scheme App             -sdk iphoneos             -configuration Debug             -derivedDataPath build/DeviceDerivedData             CODE_SIGNING_ALLOWED=NO             CODE_SIGNING_REQUIRED=NO             build
+
+      - name: Package unsigned iPhone IPA
+        working-directory: web-app
+        run: |
+          set -euo pipefail
+          rm -rf build/ipa
+          mkdir -p build/ipa/Payload build/artifacts
+          cp -R             "build/DeviceDerivedData/Build/Products/Debug-iphoneos/App.app"             "build/ipa/Payload/App.app"
+          (
+            cd build/ipa
+            zip -qry "../artifacts/Ya-Zaryadka-AI-iPhone-unsigned.ipa" Payload
+          )
+
       - name: Upload iOS artifact
         uses: actions/upload-artifact@v4
         with:
-          name: ya-zaryadka-ai-ios-simulator
-          path: web-app/build/artifacts/Ya-Zaryadka-AI-iOS-Simulator.zip
+          name: ya-zaryadka-ai-ios-builds
+          path: |
+            web-app/build/artifacts/Ya-Zaryadka-AI-iOS-Simulator.zip
+            web-app/build/artifacts/Ya-Zaryadka-AI-iPhone-unsigned.ipa
           if-no-files-found: error
