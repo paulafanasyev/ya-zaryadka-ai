@@ -1,21 +1,55 @@
-# Я-Зарядка AI — landing
+# Я-Зарядка AI
 
-Production-style static landing for **Я-Зарядка AI**, based on the approved visual direction from Image 1.
+Сайт и веб-версия проекта **«Я-Зарядка AI»** с AI-тренером Пико для детей 4–16 лет.
 
-## Preview hosting
+## Сайт
 
-The simplest free preview is GitHub Pages. GitHub Pages publishes static HTML/CSS/JS directly from a repository. On GitHub Free, the repository must be public for Pages. The expected project URL after enabling Pages is:
+GitHub Pages: https://paulafanasyev.github.io/ya-zaryadka-ai/
 
-`https://paulafanasyev.github.io/ya-zaryadka-ai/`
+Основные страницы:
+- главная: `/`
+- веб-версия приложения: `/web-app/`
+- политика конфиденциальности: `/privacy.html`
+- пользовательское соглашение: `/terms.html`
 
-The repository is currently private, so this URL will not become public until the repository is made public or the site is deployed through another free Pages provider.
+## Что представляет собой продукт
 
-## RuStore
+Я-Зарядка AI — игровая зарядка с Пико. В текущей версии приложения 1.0.1 доступны:
 
-The landing uses the verified project RuStore URL:
+- программы упражнений для детей 4–16 лет;
+- анализ позы через MediaPipe Pose Landmarker;
+- камера во время зарядки;
+- подсчёт повторений и подсказки по технике;
+- голос Пико через системный синтез речи;
+- встроенное музыкальное сопровождение;
+- Сердца, Молнии, Копилка и цели;
+- полезные дела и запросы на награды;
+- отдельный родительский режим с PIN;
+- локальное хранение профиля, баланса, истории и настроек.
 
-`https://www.rustore.ru/catalog/app/app.vercel.yazaryadk`
+Камера используется для распознавания движений. В заявленном сценарии кадры обрабатываются на устройстве, видео и фотографии не записываются и не отправляются приложением, микрофон для распознавания упражнений не используется.
 
-## Production domain
+Если модель распознавания не включена в конкретную установку, она может быть загружена при первом запуске с публичных серверов jsDelivr или Google.
 
-The intended production domain is `я-зарядка.рф`. For a custom domain, configure DNS at the domain provider and point it to the selected hosting provider. Do not publish a guessed DNS configuration.
+## Видео-презентация
+
+На главной странице предусмотрен отдельный вертикальный блок видео-презентации для мобильного просмотра. Веб-страница ожидает локальный ресурс:
+
+`assets/presentation/ya-zaryadka-ai-presentation.mp4`
+
+Файл должен быть опубликован в репозитории вместе с релизной версией сайта; внешняя ссылка на пользовательское вложение не используется.
+
+## Визуальный стиль
+
+Главная страница синхронизирована с визуальным направлением веб-приложения: зелёная градиентная палитра, тёмный цвет интерфейса, светлая поверхность с фоновым паттерном и округлые карточки.
+
+## Публикация приложений
+
+Android-сборка выполняется через GitHub Actions. Для iOS предусмотрена сборка и отдельный workflow подписи. Публичная установка iOS требует действующей Apple-подписи и соответствующего профиля распространения.
+
+RuStore:
+https://www.rustore.ru/catalog/app/app.vercel.yazaryadk
+
+## Организация
+
+АНО ЦПС «Мир-Самозанятых».
