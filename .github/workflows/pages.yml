@@ -24,21 +24,19 @@ jobs:
       - name: Checkout website
         uses: actions/checkout@v4
 
-      - name: Restore exact web app from the latest archive
+      - name: Prepare existing site
         run: |
           set -euo pipefail
-          rm -rf "$RUNNER_TEMP/yz-runtime" site
-          mkdir -p "$RUNNER_TEMP/yz-runtime" site
-          base64 -d yz-runtime-transfer.txt | zstd -d | tar -xf - -C "$RUNNER_TEMP/yz-runtime"
-          cp -a "$RUNNER_TEMP/yz-runtime/." site/
+          rm -rf site
+          mkdir -p site
+          rsync -a --exclude='.git/' --exclude='.github/' --exclude='yz-runtime-transfer.txt' ./ site/
           test -f site/index.html
-          test -f site/app.js
-          test -f site/core.js
-          test -f site/detector.js
-          test -f site/style.css
-          test -f site/bg-green.jpg
-          test -f site/bg-lines.png
-          echo "The exact latest archived web app is published at the Pages root."
+          test -f site/privacy.html
+          test -f site/terms.html
+          test -f site/web-app/index.html
+          test -f site/web-app/app.js
+          test -f site/web-app/style.css
+          echo "Landing page preserved; exact web app is published separately at /web-app/."
 
       - name: Prepare GitHub Pages
         uses: actions/configure-pages@v5
