@@ -145,11 +145,28 @@ var NATIVE = (function () {
 // ---------- голос Пико ----------
 // Очередь фраз с приоритетами: 3 = инструкции и важные подсказки, 2 = подбадривание, 1 = счёт (выбрасывается, если Пико уже говорит).
 var ruVoice = null;
+var nativeVoiceIndex = null;
+var nativeVoiceName = null;
+var nativeVoicePromise = null;
 function pickVoice() {
   try {
     var vs = speechSynthesis.getVoices().filter(function (v) { return /^ru/i.test(v.lang); });
-    ruVoice = vs.find(function (v) { return /milena|irina|alyona|google|yandex|natural|neural/i.test(v.name); }) || vs[0] || null;
+    ruVoice = vs.find(function (v) { return /(^|\\s)irina(\\s|$)|microsoft irina|rhvoice|natural|neural|google|yandex|milena|alyona|alena/i.test(v.name); }) || vs[0] || null;
   } catch (e) { }
+}
+function loadNativeVoice() {
+  if (!NATIVE.tts || !NATIVE.tts.getSupportedVoices) return Promise.resolve(null);
+  if (nativeVoicePromise) return nativeVoicePromise;
+  nativeVoicePromise = NATIVE.tts.getSupportedVoices().then(function (r) {
+    var vs = (r && r.voices) || [];
+    var ru = vs.filter(function (v) { return /^ru/i.test(v.lang || ''); });
+    var hit = ru.find(function (v) { return /(^|\\s)irina(\\s|$)|microsoft irina|rhvoice/i.test(v.name || '') || /(^|\\s)irina(\\s|$)|microsoft irina|rhvoice/i.test(v.voiceURI || ''); });
+    hit = hit || ru.find(function (v) { return /natural|neural|google|yandex|alena|alyona|milena|anna|masha|sveta/i.test(v.name || ''); });
+    hit = hit || ru[0] || null;
+    nativeVoiceIndex = hit ? vs.indexOf(hit) : null;
+    nativeVoiceName = hit ? hit.name : null;
+    return hit;
+  }).catch(function () { nativeVoiceIndex = null; nativeVoiceName = null; return null; });
 }
 if ('speechSynthesis' in window) { pickVoice(); try { speechSynthesis.onvoiceschanged = pickVoice; } catch (e) { } }
 var VQ = { cur: null, queue: [], timer: 0, keep: 0, gen: 0, cancelledAt: 0, fails: 0, ok: 0, warned: false };
@@ -191,11 +208,28 @@ function pump() {
   try { if (typeof Music !== 'undefined') Music.duck(true); } catch (e) { }
   var fin0 = finished; finished = function () { if (!VQ.queue.length) { try { Music.duck(false); } catch (e) { } } fin0(); };
   if (canTalk() && NATIVE.tts) {
-    // Android/iOS: системный синтезатор речи через плагин (в WebView Web Speech API нет)
+    // Android/iOS: системный TTS. Предпочитаем установленный русский голос Irina/RHVoice,
+    // иначе берём лучший доступный русский голос устройства.
     var nTalk = function () {
       if (it.done) return;
-      VQ.timer = setTimeout(finished, est + 6000);
-      NATIVE.tts.speak({ text: it.text, lang: 'ru-RU', rate: 0.95, pitch: 1.25, volume: 1, category: 'playback', queueStrategy: 0 }).then(function () { VQ.ok++; finished(); }).catch(function (err) { VQ.fails++; if (!VQ.ok) voiceProblem('native'); finished(); });
+      loadNativeVoice().finally(function () {
+        if (it.done) return;
+        VQ.timer = setTimeout(finished, est + 6000);
+        var opt = { text: it.text, lang: 'ru-RU', rate: 0.92, pitch: 1.02, volume: 1, category: 'playback', queueStrategy: 0 };
+        if (typeof nativeVoiceIndex === 'number' && nativeVoiceIndex >= 0) opt.voice = nativeVoiceIndex;
+        NATIVE.tts.speak(opt).then(function () { VQ.ok++; finished(); }).catch(function (err) {
+          VQ.fails++;
+          // Повторить без явного voice index, если конкретный голос исчез между перечислением и speak().
+          if (typeof nativeVoiceIndex === 'number') {
+            nativeVoiceIndex = null; nativeVoiceName = null;
+            delete opt.voice;
+            NATIVE.tts.speak(opt).then(function () { VQ.ok++; finished(); }).catch(function () { if (!VQ.ok) voiceProblem('native'); finished(); });
+          } else {
+            if (!VQ.ok) voiceProblem('native');
+            finished();
+          }
+        });
+      });
     };
     if (Date.now() - VQ.cancelledAt < 150) setTimeout(nTalk, 120); else nTalk();
     return;
@@ -226,10 +260,14 @@ function voiceProblem(kind) {
   toast(kind === 'native' ? 'Голос Пико не включился. Установите русский язык в настройках синтеза речи телефона (Меню → Профиль → Проверить звук).' : kind === 'not-allowed' ? 'Браузер не разрешил голос. Нажмите любую кнопку, и Пико заговорит.' : 'Голос Пико не включился. Проверьте громкость и русский голос в настройках телефона (Меню → Профиль → Проверить звук).');
 }
 function voiceInfoNative() {
-  return NATIVE.tts.getSupportedLanguages().then(function (r) {
-    var ok = (r.languages || []).some(function (l) { return /^ru/i.test(l); });
+  return Promise.all([
+    NATIVE.tts.getSupportedLanguages(),
+    loadNativeVoice()
+  ]).then(function (a) {
+    var ok = (a[0] && a[0].languages || []).some(function (l) { return /^ru/i.test(l); });
     if (!ok && NATIVE.tts.openInstall) { NATIVE.tts.openInstall().catch(function () { }); }
-    return ok ? 'Русский голос системы найден.' : 'Русского голоса нет. Открываю установку голосов: выберите русский язык.';
+    if (nativeVoiceName) return 'Русский голос: ' + nativeVoiceName + '. Для голоса Ирина нужен установленный голос Irina/RHVoice.';
+    return ok ? 'Русский голос системы найден. Для более естественного голоса установите Irina/RHVoice.' : 'Русского голоса нет. Открываю установку голосов.';
   }).catch(function () { return 'Не удалось проверить голоса системы.'; });
 }
 function voiceInfo() {
