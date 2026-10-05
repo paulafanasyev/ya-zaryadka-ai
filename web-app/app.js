@@ -143,34 +143,11 @@ var NATIVE = (function () {
   return { on: on, platform: on && Cap.getPlatform ? Cap.getPlatform() : 'web', tts: plug('TextToSpeech'), awake: plug('KeepAwake'), app: plug('App'), splash: plug('SplashScreen'), bar: plug('StatusBar') };
 })();
 // ---------- голос Пико ----------
-// Очередь фраз с приоритетами: 3 = инструкции и важные подсказки, 2 = подбадривание, 1 = счёт (выбрасывается, если Пико уже говорит).
-var ruVoice = null;
-var nativeVoiceIndex = null;
-var nativeVoiceName = null;
-var nativeVoicePromise = null;
-function pickVoice() {
-  try {
-    var vs = speechSynthesis.getVoices().filter(function (v) { return /^ru/i.test(v.lang); });
-    ruVoice = vs.find(function (v) { return /(^|\\s)irina(\\s|$)|microsoft irina|rhvoice|natural|neural|google|yandex|milena|alyona|alena/i.test(v.name); }) || vs[0] || null;
-  } catch (e) { }
-}
-function loadNativeVoice() {
-  if (!NATIVE.tts || !NATIVE.tts.getSupportedVoices) return Promise.resolve(null);
-  if (nativeVoicePromise) return nativeVoicePromise;
-  nativeVoicePromise = NATIVE.tts.getSupportedVoices().then(function (r) {
-    var vs = (r && r.voices) || [];
-    var ru = vs.filter(function (v) { return /^ru/i.test(v.lang || ''); });
-    var hit = ru.find(function (v) { return /(^|\\s)irina(\\s|$)|microsoft irina|rhvoice/i.test(v.name || '') || /(^|\\s)irina(\\s|$)|microsoft irina|rhvoice/i.test(v.voiceURI || ''); });
-    hit = hit || ru.find(function (v) { return /natural|neural|google|yandex|alena|alyona|milena|anna|masha|sveta/i.test(v.name || ''); });
-    hit = hit || ru[0] || null;
-    nativeVoiceIndex = hit ? vs.indexOf(hit) : null;
-    nativeVoiceName = hit ? hit.name : null;
-    return hit;
-  }).catch(function () { nativeVoiceIndex = null; nativeVoiceName = null; return null; });
-}
-if ('speechSynthesis' in window) { pickVoice(); try { speechSynthesis.onvoiceschanged = pickVoice; } catch (e) { } }
+// Пико использует встроенный офлайн-голос Irina из APK/веб-сборки.
+// Системные голоса Android/iOS не перечисляются и не выбираются.
 var VQ = { cur: null, queue: [], timer: 0, keep: 0, gen: 0, cancelledAt: 0, fails: 0, ok: 0, warned: false };
-function canTalk() { return state.settings.voice && (!!NATIVE.tts || ('speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined')); }
+function bundledTTS() { return window.PikoBundledTTS || null; }
+function canTalk() { return state.settings.voice && (!!bundledTTS() || ('speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined')); }
 function showSub(text) { document.querySelectorAll('[data-sub]').forEach(function (el) { el.textContent = text; }); }
 function say(text, o) {
   o = o || {};
@@ -189,7 +166,10 @@ function stopCurrent(silent) {
   clearTimeout(VQ.timer); clearInterval(VQ.keep);
   var c = VQ.cur; VQ.cur = null;
   if (c) c.done = true;
-  try { if (NATIVE.tts) { NATIVE.tts.stop().catch(function () { }); VQ.cancelledAt = Date.now(); } else if ('speechSynthesis' in window) { speechSynthesis.cancel(); VQ.cancelledAt = Date.now(); } } catch (e) { }
+  try {
+    if (bundledTTS()) bundledTTS().stop().catch(function () { });
+    else if ('speechSynthesis' in window) { speechSynthesis.cancel(); VQ.cancelledAt = Date.now(); }
+  } catch (e) { }
   if (c && c.onend && !silent) c.onend();
 }
 function pump() {
@@ -204,77 +184,61 @@ function pump() {
     if (it.onend) it.onend();
     pump();
   };
-  var est = Math.min(9000, 900 + it.text.length * 62);
+  var est = Math.min(12000, 1100 + it.text.length * 72);
   try { if (typeof Music !== 'undefined') Music.duck(true); } catch (e) { }
   var fin0 = finished; finished = function () { if (!VQ.queue.length) { try { Music.duck(false); } catch (e) { } } fin0(); };
-  if (canTalk() && NATIVE.tts) {
-    // Android/iOS: системный TTS. Предпочитаем установленный русский голос Irina/RHVoice,
-    // иначе берём лучший доступный русский голос устройства.
-    var nTalk = function () {
-      if (it.done) return;
-      loadNativeVoice().finally(function () {
-        if (it.done) return;
-        VQ.timer = setTimeout(finished, est + 6000);
-        var opt = { text: it.text, lang: 'ru-RU', rate: 0.92, pitch: 1.02, volume: 1, category: 'playback', queueStrategy: 0 };
-        if (typeof nativeVoiceIndex === 'number' && nativeVoiceIndex >= 0) opt.voice = nativeVoiceIndex;
-        NATIVE.tts.speak(opt).then(function () { VQ.ok++; finished(); }).catch(function (err) {
-          VQ.fails++;
-          // Повторить без явного voice index, если конкретный голос исчез между перечислением и speak().
-          if (typeof nativeVoiceIndex === 'number') {
-            nativeVoiceIndex = null; nativeVoiceName = null;
-            delete opt.voice;
-            NATIVE.tts.speak(opt).then(function () { VQ.ok++; finished(); }).catch(function () { if (!VQ.ok) voiceProblem('native'); finished(); });
-          } else {
-            if (!VQ.ok) voiceProblem('native');
-            finished();
-          }
-        });
-      });
-    };
-    if (Date.now() - VQ.cancelledAt < 150) setTimeout(nTalk, 120); else nTalk();
+
+  if (canTalk() && bundledTTS()) {
+    var b = bundledTTS();
+    VQ.timer = setTimeout(function () { VQ.fails++; voiceProblem('bundled'); finished(); }, est + 15000);
+    b.speak(it.text).then(function () { VQ.ok++; VQ.fails = 0; finished(); }).catch(function () {
+      VQ.fails++;
+      // В веб-режиме допускаем системный fallback только при сбое встроенного движка.
+      // В нативном APK/IPA встроенный голос остаётся единственным источником речи.
+      if (!NATIVE.on && 'speechSynthesis' in window) {
+        try {
+          var u = new SpeechSynthesisUtterance(it.text);
+          u.lang = 'ru-RU'; u.rate = 0.96; u.pitch = 1.05; u.volume = 1;
+          u.onstart = function () { VQ.ok++; VQ.fails = 0; };
+          u.onend = finished;
+          u.onerror = finished;
+          speechSynthesis.speak(u);
+          VQ.keep = setInterval(function () { try { if (speechSynthesis.paused) speechSynthesis.resume(); } catch (e) { } }, 4000);
+          return;
+        } catch (e) { }
+      }
+      voiceProblem('bundled'); finished();
+    });
     return;
   }
-  if (canTalk()) {
-    var talk = function () {
-      if (it.done) return;
-      try {
-        var u = new SpeechSynthesisUtterance(it.text), started = false;
-        u.lang = 'ru-RU'; if (ruVoice) u.voice = ruVoice; u.rate = 0.98; u.pitch = 1.3; u.volume = 1;
-        u.onstart = function () { started = true; VQ.ok++; VQ.fails = 0; };
-        u.onend = finished; u.onerror = function (ev) { if (ev && ev.error === 'not-allowed') voiceProblem('not-allowed'); finished(); };
-        speechSynthesis.speak(u);
-        // Chrome иногда «засыпает»: будим resume(). Если речь так и не началась, считаем это сбоем.
-        VQ.keep = setInterval(function () { try { if (speechSynthesis.paused) speechSynthesis.resume(); } catch (e) { } }, 4000);
-        setTimeout(function () { if (!started && !it.done) { VQ.fails++; if (VQ.fails >= 2 && !VQ.ok) voiceProblem('silent'); } }, 2500);
-        VQ.timer = setTimeout(finished, est + 4000);
-      } catch (e) { VQ.timer = setTimeout(finished, est); }
-    };
-    // сразу после cancel() Chrome может «проглотить» следующую фразу
-    if (Date.now() - VQ.cancelledAt < 150) setTimeout(talk, 120); else talk();
-    return;
+
+  // Веб-запасной режим: системный синтезатор без перечисления/выбора голосов.
+  if (canTalk() && 'speechSynthesis' in window && !NATIVE.on) {
+    try {
+      var u2 = new SpeechSynthesisUtterance(it.text);
+      u2.lang = 'ru-RU'; u2.rate = 0.96; u2.pitch = 1.05; u2.volume = 1;
+      u2.onstart = function () { VQ.ok++; VQ.fails = 0; };
+      u2.onend = finished; u2.onerror = finished;
+      speechSynthesis.speak(u2);
+      VQ.keep = setInterval(function () { try { if (speechSynthesis.paused) speechSynthesis.resume(); } catch (e) { } }, 4000);
+      VQ.timer = setTimeout(finished, est + 8000);
+      return;
+    } catch (e) { }
   }
+
   VQ.timer = setTimeout(finished, est);
 }
 function voiceProblem(kind) {
   if (VQ.warned) return; VQ.warned = true;
-  toast(kind === 'native' ? 'Голос Пико не включился. Установите русский язык в настройках синтеза речи телефона (Меню → Профиль → Проверить звук).' : kind === 'not-allowed' ? 'Браузер не разрешил голос. Нажмите любую кнопку, и Пико заговорит.' : 'Голос Пико не включился. Проверьте громкость и русский голос в настройках телефона (Меню → Профиль → Проверить звук).');
+  toast(kind === 'bundled'
+    ? 'Встроенный голос Пико не запустился. Переустановите последнюю версию приложения.'
+    : 'Голос Пико недоступен.'); 
 }
 function voiceInfoNative() {
-  return Promise.all([
-    NATIVE.tts.getSupportedLanguages(),
-    loadNativeVoice()
-  ]).then(function (a) {
-    var ok = (a[0] && a[0].languages || []).some(function (l) { return /^ru/i.test(l); });
-    if (!ok && NATIVE.tts.openInstall) { NATIVE.tts.openInstall().catch(function () { }); }
-    if (nativeVoiceName) return 'Русский голос: ' + nativeVoiceName + '. Для голоса Ирина нужен установленный голос Irina/RHVoice.';
-    return ok ? 'Русский голос системы найден. Для более естественного голоса установите Irina/RHVoice.' : 'Русского голоса нет. Открываю установку голосов.';
-  }).catch(function () { return 'Не удалось проверить голоса системы.'; });
+  return Promise.resolve('Встроенный офлайн-голос Пико: Irina. Интернет и системные голоса для речи не требуются.');
 }
 function voiceInfo() {
-  if (!('speechSynthesis' in window)) return 'Этот браузер не умеет говорить. Пико будет писать субтитры.';
-  var vs = []; try { vs = speechSynthesis.getVoices(); } catch (e) { }
-  if (!vs.length) return 'Голоса ещё загружаются или не установлены.';
-  return ruVoice ? 'Русский голос: ' + ruVoice.name : 'Русского голоса нет (всего голосов: ' + vs.length + '). Установите русский голос в настройках телефона.';
+  return 'Встроенный офлайн-голос Пико: Irina. Системные голоса не используются.';
 }
 function speak(text, after) { say(text, { prio: 3, mood: after, interrupt: true }); }
 function hush() { VQ.gen++; VQ.queue = []; stopCurrent(true); }
