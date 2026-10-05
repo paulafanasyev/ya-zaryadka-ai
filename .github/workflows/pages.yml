@@ -24,55 +24,21 @@ jobs:
       - name: Checkout website
         uses: actions/checkout@v4
 
-      - name: Fetch canonical v0.9.1 source
+      - name: Restore exact web app from the latest archive
         run: |
           set -euo pipefail
-          git fetch --no-tags --depth=1 origin apk-build
-          mkdir -p "$RUNNER_TEMP/yz-runtime"
-          git ls-tree -r --name-only origin/apk-build source-v0.9.1/chunks/ | sort |
-            while IFS= read -r f; do git show "origin/apk-build:$f"; done |
-            base64 -d > "$RUNNER_TEMP/yz-runtime.tar.zst"
-          echo "26069f2acb86584525d2151ee24e323f7745a1664fef1b1585a2257957f04a52  $RUNNER_TEMP/yz-runtime.tar.zst" | sha256sum -c -
-          tar --zstd -xf "$RUNNER_TEMP/yz-runtime.tar.zst" -C "$RUNNER_TEMP/yz-runtime"
-
-      - name: Assemble limited web version at site root
-        run: |
-          set -euo pipefail
-          rm -rf site
-          mkdir -p site
-          cp "$RUNNER_TEMP/yz-runtime/index.html" site/index.html
-          cp "$RUNNER_TEMP/yz-runtime/app.js" "$RUNNER_TEMP/yz-runtime/core.js" "$RUNNER_TEMP/yz-runtime/detector.js" "$RUNNER_TEMP/yz-runtime/style.css" site/
-          cp "$RUNNER_TEMP/yz-runtime/bg-green.jpg" "$RUNNER_TEMP/yz-runtime/bg-lines.png" "$RUNNER_TEMP/yz-runtime/manifest.webmanifest" "$RUNNER_TEMP/yz-runtime/sw.js" site/
-          cp "$RUNNER_TEMP/yz-runtime/icon-192.png" "$RUNNER_TEMP/yz-runtime/icon-512.png" site/
-          cp -R "$RUNNER_TEMP/yz-runtime/fonts" site/
-          cp -R "$RUNNER_TEMP/yz-runtime/assets" site/
-          python3 - <<'PY'
-          from pathlib import Path
-          p=Path("site/index.html")
-          s=p.read_text()
-          banner='''<style>
-          #web-demo-banner{position:relative;z-index:1000;background:linear-gradient(135deg,#e4f9e9,#eefaff);border-bottom:1px solid #bdebc9;padding:18px 20px;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#19372d}
-          #web-demo-banner .demo-inner{max-width:980px;margin:0 auto}
-          #web-demo-banner strong{display:block;font-size:20px;margin-bottom:5px}
-          #web-demo-banner p{margin:0;line-height:1.45;color:#527066}
-          #web-demo-banner .demo-note{display:inline-block;margin-top:9px;background:#fff;border-radius:10px;padding:6px 9px;font-size:12px;font-weight:700;color:#26734d}
-          </style>
-          <section id="web-demo-banner" aria-label="Ограниченная веб-версия">
-            <div class="demo-inner">
-              <strong>Попробуйте Я-Зарядку AI без установки</strong>
-              <p>Это ограниченная веб-версия приложения. Можно попробовать основные экраны, задания и ручную зарядку прямо в браузере. Для полной версии используйте Android-приложение.</p>
-              <span class="demo-note">Без установки · камера и родительский режим ограничены</span>
-            </div>
-          </section>'''
-          s=s.replace('<body>', '<body>\n'+banner, 1)
-          p.write_text(s)
-          PY
+          rm -rf "$RUNNER_TEMP/yz-runtime" site
+          mkdir -p "$RUNNER_TEMP/yz-runtime" site
+          base64 -d yz-runtime-transfer.txt | zstd -d | tar -xf - -C "$RUNNER_TEMP/yz-runtime"
+          cp -a "$RUNNER_TEMP/yz-runtime/." site/
           test -f site/index.html
           test -f site/app.js
           test -f site/core.js
           test -f site/detector.js
           test -f site/style.css
-          echo "Canonical v0.9.1 runtime is published directly at the Pages root."
+          test -f site/bg-green.jpg
+          test -f site/bg-lines.png
+          echo "The exact latest archived web app is published at the Pages root."
 
       - name: Prepare GitHub Pages
         uses: actions/configure-pages@v5
