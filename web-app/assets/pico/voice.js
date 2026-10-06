@@ -1,8 +1,8 @@
 // Голос Пико: женский русский голос. Грузится после assets/tts/piko-tts.js и до app.js.
 // app.js говорит через window.PikoBundledTTS — здесь он подменяется обёрткой, которая выбирает голос:
 //  • «Ирина» — встроенный офлайн-голос Piper ru_RU-irina-medium (лучший открытый русский женский голос по замерам alphacephei, работает без интернета);
-//  • голос телефона (Синтезатор речи Google и др.) — звучит естественнее. По умолчанию (режим «auto») Пико берёт
-//    женский русский голос телефона, если он распознан по имени; иначе — Ирину. Родитель может выбрать голос сам.
+//  • голос телефона (Синтезатор речи Google и др.) — только если родитель выберет его сам.
+//    По умолчанию Пико всегда говорит встроенной Ириной (старый режим «auto» тоже ведёт к Ирине).
 // Если выбранный голос не сработал, Пико говорит встроенной Ириной.
 (function () {
   'use strict';
@@ -15,7 +15,7 @@
   var FEMALE = /female|женск|irina|ирин|milena|милен|alena|алён|алена|elena|елена|anna\b|анна|tatyana|татьян|svetlana|светлан|daria|дарья|katya|катя|ekaterina|екатерин|xenia|ксени/i;
   var MALE = /(^|[^e])male|мужск|dmitr|дмитр|pavel|павел|yuri|юри|maxim|максим|denis|денис|ruslan|руслан/i;
   function settle(p, ms) { return Promise.race([Promise.resolve(p), new Promise(function (_, rej) { setTimeout(function () { rej(new Error('tts timeout')); }, ms); })]); }
-  function cfg() { try { return Object.assign({ mode: 'auto', voice: '', rate: 1, pitch: 1 }, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { return { mode: 'auto', voice: '', rate: 1, pitch: 1 }; } }
+  function cfg() { var c; try { c = Object.assign({ mode: 'irina', voice: '', rate: 1, pitch: 1 }, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { c = { mode: 'irina', voice: '', rate: 1, pitch: 1 }; } if (c.mode !== 'system') c.mode = 'irina'; return c; }
   function setCfg(c) { try { localStorage.setItem(KEY, JSON.stringify(c)); } catch (e) { /* нет места */ } window.ruVoice = { name: label(c) }; }
   function isRu(v) { return /^ru/i.test(v.lang || '') || /russian|рус/i.test(v.name || ''); }
   // Встроенный движок тоже может зависнуть: ограничиваем ожидание, чтобы подсказки Пико не останавливались.

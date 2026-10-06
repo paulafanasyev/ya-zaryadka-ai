@@ -1,6 +1,6 @@
-// ЯЗарядка AI: офлайн-кэш. Оболочка приложения и модель MediaPipe кэшируются после первого запуска.
-var CACHE = 'yz-v13';
-var SHELL = ['./', 'index.html', 'style.css', 'detector.js', 'core.js', 'app.js', 'assets/pico/pico.css', 'assets/pico/pico-templates.js', 'assets/pico/tutor.js', 'assets/pico/economy.js', 'assets/pico/voice.js', 'assets/pico/pico-chat.js', 'assets/pico/ui.js', 'assets/pico/exercises.json', 'bg-green.jpg', 'bg-lines.png', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'fonts/Montserrat.woff2', 'fonts/Jost.woff2'];
+// ЯЗарядка AI: офлайн-кэш. Оболочка приложения и модель распознавания позы кэшируются после первого запуска.
+var CACHE = 'yz-v14';
+var SHELL = ['./', 'index.html', 'style.css', 'detector.js', 'core.js', 'app.js', 'assets/pico/pico.css', 'assets/pico/pico-templates.js', 'assets/pico/tutor.js', 'assets/pico/economy.js', 'assets/pico/voice.js', 'assets/pico/pico-chat.js', 'assets/pico/docs.js', 'assets/pico/ui.js', 'assets/pico/exercises.json', 'bg-green.jpg', 'bg-lines.png', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'fonts/Montserrat.woff2', 'fonts/Jost.woff2'];
 self.addEventListener('install', function (e) { e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(SHELL); }).then(function () { return self.skipWaiting(); })); });
 self.addEventListener('activate', function (e) { e.waitUntil(caches.keys().then(function (ks) { return Promise.all(ks.filter(function (k) { return k.indexOf('yz-') === 0 && k !== CACHE; }).map(function (k) { return caches.delete(k); })); }).then(function () { return self.clients.claim(); })); });
 self.addEventListener('fetch', function (e) {

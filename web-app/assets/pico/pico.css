@@ -45,3 +45,10 @@ html .cam video{z-index:0;opacity:1!important;visibility:visible!important;filte
 .yz-gal img{width:100%;border-radius:14px;box-shadow:var(--sh);background:#fff}
 .yz-pcard{display:flex;gap:12px;align-items:center;text-align:left;width:100%}
 .yz-pcard i{font-style:normal;font-size:1.8rem}
+/* магазин по уровням, документы */
+.yz-tier{display:flex;flex-direction:column;gap:2px;margin:14px 2px 2px}
+.yz-tier b{font-size:1.05rem}
+.yz-docs{flex-wrap:wrap;justify-content:center;margin-top:14px}
+.yz-doc{background:#fff;border-radius:16px;padding:12px 14px;margin:8px 0;line-height:1.5}
+.yz-doc b{display:block;color:#1e6f31;margin-bottom:4px}
+.yz-doc p{margin:4px 0}
