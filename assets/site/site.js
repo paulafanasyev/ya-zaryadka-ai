@@ -120,3 +120,13 @@ again.addEventListener('click',()=>{if(busy)return;again.disabled=true;player.hi
 shareBtn.addEventListener('click',async()=>{if(!lastFile)return;try{await navigator.share({files:[lastFile],title:SUBJ,text:'Запись для конкурса голоса Пико. Почта: '+EMAIL})}catch(e){if(e&&e.name!=='AbortError')note('Не получилось поделиться файлом. Сохраните его и прикрепите к письму вручную.',true)}});
 addEventListener('pagehide',()=>{if(cur&&cur.state==='recording'){try{cur.stop()}catch(e){}}cur=null;busy=false;release();if(url){URL.revokeObjectURL(url);url=null}});
 })();
+
+/* Новый Пико: картинки из приложения (те же 5 настроений), с анимацией и сменой настроения под реплики */
+(()=>{const box=document.querySelector('.piko');if(!box)return;
+const B='https://cdn.jsdelivr.net/gh/paulafanasyev/ya-zaryadka-ai@330460da75608edf3b5dde684543b0f0bf677dbe/web-app/assets/pico/art/green-',M=['idle','talk','think','happy','sad'];
+const st=document.createElement('style');st.textContent='.piko.pk-on{width:190px}.piko.pk-on svg{display:none}.piko .pk-img{display:block;width:100%;height:auto;transform-origin:50% 100%;filter:drop-shadow(0 22px 26px oklch(25% .08 145 / .35));animation:pkI 3.2s ease-in-out infinite}.piko[data-m=talk] .pk-img{animation:pkT .55s ease-in-out infinite}.piko[data-m=happy] .pk-img{animation:pkH .9s cubic-bezier(.3,1.5,.5,1) infinite}.piko[data-m=think] .pk-img{animation:pkK 2.4s ease-in-out infinite}@keyframes pkI{50%{transform:translateY(-3%) scale(1.015,.985)}}@keyframes pkT{25%{transform:translateY(-3%) rotate(-2deg)}75%{transform:translateY(-1%) rotate(2deg)}}@keyframes pkH{40%{transform:translateY(-9%) scale(1.03,.97)}}@keyframes pkK{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}@media (max-width:640px){.piko.pk-on{width:120px}}@media (prefers-reduced-motion:reduce){.piko .pk-img{animation:none!important}}';document.head.appendChild(st);
+let left=M.length;const done=()=>{const A=window.PicoArt&&window.PicoArt.green;if(!A||!A.idle)return;const img=new Image();img.className='pk-img';img.alt='Пико';img.src=A.idle[1];
+box.appendChild(img);box.classList.add('pk-on');const set=m=>{if(A[m]){img.src=A[m][1];box.dataset.m=m}};set('idle');
+const say=document.getElementById('say');let k=0,tm;if(say)new MutationObserver(()=>{k++;set(k%4===0?'happy':k%4===2?'think':'talk');clearTimeout(tm);tm=setTimeout(()=>set('idle'),1900)}).observe(say,{childList:true,characterData:true,subtree:true});
+box.addEventListener('click',()=>{set('happy');clearTimeout(tm);tm=setTimeout(()=>set('idle'),1500)})};
+M.forEach(m=>{const s=document.createElement('script');s.src=B+m+'.js';s.async=false;s.onload=s.onerror=()=>{if(--left===0)done()};document.head.appendChild(s)})})();
