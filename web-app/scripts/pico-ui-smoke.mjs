@@ -95,7 +95,7 @@ btn("Каталог").click(); ov().all((c) => c.tagName === "BUTTON" && c.textC
 btn("Курс и бюджет").click(); const ins = ov().all((c) => c.tagName === "INPUT"); ins[0].value = "4"; ins[1].value = "2000"; btn("Подобрать курс").click(); btn("Сохранить").click();
 if (E.loadCfg(localStorage).rate < 1) fail("курс не сохранился");
 btn("Голос Пико").click();
-btn("Цели ребёнка").click(); if (!/Купить: Ozon/.test(ov().textContent)) fail("нет ссылок на покупку подарка");
+btn("Цели ребёнка").click(); if (!/Купить: Shopee/.test(ov().textContent)) fail("нет ссылок на покупку подарка");
 const before = reloads; ctx.PicoUI.close(); if (reloads !== before + 1) fail("закрытие кабинета с изменениями должно перезапустить приложение");
 E.applyPending(localStorage, C.STORAGE_KEY);
 // родительский кабинет: предупреждение, что приложение не берёт деньги; вкладка подключения чата
@@ -117,4 +117,4 @@ if (E.heartsFor(150, 5) !== 30 || E.rubFor(250, 5) !== 1250) fail("курс ♥ 
 if (E.suggestRate(3000, 20) !== 5) fail("подбор курса под бюджет неверен");
 if (!/^0|уже/.test(E.daysText(E.daysToGoal(30, 40, 20)))) fail("дни до цели");
 console.log(`✓ репетитор: ${checked} примеров по возрастам 4–12 — шаги верные, ответы не подсказываются`);
-console.log(`✓ экраны Пико: магазин → цель (${g1.title}), рисунок и 10 примеров ушли родителю, пошаговая домашка без готового ответа, кабинет в ₽ (курс ${E.loadCfg(localStorage).rate} ₽/♥, целей ${st2.goals.length}), голос: ${ctx.ruVoice.name}`);
+console.log(`✓ экраны Пико: магазин → цель (${g1.title}), рисунок и 10 примеров ушли родителю, пошаговая домашка без готового ответа, кабинет в ₽ (курс ${E.loadCfg(localStorage).rate} ₽/♥), целей ${st2.goals.length}), голос: ${ctx.ruVoice.name}`);
