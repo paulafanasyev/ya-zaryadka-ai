@@ -2,7 +2,7 @@
 //   node scripts/pico-smoke.mjs
 import { createRequire } from "node:module";
 const require = createRequire(import.meta.url);
-const C = require("../core.js"), YZ = require("../detector.js"), T = require("../pico-templates.js");
+const C = require("../core.js"), YZ = require("../detector.js"), T = require("../assets/pico/pico-templates.js");
 const fail = (m) => { console.error("✗ " + m); process.exit(1); };
 // синтетические приседания (ноги и плечи двигаются синусом), руки сгибаются при arms = 1
 function squat({ reps = 4, depth = 1, ms = 1200, arms = 0 }) {

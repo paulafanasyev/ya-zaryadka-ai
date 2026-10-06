@@ -1,16 +1,17 @@
 #!/usr/bin/env node
 import { readFile, access } from "node:fs/promises";
-import { constants } from "node:fs";
+import { constants, existsSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 
+const PICO = ["assets/pico/pico-templates.js", "assets/pico/tutor.js", "assets/pico/economy.js", "assets/pico/voice.js", "assets/pico/pico-chat.js", "assets/pico/ui.js"];
 const required = [
   "index.html",
   "app.js",
   "core.js",
   "detector.js",
-  "pico-templates.js",
-  "pico-chat.js",
-  "pico/exercises.json",
+  ...PICO,
+  "assets/pico/pico.css",
+  "assets/pico/exercises.json",
   "style.css",
   "privacy.html",
   "manifest.webmanifest",
@@ -25,14 +26,25 @@ const required = [
 for (const file of required) {
   await access(file, constants.R_OK);
 }
+// Встроенный голос Ирина собирается в сборке Android (scripts/build-piko-tts.mjs) до этого теста: там он обязателен.
+if (existsSync("assets/tts") || process.env.YZ_REQUIRE_TTS) {
+  for (const f of ["assets/tts/piko-tts.js", "assets/tts/ru_RU-irina-medium.onnx", "assets/tts/ru_RU-irina-medium.onnx.json"]) await access(f, constants.R_OK);
+} else console.warn("! assets/tts нет: голос Ирина не собран (нормально для веба/iOS, на iOS Пико говорит голосом системы)");
 
 const pkg = JSON.parse(await readFile("package.json", "utf8"));
 const cap = JSON.parse(await readFile("capacitor.config.json", "utf8"));
-if (pkg.version !== "1.0.3") throw new Error(`Expected package version 1.0.3, got ${pkg.version}`);
+if (pkg.version !== "1.1.0") throw new Error(`Expected package version 1.1.0, got ${pkg.version}`);
 if (cap.appId !== "com.yazaryadka.ai") throw new Error("Unexpected appId");
 if (cap.appName !== "ЯЗарядка AI") throw new Error("Unexpected appName");
 
-for (const file of ["app.js", "core.js", "detector.js", "pico-templates.js", "pico-chat.js"]) {
+// Всё, что подключает index.html, должно лежать там, куда сборка APK копирует файлы (корень www и assets/).
+const html = await readFile("index.html", "utf8");
+for (const m of html.matchAll(/(?:src|href)="([^"]+\.(?:js|css))"/g)) {
+  if (!/^(assets\/|[\w-]+\.(js|css)$)/.test(m[1])) throw new Error(`index.html: ${m[1]} не попадёт в APK`);
+  if (!/^assets\/tts\//.test(m[1])) await access(m[1], constants.R_OK);
+}
+
+for (const file of ["app.js", "core.js", "detector.js", ...PICO]) {
   const r = spawnSync(process.execPath, ["--check", file], { encoding: "utf8" });
   if (r.status !== 0) {
     process.stderr.write(r.stderr || "");
@@ -40,8 +52,11 @@ for (const file of ["app.js", "core.js", "detector.js", "pico-templates.js", "pi
   }
 }
 
-const pico = spawnSync(process.execPath, ["scripts/pico-smoke.mjs"], { encoding: "utf8" });
-if (pico.status !== 0) { process.stderr.write(pico.stderr || ""); throw new Error("Pico templates smoke failed"); }
+for (const smoke of ["scripts/pico-smoke.mjs", "scripts/pico-ui-smoke.mjs"]) {
+  const r = spawnSync(process.execPath, [smoke], { encoding: "utf8" });
+  process.stdout.write(r.stdout || "");
+  if (r.status !== 0) { process.stderr.write(r.stderr || ""); throw new Error(`Smoke failed: ${smoke}`); }
+}
 
 const plistExpectation = "Я-Зарядка AI использует камеру для анализа упражнений";
 if (!plistExpectation.includes("камеру")) throw new Error("Camera permission expectation missing");
