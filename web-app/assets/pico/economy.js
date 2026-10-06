@@ -9,46 +9,46 @@
   // Сколько Сердец ребёнок обычно зарабатывает (по умолчаниям приложения):
   // зарядка 6–8 ♥ (1–10 за качество), привычки до 8 ♥, дела 2–5 ♥, учёба и творчество 4–5 ♥ — обычно 15–25 ♥ в день.
   var TYPICAL_PER_DAY = 20;
-  var DEFAULT_RATE = 5; // ₽ за 1 Сердце: «Мороженое» 30 ♥ = 150 ₽, «Настольная игра» 250 ♥ = 1250 ₽ — как стандартные цели приложения
+  var DEFAULT_RATE = 1500; // ₫ (вьетнамская версия, 1 ♥ = 1500 ₫); ₽ за 1 Сердце: «Мороженое» 30 ♥ = 150 ₽, «Настольная игра» 250 ♥ = 1250 ₽ — как стандартные цели приложения
   var CATS = [['family', 'Вместе с семьёй'], ['sweet', 'Вкусное'], ['art', 'Творчество'], ['book', 'Книги и игры'], ['sport', 'Спорт'], ['toy', 'Игрушки'], ['fun', 'Впечатления'], ['dream', 'Большая мечта']];
   // Ориентировочные цены 2026 года, ₽ (родитель может поменять любую). Для бесплатных семейных наград rub = 0, цена задана в Сердцах (h).
   var CATALOG = [
     { id: 'movie-pick', t: 'Выбрать фильм для семейного вечера', e: '🍿', rub: 0, h: 40, c: 'family', kind: 'time' },
     { id: 'park', t: 'Поход в парк вместе с близким взрослым', e: '🌳', rub: 0, h: 60, c: 'family', kind: 'time' },
     { id: 'game-hour', t: 'Час игры вместе с родителем', e: '🎯', rub: 0, h: 50, c: 'family', kind: 'time' },
-    { id: 'bake', t: 'Испечь вместе печенье', e: '🍪', rub: 300, c: 'family', kind: 'treat' },
-    { id: 'ice', t: 'Мороженое (1 порция)', e: '🍦', rub: 130, c: 'sweet', kind: 'treat' },
-    { id: 'choco', t: 'Шоколадка с сюрпризом', e: '🍫', rub: 200, c: 'sweet', kind: 'item', q: 'шоколадное яйцо с игрушкой' },
-    { id: 'pizza', t: 'Пицца для всей семьи', e: '🍕', rub: 1500, c: 'sweet', kind: 'treat' },
-    { id: 'stickers', t: 'Набор наклеек', e: '⭐', rub: 250, c: 'art', kind: 'item', q: 'набор наклеек детский' },
-    { id: 'markers', t: 'Фломастеры, 24 цвета', e: '🖍️', rub: 450, c: 'art', kind: 'item', q: 'фломастеры 24 цвета детские' },
-    { id: 'slime', t: 'Набор для слайма', e: '🧪', rub: 700, c: 'art', kind: 'item', q: 'набор для создания слайма' },
-    { id: 'lcd', t: 'Планшет для рисования', e: '✏️', rub: 800, c: 'art', kind: 'item', q: 'lcd планшет для рисования детский' },
-    { id: 'paints', t: 'Большой набор для рисования', e: '🎨', rub: 1500, c: 'art', kind: 'item', q: 'набор для рисования в чемоданчике' },
-    { id: 'book', t: 'Новая книга', e: '📚', rub: 450, c: 'book', kind: 'item', q: 'детская книга' },
-    { id: 'puzzle', t: 'Пазл 500 деталей', e: '🧩', rub: 600, c: 'book', kind: 'item', q: 'пазл 500 деталей детский' },
-    { id: 'board', t: 'Настольная игра', e: '🎲', rub: 1000, c: 'book', kind: 'item', q: 'настольная игра для детей' },
-    { id: 'rope', t: 'Скакалка со счётчиком', e: '🪢', rub: 400, c: 'sport', kind: 'item', q: 'скакалка со счетчиком детская' },
-    { id: 'ball', t: 'Футбольный мяч', e: '⚽', rub: 1200, c: 'sport', kind: 'item', q: 'футбольный мяч детский' },
-    { id: 'rollers', t: 'Ролики с защитой', e: '🛼', rub: 4500, c: 'sport', kind: 'item', q: 'ролики детские раздвижные с защитой' },
-    { id: 'figure', t: 'Фигурка любимого героя', e: '🦸', rub: 900, c: 'toy', kind: 'item', q: 'фигурка героя детская' },
-    { id: 'lego', t: 'Конструктор (небольшой)', e: '🧱', rub: 1500, c: 'toy', kind: 'item', q: 'конструктор для детей' },
-    { id: 'doll', t: 'Кукла или мягкая игрушка', e: '🧸', rub: 1500, c: 'toy', kind: 'item', q: 'мягкая игрушка большая' },
-    { id: 'rccar', t: 'Машинка на пульте', e: '🏎️', rub: 2500, c: 'toy', kind: 'item', q: 'машинка на радиоуправлении детская' },
-    { id: 'cinema', t: 'Билет в кино (ребёнку)', e: '🎬', rub: 500, c: 'fun', kind: 'treat' },
-    { id: 'zoo', t: 'Билет в зоопарк (ребёнку)', e: '🦒', rub: 800, c: 'fun', kind: 'treat' },
-    { id: 'trampoline', t: 'Час в батутном парке', e: '🤸', rub: 1000, c: 'fun', kind: 'treat' },
-    { id: 'aqua', t: 'Аквапарк (детский билет)', e: '🌊', rub: 2000, c: 'fun', kind: 'treat' },
-    { id: 'scooter', t: 'Самокат', e: '🛴', rub: 5000, c: 'dream', kind: 'item', q: 'самокат детский' },
-    { id: 'watch', t: 'Детские смарт-часы', e: '⌚', rub: 3500, c: 'dream', kind: 'item', q: 'детские смарт часы' },
-    { id: 'bike', t: 'Велосипед', e: '🚲', rub: 12000, c: 'dream', kind: 'item', q: 'велосипед детский' }
+    { id: 'bake', t: 'Испечь вместе печенье', e: '🍪', rub: 90000, c: 'family', kind: 'treat' },
+    { id: 'ice', t: 'Мороженое (1 порция)', e: '🍦', rub: 39000, c: 'sweet', kind: 'treat' },
+    { id: 'choco', t: 'Шоколадка с сюрпризом', e: '🍫', rub: 60000, c: 'sweet', kind: 'item', q: 'шоколадное яйцо с игрушкой' },
+    { id: 'pizza', t: 'Пицца для всей семьи', e: '🍕', rub: 450000, c: 'sweet', kind: 'treat' },
+    { id: 'stickers', t: 'Набор наклеек', e: '⭐', rub: 75000, c: 'art', kind: 'item', q: 'набор наклеек детский' },
+    { id: 'markers', t: 'Фломастеры, 24 цвета', e: '🖍️', rub: 135000, c: 'art', kind: 'item', q: 'фломастеры 24 цвета детские' },
+    { id: 'slime', t: 'Набор для слайма', e: '🧪', rub: 210000, c: 'art', kind: 'item', q: 'набор для создания слайма' },
+    { id: 'lcd', t: 'Планшет для рисования', e: '✏️', rub: 240000, c: 'art', kind: 'item', q: 'lcd планшет для рисования детский' },
+    { id: 'paints', t: 'Большой набор для рисования', e: '🎨', rub: 450000, c: 'art', kind: 'item', q: 'набор для рисования в чемоданчике' },
+    { id: 'book', t: 'Новая книга', e: '📚', rub: 135000, c: 'book', kind: 'item', q: 'детская книга' },
+    { id: 'puzzle', t: 'Пазл 500 деталей', e: '🧩', rub: 180000, c: 'book', kind: 'item', q: 'пазл 500 деталей детский' },
+    { id: 'board', t: 'Настольная игра', e: '🎲', rub: 300000, c: 'book', kind: 'item', q: 'настольная игра для детей' },
+    { id: 'rope', t: 'Скакалка со счётчиком', e: '🪢', rub: 120000, c: 'sport', kind: 'item', q: 'скакалка со счетчиком детская' },
+    { id: 'ball', t: 'Футбольный мяч', e: '⚽', rub: 360000, c: 'sport', kind: 'item', q: 'футбольный мяч детский' },
+    { id: 'rollers', t: 'Ролики с защитой', e: '🛼', rub: 1350000, c: 'sport', kind: 'item', q: 'ролики детские раздвижные с защитой' },
+    { id: 'figure', t: 'Фигурка любимого героя', e: '🦸', rub: 270000, c: 'toy', kind: 'item', q: 'фигурка героя детская' },
+    { id: 'lego', t: 'Конструктор (небольшой)', e: '🧱', rub: 450000, c: 'toy', kind: 'item', q: 'конструктор для детей' },
+    { id: 'doll', t: 'Кукла или мягкая игрушка', e: '🧸', rub: 450000, c: 'toy', kind: 'item', q: 'мягкая игрушка большая' },
+    { id: 'rccar', t: 'Машинка на пульте', e: '🏎️', rub: 750000, c: 'toy', kind: 'item', q: 'машинка на радиоуправлении детская' },
+    { id: 'cinema', t: 'Билет в кино (ребёнку)', e: '🎬', rub: 150000, c: 'fun', kind: 'treat' },
+    { id: 'zoo', t: 'Билет в зоопарк (ребёнку)', e: '🦒', rub: 240000, c: 'fun', kind: 'treat' },
+    { id: 'trampoline', t: 'Час в батутном парке', e: '🤸', rub: 300000, c: 'fun', kind: 'treat' },
+    { id: 'aqua', t: 'Аквапарк (детский билет)', e: '🌊', rub: 600000, c: 'fun', kind: 'treat' },
+    { id: 'scooter', t: 'Самокат', e: '🛴', rub: 1500000, c: 'dream', kind: 'item', q: 'самокат детский' },
+    { id: 'watch', t: 'Детские смарт-часы', e: '⌚', rub: 1050000, c: 'dream', kind: 'item', q: 'детские смарт часы' },
+    { id: 'bike', t: 'Велосипед', e: '🚲', rub: 3600000, c: 'dream', kind: 'item', q: 'велосипед детский' }
   ];
-  function clampRate(r) { r = Math.round(+r); return isFinite(r) && r >= 1 ? Math.min(100, r) : DEFAULT_RATE; }
+  function clampRate(r) { r = Math.round(+r); return isFinite(r) && r >= 1 ? Math.min(30000, r) : DEFAULT_RATE; }
   function heartsFor(rub, rate) { return Math.max(1, Math.min(99999, Math.ceil(Math.max(0, +rub || 0) / clampRate(rate)))); }
   function rubFor(hearts, rate) { return Math.round(Math.max(0, +hearts || 0) * clampRate(rate)); }
   function goalId(item) { return 'shop-' + item.id; }
   function findItem(cfg, id) { return CATALOG.concat((cfg && cfg.custom) || []).find(function (x) { return x.id === id; }) || null; }
-  var MAX_RUB = 500000;
+  var MAX_RUB = 150000000;
   function itemRub(cfg, item) { var v = cfg && cfg.prices ? Number(cfg.prices[item.id]) : NaN; return isFinite(v) && v > 0 ? Math.min(MAX_RUB, Math.round(v)) : item.rub; }
   /** Цена подарка в Сердцах: по курсу из рублей; бесплатная семейная награда — сразу в Сердцах. */
   function itemHearts(cfg, item) { var rub = itemRub(cfg, item); return rub > 0 ? heartsFor(rub, cfg.rate) : Math.max(1, Math.min(99999, Math.round(item.h || 30))); }
@@ -69,8 +69,8 @@
   function daysText(d) { if (d <= 0) return 'уже хватает!'; if (d <= 1) return 'примерно за день'; if (d < 60) return '≈ ' + d + ' ' + plural(d, 'день', 'дня', 'дней'); var m = Math.round(d / 30); return '≈ ' + m + ' ' + plural(m, 'месяц', 'месяца', 'месяцев'); }
   function buyLinks(item) {
     if (item.kind !== 'item') return [];
-    var q = encodeURIComponent(item.q || item.t);
-    return [['Ozon', 'https://www.ozon.ru/search/?text=' + q], ['Wildberries', 'https://www.wildberries.ru/catalog/0/search.aspx?search=' + q], ['Яндекс Маркет', 'https://market.yandex.ru/search?text=' + q]];
+    var vi = typeof window !== 'undefined' && window.YZVI, q = encodeURIComponent(vi ? vi.t(item.q || item.t) : (item.q || item.t));
+    return [['Shopee', 'https://shopee.vn/search?keyword=' + q], ['Lazada', 'https://www.lazada.vn/catalog/?q=' + q], ['Tiki', 'https://tiki.vn/search?q=' + q]];
   }
   function loadCfg(ls) {
     var c = {}; try { c = JSON.parse(ls.getItem(SHOP_KEY) || '{}') || {}; } catch (e) { c = {}; }

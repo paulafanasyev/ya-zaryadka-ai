@@ -34,8 +34,8 @@ if (existsSync("assets/tts") || process.env.YZ_REQUIRE_TTS) {
 const pkg = JSON.parse(await readFile("package.json", "utf8"));
 const cap = JSON.parse(await readFile("capacitor.config.json", "utf8"));
 if (pkg.version !== "1.1.0") throw new Error(`Expected package version 1.1.0, got ${pkg.version}`);
-if (cap.appId !== "com.yazaryadka.ai") throw new Error("Unexpected appId");
-if (cap.appName !== "ЯЗарядка AI") throw new Error("Unexpected appName");
+if (cap.appId !== "com.yazaryadka.ai.vi") throw new Error("Unexpected appId");
+if (cap.appName !== "YaZaryadka AI") throw new Error("Unexpected appName");
 
 // Всё, что подключает index.html, должно лежать там, куда сборка APK копирует файлы (корень www и assets/).
 const html = await readFile("index.html", "utf8");

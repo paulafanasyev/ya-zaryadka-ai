@@ -1,6 +1,6 @@
 {
-  "appId": "com.yazaryadka.ai",
-  "appName": "ЯЗарядка AI",
+  "appId": "com.yazaryadka.ai.vi",
+  "appName": "YaZaryadka AI",
   "webDir": "www",
   "loggingBehavior": "none",
   "server": { "androidScheme": "https", "iosScheme": "capacitor" },
