@@ -2,6 +2,10 @@
 /* Камера: у .overlay и .nocam в style.css задан display:grid, из-за этого атрибут hidden не срабатывал
    и полупрозрачный зелёный слой «Включаю камеру» (rgba(30,60,32,.78)) оставался поверх камеры всю зарядку. */
 [hidden],.overlay[hidden],.nocam[hidden]{display:none!important}
+/* Камера: никакого фона поверх видео. Холст со скелетом прозрачный, видео видно целиком. */
+html .cam,html .cam video{background:transparent!important}
+html .cam canvas{background:transparent!important;background-color:transparent!important;z-index:1}
+html .cam video{z-index:0;opacity:1!important;visibility:visible!important;filter:none!important;mix-blend-mode:normal!important}
 #pk-btn{display:none!important}
 .yz-fab{position:absolute;right:16px;bottom:calc(104px + env(safe-area-inset-bottom,0px));z-index:20;width:64px;height:64px;border-radius:50%;background:var(--grad-btn);color:#fff;font-family:var(--head);font-weight:800;font-size:.8rem;box-shadow:var(--sh-g);display:grid;place-items:center;text-align:center;line-height:1.05;border:3px solid #fff}
 .yz-fab span{font-size:1.5rem;display:block}
@@ -41,3 +45,16 @@
 .yz-gal img{width:100%;border-radius:14px;box-shadow:var(--sh);background:#fff}
 .yz-pcard{display:flex;gap:12px;align-items:center;text-align:left;width:100%}
 .yz-pcard i{font-style:normal;font-size:1.8rem}
+/* магазин по уровням, документы */
+.yz-tier{display:flex;flex-direction:column;gap:2px;margin:14px 2px 2px}
+.yz-tier b{font-size:1.05rem}
+.yz-docs{flex-wrap:wrap;justify-content:center;margin-top:14px}
+.yz-doc{background:#fff;border-radius:16px;padding:12px 14px;margin:8px 0;line-height:1.5}
+.yz-doc b{display:block;color:#1e6f31;margin-bottom:4px}
+.yz-doc p{margin:4px 0}
+/* Камера: никаких цветных подложек поверх видео. Ребёнок всегда видит себя как в зеркале.
+   Надписи «Приготовься», «Загружаю модель», отсчёт и «Готово!» читаются за счёт тени, а не фона. */
+html .sess .cam .overlay{background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html .sess .cam .overlay .ov-top,html .sess .cam .overlay .ov-sub{color:#fff!important;text-shadow:0 1px 3px rgba(0,0,0,.85),0 0 12px rgba(0,0,0,.6)}
+html .sess .cam .overlay .big{color:#fff!important;text-shadow:0 2px 6px rgba(0,0,0,.8),0 0 22px rgba(0,0,0,.55)}
+html .sess .cam .nocam{background:transparent!important}
