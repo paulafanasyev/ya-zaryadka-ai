@@ -210,16 +210,20 @@ jobs:
           sha256sum "$APK"
 
       - name: Package release artifact
+        id: package
         working-directory: web-app
         run: |
           set -euo pipefail
+          VERSION="$(node -p "require('./package.json').version")"
+          APK_NAME="Ya-Zaryadka-AI-${VERSION}-release.apk"
           mkdir -p build/artifacts
-          cp android/app/build/outputs/apk/release/app-release.apk build/artifacts/Ya-Zaryadka-AI-1.0.3-release.apk
-          ls -lh build/artifacts/Ya-Zaryadka-AI-1.0.3-release.apk
+          cp android/app/build/outputs/apk/release/app-release.apk "build/artifacts/${APK_NAME}"
+          echo "apk_name=${APK_NAME}" >> "$GITHUB_OUTPUT"
+          ls -lh "build/artifacts/${APK_NAME}"
 
       - name: Upload signed release APK
         uses: actions/upload-artifact@v4
         with:
-          name: ya-zaryadka-ai-android-1.0.3-release
-          path: web-app/build/artifacts/Ya-Zaryadka-AI-1.0.3-release.apk
+          name: ya-zaryadka-ai-android-${{ steps.package.outputs.apk_name }}
+          path: web-app/build/artifacts/${{ steps.package.outputs.apk_name }}
           if-no-files-found: error
