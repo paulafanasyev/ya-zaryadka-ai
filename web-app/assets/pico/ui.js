@@ -17,6 +17,8 @@
     (kids || []).forEach(function (c) { if (c != null && c !== false) n.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
     return n;
   }
+  // Потолок 40 ♥ в день: дни тестов и «марафонов» не должны делать дорогие подарки «почти бесплатными».
+  E.earnRate = (function (f) { return function (st0, now) { var r = f(st0, now); r.perDay = Math.min(40, r.perDay); return r; }; })(E.earnRate);
   function toast(msg) { var old = document.querySelector('.toast'); if (old) old.remove(); var el = h('div', { class: 'toast', role: 'status', text: msg }); document.body.appendChild(el); setTimeout(function () { el.remove(); }, 3200); }
   window.PicoToast = toast;
   function speak(text) { var s = st(); if (!s || !s.settings || s.settings.voice === false) return; var v = window.PikoBundledTTS; if (v && v.speak) { try { v.stop && v.stop(); } catch (e) { /* ignore */ } v.speak(text).catch(function () { /* субтитры остаются на экране */ }); } }
@@ -55,7 +57,8 @@
         tile('➗', 'Математика', 'Тренировка и помощь с домашкой', function () { openMath(); }),
         tile('🎁', 'Магазин целей', 'Выбери настоящий подарок', function () { openShop(); }),
         tile('💬', 'Спроси Пико', 'Вопросы, уроки (нужен интернет)', function () { close(); var b = document.getElementById('pk-btn'); if (b) b.click(); })
-      ])
+      ]),
+      docLinks()
     ]);
     speak('Чем займёмся? Рисуем, математика или выберем подарок?');
   }
@@ -68,18 +71,27 @@
     var mine = (s.goals || []).filter(function (g) { return /^shop-/.test(g.id); });
     var childGoals = mine.filter(function (g) { return cfg.byChild.indexOf(g.id) >= 0; }).length;
     var chips = h('div', { class: 'seg' }, [['all', 'Все']].concat(E.CATS).map(function (c) { return h('button', { 'aria-pressed': String((cat || 'all') === c[0]), text: c[1], on: { click: function () { openShop(c[0]); } } }); }));
-    var list = shopItems(cfg).filter(function (i) { return !cat || cat === 'all' || i.c === cat; }).map(function (it) {
-      var price = E.itemHearts(cfg, it), gid = E.goalId(it), isGoal = (s.goals || []).some(function (g) { return g.id === gid; });
-      var btn = isGoal ? h('span', { class: 'pill ok', text: s.selectedGoalId === gid ? 'моя цель' : 'уже в целях' })
-        : childGoals >= 3 ? h('span', { class: 'hint', text: 'Сначала накопи на одну из своих целей' })
-          : h('button', { class: 'btn-green sm', text: 'Хочу копить!', on: { click: function () { confirmWish(it, price); } } });
-      return h('div', { class: 'yz-item' }, [h('div', { class: 'yz-em', text: it.e || '🎁' }), h('div', { class: 'grow' }, [h('b', { text: it.t }),
-        h('span', { class: 'yz-price', text: price + ' ♥ · ' + E.daysText(E.daysToGoal(price, have, er.perDay)) }),
-        h('div', { class: 'pbar' }, [h('i', { style: 'width:' + Math.min(100, have / price * 100) + '%' })]), btn])]);
+    var TIERS = [[7, '⚡ Быстрые радости', 'накопишь меньше чем за неделю'], [31, '🎁 Цели на месяц', 'от недели до месяца'], [92, '🚀 Большие цели', 'от одного до трёх месяцев'], [1e9, '🌟 Большая мечта', 'копить долго, больше трёх месяцев. Можно копить всей семьёй!']];
+    var rows = shopItems(cfg).filter(function (i) { return !cat || cat === 'all' || i.c === cat; }).map(function (it) { var pr = E.itemHearts(cfg, it); return { it: it, price: pr, days: E.daysToGoal(pr, have, er.perDay) }; })
+      .sort(function (a, b) { return a.price - b.price; });
+    var list = [];
+    TIERS.forEach(function (t, ti) {
+      var lo = ti ? TIERS[ti - 1][0] : -1, part = rows.filter(function (r) { return r.days > lo && r.days <= t[0]; });
+      if (!part.length) return;
+      list.push(h('div', { class: 'yz-tier' }, [h('b', { text: t[1] }), h('span', { class: 'hint', text: t[2] })]));
+      part.forEach(function (r) {
+        var it = r.it, price = r.price, gid = E.goalId(it), isGoal = (s.goals || []).some(function (g) { return g.id === gid; });
+        var btn = isGoal ? h('span', { class: 'pill ok', text: s.selectedGoalId === gid ? 'моя цель' : 'уже в целях' })
+          : childGoals >= 3 ? h('span', { class: 'hint', text: 'Сначала накопи на одну из своих целей' })
+            : h('button', { class: 'btn-green sm', text: 'Хочу копить!', on: { click: function () { confirmWish(it, price); } } });
+        list.push(h('div', { class: 'yz-item' }, [h('div', { class: 'yz-em', text: it.e || '🎁' }), h('div', { class: 'grow' }, [h('b', { text: it.t }),
+          h('span', { class: 'yz-price', text: price + ' ♥ · ' + E.daysText(r.days) }),
+          h('div', { class: 'pbar' }, [h('i', { style: 'width:' + Math.min(100, have / price * 100) + '%' })]), btn])]));
+      });
     });
     screen('Магазин целей', [
       h('div', { class: 'yz-bal' }, [coin('♥ ' + have), coin('⚡ ' + (s.lightning || 0)), coin('в Копилке ' + (s.piggy || 0))]),
-      h('p', { class: 'hint', text: 'Ты зарабатываешь примерно ' + er.perDay + ' ♥ в день за зарядку и дела. Выбери подарок — это будет твоя цель. Когда накопишь, нажми «Попросить» в «Наградах», и родитель подарит его по-настоящему. Можно копить сразу на три цели.' + (s.lightning ? ' Молнии можно обменять на Сердца в «Наградах».' : '') }),
+      h('p', { class: 'hint', text: 'Ты получаешь примерно ' + er.perDay + ' ♥ в день. Чем дороже подарок, тем дольше копить: мороженое можно получить за пару дней, а велосипед за несколько месяцев. Выбери до трёх целей, а когда накопишь, нажми «Попросить» в «Наградах».' + (s.lightning ? ' Молнии меняются на Сердца в «Наградах».' : '') }),
       chips].concat(list.length ? list : [h('p', { class: 'empty', text: 'Здесь пока пусто.' })]));
   }
   function confirmWish(it, price) {
@@ -108,7 +120,7 @@
     var s = preview(); if (!s) return;
     var cfg = E.loadCfg(LS), er = E.earnRate(s), rate = cfg.rate;
     tab = tab || 'goals';
-    var seg = h('div', { class: 'seg' }, [['goals', 'Цели ребёнка'], ['shop', 'Каталог'], ['money', 'Курс и бюджет'], ['voice', 'Голос Пико'], ['chat', 'Спроси Пико']].map(function (t) { return h('button', { 'aria-pressed': String(tab === t[0]), text: t[1], on: { click: guard(function () { openParent(t[0]); }) } }); }));
+    var seg = h('div', { class: 'seg' }, [['goals', 'Цели ребёнка'], ['shop', 'Каталог'], ['money', 'Курс и бюджет'], ['voice', 'Голос Пико'], ['chat', 'Спроси Пико'], ['docs', 'Документы']].map(function (t) { return h('button', { 'aria-pressed': String(tab === t[0]), text: t[1], on: { click: guard(function () { openParent(t[0]); }) } }); }));
     var body = [h('div', { class: 'yz-note' }, [h('b', { text: 'Сердца — это игровые баллы, а не деньги. ' }), 'Приложение не принимает оплату и ничего не заказывает. Когда ребёнок накопит и попросит подарок, вы сами покупаете его за свои рубли (ссылки на магазины — для удобства) и подтверждаете запрос в «Запросах», после чего Сердца списываются.']), seg, dirty ? h('div', { class: 'yz-note', text: 'Изменения применятся, когда вы закроете кабинет (приложение перезапустится на секунду).' }) : null];
     var pendRub = (s.requests || []).filter(function (r) { return r.kind === 'reward' && r.status === 'pending'; });
     if (tab === 'goals') {
@@ -168,9 +180,11 @@
           cc.url = u; cc.token = ct.value.trim(); cc.conv = null; try { LS.setItem('yz_pico_chat_v1', JSON.stringify(cc)); } catch (e) { toast('Не удалось сохранить.'); return; }
           dirty = true; toast('Сохранено. Применится, когда вы закроете кабинет.');
         }) } })]));
+    } else if (tab === 'docs') {
+      body.push(docLinks());
     } else {
       var vc = window.PikoVoice ? window.PikoVoice.get() : null;
-      body.push(h('p', { class: 'hint', text: 'Ирина — встроенный женский голос, работает без интернета, фразы никуда не отправляются. Голос телефона может звучать иначе или отсутствовать — перед выбором прослушайте пример.' }));
+      body.push(h('p', { class: 'hint', text: 'Пико говорит голосом Ирины: он встроен в приложение, работает без интернета, фразы никуда не отправляются. Если хотите, можно выбрать голос телефона, но перед выбором прослушайте пример.' }));
       var box = h('div', { class: 'stack g8' }, [h('p', { class: 'hint', text: 'Ищу голоса на телефоне…' })]); body.push(box);
       if (window.PikoVoice) window.PikoVoice.voices().then(function (list) {
         box.textContent = '';
@@ -181,8 +195,6 @@
             h('button', { class: 'btn sm', text: on ? 'Выбран' : 'Выбрать', disabled: on, on: { click: guard(function () { window.PikoVoice.set(Object.assign({}, vc, c)); toast('Голос Пико: ' + title); openParent('voice'); }) } })])])]);
         };
         if (window.PikoVoice.hasBundled) box.appendChild(row('Ирина', 'встроенный женский голос, без интернета', { mode: 'irina', voice: '' }));
-        var ap = window.PikoVoice.auto();
-        box.appendChild(row('Авто', window.PikoVoice.autoNote + (ap ? '. Сейчас: ' + ap.name : '. Сейчас: Ирина'), { mode: 'auto', voice: '' }));
         var rest = list.filter(function (v) { return !v.female; });
         list.filter(function (v) { return v.female; }).forEach(function (v) { box.appendChild(row(v.name, 'женский · ' + (v.local ? 'без интернета' : 'нужен интернет'), { mode: 'system', voice: v.id })); });
         if (rest.length) { var more = h('button', { class: 'btn sm ghost', text: 'Показать остальные голоса (' + rest.length + ')', on: { click: function () { more.remove(); rest.forEach(function (v) { box.appendChild(row(v.name, (v.male ? 'мужской' : 'пол не указан') + ' · ' + (v.local ? 'без интернета' : 'нужен интернет'), { mode: 'system', voice: v.id })); }); } } }); box.appendChild(more); }
@@ -191,6 +203,30 @@
     }
     screen('Подарки и цели', body.filter(Boolean)).yzParent = true;
   }
+
+  // ---------- документы прямо в приложении ----------
+  function docLinks() {
+    return h('div', { class: 'yz-row yz-docs' }, [['privacy', 'Политика конфиденциальности'], ['terms', 'Пользовательское соглашение']].map(function (d) { return h('button', { class: 'btn sm soft', text: d[1], on: { click: function () { openDoc(d[0]); } } }); }));
+  }
+  function openDoc(which) {
+    var D = window.YZDocs && window.YZDocs[which]; if (!D) { toast('Документ не загрузился.'); return; }
+    var back = cur && cur.yzParent ? function () { openParent('docs'); } : openHub;
+    screen(D.title, [h('p', { class: 'hint', text: 'Редакция от ' + D.date })].concat(D.parts.map(function (p) { return h('div', { class: 'yz-doc' }, [h('b', { text: p[0] })].concat(p.slice(1).map(function (t) { return h('p', { text: t }); }))); })), { back: back });
+  }
+  // Старые стандартные цели (Мороженое 30 ♥, Книга 80 ♥, Кино 150 ♥, Игра 250 ♥) дублировали магазин и считались не по курсу.
+  // Убираем их один раз, если ребёнок их не выбрал и по ним нет запроса.
+  (function dropLegacyGoals() {
+    try {
+      if (LS.getItem('yz_legacy_goals_v1')) return;
+      var s = st(); if (!s || !s.profile || !Array.isArray(s.goals)) return;
+      var D = { 'goal-ice': 30, 'goal-book': 80, 'goal-cinema': 150, 'goal-game': 250 };
+      s.goals.forEach(function (g) {
+        var busy = s.selectedGoalId === g.id || (s.requests || []).some(function (r) { return r.goalId === g.id && r.status === 'pending'; });
+        if (D[g.id] === g.price && !busy) E.queuePatch(LS, { type: 'goal-remove', id: g.id });
+      });
+      LS.setItem('yz_legacy_goals_v1', '1'); // применится при следующем запуске, без лишнего перезапуска
+    } catch (e) { /* ignore */ }
+  })();
 
   // ---------- рисование ----------
   var COLORS = ['#212121', '#e53935', '#ff8f00', '#ffca28', '#43a047', '#1e88e5', '#8e24aa', '#ec407a', '#8d6e63', '#ffffff'];
@@ -350,8 +386,8 @@
     var main = document.getElementById('main'); if (!main) return;
     var top = main.querySelector('.topbar b');
     if (top && /Родительский режим/.test(top.textContent) && !main.querySelector('.yz-parent')) {
-      var seg = main.querySelector('.seg');
-      if (seg) seg.parentNode.insertBefore(h('button', { class: 'panel yz-parent yz-pcard', on: { click: function () { parentUntil = Date.now() + 15 * 60 * 1000; openParent(); } } }, [h('i', { text: '🎁' }), h('div', { class: 'grow' }, [h('b', { text: 'Подарки, цели в рублях и голос Пико' }), h('div', { class: 'small muted', text: 'Каталог подарков, курс ♥ → ₽, бюджет' })])]), seg.nextSibling);
+      var seg = main.querySelector('.seg'), tb = main.querySelector('.topbar'), at = seg || tb;
+      if (at) at.parentNode.insertBefore(h('button', { class: 'panel yz-parent yz-pcard', on: { click: function () { parentUntil = Date.now() + 15 * 60 * 1000; openParent(); } } }, [h('i', { text: '🎁' }), h('div', { class: 'grow' }, [h('b', { text: 'Магазин целей: цены в рублях и курс' }), h('div', { class: 'small muted', text: 'Каталог подарков, курс ♥ → ₽, бюджет, голос Пико, документы' })])]), at.nextSibling);
     }
     var ht = main.querySelector('.hdr-t');
     if (ht && ht.textContent === 'Награды' && !main.querySelector('.yz-shop')) {
@@ -360,9 +396,9 @@
     }
   }
   var main0 = document.getElementById('main');
-  if (main0 && window.MutationObserver) new MutationObserver(inject).observe(main0, { childList: true });
+  if (main0 && window.MutationObserver) new MutationObserver(inject).observe(main0, { childList: true, subtree: true });
   inject();
   // уведомление после перезапуска (что применилось)
   try { var notes = JSON.parse(LS.getItem(E.NOTE_KEY) || 'null'); if (notes && notes.length) { LS.removeItem(E.NOTE_KEY); setTimeout(function () { toast(notes.join(' ')); }, 700); } } catch (e) { /* ignore */ }
-  window.PicoUI = { openHub: openHub, openShop: openShop, openDraw: openDraw, openMath: openMath, close: close };
+  window.PicoUI = { openHub: openHub, openShop: openShop, openDraw: openDraw, openMath: openMath, openDoc: openDoc, close: close };
 })();
