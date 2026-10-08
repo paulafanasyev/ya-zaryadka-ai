@@ -124,16 +124,22 @@ jobs:
         run: |
           set -euo pipefail
           python3 offline-ai-fix/apply-runtime-patch.py
-          test -f android/app/src/main/java/com/yazaryadka/ai/supertonic/PicoSupertonicTTSPlugin.java
-          test -f android/app/src/main/java/com/yazaryadka/ai/PicoLocalLLMPlugin.kt
-          test -f android/app/src/main/java/com/yazaryadka/ai/supertonic/Helper.java
+          echo "=== Native bridge files ==="
+          find android/app/src/main/java -type f \\( -name '*Supertonic*' -o -name '*LocalLLM*' -o -name 'Helper.java' \\) -print
+          echo "=== MainActivity registration ==="
+          grep -n "PicoSupertonicTTSPlugin\\|PicoLocalLLMPlugin" android/app/src/main/java/com/yazaryadka/ai/MainActivity.java || true
+          test -s android/app/src/main/java/com/yazaryadka/ai/supertonic/PicoSupertonicTTSPlugin.java
+          test -s android/app/src/main/java/com/yazaryadka/ai/PicoLocalLLMPlugin.kt
+          test -s android/app/src/main/java/com/yazaryadka/ai/supertonic/Helper.java
           grep -q "PicoSupertonicTTSPlugin" android/app/src/main/java/com/yazaryadka/ai/MainActivity.java
+          grep -q "PicoLocalLLMPlugin" android/app/src/main/java/com/yazaryadka/ai/MainActivity.java
           grep -q "litertlm-android" android/app/build.gradle
           grep -q "onnxruntime-android" android/app/build.gradle
           grep -q "assets/pico/supertonic-voice.js" index.html
           grep -q "assets/pico/litertlm-offline.js" index.html
-          grep -q "Supertonic 3" app.js assets/pico/supertonic-voice.js
+          grep -q "Supertonic 3" assets/pico/supertonic-voice.js
           echo "Offline TTS + LiteRT-LM bridge installed."
+
 
       - name: Restore keystore
         if: ${{ env.KS != '' }}
