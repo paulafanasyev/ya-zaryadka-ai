@@ -38,14 +38,14 @@ registrations = (
     "registerPlugin(CameraPermissionPlugin.class);\n"
     "        registerPlugin(com.yazaryadka.ai.supertonic.PicoSupertonicTTSPlugin.class);\n"
 )
-if "registerPlugin(PicoSupertonicTTSPlugin.class);" not in ms:
+if "PicoSupertonicTTSPlugin.class" not in ms:
     if anchor in ms:
         ms = ms.replace(anchor, registrations, 1)
     else:
         marker = "super.onCreate(savedInstanceState);"
         if marker not in ms:
             raise SystemExit("Cannot register Supertonic plugin: MainActivity shape is unknown")
-        ms = ms.replace(marker, "registerPlugin(PicoSupertonicTTSPlugin.class);\n        super.onCreate(savedInstanceState);", 1)
+        ms = ms.replace(marker, "registerPlugin(com.yazaryadka.ai.supertonic.PicoSupertonicTTSPlugin.class);\n        super.onCreate(savedInstanceState);", 1)
 main.write_text(ms, encoding="utf-8")
 
 # LiteRT-LM is a Kotlin API. Add the Android Kotlin plugin if the generated project
