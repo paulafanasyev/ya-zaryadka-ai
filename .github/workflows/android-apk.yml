@@ -124,7 +124,7 @@ jobs:
         run: |
           set -euo pipefail
           python3 offline-ai-fix/apply-runtime-patch.py
-          test -f android/app/src/main/java/com/yazaryadka/ai/PicoSupertonicTTSPlugin.java
+          test -f android/app/src/main/java/com/yazaryadka/ai/supertonic/PicoSupertonicTTSPlugin.java
           test -f android/app/src/main/java/com/yazaryadka/ai/PicoLocalLLMPlugin.kt
           test -f android/app/src/main/java/com/yazaryadka/ai/supertonic/Helper.java
           grep -q "PicoSupertonicTTSPlugin" android/app/src/main/java/com/yazaryadka/ai/MainActivity.java
