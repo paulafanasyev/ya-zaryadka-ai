@@ -12,16 +12,11 @@ JAVA_DIR.mkdir(parents=True, exist_ok=True)
 (ASSET_DIR / "litertlm").mkdir(parents=True, exist_ok=True)
 
 # Copy the two runtime bridges into the generated Capacitor project.
-shutil.copy2(
-    root / "supertonic-fix/android/Helper.java",
-    JAVA_DIR / "../ai/supertonic_placeholder",
-) if False else None
-
-# SupertonicEngine contains the supporting package-level classes Helper/Style/TextToSpeech/TTSResult.
+# Helper.java contains the supporting package-level classes Helper/Style/TextToSpeech/TTSResult.
 staging = JAVA_DIR / "supertonic"
 staging.mkdir(parents=True, exist_ok=True)
 shutil.copy2(
-    root / "supertonic-fix/android/SupertonicEngine.java",
+    root / "supertonic-fix/android/Helper.java",
     staging / "Helper.java",
 )
 shutil.copy2(
@@ -67,7 +62,7 @@ if root_gradle.exists():
                 "}\n\n"
             ) + rg
         else:
-            m = re.search(r"buildscript\\s*\\{", rg)
+            m = re.search(r"buildscript\s*\{", rg)
             if m:
                 dep = "    dependencies { classpath 'org.jetbrains.kotlin:kotlin-gradle-plugin:1.9.24' }\n"
                 rg = rg[:m.end()] + "\n" + dep + rg[m.end():]
@@ -84,7 +79,7 @@ deps = [
     "implementation 'com.fasterxml.jackson.core:jackson-databind:2.15.2'",
     "implementation 'com.google.ai.edge.litertlm:litertlm-android:0.17.1'",
 ]
-m = re.search(r"dependencies\\s*\\{", g)
+m = re.search(r"dependencies\s*\{", g)
 if not m:
     raise SystemExit("android/app/build.gradle dependencies block not found")
 insert = "".join("\n    " + dep for dep in deps if dep not in g)
@@ -93,7 +88,7 @@ if insert:
 
 # Avoid re-compressing large model assets; copying them from AssetManager becomes materially faster.
 if "noCompress" not in g:
-    android_block = re.search(r"android\\s*\\{", g)
+    android_block = re.search(r"android\s*\{", g)
     if android_block:
         block_insert = (
             "\n    androidResources {\n"
