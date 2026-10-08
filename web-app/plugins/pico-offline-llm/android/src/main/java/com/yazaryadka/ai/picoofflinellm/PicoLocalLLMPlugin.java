@@ -48,12 +48,14 @@ public class PicoLocalLLMPlugin extends Plugin {
   @PluginMethod
   public void setModel(PluginCall call) {
     String inputPath = call.getString("path");
-    String modelType = call.getString("modelType", "litertlm");
+    String modelType = call.getString("modelType");
+    if (modelType == null) modelType = "litertlm";
     int requestedTokens = call.getInt("maxTokens", 192);
     int requestedTopK = call.getInt("topk", 40);
     float requestedTemperature = call.getFloat("temperature", 0.35f);
     int requestedSeed = call.getInt("randomSeed", 42);
-    String requestedBackend = call.getString("backend", "cpu");
+    String requestedBackend = call.getString("backend");
+    if (requestedBackend == null) requestedBackend = "cpu";
     if (inputPath == null || !"litertlm".equalsIgnoreCase(modelType)) {
       call.reject("A .litertlm model path and modelType=litertlm are required");
       return;
@@ -88,7 +90,7 @@ public class PicoLocalLLMPlugin extends Plugin {
           ready = true;
         }
         notifyReadiness("ready");
-        call.resolve(new JSObject().put("readiness", "ready"));
+        JSObject result = new JSObject(); result.put("readiness", "ready"); call.resolve(result);
       } catch (Exception e) {
         closeEngine(newEngine);
         synchronized (lock) { ready = false; engine = null; closeConversations(); }
@@ -110,7 +112,7 @@ public class PicoLocalLLMPlugin extends Plugin {
         Conversation conversation = engine.createConversation(config);
         String chatId = UUID.randomUUID().toString();
         conversations.put(chatId, conversation);
-        call.resolve(new JSObject().put("id", chatId));
+        JSObject result = new JSObject(); result.put("id", chatId); call.resolve(result);
       } catch (Exception e) { call.reject("Unable to create local chat", e); }
     }
   }
@@ -194,7 +196,7 @@ public class PicoLocalLLMPlugin extends Plugin {
           output.flush();
         }
         if (totalBytes > 0 && downloaded != totalBytes) throw new java.io.IOException("Downloaded byte count does not match HTTP content length");
-        call.resolve(new JSObject().put("path", outputFile.getAbsolutePath()));
+        JSObject result = new JSObject(); result.put("path", outputFile.getAbsolutePath()); call.resolve(result);
       } catch (Exception e) {
         if (outputFile.exists()) outputFile.delete();
         call.reject("Failed to download model", e);
