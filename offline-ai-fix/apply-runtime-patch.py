@@ -18,7 +18,7 @@ shutil.copy2(
 ) if False else None
 
 # SupertonicEngine contains the supporting package-level classes Helper/Style/TextToSpeech/TTSResult.
-staging = JAVA_DIR.parent / "supertonic"
+staging = JAVA_DIR / "supertonic"
 staging.mkdir(parents=True, exist_ok=True)
 shutil.copy2(
     root / "supertonic-fix/android/SupertonicEngine.java",
@@ -77,10 +77,7 @@ app_gradle = ANDROID / "app/build.gradle"
 g = app_gradle.read_text(encoding="utf-8")
 
 if "org.jetbrains.kotlin.android" not in g and "kotlin-android" not in g:
-    if "plugins {" in g:
-        g = g.replace("plugins {", "plugins {\n    id 'org.jetbrains.kotlin.android'", 1)
-    else:
-        g = "apply plugin: 'org.jetbrains.kotlin.android'\n" + g
+    g += "\napply plugin: 'org.jetbrains.kotlin.android'\n"
 
 deps = [
     "implementation 'com.microsoft.onnxruntime:onnxruntime-android:1.23.1'",
