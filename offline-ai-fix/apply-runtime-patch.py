@@ -13,7 +13,7 @@ JAVA_DIR.mkdir(parents=True, exist_ok=True)
 
 # Copy the two runtime bridges into the generated Capacitor project.
 shutil.copy2(
-    root / "supertonic-fix/android/SupertonicEngine.java",
+    root / "supertonic-fix/android/Helper.java",
     JAVA_DIR / "../ai/supertonic_placeholder",
 ) if False else None
 
@@ -22,7 +22,7 @@ staging = JAVA_DIR.parent / "supertonic"
 staging.mkdir(parents=True, exist_ok=True)
 shutil.copy2(
     root / "supertonic-fix/android/SupertonicEngine.java",
-    staging / "SupertonicEngine.java",
+    staging / "Helper.java",
 )
 shutil.copy2(
     root / "supertonic-fix/android/PicoSupertonicTTSPlugin.java",
