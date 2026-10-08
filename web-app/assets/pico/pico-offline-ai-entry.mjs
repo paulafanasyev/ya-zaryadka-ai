@@ -58,6 +58,8 @@
       var allowedPrefix = '/paulafanasyev/ya-zaryadka-pico-offline/resolve/';
 
       if (sourceHash !== EXPECTED_SOURCE_ADAPTER_ARCHIVE_SHA256) return { status: 'pending', reason: 'adapter provenance mismatch' };
+      var qualityStatus = String(manifest.modelQualityStatus || 'NOT_PROVEN');
+      if (qualityStatus !== 'PASS') return { status: 'pending', reason: 'quality gate not passed', modelQualityStatus: qualityStatus };
       if (!/^[a-zA-Z0-9._-]+\.litertlm$/.test(fileName)) throw new Error('Некорректное имя файла модели.');
       if (!/^[0-9a-f]{64}$/.test(hash)) throw new Error('В манифесте отсутствует корректный SHA-256 модели.');
       if (modelUrl.protocol !== 'https:' || modelUrl.hostname !== 'huggingface.co' ||
@@ -77,14 +79,14 @@
         sha256: hash,
         sizeBytes: sizeBytes,
         sourceAdapterArchiveSha256: sourceHash,
-        modelQualityStatus: String(manifest.modelQualityStatus || 'NOT_PROVEN')
+        modelQualityStatus: qualityStatus
       };
     } catch (error) {
       return { status: 'invalid', error: String((error && error.message) || error) };
     }
   }
 
-  async function ensureConfigured(state) {
+  async function ensureConfigured(state, alreadyVerified) {
     state = state || readState();
     if (!state || !state.path || !state.sha256 || state.verifiedSha256 !== state.sha256) {
       throw new Error('Офлайн-модель ещё не установлена или не прошла проверку целостности.');
@@ -93,8 +95,10 @@
 
     try {
       var modules = await getModules();
-      var fileCheck = await modules.integrity.verifyFile({ path: state.path, expectedSha256: state.sha256, expectedSizeBytes: state.sizeBytes });
-      if (!fileCheck || !fileCheck.matches || fileCheck.sha256 !== state.verifiedSha256) throw new Error('Офлайн-модель не прошла повторную проверку целостности.');
+      if (!alreadyVerified) {
+        var fileCheck = await modules.integrity.verifyFile({ path: state.path, expectedSha256: state.sha256, expectedSizeBytes: state.sizeBytes });
+        if (!fileCheck || !fileCheck.matches || fileCheck.sha256 !== state.verifiedSha256) throw new Error('Офлайн-модель не прошла повторную проверку целостности.');
+      }
       await modules.llm.setModel({
         path: state.path,
         modelType: 'litertlm',
@@ -169,9 +173,9 @@
         modelQualityStatus: manifest.modelQualityStatus
       };
 
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       configuredPath = '';
-      await ensureConfigured(state);
+      await ensureConfigured(state, true);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
 
       if (previous && previous.path && previous.path !== state.path) {
         try { await modules.integrity.deleteFile({ path: previous.path }); } catch (e) { /* old version cleanup is optional */ }
