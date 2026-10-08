@@ -26,7 +26,7 @@ shutil.copy2(
 )
 shutil.copy2(
     root / "supertonic-fix/android/PicoSupertonicTTSPlugin.java",
-    JAVA_DIR / "PicoSupertonicTTSPlugin.java",
+    staging / "PicoSupertonicTTSPlugin.java",
 )
 shutil.copy2(
     root / "offline-ai-fix/android/PicoLocalLLMPlugin.kt",
@@ -41,7 +41,7 @@ ms = main.read_text(encoding="utf-8")
 anchor = "registerPlugin(CameraPermissionPlugin.class);"
 registrations = (
     "registerPlugin(CameraPermissionPlugin.class);\n"
-    "        registerPlugin(PicoSupertonicTTSPlugin.class);\n"
+    "        registerPlugin(com.yazaryadka.ai.supertonic.PicoSupertonicTTSPlugin.class);\n"
 )
 if "registerPlugin(PicoSupertonicTTSPlugin.class);" not in ms:
     if anchor in ms:
