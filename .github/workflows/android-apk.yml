@@ -12,6 +12,8 @@ on:
       - 'source-v0.9.1/**'
       - 'camera-fix/**'
       - 'voice-fix/**'
+      - 'supertonic-fix/**'
+      - 'offline-ai-fix/**'
       - '.github/workflows/android-apk.yml'
 
 jobs:
@@ -82,33 +84,54 @@ jobs:
           grep -q "registerPlugin(CameraPermissionPlugin.class)" android/app/src/main/java/com/yazaryadka/ai/MainActivity.java
           echo "Android camera permission preflight installed."
 
-      - name: Bundle offline Russian Piko voice
+      - name: Bundle Supertonic 3 Russian voices F1-F5
         run: |
           set -euo pipefail
-          AAR="$RUNNER_TEMP/sherpa-onnx-1.13.8.aar"
-          VOICE="$RUNNER_TEMP/vits-piper-ru_RU-irina-medium.tar.bz2"
-          curl -fL --retry 3 --retry-delay 2 -o "$AAR"             https://github.com/k2-fsa/sherpa-onnx/releases/download/v1.13.8/sherpa-onnx-1.13.8.aar
-          echo "633c24321e06b1fe79feafa03ea16cbc0f8a286641e2da3559bac91bdb13bd96  $AAR" | sha256sum -c -
-          curl -fL --retry 3 --retry-delay 2 -o "$VOICE"             https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-ru_RU-irina-medium.tar.bz2
-          mkdir -p android/app/libs android/app/src/main/assets
-          cp "$AAR" android/app/libs/sherpa-onnx-1.13.8.aar
-          rm -rf android/app/src/main/assets/vits-piper-ru_RU-irina-medium
-          tar -xjf "$VOICE" -C android/app/src/main/assets
-          test -f android/app/src/main/assets/vits-piper-ru_RU-irina-medium/ru_RU-irina-medium.onnx
-          test -f android/app/src/main/assets/vits-piper-ru_RU-irina-medium/tokens.txt
-          test -d android/app/src/main/assets/vits-piper-ru_RU-irina-medium/espeak-ng-data
-          echo "Offline Russian Piko voice model bundled into APK assets."
+          REV="aafc6e32416a594460b32413efc49d7fe4ce6d46"
+          BASE="https://huggingface.co/supertone-oss-archive/supertonic-3/resolve/$REV"
+          ROOT="android/app/src/main/assets/supertonic"
+          mkdir -p "$ROOT/onnx" "$ROOT/voice_styles"
 
-      - name: Apply embedded Piko TTS plugin
+          for f in duration_predictor.onnx text_encoder.onnx vector_estimator.onnx vocoder.onnx tts.json unicode_indexer.json; do
+            curl -fL --retry 3 --retry-delay 2 -o "$ROOT/onnx/$f" "$BASE/onnx/$f"
+            test -s "$ROOT/onnx/$f"
+          done
+
+          for v in F1 F2 F3 F4 F5; do
+            curl -fL --retry 3 --retry-delay 2 -o "$ROOT/voice_styles/$v.json" "$BASE/voice_styles/$v.json"
+            test -s "$ROOT/voice_styles/$v.json"
+          done
+
+          echo "Supertonic 3 pinned revision: $REV"
+          du -sh "$ROOT"
+          find "$ROOT" -type f -printf '%p %s bytes\\n' | sort
+
+      - name: Bundle LiteRT-LM offline Qwen3 0.6B
         run: |
           set -euo pipefail
-          python3 voice-fix/apply-runtime-patch.py
-          mkdir -p android/app/src/main/java/com/yazaryadka/ai
-          cp voice-fix/android/PicoLocalTTSPlugin.java android/app/src/main/java/com/yazaryadka/ai/PicoLocalTTSPlugin.java
-          grep -q "PicoLocalTTS" app.js
-          grep -q "PicoLocalTTSPlugin" android/app/src/main/java/com/yazaryadka/ai/MainActivity.java
-          grep -q "sherpa-onnx-1.13.8.aar" android/app/build.gradle
-          echo "Embedded PicoLocalTTS plugin registered."
+          ROOT="android/app/src/main/assets/litertlm"
+          MODEL="$ROOT/Qwen3-0.6B_dynamic_wi4b32_afp32.litertlm"
+          mkdir -p "$ROOT"
+          curl -fL --retry 3 --retry-delay 2             -o "$MODEL"             "https://huggingface.co/litert-community/Qwen3-0.6B/resolve/main/Qwen3-0.6B_dynamic_wi4b32_afp32.litertlm"
+          test -s "$MODEL"
+          size="$(stat -c '%s' "$MODEL")"
+          test "$size" -gt 100000000
+          echo "Bundled LiteRT-LM model: $MODEL ($size bytes)"
+
+      - name: Apply Supertonic 3 + LiteRT-LM native bridge
+        run: |
+          set -euo pipefail
+          python3 offline-ai-fix/apply-runtime-patch.py
+          test -f android/app/src/main/java/com/yazaryadka/ai/PicoSupertonicTTSPlugin.java
+          test -f android/app/src/main/java/com/yazaryadka/ai/PicoLocalLLMPlugin.kt
+          test -f android/app/src/main/java/com/yazaryadka/ai/supertonic/Helper.java
+          grep -q "PicoSupertonicTTSPlugin" android/app/src/main/java/com/yazaryadka/ai/MainActivity.java
+          grep -q "litertlm-android" android/app/build.gradle
+          grep -q "onnxruntime-android" android/app/build.gradle
+          grep -q "assets/pico/supertonic-voice.js" index.html
+          grep -q "assets/pico/litertlm-offline.js" index.html
+          grep -q "Supertonic 3" app.js assets/pico/supertonic-voice.js
+          echo "Offline TTS + LiteRT-LM bridge installed."
 
       - name: Restore keystore
         if: ${{ env.KS != '' }}
@@ -148,5 +171,5 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: ya-zaryadka-android-v0.9.1-piko-apk-only
+          name: ya-zaryadka-android-v0.9.1-supertonic3-litertlm-apk
           path: android/app/build/outputs/apk/release/app-release.apk
