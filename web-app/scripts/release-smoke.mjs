@@ -3,7 +3,7 @@ import { readFile, access } from "node:fs/promises";
 import { constants, existsSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 
-const PICO = ["assets/pico/pico-templates.js", "assets/pico/tutor.js", "assets/pico/economy.js", "assets/pico/voice.js", "assets/pico/pico-chat.js", "assets/pico/ui.js"];
+const PICO = ["assets/pico/pico-templates.js", "assets/pico/tutor.js", "assets/pico/economy.js", "assets/pico/voice.js", "assets/pico/pico-chat.js", "assets/pico/pico-offline-ai-entry.mjs", "assets/pico/pico-offline-ai.bundle.js", "assets/pico/ui.js"];
 const required = [
   "index.html",
   "app.js",
