@@ -2,7 +2,7 @@
 
 ## Architecture
 
-The APK contains the LiteRT-LM runtime and a small model-manager bridge. The trained weights are distributed as a separate .litertlm package, downloaded once to Android app-private files storage. The app checks the exact byte count and SHA-256 before activating the model. After activation, Pico sends prompts to the on-device runtime and does not need an inference server for those responses.
+The APK contains the LiteRT-LM runtime through an Android-only Capacitor bridge. The plugin has no iOS binary dependency, keeping the iPhone build independent of the Android LLM engine. The trained weights are distributed as a separate .litertlm package, downloaded once to Android app-private files storage. The app checks the exact byte count and SHA-256 before activating the model. After activation, Pico sends prompts to the on-device runtime and does not need an inference server for those responses.
 
 The first download requires an internet connection and enough free storage for the model. The app package stays smaller than an APK with multi-gigabyte weights embedded. The current downloader does not promise resumable downloads; if the transfer fails, retrying may start it again.
 
@@ -47,4 +47,4 @@ Replace placeholders with the actual file byte count, lowercase SHA-256, and imm
 Official references:
 - LiteRT-LM Android API: https://developers.google.com/edge/litert-lm/android
 - Conversion of fine-tuned models: https://developers.google.com/edge/litert-lm/tutorials/convert-and-run
-- Capgo Capacitor LLM plugin: https://github.com/Cap-go/capacitor-llm
+- LiteRT-LM Android API: https://developers.google.com/edge/litert-lm/android

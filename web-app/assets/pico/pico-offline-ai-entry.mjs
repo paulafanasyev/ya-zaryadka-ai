@@ -18,7 +18,7 @@ import { registerPlugin } from '@capacitor/core';
       // Register only the native bridge. This keeps the browser bundle independent of MediaPipe
       // web assets; the LLM itself is intentionally Android-only in this app.
       modulesPromise = Promise.resolve({
-        llm: registerPlugin('CapgoLLM'),
+        llm: registerPlugin('PicoLocalLLM'),
         integrity: registerPlugin('PicoModelIntegrity')
       });
     }

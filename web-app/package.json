@@ -28,8 +28,8 @@
     "@capacitor-community/text-to-speech": "^8.0.2",
     "@jtsage/piper-tts-web": "1.2.0",
     "onnxruntime-web": "1.22.0",
-    "@capgo/capacitor-llm": "8.1.8",
-    "@yz/pico-model-integrity": "file:plugins/pico-model-integrity"
+    "@yz/pico-model-integrity": "file:plugins/pico-model-integrity",
+    "@yz/pico-offline-llm": "file:plugins/pico-offline-llm"
   },
   "devDependencies": {
     "@capacitor/assets": "^3.0.5",
