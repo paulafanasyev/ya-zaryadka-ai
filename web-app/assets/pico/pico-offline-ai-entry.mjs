@@ -67,7 +67,7 @@
       if (!manifest.version || !Number.isFinite(sizeBytes) || sizeBytes < 100000000 || sizeBytes > 8000000000) {
         throw new Error('Некорректный размер или версия модели.');
       }
-      if (/\/resolve\/main\//.test(modelUrl.pathname)) throw new Error('URL модели должен использовать неизменяемый commit SHA, а не main.');
+      if (!/\\/resolve\\/[0-9a-f]{40}\\//i.test(modelUrl.pathname)) throw new Error('URL модели должен использовать неизменяемый 40-символьный commit SHA.');
 
       return {
         status: 'ready',
