@@ -59,7 +59,7 @@ if root_gradle.exists():
             rg = (
                 "buildscript {\n"
                 "    repositories { google(); mavenCentral(); gradlePluginPortal() }\n"
-                "    dependencies { classpath 'org.jetbrains.kotlin:kotlin-gradle-plugin:1.9.24' }\n"
+                "    dependencies { classpath 'org.jetbrains.kotlin:kotlin-gradle-plugin:2.4.0' }\n"
                 "}\n\n"
             ) + rg
         else:
