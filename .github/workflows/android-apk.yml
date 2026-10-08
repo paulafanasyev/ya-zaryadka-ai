@@ -125,7 +125,7 @@ jobs:
           set -euo pipefail
           python3 offline-ai-fix/apply-runtime-patch.py
           echo "=== Native bridge files ==="
-          find android/app/src/main/java -type f \\( -name '*Supertonic*' -o -name '*LocalLLM*' -o -name 'Helper.java' \\) -print
+          find android/app/src/main/java -type f -print | grep -E '(Supertonic|LocalLLM|Helper\\.java)' || true
           echo "=== MainActivity registration ==="
           grep -n "PicoSupertonicTTSPlugin\\|PicoLocalLLMPlugin" android/app/src/main/java/com/yazaryadka/ai/MainActivity.java || true
           test -s android/app/src/main/java/com/yazaryadka/ai/supertonic/PicoSupertonicTTSPlugin.java
