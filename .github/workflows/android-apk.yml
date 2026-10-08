@@ -1,6 +1,8 @@
 name: Android APK
 
 on:
+  pull_request:
+    branches: [apk-build]
   workflow_dispatch:
     inputs:
       version_code:
