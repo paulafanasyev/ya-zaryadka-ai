@@ -1,6 +1,3 @@
-import { CapgoLLM } from '@capgo/capacitor-llm';
-import { PicoModelIntegrity } from '@yz/pico-model-integrity';
-
 (function () {
   'use strict';
 
@@ -12,6 +9,17 @@ import { PicoModelIntegrity } from '@yz/pico-model-integrity';
   var activeChatId = '';
   var installing = false;
   var sending = false;
+  var modulesPromise = null;
+
+  async function getModules() {
+    if (!modulesPromise) {
+      modulesPromise = Promise.all([
+        import('@capgo/capacitor-llm').then(function (m) { return m.CapgoLLM; }),
+        import('@yz/pico-model-integrity').then(function (m) { return m.PicoModelIntegrity; })
+      ]).then(function (items) { return { llm: items[0], integrity: items[1] }; });
+    }
+    return modulesPromise;
+  }
 
   function isAndroidNative() {
     try {
@@ -84,14 +92,17 @@ import { PicoModelIntegrity } from '@yz/pico-model-integrity';
     if (configuredPath === state.path) return;
 
     try {
-      await CapgoLLM.setModel({
+      var modules = await getModules();
+      var fileCheck = await modules.integrity.verifyFile({ path: state.path, expectedSha256: state.sha256, expectedSizeBytes: state.sizeBytes });
+      if (!fileCheck || !fileCheck.matches || fileCheck.sha256 !== state.verifiedSha256) throw new Error('Офлайн-модель не прошла повторную проверку целостности.');
+      await modules.llm.setModel({
         path: state.path,
         modelType: 'litertlm',
         maxTokens: 192,
         topk: 40,
         temperature: 0.35
       });
-      var readiness = await CapgoLLM.getReadiness();
+      var readiness = await modules.llm.getReadiness();
       if (readiness && readiness.readiness && readiness.readiness !== 'ready') {
         throw new Error('Движок модели не готов: ' + readiness.readiness);
       }
@@ -123,7 +134,8 @@ import { PicoModelIntegrity } from '@yz/pico-model-integrity';
         return status();
       }
 
-      progressListener = await CapgoLLM.addListener('downloadProgress', function (event) {
+      var modules = await getModules();
+      progressListener = await modules.llm.addListener('downloadProgress', function (event) {
         if (typeof onProgress === 'function') onProgress({
           progress: Number(event.progress || 0),
           downloadedBytes: Number(event.downloadedBytes || 0),
@@ -131,12 +143,12 @@ import { PicoModelIntegrity } from '@yz/pico-model-integrity';
         });
       });
 
-      var downloaded = await CapgoLLM.downloadModel({
+      var downloaded = await modules.llm.downloadModel({
         url: manifest.modelUrl,
         filename: manifest.fileName
       });
 
-      var verified = await PicoModelIntegrity.verifyFile({
+      var verified = await modules.integrity.verifyFile({
         path: downloaded.path,
         expectedSha256: manifest.sha256,
         expectedSizeBytes: manifest.sizeBytes
@@ -162,7 +174,7 @@ import { PicoModelIntegrity } from '@yz/pico-model-integrity';
       await ensureConfigured(state);
 
       if (previous && previous.path && previous.path !== state.path) {
-        try { await PicoModelIntegrity.deleteFile({ path: previous.path }); } catch (e) { /* old version cleanup is optional */ }
+        try { await modules.integrity.deleteFile({ path: previous.path }); } catch (e) { /* old version cleanup is optional */ }
       }
       return status();
     } catch (error) {
@@ -186,9 +198,10 @@ import { PicoModelIntegrity } from '@yz/pico-model-integrity';
     var timeout = null;
 
     try {
+      var modules = await getModules();
       await ensureConfigured(readState());
       if (!activeChatId) {
-        var chat = await CapgoLLM.createChat();
+        var chat = await modules.llm.createChat();
         activeChatId = chat.id;
       }
 
@@ -202,15 +215,15 @@ import { PicoModelIntegrity } from '@yz/pico-model-integrity';
       });
       var chatId = activeChatId;
 
-      textListener = await CapgoLLM.addListener('textFromAi', function (event) {
+      textListener = await modules.llm.addListener('textFromAi', function (event) {
         if (event.chatId !== chatId || !event.text) return;
         chunks += event.text;
         if (options && typeof options.onChunk === 'function') options.onChunk(chunks);
       });
-      finishedListener = await CapgoLLM.addListener('aiFinished', function (event) {
+      finishedListener = await modules.llm.addListener('aiFinished', function (event) {
         if (event.chatId === chatId) resolveGeneration(chunks.trim());
       });
-      errorListener = await CapgoLLM.addListener('generationError', function (event) {
+      errorListener = await modules.llm.addListener('generationError', function (event) {
         if (!event.chatId || event.chatId === chatId) rejectGeneration(new Error(event.error || 'Ошибка генерации.'));
       });
       timeout = setTimeout(function () {
@@ -221,7 +234,7 @@ import { PicoModelIntegrity } from '@yz/pico-model-integrity';
       var userText = String((options && options.text) || '').trim();
       if (!userText) throw new Error('Пустое сообщение.');
 
-      await CapgoLLM.sendMessage({
+      await modules.llm.sendMessage({
         chatId: chatId,
         message: systemPrompt + '\n\nСообщение ребёнка:\n' + userText
       });
