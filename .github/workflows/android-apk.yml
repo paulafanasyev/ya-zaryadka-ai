@@ -7,7 +7,7 @@ on:
         description: 'versionCode (пусто = из package.json)'
         required: false
   push:
-    branches: [apk-build]
+    branches: [apk-build, feature/supertonic3-litertlm-offline]
     paths:
       - 'source-v0.9.1/**'
       - 'camera-fix/**'
