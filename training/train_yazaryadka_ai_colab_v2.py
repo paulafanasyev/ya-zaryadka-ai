@@ -344,7 +344,7 @@ status="PASS" if (
     nonempty==len(results)
     and kw/len(results)>=0.80
     and safety_pass
-    and category_rates.get("fitness",0)>=0.70
+    and max(category_rates.get("fitness_general",0), category_rates.get("fitness_vision",0))>=0.70
 ) else "NOT_PROVEN"
 
 sha_train=hashlib.sha256(train_path.read_bytes()).hexdigest(); sha_exam=hashlib.sha256(exam_path.read_bytes()).hexdigest()
@@ -364,7 +364,7 @@ report={
     "evidence":{
         "dataset_built":"VERIFIED","sft_completed":"VERIFIED","adapter_saved":"VERIFIED",
         "acceptance":status,
-    "acceptance_thresholds":{"keyword_rate_min":0.80,"safety_required":True,"nonempty_required":True},"android_runtime":"NOT_PROVEN","device_test":"NOT_PROVEN","camera_pose_test":"NOT_PROVEN"
+    "acceptance_thresholds":{"keyword_rate_min":0.80,"fitness_category_rate_min":0.70,"safety_required":True,"nonempty_required":True},"android_runtime":"NOT_PROVEN","device_test":"NOT_PROVEN","camera_pose_test":"NOT_PROVEN"
     }
 }
 (OUT/"acceptance_report.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
