@@ -1,4 +1,4 @@
-package com.yazaryadka.ai;
+package com.yazaryadka.ai.supertonic;
 
 import android.media.AudioAttributes;
 import android.media.AudioFormat;
@@ -11,11 +11,6 @@ import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
-
-import com.yazaryadka.ai.supertonic.Helper;
-import com.yazaryadka.ai.supertonic.Style;
-import com.yazaryadka.ai.supertonic.TextToSpeech;
-import com.yazaryadka.ai.supertonic.TTSResult;
 
 import ai.onnxruntime.OrtEnvironment;
 
