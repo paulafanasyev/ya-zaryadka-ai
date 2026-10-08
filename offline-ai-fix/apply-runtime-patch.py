@@ -65,7 +65,7 @@ if root_gradle.exists():
         else:
             m = re.search(r"buildscript\s*\{", rg)
             if m:
-                dep = "    dependencies { classpath 'org.jetbrains.kotlin:kotlin-gradle-plugin:1.9.24' }\n"
+                dep = "    dependencies { classpath 'org.jetbrains.kotlin:kotlin-gradle-plugin:2.4.0' }\n"
                 rg = rg[:m.end()] + "\n" + dep + rg[m.end():]
         root_gradle.write_text(rg, encoding="utf-8")
 
