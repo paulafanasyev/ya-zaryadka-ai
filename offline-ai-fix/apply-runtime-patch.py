@@ -37,6 +37,7 @@ anchor = "registerPlugin(CameraPermissionPlugin.class);"
 registrations = (
     "registerPlugin(CameraPermissionPlugin.class);\n"
     "        registerPlugin(com.yazaryadka.ai.supertonic.PicoSupertonicTTSPlugin.class);\n"
+    "        registerPlugin(PicoLocalLLMPlugin.class);\n"
 )
 if "PicoSupertonicTTSPlugin.class" not in ms:
     if anchor in ms:
