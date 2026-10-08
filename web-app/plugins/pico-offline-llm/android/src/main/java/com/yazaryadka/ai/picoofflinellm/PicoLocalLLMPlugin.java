@@ -55,7 +55,7 @@ public class PicoLocalLLMPlugin extends Plugin {
     float requestedTemperature = call.getFloat("temperature", 0.35f);
     int requestedSeed = call.getInt("randomSeed", 42);
     String requestedBackend = call.getString("backend");
-    if (requestedBackend == null) requestedBackend = "cpu";
+    final String backendChoice = requestedBackend == null ? "cpu" : requestedBackend;
     if (inputPath == null || !"litertlm".equalsIgnoreCase(modelType)) {
       call.reject("A .litertlm model path and modelType=litertlm are required");
       return;
@@ -76,7 +76,7 @@ public class PicoLocalLLMPlugin extends Plugin {
           engine = null;
         }
         notifyReadiness("loading");
-        Backend backend = "gpu".equalsIgnoreCase(requestedBackend) ? new Backend.GPU() : new Backend.CPU();
+        Backend backend = "gpu".equalsIgnoreCase(backendChoice) ? new Backend.GPU() : new Backend.CPU();
         EngineConfig config = new EngineConfig(modelFile.getAbsolutePath(), backend, backend, backend,
             Integer.valueOf(requestedTokens), getContext().getCacheDir().getAbsolutePath());
         newEngine = new Engine(config);
