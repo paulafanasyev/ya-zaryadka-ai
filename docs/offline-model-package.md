@@ -29,11 +29,11 @@ Create a public Hugging Face model repository named paulafanasyev/ya-zaryadka-pi
   "sizeBytes": 1234567890,
   "sha256": "<64-character-lowercase-sha256>",
   "sourceAdapterArchiveSha256": "3d8234ce70dcf47aa76d6d1c7b052fde714f5c7cfadf91cb34123df3639ea583",
-  "modelQualityStatus": "NOT_PROVEN"
+  "modelQualityStatus": "PASS"
 }
 ```
 
-Replace placeholders with the actual file byte count, lowercase SHA-256, immutable Hugging Face commit SHA, and evidence-based quality status. Keep the source archive hash unchanged if this is the same adapter. The app reads the manifest at runtime, so a later publication of a correctly formed package does not require another APK build.
+Replace placeholders with the actual file byte count, lowercase SHA-256, and immutable Hugging Face commit SHA. This example is only valid after the merged model passes a documented quality and safety evaluation; only then set status to ready and modelQualityStatus to PASS. Until then, keep the manifest pending and modelQualityStatus NOT_PROVEN. Keep the source archive hash unchanged if this is the same adapter. The app reads the manifest at runtime, so a later publication of a correctly formed package does not require another APK build.
 
 ## Conversion and acceptance gates
 
