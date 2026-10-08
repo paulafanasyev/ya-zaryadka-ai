@@ -18,6 +18,10 @@ on:
       - 'offline-ai-fix/**'
       - '.github/workflows/android-apk.yml'
 
+permissions:
+  actions: write
+  contents: read
+
 jobs:
   android:
     runs-on: ubuntu-latest
@@ -176,6 +180,22 @@ jobs:
           test -f "$APK"
           BT="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
           "$BT/apksigner" verify --verbose --print-certs "$APK"
+
+      - name: Free old Android artifact storage
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api --paginate \
+            -H "Accept: application/vnd.github+json" \
+            "/repos/$GITHUB_REPOSITORY/actions/artifacts?per_page=100" \
+            --jq '.artifacts[] | select(.name | startswith("ya-zaryadka-android-")) | .id' \
+          | while read -r id; do
+              [ -z "$id" ] && continue
+              echo "Deleting old Android artifact $id"
+              gh api --method DELETE "/repos/$GITHUB_REPOSITORY/actions/artifacts/$id"
+            done
+          echo "Old Ya-Zaryadka Android artifacts removed; storage freed for the new APK."
 
       - uses: actions/upload-artifact@v4
         with:
