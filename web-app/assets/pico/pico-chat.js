@@ -18,18 +18,22 @@
     '#pk-log{flex:1;overflow:auto;padding:8px 12px;display:flex;flex-direction:column;gap:8px;min-height:160px}' +
     '.pk-m{max-width:85%;padding:9px 12px;border-radius:16px;white-space:pre-wrap;line-height:1.35}.pk-me{align-self:flex-end;background:#3a9c39;color:#fff}.pk-pico{align-self:flex-start;background:#f1f4ef}' +
     '#pk-form{display:flex;gap:6px;padding:10px;border-top:1px solid #e3e8df}#pk-form input{flex:1;border:1px solid #cfd8ca;border-radius:14px;padding:10px;font:inherit}#pk-form button{border:0;border-radius:14px;padding:0 14px;background:#3a9c39;color:#fff;font:inherit}' +
-    '#pk-set{padding:12px;display:none;flex-direction:column;gap:8px}#pk-set.on{display:flex}#pk-set input{border:1px solid #cfd8ca;border-radius:12px;padding:9px;font:inherit}#pk-set button{border:0;border-radius:12px;padding:10px;background:#3a9c39;color:#fff;font:inherit}');
+    '#pk-set{padding:12px;display:none;flex-direction:column;gap:8px}#pk-set.on{display:flex}#pk-set input{border:1px solid #cfd8ca;border-radius:12px;padding:9px;font:inherit}#pk-set button{border:0;border-radius:12px;padding:10px;background:#3a9c39;color:#fff;font:inherit}' +
+    '#pk-offline-wrap{padding:8px 10px 4px}#pk-offline-btn{width:100%;border:1px solid #b7d6ae;border-radius:14px;padding:10px;background:#e8f5e4;color:#204d1d;font:600 13px Jost,system-ui,sans-serif}#pk-offline-btn:disabled{opacity:.72}');
   document.head.appendChild(css);
 
   var btn = el('button', { id: 'pk-btn', type: 'button', 'aria-label': 'Спросить Пико' }, 'Пико');
   var panel = el('div', { id: 'pk-panel', role: 'dialog', 'aria-label': 'Спроси Пико' });
   var head = el('div', { id: 'pk-head' }); head.appendChild(el('span', {}, 'Спроси Пико')); var gear = el('button', { type: 'button', 'aria-label': 'Для родителей' }, '⚙'); var close = el('button', { type: 'button', 'aria-label': 'Закрыть' }, '×'); head.appendChild(gear); head.appendChild(close);
+  var offlineWrap = el('div', { id: 'pk-offline-wrap' });
+  var offlineBtn = el('button', { id: 'pk-offline-btn', type: 'button' }, 'Проверка офлайн-ИИ…');
+  offlineWrap.appendChild(offlineBtn);
   var chips = el('div', { id: 'pk-chips' });
   [['📚 Домашка', 'Помоги мне с домашним заданием'], ['🎓 Урок', 'Расскажи мне что-нибудь интересное и проверь, понял ли я'], ['🎨 Рисуем', 'Давай нарисуем что-нибудь по шагам']].forEach(function (c) { var b = el('button', { type: 'button' }, c[0]); b.onclick = function () { send(c[1]); }; chips.appendChild(b); });
   var log = el('div', { id: 'pk-log', 'aria-live': 'polite' });
   var form = el('form', { id: 'pk-form' }); var input = el('input', { type: 'text', maxlength: '500', placeholder: 'Напиши Пико…', 'aria-label': 'Сообщение' }); form.appendChild(input); form.appendChild(el('button', { type: 'submit' }, '➤'));
   var set = el('div', { id: 'pk-set' });
-  [head, chips, log, form, set].forEach(function (n) { panel.appendChild(n); });
+  [head, offlineWrap, chips, log, form, set].forEach(function (n) { panel.appendChild(n); });
   document.body.appendChild(btn); document.body.appendChild(panel);
 
   function say(text, who) { var m = el('div', { class: 'pk-m ' + (who === 'me' ? 'pk-me' : 'pk-pico') }, text); log.appendChild(m); log.scrollTop = log.scrollHeight; return m; }
@@ -37,21 +41,100 @@
   var busy = false;
   function send(text) {
     text = String(text || '').trim(); if (!text || busy) return;
-    if (!cfg.url || !cfg.token) { say('Попроси маму или папу подключить меня в родительском режиме. А рисовать и решать примеры можно и без интернета!'); return; }
     busy = true; say(text, 'me'); input.value = ''; var wait = say('Пико думает…');
-    fetch(cfg.url.replace(/\/+$/, '') + '/api/pico/chat', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + cfg.token }, body: JSON.stringify({ text: text, conversationId: cfg.conv || undefined }) })
-      .then(function (r) { return r.json().then(function (j) { return { s: r.status, j: j }; }); })
-      .then(function (x) {
-        if (x.s === 403 && cfg.conv) { cfg.conv = null; save(); }
-        var t = x.s === 200 ? x.j.answer : x.s === 429 ? 'Я немного устал, давай через минутку!' : x.s === 401 ? 'Меня надо заново подключить. Позови взрослого.' : 'Что-то пошло не так. Попробуем ещё раз?';
-        if (x.s === 200) { cfg.conv = x.j.conversationId; save(); }
-        wait.textContent = t; speak(t);
-      })
-      .catch(function () { wait.textContent = 'Нет связи с Пико. Проверь интернет.'; })
-      .then(function () { busy = false; });
+    (async function () {
+      try {
+        // Приоритет — проверенная локальная модель. Если она установлена, не отправляем текст на сервер.
+        var offline = window.PicoOfflineAI;
+        if (offline && offline.isAndroidNative()) {
+          var state = await offline.status();
+          if (state.installed) {
+            var localAnswer = await offline.answer({
+              text: text,
+              systemPrompt: 'Ты — Пико, русскоязычный офлайн-помощник приложения «Я-Зарядка AI». Помогай ребёнку учиться и безопасно заниматься. Объясняй пошагово. Не ставь диагнозы и не выдумывай данные камеры. При сильной боли, головокружении, травме или другом тревожном симптоме рекомендуй прекратить упражнение и обратиться к взрослому или медику.',
+              onChunk: function (partial) { wait.textContent = partial; }
+            });
+            wait.textContent = localAnswer || 'Не удалось получить ответ локальной модели.';
+            if (localAnswer) speak(localAnswer);
+            return;
+          }
+        }
+        if (!cfg.url || !cfg.token) {
+          wait.textContent = 'Офлайн-модель пока не установлена. Кнопка выше проверит доступность обученного пакета. Если пакета ещё нет, можно подключить сервер в родительском режиме.';
+          return;
+        }
+        var response = await fetch(cfg.url.replace(/\/+$/, '') + '/api/pico/chat', {
+          method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + cfg.token },
+          body: JSON.stringify({ text: text, conversationId: cfg.conv || undefined })
+        });
+        var body = {};
+        try { body = await response.json(); } catch (e) { body = {}; }
+        if (response.status === 403 && cfg.conv) { cfg.conv = null; save(); }
+        if (response.status === 200) { cfg.conv = body.conversationId; save(); }
+        var answerText = response.status === 200 ? body.answer
+          : response.status === 429 ? 'Я немного устал, давай через минутку!'
+          : response.status === 401 ? 'Меня надо заново подключить. Позови взрослого.'
+          : 'Что-то пошло не так. Попробуем ещё раз?';
+        wait.textContent = answerText || 'Сервер не вернул ответ.';
+        if (response.status === 200) speak(wait.textContent);
+      } catch (e) {
+        wait.textContent = 'Не удалось получить ответ. Проверь установленную офлайн-модель или подключение к серверу.';
+      } finally { busy = false; }
+    })();
   }
+
+  async function refreshOfflineButton() {
+    var offline = window.PicoOfflineAI;
+    if (!offline || !offline.isAndroidNative()) { offlineWrap.style.display = 'none'; return; }
+    offlineWrap.style.display = '';
+    offlineBtn.disabled = true;
+    offlineBtn.textContent = 'Проверка офлайн-модели…';
+    try {
+      var state = await offline.status();
+      if (state.installed) {
+        offlineBtn.textContent = 'Офлайн-ИИ установлен';
+        offlineBtn.disabled = false;
+        offlineBtn.onclick = function () { say('Обученная модель сохранена во внутреннем хранилище приложения. При установленных весах ответ генерируется на устройстве.'); };
+        return;
+      }
+      var model = await offline.getManifest();
+      if (model.status === 'ready') {
+        offlineBtn.textContent = 'Скачать офлайн-ИИ (' + (model.sizeBytes / 1073741824).toFixed(1) + ' ГБ)';
+        offlineBtn.disabled = false;
+        offlineBtn.onclick = downloadOfflineModel;
+      } else {
+        offlineBtn.textContent = 'Офлайн-пакет обученной модели пока не опубликован';
+        offlineBtn.disabled = true;
+        offlineBtn.onclick = null;
+      }
+    } catch (e) {
+      offlineBtn.textContent = 'Не удалось проверить офлайн-модель';
+      offlineBtn.disabled = true;
+      offlineBtn.onclick = null;
+    }
+  }
+
+  async function downloadOfflineModel() {
+    var offline = window.PicoOfflineAI;
+    if (!offline || busy) return;
+    var model = await offline.getManifest();
+    if (model.status !== 'ready') { say('Пакет обученной модели ещё не готов. Приложение не подменяет его базовой, необученной моделью.'); await refreshOfflineButton(); return; }
+    var gb = (model.sizeBytes / 1073741824).toFixed(1);
+    if (!window.confirm('Скачать обученную модель Пико размером около ' + gb + ' ГБ? Для первой установки нужен интернет и свободное место. После проверки модель будет работать без сети.')) return;
+    offlineBtn.disabled = true;
+    offlineBtn.textContent = 'Скачивание: 0%';
+    try {
+      await offline.install(function (progress) {
+        offlineBtn.textContent = 'Скачивание офлайн-ИИ: ' + Math.max(0, Math.min(100, Math.round(Number(progress.progress || 0)))) + '%';
+      });
+      say('Офлайн-модель скачана. SHA-256 и размер проверены; теперь Пико может отвечать без интернета.');
+    } catch (e) {
+      say('Не удалось установить офлайн-модель: ' + String((e && e.message) || e));
+    } finally { await refreshOfflineButton(); }
+  }
+
   form.onsubmit = function (e) { e.preventDefault(); send(input.value); };
-  btn.onclick = function () { panel.classList.add('on'); if (!log.childNodes.length) say(cfg.url ? 'Привет! Я Пико. С чем помочь: домашка, урок или порисуем?' : 'Привет! Я Пико. Чтобы поболтать со мной через интернет, попроси взрослого подключить меня (⚙ — как это сделать).'); input.focus(); };
+  btn.onclick = function () { panel.classList.add('on'); refreshOfflineButton(); if (!log.childNodes.length) say(cfg.url ? 'Привет! Я Пико. С чем помочь: домашка, урок или порисуем?' : 'Привет! Я Пико. Можно установить обученную модель для офлайн-ответов или попросить взрослого подключить сервер.'); input.focus(); };
   close.onclick = function () { panel.classList.remove('on'); set.classList.remove('on'); };
   // Подключение — только в кабинете родителя (после PIN): Меню → Родительский режим → «Подарки, цели в рублях и голос Пико» → «Спроси Пико».
   gear.onclick = function () { say('Подключить меня может взрослый: Меню → Родительский режим → «Подарки, цели в рублях и голос Пико» → «Спроси Пико».'); };
