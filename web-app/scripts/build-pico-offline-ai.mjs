@@ -8,7 +8,6 @@ await build({
   format: 'iife',
   target: ['es2020'],
   minify: true,
-  external: ['@mediapipe/tasks-genai'],
   logLevel: 'info',
 });
 console.log('Pico offline AI bundle: generated');
