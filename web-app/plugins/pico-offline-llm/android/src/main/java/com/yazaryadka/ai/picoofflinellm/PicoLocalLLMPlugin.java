@@ -167,7 +167,10 @@ public class PicoLocalLLMPlugin extends Plugin {
     } catch (Exception e) { call.reject("Invalid model URL", e); return; }
     final String targetName = filename;
     new Thread(() -> {
-      File outputFile = new File(getContext().getFilesDir(), targetName);
+      File filesDir = getContext().getFilesDir();
+      File outputFile = new File(filesDir, targetName);
+      File tempFile = new File(filesDir, targetName + ".part");
+      File backupFile = new File(filesDir, targetName + ".previous");
       HttpURLConnection connection = null;
       try {
         URL url = new URL(rawUrl);
@@ -182,8 +185,9 @@ public class PicoLocalLLMPlugin extends Plugin {
         long totalBytes = connection.getContentLengthLong();
         byte[] buffer = new byte[1024 * 1024];
         long downloaded = 0;
+        if (tempFile.exists()) tempFile.delete();
         try (InputStream input = new BufferedInputStream(connection.getInputStream());
-             FileOutputStream output = new FileOutputStream(outputFile, false)) {
+             FileOutputStream output = new FileOutputStream(tempFile, false)) {
           int count;
           while ((count = input.read(buffer)) != -1) {
             output.write(buffer, 0, count); downloaded += count;
@@ -195,10 +199,18 @@ public class PicoLocalLLMPlugin extends Plugin {
           }
           output.flush();
         }
-        if (totalBytes > 0 && downloaded != totalBytes) throw new java.io.IOException("Downloaded byte count does not match HTTP content length");
+        if (downloaded <= 0 || (totalBytes > 0 && downloaded != totalBytes)) throw new java.io.IOException("Downloaded byte count does not match HTTP content length");
+        if (backupFile.exists() && !backupFile.delete()) throw new java.io.IOException("Unable to clear model backup file");
+        boolean hadPrevious = outputFile.exists();
+        if (hadPrevious && !outputFile.renameTo(backupFile)) throw new java.io.IOException("Unable to preserve previous model file");
+        if (!tempFile.renameTo(outputFile)) {
+          if (hadPrevious) backupFile.renameTo(outputFile);
+          throw new java.io.IOException("Unable to activate completed model download");
+        }
+        if (backupFile.exists()) backupFile.delete();
         JSObject result = new JSObject(); result.put("path", outputFile.getAbsolutePath()); call.resolve(result);
       } catch (Exception e) {
-        if (outputFile.exists()) outputFile.delete();
+        if (tempFile.exists()) tempFile.delete();
         call.reject("Failed to download model", e);
       } finally { if (connection != null) connection.disconnect(); }
     }, "pico-local-llm-download").start();
