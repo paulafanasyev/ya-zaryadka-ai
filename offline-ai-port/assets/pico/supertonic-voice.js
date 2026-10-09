@@ -33,6 +33,10 @@
     return id.indexOf('supertonic:') === 0 ? id.slice('supertonic:'.length) : 'F1';
   }
 
+  function isSupertonicConfig(c) {
+    return !!(c && c.voice && String(c.voice).indexOf('supertonic:') === 0);
+  }
+
   function wrap() {
     var pv = window.PikoVoice;
     var tts = window.PikoBundledTTS;
@@ -72,7 +76,7 @@
 
     pv.test = function (c) {
       if (plugin && plugin.speak) {
-        if (c && c.mode === 'system' && c.voice && originalVoiceSpeak) {
+        if (c && c.mode === 'system' && c.voice && !isSupertonicConfig(c) && originalVoiceSpeak) {
           return originalVoiceSpeak('Привет! Я Пико. Давай сделаем зарядку вместе!');
         }
         return plugin.speak({
@@ -88,7 +92,7 @@
     tts.speak = function (text) {
       var c = originalGet();
       if (plugin && plugin.speak) {
-        if (c && c.mode === 'system' && c.voice && originalVoiceSpeak) {
+        if (c && c.mode === 'system' && c.voice && !isSupertonicConfig(c) && originalVoiceSpeak) {
           return originalVoiceSpeak(String(text || '')).catch(function () {
             return originalSpeak(text);
           });
