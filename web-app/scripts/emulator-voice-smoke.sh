@@ -160,6 +160,58 @@ else:
         print("  ", row)
     raise RuntimeError("Pico voice self-test did not complete within 120 seconds.")
 
+print("== Test real offline AI generation through the main Pico chat ==", flush=True)
+root = hierarchy()
+input_point = matching_node(root, "Напиши Пико") or matching_node(root, "Сообщение")
+if input_point is None:
+    print("Visible UI labels:", visible_labels(root)[:120])
+    raise RuntimeError("Pico chat input is not accessible; cannot verify AI generation.")
+tap(input_point)
+adb("shell", "input", "text", "Reply%sin%Russian%with%hello", timeout=10)
+adb("shell", "input", "keyevent", "66", timeout=10)
+
+end = time.time() + 180
+last = []
+answer_found = False
+while time.time() < end:
+    try:
+        root = hierarchy()
+        last = visible_labels(root)
+        texts = "\\n".join(t + " " + d for t, d, _, _ in last)
+        failures = [
+            "Встроенный офлайн-ИИ не запустился",
+            "Qwen3 не запустилась",
+            "Офлайн ИИ не смог ответить",
+            "Офлайн ИИ LiteRT-LM недоступен",
+            "не вернул ответ",
+            "ошибка генерации",
+        ]
+        failed = next((x for x in failures if x.casefold() in texts.casefold()), None)
+        if failed:
+            print("AI error visible in UI:", failed)
+            print(texts[:7000])
+            raise RuntimeError("Offline AI generation failed: " + failed)
+        waiting = "Пико думает" in texts
+        echoed = "Reply in Russian with hello" in texts or "Reply%sin%Russian%with%hello" in texts
+        if echoed and not waiting:
+            labels = [t.strip() for t, _, _, _ in last if t.strip()]
+            if any(t not in ("Пико думает…", "Reply in Russian with hello", "Reply%sin%Russian%with%hello")
+                   and not t.startswith("Reply") for t in labels):
+                answer_found = True
+                print("PASS: main Pico chat produced a non-empty AI response.")
+                print(texts[:7000])
+                break
+    except RuntimeError:
+        raise
+    except Exception as e:
+        print(f"AI UI poll retry: {e}")
+    time.sleep(3)
+if not answer_found:
+    print("Visible UI labels at AI timeout:")
+    for row in last[:160]:
+        print("  ", row)
+    raise RuntimeError("Main Pico chat did not produce a verified AI response within 180 seconds.")
+
 print("== TTS engine info ==")
 print(adb("shell", "settings", "get", "secure", "tts_default_synth"))
 print("\n".join(adb("shell", "pm", "list", "packages").splitlines()[:20]))
