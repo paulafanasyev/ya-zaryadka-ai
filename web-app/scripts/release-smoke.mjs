@@ -38,6 +38,20 @@ if (pkg.version !== "1.1.0") throw new Error(`Expected package version 1.1.0, go
 if (cap.appId !== "com.yazaryadka.ai") throw new Error("Unexpected appId");
 if (cap.appName !== "ЯЗарядка AI") throw new Error("Unexpected appName");
 
+// Release gate: expose the trained Svetlana offline-model manager in parent Settings.
+const appSource = await readFile("app.js", "utf8");
+for (const marker of ["Светлана ★ — офлайн-модель ИИ", "offline-ai-refresh", "offline-ai-download", "PicoOfflineAI"]) {
+  if (!appSource.includes(marker)) throw new Error(`Settings offline-AI control missing: ${marker}`);
+}
+const supertonicSource = await readFile("../offline-ai-port/assets/pico/supertonic-voice.js", "utf8");
+for (const voice of ["F1", "F2", "F3", "F4", "F5"]) {
+  if (!supertonicSource.includes("'" + voice + "'")) throw new Error(`Bundled Supertonic voice missing: ${voice}`);
+}
+if (!supertonicSource.includes("!isSupertonicConfig(c)")) {
+  throw new Error("Supertonic voice profiles may be routed to system TTS instead of the native voice engine");
+}
+
+
 // Всё, что подключает index.html, должно лежать там, куда сборка APK копирует файлы (корень www и assets/).
 const html = await readFile("index.html", "utf8");
 const nativeTtsIndex = html.indexOf('assets/pico/pico-native-tts.bundle.js');
