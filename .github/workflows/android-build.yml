@@ -275,11 +275,13 @@ jobs:
       - name: Run Pico voice smoke on Android emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 33
-          target: google_apis
+          # API 33's Pixel 6 AVD tries to reserve ~7.4 GB userdata on this runner and
+          # fails before boot. Use a smaller API 30 AVD with an explicit 2 GB data disk.
+          api-level: 30
+          target: default
           arch: x86_64
-          profile: pixel_6
-          disk-size: 4G
+          profile: pixel_2
+          disk-size: 2G
           ram-size: 2048M
           heap-size: 512M
           emulator-boot-timeout: 360
@@ -287,6 +289,7 @@ jobs:
           disable-animations: true
           script: |
             set -euo pipefail
+            adb wait-for-device
             timeout 300s bash web-app/scripts/emulator-voice-smoke.sh "web-app/build/artifacts/${{ steps.package.outputs.apk_name }}"
 
       - name: Publish APK as GitHub Release asset
