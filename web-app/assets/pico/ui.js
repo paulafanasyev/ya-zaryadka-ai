@@ -184,7 +184,7 @@
       body.push(docLinks());
     } else {
       var vc = window.PikoVoice ? window.PikoVoice.get() : null;
-      body.push(h('p', { class: 'hint', text: 'Пико говорит голосом Ирины: он встроен в приложение, работает без интернета, фразы никуда не отправляются. Если хотите, можно выбрать голос телефона, но перед выбором прослушайте пример.' }));
+      body.push(h('p', { class: 'hint', text: 'В Android встроены пять русских офлайн-голосов Supertonic 3: F1, F2, F3, F4 и F5. Выберите голос и прослушайте пример; голоса доступны без интернета. Ирина остаётся отдельным запасным голосом.' }));
       var box = h('div', { class: 'stack g8' }, [h('p', { class: 'hint', text: 'Ищу голоса на телефоне…' })]); body.push(box);
       if (window.PikoVoice) window.PikoVoice.voices().then(function (list) {
         box.textContent = '';
