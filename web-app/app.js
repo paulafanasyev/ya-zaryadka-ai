@@ -412,6 +412,9 @@ function render() {
     return '<button class="tab' + (on ? ' on' : '') + '" data-act="tab" data-arg="' + t[0] + '" aria-label="' + t[2] + '"' + (on ? ' aria-current="page"' : '') + '>' + IC[t[1]] + (on ? '<span>' + t[2] + '</span>' : '') + (t[0] === 'menu' && pc ? '<em class="badge">' + pc + '</em>' : '') + '</button>';
   }).join('') + '</div>';
   setPiko(pikoMood === 'speaking' ? 'idle' : pikoMood);
+  if (ui.screen === 'parent' && parentOpen() && ui.ptab === 'settings') {
+    Promise.resolve().then(refreshOfflineAISettings);
+  }
 }
 function hdr(inner, opts) {
   opts = opts || {};
@@ -662,9 +665,94 @@ function pTasks() {
 }
 function numSet(key, label, sub, min, max) { return '<label class="item"><span class="grow"><b>' + label + '</b><span class="small muted" style="display:block">' + sub + '</span></span><input type="number" data-set="' + key + '" min="' + min + '" max="' + max + '" value="' + state.settings[key] + '" style="max-width:92px"></label>'; }
 function boolSet(key, label, sub) { return '<div class="item"><div class="grow"><b>' + label + '</b><div class="small muted">' + sub + '</div></div><label class="switch"><input type="checkbox" data-set="' + key + '"' + (state.settings[key] ? ' checked' : '') + ' aria-label="' + label + '"><span></span></label></div>'; }
+function refreshOfflineAISettings() {
+  var statusEl = $('#offlineAiSettingsStatus');
+  var button = $('#offlineAiSettingsDownload');
+  if (!statusEl || !button) return;
+  var api = window.PicoOfflineAI;
+  button.disabled = true;
+  if (!api || typeof api.getManifest !== 'function' || typeof api.install !== 'function') {
+    statusEl.textContent = 'Менеджер офлайн-модели не загружен. Перезапустите приложение и проверьте обновление.';
+    button.textContent = 'Скачать Светлана ★';
+    return;
+  }
+  if (!api.isAndroidNative || !api.isAndroidNative()) {
+    statusEl.textContent = 'Скачивание офлайн-модели поддерживается в Android-версии приложения.';
+    button.textContent = 'Доступно на Android';
+    return;
+  }
+  Promise.resolve().then(async function () {
+    var installed = api.status ? api.status() : {};
+    var manifest = await api.getManifest();
+    if (installed.installed) {
+      statusEl.textContent = 'На устройстве установлена модель ' + (installed.version || 'без версии') + '. Файл прошёл проверку SHA-256.';
+    }
+    if (manifest && manifest.status === 'ready') {
+      if (installed.installed && installed.version === manifest.version) {
+        statusEl.textContent = 'Светлана ★ уже установлена (' + manifest.version + '). Целостность файла подтверждена.';
+        button.textContent = 'Светлана ★ установлена';
+        button.disabled = true;
+      } else {
+        statusEl.textContent = (installed.installed ? 'Доступно обновление. ' : '') + 'Проверенный пакет Светлана ★ доступен для загрузки (' + (Number(manifest.sizeBytes) / 1073741824).toFixed(2) + ' ГБ). Для скачивания нужен Wi-Fi и свободное место.';
+        button.textContent = 'Скачать Светлана ★ (' + (Number(manifest.sizeBytes) / 1073741824).toFixed(2) + ' ГБ)';
+        button.disabled = false;
+      }
+      return;
+    }
+    if (installed.installed) {
+      button.textContent = 'Светлана ★ установлена';
+      button.disabled = true;
+      return;
+    }
+    if (manifest && manifest.status === 'invalid') {
+      statusEl.textContent = 'Модель не прошла проверку манифеста. Загрузка заблокирована: ' + String(manifest.error || 'ошибка проверки');
+    } else {
+      statusEl.textContent = 'Пакет обученной модели Светлана ★ пока не опубликован или не прошёл контроль качества. Загрузка заблокирована до появления проверенного пакета.';
+    }
+    button.textContent = 'Модель пока недоступна';
+    button.disabled = true;
+  }).catch(function () {
+    if (statusEl) statusEl.textContent = 'Не удалось проверить доступность пакета Светлана ★. Подключитесь к интернету и повторите проверку.';
+    if (button) { button.textContent = 'Повторить проверку'; button.disabled = true; }
+  });
+}
+async function downloadOfflineAISettings() {
+  var api = window.PicoOfflineAI;
+  var statusEl = $('#offlineAiSettingsStatus');
+  var button = $('#offlineAiSettingsDownload');
+  if (!api || typeof api.install !== 'function' || !api.isAndroidNative || !api.isAndroidNative()) {
+    if (statusEl) statusEl.textContent = 'Скачивание офлайн-модели доступно только в Android-приложении.';
+    return;
+  }
+  if (button) { button.disabled = true; button.textContent = 'Скачивание Светлана ★: 0%'; }
+  try {
+    await api.install(function (progress) {
+      var percent = Math.max(0, Math.min(100, Math.round(Number(progress && progress.progress || 0))));
+      if (statusEl) statusEl.textContent = 'Скачивание и проверка Светлана ★: ' + percent + '%. Не закрывайте приложение.';
+      if (button) button.textContent = 'Скачивание: ' + percent + '%';
+    });
+    if (statusEl) statusEl.textContent = 'Светлана ★ скачана, SHA-256 проверен, модель загружена в локальный движок.';
+    if (button) button.textContent = 'Светлана ★ установлена';
+    toast('Офлайн-модель Светлана ★ установлена');
+  } catch (error) {
+    if (statusEl) statusEl.textContent = 'Загрузка не завершена: ' + String((error && error.message) || error);
+    toast('Не удалось скачать Светлану ★. Подробности показаны в Настройках.');
+    if (button) button.textContent = 'Повторить скачивание';
+  } finally {
+    if (button && button.isConnected) button.disabled = false;
+    refreshOfflineAISettings();
+  }
+}
+function offlineAISettingsCard() {
+  return '<section class="section" id="offlineAiSettingsCard"><h3>Светлана ★ — офлайн-модель ИИ</h3>' +
+    '<p class="small muted">Модель скачивается на устройство один раз, после чего локальные ответы не требуют интернета. Перед активацией приложение проверяет размер и SHA-256 файла.</p>' +
+    '<p class="small muted" id="offlineAiSettingsStatus" aria-live="polite">Проверяю доступность проверенной модели…</p>' +
+    '<div class="row"><button class="btn sm soft" data-act="offline-ai-refresh">Проверить статус</button>' +
+    '<button class="btn sm" id="offlineAiSettingsDownload" data-act="offline-ai-download" disabled>Проверка модели…</button></div></section>';
+}
 function pSettings() {
   return '<div class="list">' + numSet('piggyPercent', 'Доля в Копилку, %', 'Сколько от каждой награды откладывается', 0, 50) + numSet('interestPercent', 'Проценты Копилки, %', 'Начисляются Молниями раз в неделю', 0, 10) + numSet('exchangeRate', 'Курс Молнии', 'Сколько Сердец за 1 Молнию', 1, 10) + numSet('hintIntervalSec', 'Пауза между подсказками, сек', 'Как часто Пико поправляет технику', 4, 20) +
-    boolSet('showSkeleton', 'Показывать скелет', 'Линии поверх видео во время зарядки') + boolSet('voice', 'Голос Пико', 'Озвучка подсказок, иначе только субтитры') + '</div>';
+    boolSet('showSkeleton', 'Показывать скелет', 'Линии поверх видео во время зарядки') + boolSet('voice', 'Голос Пико', 'Озвучка подсказок, иначе только субтитры') + '</div>' + offlineAISettingsCard();
 }
 function pStats() {
   if (!state.sessions.length) return '<p class="empty">Зарядок пока не было.</p>';
@@ -910,6 +998,8 @@ var ACT = {
   's-music': function () { update(function (s) { return Object.assign({}, s, { settings: Object.assign({}, s.settings, { music: !s.settings.music }) }); }); var b = $('#musicBtn'); if (b) { b.innerHTML = state.settings.music ? IC.note : IC.noteOff; b.setAttribute('aria-pressed', String(!!state.settings.music)); } if (state.settings.music) { if (!S || !S.paused) Music.start(); } else Music.stop(0.3); },
   'sound-test': function () { var ok = Music.beep(); hush(); VQ.warned = false; say('Привет! Это Пико. Ты меня слышишь?', { prio: 3, mood: 'happy' }); var el = $('#soundInfo'); var pre = ok ? 'Музыка: работает. ' : 'Музыка: звук не поддерживается. '; if (NATIVE.tts) { if (el) el.textContent = pre + 'Проверяю голос…'; voiceInfoNative().then(function (t) { var e2 = $('#soundInfo'); if (e2) e2.textContent = pre + t; }); } else if (el) el.textContent = pre + voiceInfo(); },
   's-voice': function () { update(function (s) { return Object.assign({}, s, { settings: Object.assign({}, s.settings, { voice: !s.settings.voice }) }); }); var b = $('#voiceBtn'); if (b) { b.innerHTML = state.settings.voice ? IC.speak : IC.mute; b.setAttribute('aria-pressed', String(!!state.settings.voice)); } if (!state.settings.voice) { hush(); toast('Пико говорит субтитрами'); } else say('Я снова с тобой! Слушай подсказки.', { prio: 3 }); },
+  'offline-ai-refresh': function () { refreshOfflineAISettings(); },
+  'offline-ai-download': function () { downloadOfflineAISettings(); },
   's-skip': function () { if (S && S.phase === 'go') finishExercise(false); },
   's-manual': function () { if (!S || S.phase !== 'go' || S.paused) return; var t = performance.now(); var last = S.lastManual || S.exStart; S.lastManual = t; onRep({ amp: 70, form: 75, dur: Math.max(0.3, (t - last) / 1000) }); },
   'result-done': function () { ui.screen = null; ui.tab = 'home'; render(); },
