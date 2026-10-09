@@ -11,7 +11,7 @@ unzip -l "$APK" | grep -E 'assets/public/assets/tts/(piko-tts\.js|ru_RU-irina-me
   exit 1
 }
 
-if unzip -l "$APK" | grep -Eq 'assets/.+\\.litertlm'; then
+if unzip -l "$APK" | grep -Eq 'assets/.+\.litertlm'; then
   echo "::error::A large language model is still bundled in the APK."
   exit 1
 fi
