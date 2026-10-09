@@ -41,6 +41,8 @@ import { registerPlugin } from '@capacitor/core';
     return {
       installed: !!(state && state.path && state.sha256 && state.verifiedSha256 === state.sha256 && state.version),
       version: state && state.version || null,
+      sha256: state && state.sha256 || null,
+      fileName: state && state.fileName || null,
       sizeBytes: state && state.sizeBytes || 0,
       path: state && state.path || null
     };
