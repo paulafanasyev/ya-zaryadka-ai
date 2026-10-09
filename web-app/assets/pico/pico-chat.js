@@ -91,6 +91,11 @@
         if (localAI && localAI.plugin && typeof localAI.plugin.generate === 'function' &&
             (!localAI.enabled || localAI.enabled())) {
           try {
+            var selectedModelId = 'qwen3-0.6b';
+            try { selectedModelId = localStorage.getItem('yz_active_llm_model') || selectedModelId; } catch (e) {}
+            if (typeof localAI.plugin.selectModel === 'function') {
+              await localAI.plugin.selectModel({ modelId: selectedModelId });
+            }
             var localResult = await localAI.plugin.generate({
               prompt: text,
               system: 'Ты — Пико, русскоязычный офлайн-помощник приложения «Я-Зарядка AI». Помогай ребёнку учиться и безопасно заниматься. Отвечай пошагово и понятным языком. Не ставь диагнозы и не выдумывай данные камеры. При сильной боли, головокружении, травме или другом тревожном симптоме рекомендуй прекратить упражнение и обратиться к взрослому или медику.'
