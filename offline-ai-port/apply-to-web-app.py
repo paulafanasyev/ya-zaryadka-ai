@@ -124,7 +124,7 @@ if www.exists():
     shutil.copy2(pico / "supertonic-voice.js", www / "assets/pico/supertonic-voice.js")
     shutil.copy2(pico / "litertlm-offline.js", www / "assets/pico/litertlm-offline.js")
 
-# Fail closed unless all expected embedded model assets are present.
+# Fail closed unless all expected embedded voice assets are present. LLM weights are downloaded on demand.
 for rel in [
     "supertonic/onnx/duration_predictor.onnx",
     "supertonic/onnx/text_encoder.onnx",
@@ -137,7 +137,4 @@ for rel in [
     p = ASSET_DIR / rel
     if not p.exists() or p.stat().st_size == 0:
         raise SystemExit(f"Missing bundled Supertonic asset: {p}")
-model = ASSET_DIR / "litertlm/Qwen3-0.6B_dynamic_wi4b32_afp32.litertlm"
-if not model.exists() or model.stat().st_size < 100_000_000:
-    raise SystemExit("Bundled Qwen3 LiteRT-LM model missing or unexpectedly small")
-print("Offline runtime patched into current web-app 1.1.0: Supertonic F1-F5 + Qwen3-0.6B.")
+print("Offline runtime patched into current web-app 1.1.0: Supertonic F1-F5 + on-demand verified LiteRT-LM catalog.")
