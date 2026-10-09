@@ -75,10 +75,7 @@
     };
 
     pv.test = function (c) {
-      if (plugin && plugin.speak) {
-        if (c && c.mode === 'system' && c.voice && !isSupertonicConfig(c) && originalVoiceSpeak) {
-          return originalVoiceSpeak('Привет! Я Пико. Давай сделаем зарядку вместе!');
-        }
+      if (plugin && plugin.speak && isSupertonicConfig(c)) {
         return plugin.speak({
           text: 'Привет! Я Пико. Давай сделаем зарядку вместе!',
           lang: 'ru',
@@ -91,12 +88,7 @@
 
     tts.speak = function (text) {
       var c = originalGet();
-      if (plugin && plugin.speak) {
-        if (c && c.mode === 'system' && c.voice && !isSupertonicConfig(c) && originalVoiceSpeak) {
-          return originalVoiceSpeak(String(text || '')).catch(function () {
-            return originalSpeak(text);
-          });
-        }
+      if (plugin && plugin.speak && isSupertonicConfig(c)) {
         return plugin.speak({
           text: String(text || ''),
           lang: 'ru',
@@ -106,6 +98,7 @@
           return originalSpeak(text);
         });
       }
+      // Keep the original routing for Irina/Piper, device voices and auto mode.
       return originalSpeak(text);
     };
 
