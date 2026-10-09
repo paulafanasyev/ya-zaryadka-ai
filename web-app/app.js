@@ -193,8 +193,23 @@ function pump() {
     VQ.timer = setTimeout(function () { VQ.fails++; voiceProblem('bundled'); finished(); }, est + 15000);
     b.speak(it.text).then(function () { VQ.ok++; VQ.fails = 0; finished(); }).catch(function () {
       VQ.fails++;
-      // В веб-режиме допускаем системный fallback только при сбое встроенного движка.
-      // В нативном APK/IPA встроенный голос остаётся единственным источником речи.
+      // Native fallback: Android/iOS may still have a system Russian TTS voice if Piper fails.
+      if (NATIVE.on && NATIVE.tts && typeof NATIVE.tts.speak === 'function') {
+        try {
+          Promise.resolve(NATIVE.tts.speak({
+            text: it.text, lang: 'ru-RU', rate: 0.96, pitch: 1.05, volume: 1,
+            category: 'playback'
+          })).then(function () {
+            VQ.ok++; VQ.fails = 0; finished();
+          }).catch(function (nativeError) {
+            console.error('[PikoTTS] Native TTS fallback failed.', nativeError);
+            voiceProblem('bundled'); finished();
+          });
+          return;
+        } catch (nativeError) {
+          console.error('[PikoTTS] Could not start native TTS fallback.', nativeError);
+        }
+      }
       if (!NATIVE.on && 'speechSynthesis' in window) {
         try {
           var u = new SpeechSynthesisUtterance(it.text);

@@ -10,6 +10,7 @@ const required = [
   "core.js",
   "detector.js",
   ...PICO,
+  "scripts/emulator-voice-smoke.sh",
   "assets/pico/pico.css",
   "assets/pico/exercises.json",
   "style.css",
@@ -50,6 +51,12 @@ if (!picoChatSource.includes("PikoNativeTTS")) throw new Error("Pico chat has no
 for (const m of html.matchAll(/(?:src|href)="([^"]+\.(?:js|css))"/g)) {
   if (!/^(assets\/|[\w-]+\.(js|css)$)/.test(m[1])) throw new Error(`index.html: ${m[1]} не попадёт в APK`);
   if (!/^assets\/tts\//.test(m[1])) await access(m[1], constants.R_OK);
+}
+
+const shellCheck = spawnSync("bash", ["-n", "scripts/emulator-voice-smoke.sh"], { encoding: "utf8" });
+if (shellCheck.status !== 0) {
+  process.stderr.write(shellCheck.stderr || "");
+  throw new Error("Syntax check failed: scripts/emulator-voice-smoke.sh");
 }
 
 for (const file of ["app.js", "core.js", "detector.js", ...PICO]) {
