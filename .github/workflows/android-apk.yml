@@ -20,7 +20,7 @@ on:
 
 permissions:
   actions: write
-  contents: read
+  contents: write
 
 jobs:
   android:
@@ -197,7 +197,23 @@ jobs:
             done
           echo "Old Ya-Zaryadka Android artifacts removed; storage freed for the new APK."
 
-      - uses: actions/upload-artifact@v4
+      - name: Publish offline AI + five Russian voices APK as a GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: offline-ai-supertonic3-${{ github.run_id }}
+          name: "Я-Зарядка AI — офлайн ИИ + 5 голосов (run ${{ github.run_number }})"
+          prerelease: true
+          generate_release_notes: false
+          body: |
+            Test build from ${{ github.sha }}.
+            Includes bundled Supertonic 3 Russian voices F1–F5 and LiteRT-LM Qwen3-0.6B for on-device offline chat.
+            This is a test build; model and voice behavior still require device verification.
+          files: android/app/build/outputs/apk/release/app-release.apk
+          fail_on_unmatched_files: true
+
+      - name: Upload APK as optional workflow artifact
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
         with:
           name: ya-zaryadka-android-v0.9.1-supertonic3-litertlm-apk
           path: android/app/build/outputs/apk/release/app-release.apk
