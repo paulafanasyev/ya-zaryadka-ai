@@ -293,7 +293,7 @@ jobs:
         if: always() && steps.package.outcome == 'success'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ya-zaryadka-ai-1.1.1-svetlana-star-${{ github.run_id }}
+          tag_name: ya-zaryadka-ai-1.1.1-selectable-offline-ai-${{ github.run_id }}
           name: Я-Зарядка AI 1.1.1 — 5 офлайн-голосов + выбор ИИ
           body: |
             Версия приложения: 1.1.1.
