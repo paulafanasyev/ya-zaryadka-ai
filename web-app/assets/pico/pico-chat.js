@@ -19,13 +19,13 @@
     '.pk-m{max-width:85%;padding:9px 12px;border-radius:16px;white-space:pre-wrap;line-height:1.35}.pk-me{align-self:flex-end;background:#3a9c39;color:#fff}.pk-pico{align-self:flex-start;background:#f1f4ef}' +
     '#pk-form{display:flex;gap:6px;padding:10px;border-top:1px solid #e3e8df}#pk-form input{flex:1;border:1px solid #cfd8ca;border-radius:14px;padding:10px;font:inherit}#pk-form button{border:0;border-radius:14px;padding:0 14px;background:#3a9c39;color:#fff;font:inherit}' +
     '#pk-set{padding:12px;display:none;flex-direction:column;gap:8px}#pk-set.on{display:flex}#pk-set input{border:1px solid #cfd8ca;border-radius:12px;padding:9px;font:inherit}#pk-set button{border:0;border-radius:12px;padding:10px;background:#3a9c39;color:#fff;font:inherit}' +
-    '#pk-offline-wrap{padding:8px 10px 4px}#pk-offline-btn{width:100%;border:1px solid #b7d6ae;border-radius:14px;padding:10px;background:#e8f5e4;color:#204d1d;font:600 13px Jost,system-ui,sans-serif}#pk-offline-btn:disabled{opacity:.72}');
+    '#pk-offline-wrap{padding:8px 10px 4px}#pk-offline-btn{width:100%;border:1px solid #b7d6ae;border-radius:14px;padding:10px;background:#e8f5e4;color:#204d1d;font:600 13px Jost,system-ui,sans-serif}#pk-offline-btn:disabled{opacity:.72}#pk-voice-wrap{padding:4px 10px}#pk-voice-btn{width:100%;border:1px solid #cfd8ca;border-radius:12px;padding:9px;background:#fff;color:#244424;font:600 13px Jost,system-ui,sans-serif}');
   document.head.appendChild(css);
 
   var btn = el('button', { id: 'pk-btn', type: 'button', 'aria-label': 'Спросить Пико' }, 'Пико');
   var panel = el('div', { id: 'pk-panel', role: 'dialog', 'aria-label': 'Спроси Пико' });
   var head = el('div', { id: 'pk-head' }); head.appendChild(el('span', {}, 'Спроси Пико')); var gear = el('button', { type: 'button', 'aria-label': 'Для родителей' }, '⚙'); var close = el('button', { type: 'button', 'aria-label': 'Закрыть' }, '×'); head.appendChild(gear); head.appendChild(close);
-  var offlineWrap = el('div', { id: 'pk-offline-wrap' });
+  var voiceWrap = el('div', { id: 'pk-voice-wrap' }); var voiceBtn = el('button', { id: 'pk-voice-btn', type: 'button' }, 'Проверить голос Пико'); voiceWrap.appendChild(voiceBtn);\n  var offlineWrap = el('div', { id: 'pk-offline-wrap' });
   var offlineBtn = el('button', { id: 'pk-offline-btn', type: 'button' }, 'Проверка офлайн-ИИ…');
   offlineWrap.appendChild(offlineBtn);
   var chips = el('div', { id: 'pk-chips' });
@@ -33,11 +33,40 @@
   var log = el('div', { id: 'pk-log', 'aria-live': 'polite' });
   var form = el('form', { id: 'pk-form' }); var input = el('input', { type: 'text', maxlength: '500', placeholder: 'Напиши Пико…', 'aria-label': 'Сообщение' }); form.appendChild(input); form.appendChild(el('button', { type: 'submit' }, '➤'));
   var set = el('div', { id: 'pk-set' });
-  [head, offlineWrap, chips, log, form, set].forEach(function (n) { panel.appendChild(n); });
+  [head, voiceWrap, offlineWrap, chips, log, form, set].forEach(function (n) { panel.appendChild(n); });
   document.body.appendChild(btn); document.body.appendChild(panel);
 
   function say(text, who) { var m = el('div', { class: 'pk-m ' + (who === 'me' ? 'pk-me' : 'pk-pico') }, text); log.appendChild(m); log.scrollTop = log.scrollHeight; return m; }
-  function speak(text) { try { var v = window.PikoBundledTTS; if (cfg.voice === false || !v) return; v.stop && v.stop(); v.speak(text).catch(function () { /* без голоса */ }); } catch (e) { /* без голоса */ } }
+  function speak(text) {
+    if (cfg.voice === false || !String(text || '').trim()) return Promise.resolve(false);
+    var v = window.PikoBundledTTS;
+    var primary = Promise.resolve().then(function () {
+      if (!v || typeof v.speak !== 'function') throw new Error('Встроенный голос Пико не загружен.');
+      if (v.stop) v.stop();
+      return v.speak(String(text));
+    }).then(function () { return true; });
+    return primary.catch(function (error) {
+      console.warn('[PikoTTS] Встроенный голос не сработал; пробую системный голос Android.', error);
+      if (!window.speechSynthesis || typeof window.SpeechSynthesisUtterance !== 'function') {
+        console.error('[PikoTTS] Нет доступного голосового движка.', error);
+        return false;
+      }
+      try {
+        window.speechSynthesis.cancel();
+        var utterance = new window.SpeechSynthesisUtterance(String(text));
+        utterance.lang = 'ru-RU';
+        utterance.rate = 0.95;
+        return new Promise(function (resolve) {
+          utterance.onend = function () { resolve(true); };
+          utterance.onerror = function (e) { console.error('[PikoTTS] Системная озвучка завершилась ошибкой.', e); resolve(false); };
+          window.speechSynthesis.speak(utterance);
+        });
+      } catch (fallbackError) {
+        console.error('[PikoTTS] Не удалось запустить системный голос.', fallbackError);
+        return false;
+      }
+    });
+  }
   var busy = false;
   function send(text) {
     text = String(text || '').trim(); if (!text || busy) return;
@@ -60,7 +89,7 @@
           }
         }
         if (!cfg.url || !cfg.token) {
-          wait.textContent = 'Офлайн-модель пока не установлена. Кнопка выше проверит доступность обученного пакета. Если пакета ещё нет, можно подключить сервер в родительском режиме.';
+          wait.textContent = 'Офлайн-модель пока не установлена. Кнопка выше проверит доступность обученного пакета. Если пакета ещё нет, можно подключить сервер в родительском режиме.'; speak(wait.textContent);
           return;
         }
         var response = await fetch(cfg.url.replace(/\/+$/, '') + '/api/pico/chat', {
@@ -76,9 +105,9 @@
           : response.status === 401 ? 'Меня надо заново подключить. Позови взрослого.'
           : 'Что-то пошло не так. Попробуем ещё раз?';
         wait.textContent = answerText || 'Сервер не вернул ответ.';
-        if (response.status === 200) speak(wait.textContent);
+        speak(wait.textContent);
       } catch (e) {
-        wait.textContent = 'Не удалось получить ответ. Проверь установленную офлайн-модель или подключение к серверу.';
+        wait.textContent = 'Не удалось получить ответ. Проверь установленную офлайн-модель или подключение к серверу.'; speak(wait.textContent);
       } finally { busy = false; }
     })();
   }
@@ -133,6 +162,15 @@
     } finally { await refreshOfflineButton(); }
   }
 
+  voiceBtn.onclick = async function () {
+    voiceBtn.disabled = true;
+    voiceBtn.textContent = 'Проверяю голос…';
+    var ok = await speak('Привет! Я Пико. Проверка русского голоса завершена.');
+    voiceBtn.textContent = ok ? 'Голос работает — проверить ещё раз' : 'Голос не запустился — нажми ещё раз';
+    if (!ok) say('Не удалось воспроизвести звук. Проверь громкость телефона и системный движок «Преобразование текста в речь». Подробности доступны в журнале приложения.');
+    else say('Проверка голоса пройдена.');
+    voiceBtn.disabled = false;
+  };
   form.onsubmit = function (e) { e.preventDefault(); send(input.value); };
   btn.onclick = function () { panel.classList.add('on'); refreshOfflineButton(); if (!log.childNodes.length) say(cfg.url ? 'Привет! Я Пико. С чем помочь: домашка, урок или порисуем?' : 'Привет! Я Пико. Можно установить обученную модель для офлайн-ответов или попросить взрослого подключить сервер.'); input.focus(); };
   close.onclick = function () { panel.classList.remove('on'); set.classList.remove('on'); };
