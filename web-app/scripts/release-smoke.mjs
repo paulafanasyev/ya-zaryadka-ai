@@ -50,6 +50,17 @@ for (const voice of ["F1", "F2", "F3", "F4", "F5"]) {
 if (!supertonicSource.includes("!isSupertonicConfig(c)")) {
   throw new Error("Supertonic voice profiles may be routed to system TTS instead of the native voice engine");
 }
+const supertonicSyntax = spawnSync(process.execPath, ["--check", "../offline-ai-port/assets/pico/supertonic-voice.js"], { encoding: "utf8" });
+if (supertonicSyntax.status !== 0) {
+  process.stderr.write(supertonicSyntax.stderr || "");
+  throw new Error("JavaScript syntax check failed: offline-ai-port/assets/pico/supertonic-voice.js");
+}
+const patchSyntax = spawnSync("python3", ["-c", "import ast,pathlib; ast.parse(pathlib.Path('../offline-ai-port/apply-to-web-app.py').read_text(encoding='utf-8'))"], { encoding: "utf8" });
+if (patchSyntax.status !== 0) {
+  process.stderr.write(patchSyntax.stderr || "");
+  throw new Error("Python syntax check failed: offline-ai-port/apply-to-web-app.py");
+}
+
 
 
 // Всё, что подключает index.html, должно лежать там, куда сборка APK копирует файлы (корень www и assets/).
