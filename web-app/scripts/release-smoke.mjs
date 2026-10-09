@@ -3,7 +3,7 @@ import { readFile, access } from "node:fs/promises";
 import { constants, existsSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 
-const PICO = ["assets/pico/pico-templates.js", "assets/pico/tutor.js", "assets/pico/economy.js", "assets/pico/voice.js", "assets/pico/pico-chat.js", "assets/pico/pico-offline-ai-entry.mjs", "assets/pico/pico-offline-ai.bundle.js", "assets/pico/ui.js"];
+const PICO = ["assets/pico/pico-templates.js", "assets/pico/tutor.js", "assets/pico/economy.js", "assets/pico/voice.js", "assets/pico/pico-chat.js", "assets/pico/pico-offline-ai-entry.mjs", "assets/pico/pico-offline-ai.bundle.js", "assets/pico/pico-native-tts-entry.mjs", "assets/pico/pico-native-tts.bundle.js", "assets/pico/ui.js"];
 const required = [
   "index.html",
   "app.js",
@@ -39,6 +39,14 @@ if (cap.appName !== "ЯЗарядка AI") throw new Error("Unexpected appName")
 
 // Всё, что подключает index.html, должно лежать там, куда сборка APK копирует файлы (корень www и assets/).
 const html = await readFile("index.html", "utf8");
+const nativeTtsIndex = html.indexOf('assets/pico/pico-native-tts.bundle.js');
+const picoChatIndex = html.indexOf('assets/pico/pico-chat.js');
+if (nativeTtsIndex < 0 || picoChatIndex < 0 || nativeTtsIndex > picoChatIndex) {
+  throw new Error("Native TTS bridge must load before pico-chat.js");
+}
+const picoChatSource = await readFile("assets/pico/pico-chat.js", "utf8");
+if (!picoChatSource.includes("PikoNativeTTS")) throw new Error("Pico chat has no native TTS fallback");
+
 for (const m of html.matchAll(/(?:src|href)="([^"]+\.(?:js|css))"/g)) {
   if (!/^(assets\/|[\w-]+\.(js|css)$)/.test(m[1])) throw new Error(`index.html: ${m[1]} не попадёт в APK`);
   if (!/^assets\/tts\//.test(m[1])) await access(m[1], constants.R_OK);

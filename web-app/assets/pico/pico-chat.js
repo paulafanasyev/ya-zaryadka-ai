@@ -46,8 +46,18 @@
       if (v.stop) v.stop();
       return v.speak(String(text));
     }).then(function () { return true; });
-    return primary.catch(function (error) {
-      console.warn('[PikoTTS] Встроенный голос не сработал; пробую системный голос Android.', error);
+    return primary.catch(async function (error) {
+      console.warn('[PikoTTS] Встроенный голос не сработал; пробую нативный TTS.', error);
+      var nativeTTS = window.PikoNativeTTS;
+      if (nativeTTS && typeof nativeTTS.isNativePlatform === 'function' && nativeTTS.isNativePlatform()) {
+        try {
+          if (typeof nativeTTS.stop === 'function') await nativeTTS.stop();
+          await nativeTTS.speak(String(text));
+          return true;
+        } catch (nativeError) {
+          console.error('[PikoTTS] Нативный TTS завершился ошибкой; пробую браузерный голос.', nativeError);
+        }
+      }
       if (!window.speechSynthesis || typeof window.SpeechSynthesisUtterance !== 'function') {
         console.error('[PikoTTS] Нет доступного голосового движка.', error);
         return false;
@@ -59,11 +69,11 @@
         utterance.rate = 0.95;
         return new Promise(function (resolve) {
           utterance.onend = function () { resolve(true); };
-          utterance.onerror = function (e) { console.error('[PikoTTS] Системная озвучка завершилась ошибкой.', e); resolve(false); };
+          utterance.onerror = function (e) { console.error('[PikoTTS] Браузерная озвучка завершилась ошибкой.', e); resolve(false); };
           window.speechSynthesis.speak(utterance);
         });
       } catch (fallbackError) {
-        console.error('[PikoTTS] Не удалось запустить системный голос.', fallbackError);
+        console.error('[PikoTTS] Не удалось запустить браузерный голос.', fallbackError);
         return false;
       }
     });
