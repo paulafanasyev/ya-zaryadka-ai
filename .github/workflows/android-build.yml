@@ -102,7 +102,7 @@ jobs:
           node scripts/release-smoke.mjs
           node --check assets/pico/supertonic-voice.js
           node --check assets/pico/litertlm-offline.js
-          ! grep -R "MODEL_ASSET" ../plugins/pico-offline-llm/android/src/main/java
+          ! grep -R "MODEL_ASSET" plugins/pico-offline-llm/android/src/main/java
 
       - name: Set release version
         working-directory: web-app
@@ -248,7 +248,7 @@ jobs:
         run: |
           set -euo pipefail
           VERSION="$(node -p "require('./package.json').version")"
-          APK_NAME="Ya-Zaryadka-AI-${VERSION}-Svetlana-Star-5-Russian-Offline-Voices-release.apk"
+          APK_NAME="Ya-Zaryadka-AI-${VERSION}-5-Russian-Offline-Voices-Selectable-Offline-AI-release.apk"
           mkdir -p build/artifacts
           cp android/app/build/outputs/apk/release/app-release.apk "build/artifacts/${APK_NAME}"
           echo "apk_name=${APK_NAME}" >> "$GITHUB_OUTPUT"
@@ -291,7 +291,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ya-zaryadka-ai-1.1.0-svetlana-star-${{ github.run_id }}
-          name: Я-Зарядка AI 1.1.0 — Светлана ★ + 5 офлайн-голосов
+          name: Я-Зарядка AI 1.1.0 — 5 офлайн-голосов + выбор ИИ
           body: |
             Версия приложения: 1.1.0.
             Включает пять русских офлайн-голосов Supertonic 3 (F1–F5) и встроенную модель Qwen3-0.6B LiteRT-LM.
