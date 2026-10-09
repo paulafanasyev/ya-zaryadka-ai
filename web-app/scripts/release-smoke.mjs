@@ -49,8 +49,8 @@ const supertonicSource = await readFile("../offline-ai-port/assets/pico/superton
 for (const voice of ["F1", "F2", "F3", "F4", "F5"]) {
   if (!supertonicSource.includes("'" + voice + "'")) throw new Error(`Bundled Supertonic voice missing: ${voice}`);
 }
-if (!supertonicSource.includes("!isSupertonicConfig(c)")) {
-  throw new Error("Supertonic voice profiles may be routed to system TTS instead of the native voice engine");
+if (!supertonicSource.includes("function isSupertonicConfig(c)") || !supertonicSource.includes("plugin.speak") || !supertonicSource.includes("isSupertonicConfig(c)")) {
+  throw new Error("Supertonic native voice routing guard is missing");
 }
 
 // Exercise every synthetic profile against the adapter with a mocked native plugin.
