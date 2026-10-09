@@ -5,7 +5,7 @@
   var Cap = window.Capacitor;
   var plugin = null;
   try {
-    if (Cap && Cap.registerPlugin) plugin = Cap.registerPlugin('PicoLocalLLM');
+    if (Cap && Cap.registerPlugin) plugin = Cap.registerPlugin('PicoLocalModelCatalog');
   } catch (e) {
     plugin = null;
   }
