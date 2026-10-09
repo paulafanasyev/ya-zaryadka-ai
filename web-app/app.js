@@ -688,7 +688,7 @@ function refreshOfflineAISettings() {
       statusEl.textContent = 'На устройстве установлена модель ' + (installed.version || 'без версии') + '. Файл прошёл проверку SHA-256.';
     }
     if (manifest && manifest.status === 'ready') {
-      if (installed.installed && installed.version === manifest.version) {
+      if (installed.installed && installed.version === manifest.version && installed.sha256 === manifest.sha256) {
         statusEl.textContent = 'Светлана ★ уже установлена (' + manifest.version + '). Целостность файла подтверждена.';
         button.textContent = 'Светлана ★ установлена';
         button.disabled = true;
