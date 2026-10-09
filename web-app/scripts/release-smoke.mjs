@@ -2,6 +2,8 @@
 import { readFile, access } from "node:fs/promises";
 import { constants, existsSync } from "node:fs";
 import { spawnSync } from "node:child_process";
+import { strict as assert } from "node:assert";
+import { runInNewContext } from "node:vm";
 
 const PICO = ["assets/pico/pico-templates.js", "assets/pico/tutor.js", "assets/pico/economy.js", "assets/pico/voice.js", "assets/pico/pico-chat.js", "assets/pico/pico-offline-ai-entry.mjs", "assets/pico/pico-offline-ai.bundle.js", "assets/pico/pico-native-tts-entry.mjs", "assets/pico/pico-native-tts.bundle.js", "assets/pico/ui.js"];
 const required = [
@@ -50,6 +52,45 @@ for (const voice of ["F1", "F2", "F3", "F4", "F5"]) {
 if (!supertonicSource.includes("!isSupertonicConfig(c)")) {
   throw new Error("Supertonic voice profiles may be routed to system TTS instead of the native voice engine");
 }
+
+// Exercise every synthetic profile against the adapter with a mocked native plugin.
+// A broken route to the phone's system TTS must fail this gate.
+const nativeVoiceCalls = [];
+const systemVoiceCalls = [];
+const bundledVoiceCalls = [];
+let selectedVoice = { mode: "irina", voice: "" };
+const mockNativePlugin = {
+  speak: async options => { nativeVoiceCalls.push(options); return { played: true }; },
+  getVoices: async () => ({ voices: ["F1", "F2", "F3", "F4", "F5"], language: "ru" })
+};
+const mockWindow = {
+  Capacitor: { registerPlugin: name => name === "PicoSupertonicTTS" ? mockNativePlugin : null },
+  PikoVoice: {
+    voices: async () => [],
+    get: () => selectedVoice,
+    set: config => { selectedVoice = config; },
+    label: () => "test voice",
+    test: async () => { systemVoiceCalls.push("system-test"); },
+    speak: async text => { systemVoiceCalls.push(text); }
+  },
+  PikoBundledTTS: {
+    speak: async text => { bundledVoiceCalls.push(text); },
+    stop: async () => {}
+  }
+};
+runInNewContext(supertonicSource, { window: mockWindow, document: { readyState: "complete" } });
+const selectableVoices = await mockWindow.PikoVoice.voices();
+assert.deepEqual(selectableVoices.slice(0, 5).map(v => v.id), ["supertonic:F1", "supertonic:F2", "supertonic:F3", "supertonic:F4", "supertonic:F5"]);
+for (const voice of ["F1", "F2", "F3", "F4", "F5"]) {
+  const config = { mode: "system", voice: "supertonic:" + voice, rate: 1.05 };
+  mockWindow.PikoVoice.set(config);
+  await mockWindow.PikoBundledTTS.speak("Проверка " + voice);
+  await mockWindow.PikoVoice.test(config);
+  assert.equal(nativeVoiceCalls.filter(call => call.voice === voice).length, 2, `${voice} did not use the native Supertonic engine for speak and test`);
+}
+assert.equal(systemVoiceCalls.length, 0, "Supertonic voices unexpectedly routed to the phone's system TTS");
+assert.equal(bundledVoiceCalls.length, 0, "Supertonic voices unexpectedly fell back to Piper");
+
 const supertonicSyntax = spawnSync(process.execPath, ["--check", "../offline-ai-port/assets/pico/supertonic-voice.js"], { encoding: "utf8" });
 if (supertonicSyntax.status !== 0) {
   process.stderr.write(supertonicSyntax.stderr || "");
