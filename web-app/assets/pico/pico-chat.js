@@ -90,8 +90,7 @@
     busy = true; say(text, 'me'); input.value = ''; var wait = say('Пико думает…');
     (async function () {
       try {
-        // First use the bundled Qwen3 model. It ships inside the APK and does not depend on
-        // the unpublished Svetlana model package or server configuration.
+        // Prefer the user-selected, separately downloaded model. Model weights are not bundled in the APK.
         var localAI = window.PicoLocalAI;
         var localFailure = '';
         if (localAI && localAI.plugin && typeof localAI.plugin.generate === 'function' &&
@@ -122,7 +121,7 @@
             throw new Error('Встроенная модель вернула пустой ответ.');
           } catch (e) {
             localFailure = String((e && e.message) || e);
-            console.error('[PicoOfflineAI] Ошибка встроенной модели Qwen3:', e);
+            console.error('[PicoOfflineAI] Ошибка выбранной офлайн-модели:', e);
           }
         }
 
@@ -143,7 +142,7 @@
         }
         if (!cfg.url || !cfg.token) {
           wait.textContent = localFailure
-            ? 'Встроенный офлайн-ИИ не запустился: ' + localFailure + '. Проверьте свободную память телефона и перезапустите приложение.'
+            ? 'Офлайн-ИИ не запустился: ' + localFailure + '. Проверьте свободную память телефона и перезапустите приложение.'
             : 'Офлайн-модель не выбрана или не запустилась. Откройте Настройки → Офлайн ИИ и скачайте модель под возможности телефона. Светлана ★ станет доступна после публикации проверенного пакета.';
           speak(wait.textContent);
           return;
