@@ -12,7 +12,10 @@ unzip -l "$APK" | grep -E 'assets/public/assets/tts/(piko-tts\.js|ru_RU-irina-me
 }
 
 echo "== Wait for emulator =="
-adb wait-for-device
+if ! timeout 30s adb wait-for-device; then
+  echo "::error::adb did not see the running emulator within 30 seconds."
+  exit 124
+fi
 for i in $(seq 1 120); do
   BOOT="$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')"
   [[ "$BOOT" == "1" ]] && break
@@ -101,6 +104,7 @@ def wait_for(phrase, seconds):
         time.sleep(2)
     return None, last
 
+print("Collecting Android UI hierarchy before opening Pico chat...", flush=True)
 root = hierarchy()
 point = matching_node(root, "Спросить Пико")
 if point is None:
@@ -116,6 +120,7 @@ if point is None:
     print(f"Accessibility node not exposed; tap Pico FAB fallback at {point}")
 tap(point)
 
+print("Opening Pico chat and looking for its voice test button...", flush=True)
 root, labels = wait_for("Проверить голос Пико", 20)
 point = matching_node(root, "Проверить голос Пико") if root is not None else None
 if point is None:
@@ -128,7 +133,7 @@ if point is None:
     print(f"Voice button is not exposed to accessibility; tap panel fallback at {point}")
 tap(point)
 
-print("Waiting up to 120 seconds for Pico's voice self-test result...")
+print("Waiting up to 120 seconds for Pico's voice self-test result...", flush=True)
 end = time.time() + 120
 last = []
 while time.time() < end:
