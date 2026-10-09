@@ -36,7 +36,7 @@ if (existsSync("assets/tts") || process.env.YZ_REQUIRE_TTS) {
 
 const pkg = JSON.parse(await readFile("package.json", "utf8"));
 const cap = JSON.parse(await readFile("capacitor.config.json", "utf8"));
-if (pkg.version !== "1.1.0") throw new Error(`Expected package version 1.1.0, got ${pkg.version}`);
+if (pkg.version !== "1.1.1") throw new Error(`Expected package version 1.1.1, got ${pkg.version}`);
 if (cap.appId !== "com.yazaryadka.ai") throw new Error("Unexpected appId");
 if (cap.appName !== "ЯЗарядка AI") throw new Error("Unexpected appName");
 
