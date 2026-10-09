@@ -245,7 +245,7 @@ class PicoLocalLLMPlugin : Plugin() {
                 call.resolve(JSObject().apply {
                     put("text", answer)
                     put("modelId", selectedModelId)
-                    put("model", if (selectedModelId == "qwen3-0.6b") MODEL_NAME else DOWNLOADABLE_MODELS.getValue(selectedModelId).name)
+                    put("model", DOWNLOADABLE_MODELS[selectedModelId]?.name ?: selectedModelId)
                 })
             } catch (e: Exception) {
                 call.reject("Офлайн ИИ не смог ответить", e)
