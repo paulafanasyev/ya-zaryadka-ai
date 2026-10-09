@@ -1,1 +1,1 @@
-Final Android rebuild after fixing offline AI chat/model download flow and emulator AI smoke script. Verify Qwen3-0.6B generation, Qwen3-1.7B download integrity, and voice test before release. Latest smoke script commit: 2b22b41fa9c7c67029a91d543335b9fce3d281be.
+Rebuild APK without bundled LLM. Verify three on-demand LiteRT-LM model choices, SHA-256 gates, app-scoped Pico safety prompt, and five offline voices.
