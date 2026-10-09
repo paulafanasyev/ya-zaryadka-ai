@@ -1,1 +1,1 @@
-Final verification includes correct no-.litertlm APK assertion, test-only model transfer into debug app storage, real inference, three downloadable model choices, scoped Pico safety, and five offline voices for v1.1.1.
+Final safety check update: apply the same topic/unsafe-output filter to all local AI paths, including optional trained Svetlana. Keep model weights outside APK and run real offline inference in emulator.
