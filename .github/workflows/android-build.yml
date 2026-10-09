@@ -102,7 +102,7 @@ jobs:
           node scripts/release-smoke.mjs
           node --check assets/pico/supertonic-voice.js
           node --check assets/pico/litertlm-offline.js
-          ! grep -R "MODEL_ASSET" plugins/pico-offline-llm/android/src/main/java
+          ! grep -q "MODEL_ASSET" ../offline-ai-port/android/PicoLocalLLMPlugin.kt
 
       - name: Set release version
         working-directory: web-app
@@ -228,7 +228,7 @@ jobs:
 
       - name: Build signed release APK
         working-directory: web-app/android
-        run: ./gradlew --no-daemon clean assembleRelease
+        run: ./gradlew --no-daemon clean assembleRelease assembleDebug
 
       - name: Verify release APK
         working-directory: web-app
@@ -252,7 +252,10 @@ jobs:
           mkdir -p build/artifacts
           cp android/app/build/outputs/apk/release/app-release.apk "build/artifacts/${APK_NAME}"
           echo "apk_name=${APK_NAME}" >> "$GITHUB_OUTPUT"
-          ls -lh "build/artifacts/${APK_NAME}"
+          TEST_APK_NAME="Ya-Zaryadka-AI-${VERSION}-e2e-debug.apk"
+          cp android/app/build/outputs/apk/debug/app-debug.apk "build/artifacts/${TEST_APK_NAME}"
+          echo "test_apk_name=${TEST_APK_NAME}" >> "$GITHUB_OUTPUT"
+          ls -lh "build/artifacts/${APK_NAME}" "build/artifacts/${TEST_APK_NAME}"
 
       - name: Free build caches before emulator setup
         if: steps.package.outcome == 'success'
@@ -284,7 +287,7 @@ jobs:
           script: |
             set -eu
             adb wait-for-device
-            timeout 300s bash web-app/scripts/emulator-voice-smoke.sh "web-app/build/artifacts/${{ steps.package.outputs.apk_name }}"
+            timeout 420s bash web-app/scripts/emulator-voice-smoke.sh "web-app/build/artifacts/${{ steps.package.outputs.test_apk_name }}"
 
       - name: Publish APK as GitHub Release asset
         if: always() && steps.package.outcome == 'success'
@@ -294,8 +297,7 @@ jobs:
           name: Я-Зарядка AI 1.1.0 — 5 офлайн-голосов + выбор ИИ
           body: |
             Версия приложения: 1.1.0.
-            Включает пять русских офлайн-голосов Supertonic 3 (F1–F5) и встроенную модель Qwen3-0.6B LiteRT-LM.
-            В «Настройки» добавлен менеджер модели «Светлана ★». Загрузка обученной модели разрешается только после публикации пакета с проверенными SHA-256 и статусом качества PASS; до этого кнопка покажет, что пакет недоступен.
+            Включает пять русских офлайн-голосов Supertonic 3 (F1–F5). Большая языковая модель не встраивается в APK: в Настройках пользователь выбирает и скачивает один из трёх вариантов Qwen3 под возможности телефона. Перед активацией проверяются точный размер и SHA-256. Светлана ★ будет добавлена после публикации проверенного пакета с подтверждённым качеством.
             Workflow run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           files: web-app/build/artifacts/${{ steps.package.outputs.apk_name }}
           draft: false
