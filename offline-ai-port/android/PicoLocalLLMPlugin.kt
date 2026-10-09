@@ -20,7 +20,7 @@ import java.net.URL
 import java.security.MessageDigest
 import java.util.concurrent.Executors
 
-@CapacitorPlugin(name = "PicoLocalLLM")
+@CapacitorPlugin(name = "PicoLocalModelCatalog")
 class PicoLocalLLMPlugin : Plugin() {
     companion object {
         private const val DEFAULT_SYSTEM =
