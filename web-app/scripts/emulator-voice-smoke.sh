@@ -202,6 +202,7 @@ while time.time() < end:
         last = visible_labels(root)
         texts = "\n".join(t + " " + d for t, d, _, _ in last)
         failures = [
+            "Офлайн-ИИ не запустился",
             "Встроенный офлайн-ИИ не запустился",
             "Qwen3 не запустилась",
             "Офлайн ИИ не смог ответить",
