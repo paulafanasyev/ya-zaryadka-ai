@@ -99,6 +99,14 @@
           try {
             var selectedModelId = '';
             try { selectedModelId = localStorage.getItem('yz_active_llm_model') || ''; } catch (e) {}
+            if (!selectedModelId && typeof localAI.plugin.listModels === 'function') {
+              var installedModels = await localAI.plugin.listModels();
+              var availableModels = ((installedModels && installedModels.models) || []).filter(function (model) { return model && model.installed; });
+              if (availableModels.length) {
+                selectedModelId = availableModels[0].id;
+                try { localStorage.setItem('yz_active_llm_model', selectedModelId); } catch (e) {}
+              }
+            }
             if (!selectedModelId) throw new Error('Модель не выбрана. Откройте Настройки → Офлайн ИИ и скачайте подходящий вариант.');
             if (typeof localAI.plugin.selectModel === 'function') await localAI.plugin.selectModel({ modelId: selectedModelId });
             var localResult = await localAI.plugin.generate({
