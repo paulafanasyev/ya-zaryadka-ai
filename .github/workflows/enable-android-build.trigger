@@ -1,1 +1,1 @@
-Final rebuild for v1.1.1: no LLM bundled in APK; three selectable, SHA-256-pinned LiteRT-LM models; Pico topic restrictions; emulator loads a test-only model into app-private storage and verifies real generation; five offline voices.
+Final v1.1.1 rebuild: no bundled LLM; three downloadable SHA-256-pinned Qwen3 models; child-safe app-only Pico topic gate and answer filter; debug-emulator smoke verifies real offline generation with a test-only model; five offline voices.
