@@ -1,1 +1,1 @@
-Rebuild APK without bundled LLM. Verify three on-demand LiteRT-LM model choices, SHA-256 gates, app-scoped Pico safety prompt, and five offline voices.
+Final rebuild for v1.1.1: no LLM bundled in APK; three selectable, SHA-256-pinned LiteRT-LM models; Pico topic restrictions; emulator loads a test-only model into app-private storage and verifies real generation; five offline voices.
