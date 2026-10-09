@@ -100,7 +100,7 @@ if "noCompress" not in g:
     g = g[:m.end()] + "\n    androidResources { noCompress 'onnx', 'json', 'litertlm' }\n" + g[m.end():]
 app_gradle.write_text(g, encoding="utf-8")
 
-# Install the JS adapters into the current 1.1.0 web runtime and load before app.js.
+# Install the JS adapters into the current 1.1.1 web runtime and load before app.js.
 pico = WEB / "assets/pico"
 pico.mkdir(parents=True, exist_ok=True)
 shutil.copy2(STAGING / "assets/pico/supertonic-voice.js", pico / "supertonic-voice.js")
@@ -137,4 +137,4 @@ for rel in [
     p = ASSET_DIR / rel
     if not p.exists() or p.stat().st_size == 0:
         raise SystemExit(f"Missing bundled Supertonic asset: {p}")
-print("Offline runtime patched into current web-app 1.1.0: Supertonic F1-F5 + on-demand verified LiteRT-LM catalog.")
+print("Offline runtime patched into current web-app 1.1.1: Supertonic F1-F5 + on-demand verified LiteRT-LM catalog.")
