@@ -233,6 +233,7 @@ jobs:
           heap-size: 512M
           emulator-boot-timeout: 360
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
+          pre-emulator-launch-script: sed -i '/^disk.dataPartition.size=/d' "$ANDROID_AVD_HOME/test.avd/config.ini" && printf 'disk.dataPartition.size=4G\\n' >> "$ANDROID_AVD_HOME/test.avd/config.ini"
           disable-animations: true
           script: |
             set -euo pipefail
