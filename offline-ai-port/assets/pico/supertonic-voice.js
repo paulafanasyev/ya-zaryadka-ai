@@ -43,6 +43,7 @@
     var originalGet = pv.get ? pv.get.bind(pv) : function () { return { mode: 'auto', voice: '', rate: 1, pitch: 1 }; };
     var originalLabel = pv.label ? pv.label.bind(pv) : function () { return 'Голос'; };
     var originalTest = pv.test ? pv.test.bind(pv) : null;
+    var originalVoiceSpeak = pv.speak ? pv.speak.bind(pv) : null;
     var originalSpeak = tts.speak ? tts.speak.bind(tts) : function () { return Promise.resolve(); };
     var originalStop = tts.stop ? tts.stop.bind(tts) : function () { return Promise.resolve(); };
 
@@ -70,12 +71,15 @@
     };
 
     pv.test = function (c) {
-      if (c && c.voice && String(c.voice).indexOf('supertonic:') === 0 && plugin && plugin.speak) {
+      if (plugin && plugin.speak) {
+        if (c && c.mode === 'system' && c.voice && originalVoiceSpeak) {
+          return originalVoiceSpeak('Привет! Я Пико. Давай сделаем зарядку вместе!');
+        }
         return plugin.speak({
           text: 'Привет! Я Пико. Давай сделаем зарядку вместе!',
           lang: 'ru',
           voice: voiceFromConfig(c),
-          rate: c.rate || 1.05
+          rate: c && c.rate || 1.05
         });
       }
       return originalTest ? originalTest(c) : Promise.resolve();
@@ -83,12 +87,17 @@
 
     tts.speak = function (text) {
       var c = originalGet();
-      if (c && c.voice && String(c.voice).indexOf('supertonic:') === 0 && plugin && plugin.speak) {
+      if (plugin && plugin.speak) {
+        if (c && c.mode === 'system' && c.voice && originalVoiceSpeak) {
+          return originalVoiceSpeak(String(text || '')).catch(function () {
+            return originalSpeak(text);
+          });
+        }
         return plugin.speak({
           text: String(text || ''),
           lang: 'ru',
           voice: voiceFromConfig(c),
-          rate: c.rate || 1.05
+          rate: c && c.rate || 1.05
         }).catch(function () {
           return originalSpeak(text);
         });
