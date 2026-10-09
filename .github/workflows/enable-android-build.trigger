@@ -1,1 +1,1 @@
-Final v1.1.1 verification: APK must contain no .litertlm weights; test-only compact model is downloaded separately, hash-verified, installed into app-private storage on a debuggable emulator build, and used for a real Pico response. Also verify three model choices, topic guard, and five offline voices.
+Final verification includes correct no-.litertlm APK assertion, test-only model transfer into debug app storage, real inference, three downloadable model choices, scoped Pico safety, and five offline voices for v1.1.1.
