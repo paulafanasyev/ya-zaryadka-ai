@@ -58,7 +58,7 @@ if "PicoSupertonicTTSPlugin.class" not in ms or "PicoLocalLLMPlugin.class" not i
 main.write_text(ms, encoding="utf-8")
 # Guard against escaped "\\n" sequences accidentally being written as Java source.
 written_main = main.read_text(encoding="utf-8")
-if r"\\n" in written_main:
+if r"\n" in written_main:
     raise SystemExit("MainActivity.java contains literal \\n sequences; refusing to build")
 if "PicoSupertonicTTSPlugin.class" not in written_main or "PicoLocalLLMPlugin.class" not in written_main:
     raise SystemExit("MainActivity.java is missing offline plugin registration")
