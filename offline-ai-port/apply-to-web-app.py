@@ -96,6 +96,15 @@ if "assets/pico/supertonic-voice.js" not in html:
     html = html.replace(voice_tag, extra, 1)
 index.write_text(html, encoding="utf-8")
 
+# Capacitor's www directory was prepared before Android generation; refresh the web bundle
+# after injecting the two offline adapters so the generated APK actually contains them.
+www = WEB / "www"
+if www.exists():
+    (www / "assets/pico").mkdir(parents=True, exist_ok=True)
+    shutil.copy2(index, www / "index.html")
+    shutil.copy2(pico / "supertonic-voice.js", www / "assets/pico/supertonic-voice.js")
+    shutil.copy2(pico / "litertlm-offline.js", www / "assets/pico/litertlm-offline.js")
+
 # Fail closed unless all expected embedded model assets are present.
 for rel in [
     "supertonic/onnx/duration_predictor.onnx",
