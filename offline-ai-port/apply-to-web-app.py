@@ -44,7 +44,7 @@ if "PicoSupertonicTTSPlugin.class" not in ms or "PicoLocalLLMPlugin.class" not i
         ms = ms.replace(marker, "\\n        ".join(lines) + "\\n        " + marker, 1)
     else:
         # Capacitor may generate an empty BridgeActivity subclass with no onCreate method.
-        cls = re.search(r"(public\\s+class\\s+MainActivity\\s+extends\\s+BridgeActivity\\s*\\{)", ms)
+        cls = re.search(r"(public\s+class\s+MainActivity\s+extends\s+BridgeActivity\s*\{)", ms)
         if not cls:
             raise SystemExit("Unknown MainActivity shape; refusing unsafe plugin registration")
         method = (
