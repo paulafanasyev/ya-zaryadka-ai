@@ -11,6 +11,12 @@ unzip -l "$APK" | grep -E 'assets/public/assets/tts/(piko-tts\.js|ru_RU-irina-me
   exit 1
 }
 
+if unzip -l "$APK" | grep -Eq 'assets/.+\\.litertlm'; then
+  echo "::error::A large language model is still bundled in the APK."
+  exit 1
+fi
+echo "PASS: APK contains no bundled .litertlm language model."
+
 echo "== Wait for emulator =="
 if ! timeout 30s adb wait-for-device; then
   echo "::error::adb did not see the running emulator within 30 seconds."
