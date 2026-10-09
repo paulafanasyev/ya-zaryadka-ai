@@ -1,1 +1,1 @@
-Trigger Android 1.1.0 release build after fixing the Supertonic native-routing smoke-test condition (commit 226a78019841836fce58399167734e92a496b8de).
+Trigger Android 1.1.0 rebuild after emulator disk-space cleanup (workflow commit 479ea9e7da185ebb60c03c6697e88dedc63493e5).
