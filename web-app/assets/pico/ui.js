@@ -227,7 +227,7 @@
           }
         }) } });
         modelButton.setAttribute('data-offline-model', modelDef.id);
-        return h('div', { class: 'yz-item' }, [h('div', { class: 'grow' }, [h('b', { text: modelDef.name }), h('span', { class: 'hint', text: modelDef.size + ' · загрузка по запросу' })]), modelButton]);
+        return h('div', { class: 'yz-item' }, [h('div', { class: 'grow' }, [h('b', { text: modelDef.name }), h('span', { class: 'hint', text: modelDef.size + (modelDef.id === 'qwen3-0.6b-int4' ? ' · уже в APK' : ' · загрузка по запросу') })]), modelButton]);
       });
       var offlineRowsById = {};
       offlineRows.forEach(function (row, i) { offlineRowsById[offlineDefs[i].id] = row.querySelector ? row.querySelector('button') : row.lastChild; });
