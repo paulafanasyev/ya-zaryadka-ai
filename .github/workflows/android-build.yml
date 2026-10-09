@@ -288,7 +288,7 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
           disable-animations: true
           script: |
-            set -euo pipefail
+            set -eu
             adb wait-for-device
             timeout 300s bash web-app/scripts/emulator-voice-smoke.sh "web-app/build/artifacts/${{ steps.package.outputs.apk_name }}"
 
