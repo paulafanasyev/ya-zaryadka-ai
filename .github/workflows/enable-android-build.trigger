@@ -1,1 +1,1 @@
-Trigger Android rebuild after POSIX shell fix for emulator test (workflow commit ee109c02ea960a0b790792cc20356ffa3ef9bf2f).
+Rebuild Android 1.1.0: wire main Pico chat to bundled Qwen3, add offline AI readiness control, and require emulator generation test. Source commits: b30eb036eaffba02cd52b52ea9fa23a207ccdfad, d582a1396afd8e83ccfbe0925a310b68f2da91ff, 8790cc14404babe68931113a9f0fbf21a146b424, c3768109e42129cb337b9e8977b66786a99c893a.
