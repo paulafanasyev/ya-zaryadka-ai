@@ -132,7 +132,7 @@ class PicoLocalLLMPlugin : Plugin() {
                     // openFd is fast because .litertlm is configured as uncompressed APK assets.
                     // Copying and hashing the bundled weights is deferred until activation, with visible UI status.
                     val verified = if (bundled) {
-                        runCatching { context.assets.openFd("litertlm/" + spec.fileName).use { it.length() == spec.sizeBytes } }.getOrDefault(false)
+                        runCatching { context.assets.openFd("litertlm/" + spec.fileName).use { it.length == spec.sizeBytes } }.getOrDefault(false)
                     } else {
                         val file = File(modelDirectory(), spec.fileName)
                         file.isFile && file.length() == spec.sizeBytes && runCatching { sha256(file) == spec.sha256 }.getOrDefault(false)
