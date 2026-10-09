@@ -36,7 +36,7 @@ if (existsSync("assets/tts") || process.env.YZ_REQUIRE_TTS) {
 
 const pkg = JSON.parse(await readFile("package.json", "utf8"));
 const cap = JSON.parse(await readFile("capacitor.config.json", "utf8"));
-if (pkg.version !== "1.1.1") throw new Error(`Expected package version 1.1.1, got ${pkg.version}`);
+if (pkg.version !== "1.1.2") throw new Error(`Expected package version 1.1.2, got ${pkg.version}`);
 if (cap.appId !== "com.yazaryadka.ai") throw new Error("Unexpected appId");
 if (cap.appName !== "ЯЗарядка AI") throw new Error("Unexpected appName");
 
@@ -135,7 +135,7 @@ if (!picoChatSource.includes("isAllowedPicoTopic") || !picoChatSource.includes("
   throw new Error("Pico application-scope safety gate is missing");
 }
 const nativeLlmSource = await readFile("../offline-ai-port/android/PicoLocalLLMPlugin.kt", "utf8");
-if (nativeLlmSource.includes("MODEL_ASSET")) throw new Error("A language model is still referenced as an embedded APK asset");
+if (!nativeLlmSource.includes("ensureBundledModelFile") || !nativeLlmSource.includes("BUNDLED_MODEL_ID")) throw new Error("The bundled offline Pico model is not wired to the native runtime");
 for (const marker of ["fun listModels", "fun downloadModel", "fun selectModel", "modelDownloadProgress", "03e7da1eb1108b50dffaa9bb52cc7bcbad2eb0c66ca990267f480c1e545d2856", "b1baab462f6be49d70eada79d715c2c52cd9ece0cad00bddf6a2c097d23498e9", "2eeffef7b51bc3e1225ea69fe7aa5f417397934b56a5b6c20cc068d6fd2c918b"]) {
   if (!nativeLlmSource.includes(marker)) throw new Error(`Native offline model download gate missing: ${marker}`);
 }
