@@ -180,6 +180,76 @@
           cc.url = u; cc.token = ct.value.trim(); cc.conv = null; try { LS.setItem('yz_pico_chat_v1', JSON.stringify(cc)); } catch (e) { toast('Не удалось сохранить.'); return; }
           dirty = true; toast('Сохранено. Применится, когда вы закроете кабинет.');
         }) } })]));
+      var offlineStatus = h('p', { class: 'small hint', text: 'Проверка каталога офлайн-моделей…', id: 'yz-parent-offline-model-status' });
+      var offlineDefs = [
+        { id: 'qwen3-0.6b-int4', name: 'Qwen3-0.6B INT4 · компактная', size: '329 МиБ' },
+        { id: 'qwen3-0.6b-mixed-int4', name: 'Qwen3-0.6B Mixed INT4 · сбалансированная', size: '475 МиБ' },
+        { id: 'qwen3-1.7b', name: 'Qwen3-1.7B INT4 · расширенная', size: '932 МиБ' }
+      ];
+      var offlineRows = offlineDefs.map(function (modelDef) {
+        var modelButton = h('button', { class: 'btn sm', text: 'Скачать / выбрать', on: { click: guard(async function () {
+          var local = window.PicoLocalAI, plugin = local && local.plugin, listener = null;
+          if (!plugin || typeof plugin.listModels !== 'function' || typeof plugin.downloadModel !== 'function' || typeof plugin.selectModel !== 'function' || typeof plugin.ready !== 'function') {
+            offlineStatus.textContent = 'Мост офлайн-ИИ не подключён в этой сборке. Обновите приложение после исправления сборки.';
+            return;
+          }
+          modelButton.disabled = true; modelButton.textContent = 'Проверка…';
+          try {
+            var listed = await plugin.listModels();
+            var item = ((listed && listed.models) || []).find(function (m) { return m && m.id === modelDef.id; });
+            if (!item) throw new Error('Модель отсутствует в каталоге приложения.');
+            if (!item.installed) {
+              offlineStatus.textContent = 'Скачивание ' + modelDef.name + '. Требуется интернет и свободное место; перед активацией проверяется SHA-256.';
+              if (typeof plugin.addListener === 'function') listener = await plugin.addListener('modelDownloadProgress', function (event) {
+                if (event && event.modelId === modelDef.id) offlineStatus.textContent = 'Скачивание ' + modelDef.name + ': ' + Math.round(Number(event.progress || 0)) + '%.';
+              });
+              await plugin.downloadModel({ modelId: modelDef.id });
+            }
+            await plugin.selectModel({ modelId: modelDef.id });
+            try { LS.setItem('yz_active_llm_model', modelDef.id); } catch (e) {}
+            offlineStatus.textContent = 'Модель проверена и выбрана. Проверяю запуск движка…';
+            var ready = await plugin.ready();
+            if (!ready || ready.ready !== true || ready.modelId !== modelDef.id) throw new Error('Движок не подтвердил готовность выбранной модели.');
+            offlineStatus.textContent = modelDef.name + ' установлена и активна. Пико может отвечать локально без интернета.';
+            modelButton.textContent = 'Активна ✓';
+            offlineDefs.forEach(function (other) {
+              if (other.id === modelDef.id) return;
+              var otherButton = offlineRowsById[other.id];
+              if (otherButton) otherButton.textContent = 'Выбрать ' + other.name;
+            });
+          } catch (error) {
+            offlineStatus.textContent = 'Не удалось установить модель: ' + String((error && error.message) || error);
+            modelButton.textContent = 'Повторить · ' + modelDef.size;
+          } finally {
+            if (listener && listener.remove) { try { await listener.remove(); } catch (e) {} }
+            modelButton.disabled = false;
+          }
+        }) } });
+        modelButton.setAttribute('data-offline-model', modelDef.id);
+        return h('div', { class: 'yz-item' }, [h('div', { class: 'grow' }, [h('b', { text: modelDef.name }), h('span', { class: 'hint', text: modelDef.size + ' · загрузка по запросу' })]), modelButton]);
+      });
+      var offlineRowsById = {};
+      offlineRows.forEach(function (row, i) { offlineRowsById[offlineDefs[i].id] = row.querySelector ? row.querySelector('button') : row.lastChild; });
+      body.push(h('div', { class: 'panel stack g8' }, [
+        h('b', { text: 'Офлайн ИИ Пико — загрузка модели' }),
+        h('p', { class: 'small hint', text: 'Выберите один вариант. Файл скачивается отдельно от APK и проверяется по точному размеру и SHA-256. Для загрузки нужен интернет; после установки чат может работать без сети.' }),
+        offlineRows[0], offlineRows[1], offlineRows[2], offlineStatus
+      ]));
+      if (window.PicoLocalAI && window.PicoLocalAI.plugin && typeof window.PicoLocalAI.plugin.listModels === 'function') {
+        window.PicoLocalAI.plugin.listModels().then(function (listed) {
+          var models = (listed && listed.models) || [];
+          var selected = '';
+          try { selected = LS.getItem('yz_active_llm_model') || ''; } catch (e) {}
+          var active = models.find(function (m) { return m && m.id === selected && m.installed; });
+          offlineStatus.textContent = active ? active.name + ' установлена и выбрана.' : 'Модель ещё не выбрана. Скачайте один из вариантов.';
+          models.forEach(function (m) {
+            var b = offlineRowsById[m.id];
+            if (b && m.installed) b.textContent = m.selected || m.id === selected ? 'Активна ✓' : 'Выбрать ' + m.name;
+          });
+        }).catch(function () { offlineStatus.textContent = 'Каталог офлайн-моделей недоступен. Проверьте сборку приложения.'; });
+      } else {
+        offlineStatus.textContent = 'Мост офлайн-ИИ не подключён в этой сборке. Нужна новая Android-сборка.';
+      }
     } else if (tab === 'docs') {
       body.push(docLinks());
     } else {
