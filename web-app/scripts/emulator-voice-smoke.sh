@@ -162,11 +162,19 @@ else:
 
 print("== Test real offline AI generation through the main Pico chat ==", flush=True)
 root = hierarchy()
+before_labels = {t.strip() for t, _, _, _ in visible_labels(root) if t.strip()}
 input_point = matching_node(root, "Напиши Пико") or matching_node(root, "Сообщение")
-if input_point is None:
-    print("Visible UI labels:", visible_labels(root)[:120])
-    raise RuntimeError("Pico chat input is not accessible; cannot verify AI generation.")
-tap(input_point)
+if input_point is not None:
+    tap(input_point)
+else:
+    size = adb("shell", "wm", "size")
+    sm = re.search(r"(\\d+)x(\\d+)", size)
+    if not sm:
+        raise RuntimeError(f"Cannot determine emulator display size: {size}")
+    width, height = map(int, sm.groups())
+    input_point = (width // 2, height - 45)
+    print(f"Chat input not exposed to accessibility; tapping input fallback at {input_point}")
+    tap(input_point)
 adb("shell", "input", "text", "Reply%sin%Russian%with%hello", timeout=10)
 adb("shell", "input", "keyevent", "66", timeout=10)
 
@@ -185,6 +193,9 @@ while time.time() < end:
             "Офлайн ИИ LiteRT-LM недоступен",
             "не вернул ответ",
             "ошибка генерации",
+            "не удалось получить ответ локальной модели",
+            "проверьте свободную память телефона",
+            "не удалось получить ответ. проверь",
         ]
         failed = next((x for x in failures if x.casefold() in texts.casefold()), None)
         if failed:
@@ -195,8 +206,10 @@ while time.time() < end:
         echoed = "Reply in Russian with hello" in texts or "Reply%sin%Russian%with%hello" in texts
         if echoed and not waiting:
             labels = [t.strip() for t, _, _, _ in last if t.strip()]
-            if any(t not in ("Пико думает…", "Reply in Russian with hello", "Reply%sin%Russian%with%hello")
-                   and not t.startswith("Reply") for t in labels):
+            new_labels = [t for t in labels if t not in before_labels and
+                          t not in ("Пико думает…", "Reply in Russian with hello", "Reply%sin%Russian%with%hello")
+                          and not t.startswith("Reply")]
+            if new_labels:
                 answer_found = True
                 print("PASS: main Pico chat produced a non-empty AI response.")
                 print(texts[:7000])
