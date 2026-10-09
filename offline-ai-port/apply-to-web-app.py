@@ -1,6 +1,7 @@
 from pathlib import Path
 import re
 import shutil
+import subprocess
 
 REPO = Path.cwd()
 WEB = REPO / "web-app"
@@ -104,7 +105,22 @@ app_gradle.write_text(g, encoding="utf-8")
 pico = WEB / "assets/pico"
 pico.mkdir(parents=True, exist_ok=True)
 shutil.copy2(STAGING / "assets/pico/supertonic-voice.js", pico / "supertonic-voice.js")
-shutil.copy2(STAGING / "assets/pico/litertlm-offline.js", pico / "litertlm-offline.js")
+# The Capacitor plugin API is an ES module export, not reliably window.Capacitor.registerPlugin.
+# Bundle the bridge against the same @capacitor/core version as the app.
+adapter_source = (STAGING / "assets/pico/litertlm-offline.js").read_text(encoding="utf-8")
+adapter_source = adapter_source.replace(
+    "if (Cap && Cap.registerPlugin) plugin = Cap.registerPlugin('PicoLocalModelCatalog');",
+    "if (Cap) plugin = registerPlugin('PicoLocalModelCatalog');",
+)
+if "registerPlugin('PicoLocalModelCatalog')" not in adapter_source:
+    raise SystemExit("Could not wire PicoLocalModelCatalog to Capacitor registerPlugin")
+entry = pico / "litertlm-offline-entry.mjs"
+entry.write_text('import { registerPlugin } from "@capacitor/core";\\n' + adapter_source, encoding="utf-8")
+subprocess.run([
+    "npx", "esbuild", "assets/pico/litertlm-offline-entry.mjs",
+    "--bundle", "--platform=browser", "--format=iife", "--target=es2020",
+    "--outfile=assets/pico/litertlm-offline.js",
+], cwd=WEB, check=True)
 index = WEB / "index.html"
 html = index.read_text(encoding="utf-8")
 voice_tag = '<script src="assets/pico/voice.js"></script>'
