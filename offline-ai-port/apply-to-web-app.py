@@ -53,7 +53,7 @@ if "org.jetbrains.kotlin:kotlin-gradle-plugin" not in rg and "org.jetbrains.kotl
     if "buildscript {" not in rg:
         rg = "buildscript {\n    repositories { google(); mavenCentral(); gradlePluginPortal() }\n    dependencies {\n" + dep + "\n    }\n}\n\n" + rg
     elif dep not in rg:
-        m = re.search(r"dependencies\\s*\\{", rg)
+        m = re.search(r"dependencies\s*\{", rg)
         if not m:
             raise SystemExit("Cannot add Kotlin Gradle plugin: root dependencies block not found")
         rg = rg[:m.end()] + "\n" + dep + rg[m.end():]
@@ -68,14 +68,14 @@ deps = [
     "implementation 'com.fasterxml.jackson.core:jackson-databind:2.15.2'",
     "implementation 'com.google.ai.edge.litertlm:litertlm-android:0.17.1'",
 ]
-m = re.search(r"dependencies\\s*\\{", g)
+m = re.search(r"dependencies\s*\{", g)
 if not m:
     raise SystemExit("android/app/build.gradle dependencies block not found")
 insert = "".join("\n    " + dep for dep in deps if dep not in g)
 if insert:
     g = g[:m.end()] + insert + g[m.end():]
 if "noCompress" not in g:
-    m = re.search(r"android\\s*\\{", g)
+    m = re.search(r"android\s*\{", g)
     if not m:
         raise SystemExit("android block not found in app/build.gradle")
     g = g[:m.end()] + "\n    androidResources { noCompress 'onnx', 'json', 'litertlm' }\n" + g[m.end():]
