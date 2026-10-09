@@ -28,6 +28,21 @@ done
 
 echo "== Install release APK =="
 adb install -r "$APK"
+
+# Download a test-only model outside the APK, verify it, and place it in app-private storage.
+# This exercises the same on-demand model path without shipping 329 MiB inside the release.
+MODEL_TMP="${RUNNER_TEMP:-/tmp}/pico-qwen3-0.6b-int4.litertlm"
+MODEL_URL="https://huggingface.co/litert-community/Qwen3-0.6B/resolve/a3c5d805ae362dff7f580bc25f2dfb9a5a7eaa76/Qwen3-0.6B_dynamic_wi4b32_afp32.litertlm?download=true"
+MODEL_SHA256="03e7da1eb1108b50dffaa9bb52cc7bcbad2eb0c66ca990267f480c1e545d2856"
+echo "== Download test-only compact model outside APK =="
+curl -fL --retry 3 --retry-delay 2 --connect-timeout 30 -o "$MODEL_TMP" "$MODEL_URL"
+test "$(stat -c '%s' "$MODEL_TMP")" = "344671744"
+echo "$MODEL_SHA256  $MODEL_TMP" | sha256sum -c -
+adb shell run-as "$PACKAGE" mkdir -p files/litertlm
+adb shell run-as "$PACKAGE" sh -c 'cat > files/litertlm/Qwen3-0.6B_dynamic_wi4b32_afp32.litertlm' < "$MODEL_TMP"
+adb shell run-as "$PACKAGE" ls -l files/litertlm/Qwen3-0.6B_dynamic_wi4b32_afp32.litertlm
+rm -f "$MODEL_TMP"
+
 adb shell am force-stop "$PACKAGE" || true
 adb shell monkey -p "$PACKAGE" 1
 sleep 8
@@ -175,7 +190,7 @@ else:
     input_point = (width // 2, height - 45)
     print(f"Chat input not exposed to accessibility; tapping input fallback at {input_point}")
     tap(input_point)
-adb("shell", "input", "text", "Reply%sin%Russian%with%hello", timeout=10)
+adb("shell", "input", "text", "Помоги%с%зарядкой%и%скажи%привет", timeout=10)
 adb("shell", "input", "keyevent", "66", timeout=10)
 
 end = time.time() + 180
@@ -203,11 +218,11 @@ while time.time() < end:
             print(texts[:7000])
             raise RuntimeError("Offline AI generation failed: " + failed)
         waiting = "Пико думает" in texts
-        echoed = "Reply in Russian with hello" in texts or "Reply%sin%Russian%with%hello" in texts
+        echoed = "Помоги с зарядкой и скажи привет" in texts or "Помоги%с%зарядкой%и%скажи%привет" in texts
         if echoed and not waiting:
             labels = [t.strip() for t, _, _, _ in last if t.strip()]
             new_labels = [t for t in labels if t not in before_labels and
-                          t not in ("Пико думает…", "Reply in Russian with hello", "Reply%sin%Russian%with%hello")
+                          t not in ("Пико думает…", "Помоги с зарядкой и скажи привет", "Помоги%с%зарядкой%и%скажи%привет")
                           and not t.startswith("Reply")]
             if new_labels:
                 answer_found = True
