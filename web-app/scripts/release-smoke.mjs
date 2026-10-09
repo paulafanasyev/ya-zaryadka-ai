@@ -80,7 +80,7 @@ const mockWindow = {
 };
 runInNewContext(supertonicSource, { window: mockWindow, document: { readyState: "complete" } });
 const selectableVoices = await mockWindow.PikoVoice.voices();
-assert.deepEqual(selectableVoices.slice(0, 5).map(v => v.id), ["supertonic:F1", "supertonic:F2", "supertonic:F3", "supertonic:F4", "supertonic:F5"]);
+assert.deepEqual(Array.from(selectableVoices).slice(0, 5).map(v => v.id), ["supertonic:F1", "supertonic:F2", "supertonic:F3", "supertonic:F4", "supertonic:F5"]);
 for (const voice of ["F1", "F2", "F3", "F4", "F5"]) {
   const config = { mode: "system", voice: "supertonic:" + voice, rate: 1.05 };
   mockWindow.PikoVoice.set(config);
