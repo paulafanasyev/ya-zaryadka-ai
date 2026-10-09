@@ -126,15 +126,20 @@ class PicoLocalLLMPlugin : Plugin() {
     fun listModels(call: PluginCall) {
         executor.execute {
             try {
-                // Prepare the bundled model on a worker thread so copying ~329 MiB cannot freeze the UI.
-                ensureBundledModelFile()
                 val models = JSArray()
                 DOWNLOADABLE_MODELS.values.forEach { spec ->
-                    val file = File(modelDirectory(), spec.fileName)
-                    val verified = file.isFile && file.length() == spec.sizeBytes && runCatching { sha256(file) == spec.sha256 }.getOrDefault(false)
+                    val bundled = spec.id == BUNDLED_MODEL_ID
+                    // openFd is fast because .litertlm is configured as uncompressed APK assets.
+                    // Copying and hashing the bundled weights is deferred until activation, with visible UI status.
+                    val verified = if (bundled) {
+                        runCatching { context.assets.openFd("litertlm/" + spec.fileName).use { it.length() == spec.sizeBytes } }.getOrDefault(false)
+                    } else {
+                        val file = File(modelDirectory(), spec.fileName)
+                        file.isFile && file.length() == spec.sizeBytes && runCatching { sha256(file) == spec.sha256 }.getOrDefault(false)
+                    }
                     models.put(JSObject().apply {
                         put("id", spec.id); put("name", spec.name); put("sizeBytes", spec.sizeBytes); put("recommendation", spec.recommendation)
-                        put("bundled", spec.id == BUNDLED_MODEL_ID); put("installed", verified); put("selected", selectedModelId == spec.id); put("sha256", spec.sha256)
+                        put("bundled", bundled); put("installed", verified); put("selected", selectedModelId == spec.id); put("sha256", spec.sha256)
                     })
                 }
                 call.resolve(JSObject().apply { put("models", models) })
