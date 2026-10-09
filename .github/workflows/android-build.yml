@@ -264,9 +264,13 @@ jobs:
         if: steps.package.outcome == 'success'
         run: |
           set -euo pipefail
-          # The release APK is already signed and packaged; reclaim disk before downloading the emulator image.
+          # Keep the packaged signed APK; remove duplicate build inputs/outputs and caches before downloading the emulator image.
           rm -rf "$ANDROID_HOME/platforms/android-36" "$ANDROID_HOME/build-tools/36.0.0" "$HOME/.gradle/caches"
+          rm -rf web-app/android/app/src/main/assets web-app/android/app/build web-app/android/.gradle web-app/node_modules
+          echo "Disk space after cleanup:"
           df -h /
+          echo "Largest remaining top-level directories:"
+          du -xhd1 "$GITHUB_WORKSPACE" 2>/dev/null | sort -h | tail -15 || true
 
       - name: Run Pico voice smoke on Android emulator
         uses: reactivecircus/android-emulator-runner@v2
