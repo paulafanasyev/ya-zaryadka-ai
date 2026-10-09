@@ -115,7 +115,7 @@ adapter_source = adapter_source.replace(
 if "registerPlugin('PicoLocalModelCatalog')" not in adapter_source:
     raise SystemExit("Could not wire PicoLocalModelCatalog to Capacitor registerPlugin")
 entry = pico / "litertlm-offline-entry.mjs"
-entry.write_text('import { registerPlugin } from "@capacitor/core";\\n' + adapter_source, encoding="utf-8")
+entry.write_text('import { registerPlugin } from "@capacitor/core";' + chr(10) + adapter_source, encoding="utf-8")
 subprocess.run([
     "npx", "esbuild", "assets/pico/litertlm-offline-entry.mjs",
     "--bundle", "--platform=browser", "--format=iife", "--target=es2020",
