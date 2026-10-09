@@ -1,1 +1,1 @@
-Final safety check update: apply the same topic/unsafe-output filter to all local AI paths, including optional trained Svetlana. Keep model weights outside APK and run real offline inference in emulator.
+Rebuild after Kotlin compile fix: remove stale MODEL_NAME reference; verify release/debug APK, no bundled model weights, selectable downloadable models, and emulator offline inference.
