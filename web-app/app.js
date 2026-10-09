@@ -743,32 +743,72 @@ async function downloadOfflineAISettings() {
     refreshOfflineAISettings();
   }
 }
-async function testBundledOfflineAISettings() {
+async function selectBundledOfflineAISettings() {
   var statusEl = $('#offlineAiBundledStatus');
   var button = $('#offlineAiBundledTest');
   var localAI = window.PicoLocalAI;
-  if (button) { button.disabled = true; button.textContent = 'Запускаю Qwen3…'; }
-  if (statusEl) statusEl.textContent = 'Копирую встроенную модель во внутреннюю память и запускаю движок. Первый запуск может занять несколько минут.';
+  if (button) { button.disabled = true; button.textContent = 'Запускаю Qwen3-0.6B…'; }
+  if (statusEl) statusEl.textContent = 'Выбираю встроенную модель и запускаю движок. Первый запуск может занять несколько минут.';
   try {
-    if (!localAI || !localAI.plugin || typeof localAI.plugin.ready !== 'function') {
-      throw new Error('Нативный мост PicoLocalLLM не зарегистрирован в APK.');
+    if (!localAI || !localAI.plugin || typeof localAI.plugin.ready !== 'function' || typeof localAI.plugin.selectModel !== 'function') {
+      throw new Error('Нативный мост PicoLocalLLM не зарегистрирован или устарел.');
     }
+    await localAI.plugin.selectModel({ modelId: 'qwen3-0.6b' });
+    try { localStorage.setItem('yz_active_llm_model', 'qwen3-0.6b'); } catch (e) {}
     var result = await localAI.plugin.ready();
     if (!result || result.ready !== true) throw new Error('Движок не подтвердил готовность модели.');
-    if (statusEl) statusEl.textContent = 'Qwen3-0.6B готова на устройстве. Проверка движка пройдена; отправьте вопрос Пико для проверки генерации.';
-    if (button) button.textContent = 'Qwen3 готова';
+    if (statusEl) statusEl.textContent = 'Qwen3-0.6B готова на устройстве. Отправьте вопрос в чате Пико, чтобы проверить генерацию.';
+    if (button) button.textContent = 'Qwen3-0.6B активна';
   } catch (error) {
-    if (statusEl) statusEl.textContent = 'Qwen3 не запустилась: ' + String((error && error.message) || error);
-    if (button) button.textContent = 'Повторить проверку Qwen3';
+    if (statusEl) statusEl.textContent = 'Qwen3-0.6B не запустилась: ' + String((error && error.message) || error);
+    if (button) button.textContent = 'Повторить проверку Qwen3-0.6B';
   } finally {
+    if (button) button.disabled = false;
+  }
+}
+async function downloadQwen17OfflineAISettings() {
+  var statusEl = $('#offlineAiBundledStatus');
+  var button = $('#offlineAiQwen17Download');
+  var localAI = window.PicoLocalAI;
+  var plugin = localAI && localAI.plugin;
+  var listener = null;
+  if (!plugin || typeof plugin.downloadModel !== 'function' || typeof plugin.selectModel !== 'function') {
+    if (statusEl) statusEl.textContent = 'В этой сборке нет загрузчика моделей. Установите новую версию приложения.';
+    return;
+  }
+  if (!window.confirm('Скачать Qwen3-1.7B INT4 (977 МБ)? Нужны стабильный Wi-Fi и не менее 1,1 ГБ свободного места. Модель может использовать около 2,5 ГБ RAM при работе.')) return;
+  if (button) { button.disabled = true; button.textContent = 'Скачивание Qwen3-1.7B: 0%'; }
+  if (statusEl) statusEl.textContent = 'Скачивание модели из проверенного источника. Проверка SHA-256 выполняется перед активацией.';
+  try {
+    if (typeof plugin.addListener === 'function') {
+      listener = await plugin.addListener('modelDownloadProgress', function (event) {
+        var pct = Math.max(0, Math.min(100, Math.round(Number(event && event.progress || 0))));
+        if (button) button.textContent = 'Скачивание Qwen3-1.7B: ' + pct + '%';
+        if (statusEl) statusEl.textContent = 'Загружено ' + Math.round(Number(event && event.downloadedBytes || 0) / 1048576) + ' из 932 МиБ (' + pct + '%).';
+      });
+    }
+    await plugin.downloadModel({ modelId: 'qwen3-1.7b' });
+    await plugin.selectModel({ modelId: 'qwen3-1.7b' });
+    try { localStorage.setItem('yz_active_llm_model', 'qwen3-1.7b'); } catch (e) {}
+    if (statusEl) statusEl.textContent = 'Qwen3-1.7B скачана и проверена по SHA-256. Запускаю движок…';
+    var ready = await plugin.ready();
+    if (!ready || ready.ready !== true) throw new Error('Файл проверен, но движок не подтвердил готовность модели.');
+    if (statusEl) statusEl.textContent = 'Qwen3-1.7B скачана, SHA-256 проверен и модель активна. Чат Пико теперь использует её.';
+    if (button) button.textContent = 'Qwen3-1.7B активна';
+  } catch (error) {
+    if (statusEl) statusEl.textContent = 'Загрузка/запуск Qwen3-1.7B не завершились: ' + String((error && error.message) || error);
+    if (button) button.textContent = 'Повторить скачивание Qwen3-1.7B';
+  } finally {
+    if (listener && listener.remove) { try { await listener.remove(); } catch (e) {} }
     if (button) button.disabled = false;
   }
 }
 function offlineAISettingsCard() {
   return '<section class="section" id="offlineAiSettingsCard"><h3>Офлайн ИИ — модели на телефоне</h3>' +
     '<p class="small muted"><b>Qwen3-0.6B</b> уже включена в APK: отдельное скачивание не требуется. Кнопка ниже копирует модель во внутреннюю память и проверяет запуск нативного движка.</p>' +
-    '<p class="small muted" id="offlineAiBundledStatus" aria-live="polite">Встроенная модель ещё не проверена в этой сессии.</p>' +
-    '<div class="row"><button class="btn sm" id="offlineAiBundledTest" data-act="offline-ai-test">Подготовить / проверить Qwen3</button></div>' +
+    '<p class="small muted" id="offlineAiBundledStatus" aria-live="polite">Qwen3-0.6B встроена; Qwen3-1.7B можно скачать отдельно (977 МБ).</p>' +
+    '<div class="row"><button class="btn sm" id="offlineAiBundledTest" data-act="offline-ai-test">Выбрать / проверить Qwen3-0.6B</button>' +
+    '<button class="btn sm soft" id="offlineAiQwen17Download" data-act="offline-ai-download-qwen17">Скачать Qwen3-1.7B (977 МБ)</button></div>' +
     '<hr>' +
     '<h3>Светлана ★ — обученная модель</h3>' +
     '<p class="small muted">Скачивание станет доступно только после публикации пакета с проверенными SHA-256, происхождением и статусом качества PASS. Пока такого пакета нет, приложение блокирует установку, чтобы не скачать непроверенные веса.</p>' +
@@ -1027,7 +1067,8 @@ var ACT = {
   's-voice': function () { update(function (s) { return Object.assign({}, s, { settings: Object.assign({}, s.settings, { voice: !s.settings.voice }) }); }); var b = $('#voiceBtn'); if (b) { b.innerHTML = state.settings.voice ? IC.speak : IC.mute; b.setAttribute('aria-pressed', String(!!state.settings.voice)); } if (!state.settings.voice) { hush(); toast('Пико говорит субтитрами'); } else say('Я снова с тобой! Слушай подсказки.', { prio: 3 }); },
   'offline-ai-refresh': function () { refreshOfflineAISettings(); },
   'offline-ai-download': function () { downloadOfflineAISettings(); },
-  'offline-ai-test': function () { testBundledOfflineAISettings(); },
+  'offline-ai-test': function () { selectBundledOfflineAISettings(); },
+  'offline-ai-download-qwen17': function () { downloadQwen17OfflineAISettings(); },
   's-skip': function () { if (S && S.phase === 'go') finishExercise(false); },
   's-manual': function () { if (!S || S.phase !== 'go' || S.paused) return; var t = performance.now(); var last = S.lastManual || S.exStart; S.lastManual = t; onRep({ amp: 70, form: 75, dur: Math.max(0.3, (t - last) / 1000) }); },
   'result-done': function () { ui.screen = null; ui.tab = 'home'; render(); },
