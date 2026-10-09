@@ -117,6 +117,7 @@
               }
             }
             if (!selectedModelId) selectedModelId = 'qwen3-0.6b-int4';
+            if (selectedModelId === 'qwen3-0.6b-int4') wait.textContent = 'Подготавливаю встроенную модель Пико. Это первый запуск, интернет не нужен…';
             if (typeof localAI.plugin.selectModel === 'function') {
               try {
                 await localAI.plugin.selectModel({ modelId: selectedModelId });
