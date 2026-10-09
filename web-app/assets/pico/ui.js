@@ -182,18 +182,19 @@
         }) } })]));
       var offlineStatus = h('p', { class: 'small hint', text: 'Проверка каталога офлайн-моделей…', id: 'yz-parent-offline-model-status' });
       var offlineDefs = [
-        { id: 'qwen3-0.6b-int4', name: 'Qwen3-0.6B INT4 · компактная', size: '329 МиБ' },
+        { id: 'qwen3-0.6b-int4', name: 'Qwen3-0.6B INT4 · встроенная', size: '329 МиБ внутри APK' },
         { id: 'qwen3-0.6b-mixed-int4', name: 'Qwen3-0.6B Mixed INT4 · сбалансированная', size: '475 МиБ' },
         { id: 'qwen3-1.7b', name: 'Qwen3-1.7B INT4 · расширенная', size: '932 МиБ' }
       ];
       var offlineRows = offlineDefs.map(function (modelDef) {
-        var modelButton = h('button', { class: 'btn sm', text: 'Скачать / выбрать', on: { click: guard(async function () {
+        var modelButton = h('button', { class: 'btn sm', text: modelDef.id === 'qwen3-0.6b-int4' ? 'Запустить / выбрать' : 'Скачать / выбрать', on: { click: guard(async function () {
           var local = window.PicoLocalAI, plugin = local && local.plugin, listener = null;
           if (!plugin || typeof plugin.listModels !== 'function' || typeof plugin.downloadModel !== 'function' || typeof plugin.selectModel !== 'function' || typeof plugin.ready !== 'function') {
             offlineStatus.textContent = 'Мост офлайн-ИИ не подключён в этой сборке. Обновите приложение после исправления сборки.';
             return;
           }
-          modelButton.disabled = true; modelButton.textContent = 'Проверка…';
+          modelButton.disabled = true; modelButton.textContent = modelDef.id === 'qwen3-0.6b-int4' ? 'Подготовка модели…' : 'Проверка…';
+          offlineStatus.textContent = modelDef.id === 'qwen3-0.6b-int4' ? 'Подготавливаю встроенную модель из APK. Интернет не нужен; первый запуск может занять несколько секунд.' : 'Проверяю каталог и свободное место…';
           try {
             var listed = await plugin.listModels();
             var item = ((listed && listed.models) || []).find(function (m) { return m && m.id === modelDef.id; });
@@ -232,7 +233,7 @@
       offlineRows.forEach(function (row, i) { offlineRowsById[offlineDefs[i].id] = row.querySelector ? row.querySelector('button') : row.lastChild; });
       body.push(h('div', { class: 'panel stack g8' }, [
         h('b', { text: 'Офлайн ИИ Пико — загрузка модели' }),
-        h('p', { class: 'small hint', text: 'Выберите один вариант. Файл скачивается отдельно от APK и проверяется по точному размеру и SHA-256. Для загрузки нужен интернет; после установки чат может работать без сети.' }),
+        h('p', { class: 'small hint', text: 'Компактная Qwen3-0.6B встроена в APK и запускается без сервера и интернета. Две дополнительные модели требуют интернет только для первой загрузки; размер и SHA-256 проверяются перед запуском.' }),
         offlineRows[0], offlineRows[1], offlineRows[2], offlineStatus
       ]));
       if (window.PicoLocalAI && window.PicoLocalAI.plugin && typeof window.PicoLocalAI.plugin.listModels === 'function') {
