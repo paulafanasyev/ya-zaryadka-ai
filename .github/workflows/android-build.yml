@@ -4,8 +4,7 @@ on:
   workflow_dispatch:
   push:
     paths:
-      - "web-app/**"
-      - ".github/workflows/android-build.yml"
+      - ".github/workflows/enable-android-build.trigger"
 
 permissions:
   contents: write
