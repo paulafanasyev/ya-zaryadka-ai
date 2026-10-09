@@ -84,7 +84,31 @@
     busy = true; say(text, 'me'); input.value = ''; var wait = say('Пико думает…');
     (async function () {
       try {
-        // Приоритет — проверенная локальная модель. Если она установлена, не отправляем текст на сервер.
+        // First use the bundled Qwen3 model. It ships inside the APK and does not depend on
+        // the unpublished Svetlana model package or server configuration.
+        var localAI = window.PicoLocalAI;
+        var localFailure = '';
+        if (localAI && localAI.plugin && typeof localAI.plugin.generate === 'function' &&
+            (!localAI.enabled || localAI.enabled())) {
+          try {
+            var localResult = await localAI.plugin.generate({
+              prompt: text,
+              system: 'Ты — Пико, русскоязычный офлайн-помощник приложения «Я-Зарядка AI». Помогай ребёнку учиться и безопасно заниматься. Отвечай пошагово и понятным языком. Не ставь диагнозы и не выдумывай данные камеры. При сильной боли, головокружении, травме или другом тревожном симптоме рекомендуй прекратить упражнение и обратиться к взрослому или медику.'
+            });
+            var bundledAnswer = String((localResult && localResult.text) || '').trim();
+            if (bundledAnswer) {
+              wait.textContent = bundledAnswer;
+              speak(bundledAnswer);
+              return;
+            }
+            throw new Error('Встроенная модель вернула пустой ответ.');
+          } catch (e) {
+            localFailure = String((e && e.message) || e);
+            console.error('[PicoOfflineAI] Ошибка встроенной модели Qwen3:', e);
+          }
+        }
+
+        // Optional separately downloaded trained Svetlana model.
         var offline = window.PicoOfflineAI;
         if (offline && offline.isAndroidNative()) {
           var state = await offline.status();
@@ -100,7 +124,10 @@
           }
         }
         if (!cfg.url || !cfg.token) {
-          wait.textContent = 'Офлайн-модель пока не установлена. Кнопка выше проверит доступность обученного пакета. Если пакета ещё нет, можно подключить сервер в родительском режиме.'; speak(wait.textContent);
+          wait.textContent = localFailure
+            ? 'Встроенный офлайн-ИИ не запустился: ' + localFailure + '. Проверьте свободную память телефона и перезапустите приложение.'
+            : 'Встроенная модель Qwen3 пока не запустилась. Проверьте её в Настройках → Офлайн ИИ. Обученная модель Светлана ★ загружается отдельно только после публикации проверенного пакета.';
+          speak(wait.textContent);
           return;
         }
         var response = await fetch(cfg.url.replace(/\/+$/, '') + '/api/pico/chat', {
