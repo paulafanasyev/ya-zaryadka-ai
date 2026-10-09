@@ -1,0 +1,115 @@
+from pathlib import Path
+import re
+import shutil
+
+REPO = Path.cwd()
+WEB = REPO / "web-app"
+ANDROID = WEB / "android"
+JAVA_DIR = ANDROID / "app/src/main/java/com/yazaryadka/ai"
+ASSET_DIR = ANDROID / "app/src/main/assets"
+STAGING = REPO / "offline-ai-port"
+
+for path in [WEB / "index.html", ANDROID / "app/build.gradle", ANDROID / "build.gradle"]:
+    if not path.exists():
+        raise SystemExit(f"Required Android/web file missing: {path}")
+
+JAVA_DIR.mkdir(parents=True, exist_ok=True)
+(ASSET_DIR / "litertlm").mkdir(parents=True, exist_ok=True)
+staging = JAVA_DIR / "supertonic"
+staging.mkdir(parents=True, exist_ok=True)
+shutil.copy2(STAGING / "android/Helper.java", staging / "Helper.java")
+shutil.copy2(STAGING / "android/PicoSupertonicTTSPlugin.java", staging / "PicoSupertonicTTSPlugin.java")
+shutil.copy2(STAGING / "android/PicoLocalLLMPlugin.kt", JAVA_DIR / "PicoLocalLLMPlugin.kt")
+
+# Register both plugins in the generated Capacitor activity.
+main = JAVA_DIR / "MainActivity.java"
+if not main.exists():
+    candidates = list((ANDROID / "app/src/main/java").rglob("MainActivity.java"))
+    if not candidates:
+        raise SystemExit("Generated MainActivity.java not found")
+    main = candidates[0]
+ms = main.read_text(encoding="utf-8")
+regs = (
+    "registerPlugin(com.yazaryadka.ai.supertonic.PicoSupertonicTTSPlugin.class);\n"
+    "        registerPlugin(com.yazaryadka.ai.PicoLocalLLMPlugin.class);\n"
+)
+if "PicoSupertonicTTSPlugin.class" not in ms or "PicoLocalLLMPlugin.class" not in ms:
+    marker = "super.onCreate(savedInstanceState);"
+    if marker not in ms:
+        raise SystemExit("MainActivity has an unexpected shape; refusing unsafe plugin registration")
+    lines = []
+    if "PicoSupertonicTTSPlugin.class" not in ms:
+        lines.append("registerPlugin(com.yazaryadka.ai.supertonic.PicoSupertonicTTSPlugin.class);")
+    if "PicoLocalLLMPlugin.class" not in ms:
+        lines.append("registerPlugin(com.yazaryadka.ai.PicoLocalLLMPlugin.class);")
+    ms = ms.replace(marker, "\n        ".join(lines) + "\n        " + marker, 1)
+main.write_text(ms, encoding="utf-8")
+
+# Kotlin + Android runtime dependencies for Supertonic and LiteRT-LM.
+root_gradle = ANDROID / "build.gradle"
+rg = root_gradle.read_text(encoding="utf-8")
+if "org.jetbrains.kotlin:kotlin-gradle-plugin" not in rg and "org.jetbrains.kotlin.android" not in rg:
+    dep = "    classpath 'org.jetbrains.kotlin:kotlin-gradle-plugin:2.4.0'"
+    if "buildscript {" not in rg:
+        rg = "buildscript {\n    repositories { google(); mavenCentral(); gradlePluginPortal() }\n    dependencies {\n" + dep + "\n    }\n}\n\n" + rg
+    elif dep not in rg:
+        m = re.search(r"dependencies\\s*\\{", rg)
+        if not m:
+            raise SystemExit("Cannot add Kotlin Gradle plugin: root dependencies block not found")
+        rg = rg[:m.end()] + "\n" + dep + rg[m.end():]
+    root_gradle.write_text(rg, encoding="utf-8")
+
+app_gradle = ANDROID / "app/build.gradle"
+g = app_gradle.read_text(encoding="utf-8")
+if "org.jetbrains.kotlin.android" not in g and "kotlin-android" not in g:
+    g += "\napply plugin: 'org.jetbrains.kotlin.android'\n"
+deps = [
+    "implementation 'com.microsoft.onnxruntime:onnxruntime-android:1.23.1'",
+    "implementation 'com.fasterxml.jackson.core:jackson-databind:2.15.2'",
+    "implementation 'com.google.ai.edge.litertlm:litertlm-android:0.17.1'",
+]
+m = re.search(r"dependencies\\s*\\{", g)
+if not m:
+    raise SystemExit("android/app/build.gradle dependencies block not found")
+insert = "".join("\n    " + dep for dep in deps if dep not in g)
+if insert:
+    g = g[:m.end()] + insert + g[m.end():]
+if "noCompress" not in g:
+    m = re.search(r"android\\s*\\{", g)
+    if not m:
+        raise SystemExit("android block not found in app/build.gradle")
+    g = g[:m.end()] + "\n    androidResources { noCompress 'onnx', 'json', 'litertlm' }\n" + g[m.end():]
+app_gradle.write_text(g, encoding="utf-8")
+
+# Install the JS adapters into the current 1.1.0 web runtime and load before app.js.
+pico = WEB / "assets/pico"
+pico.mkdir(parents=True, exist_ok=True)
+shutil.copy2(STAGING / "assets/pico/supertonic-voice.js", pico / "supertonic-voice.js")
+shutil.copy2(STAGING / "assets/pico/litertlm-offline.js", pico / "litertlm-offline.js")
+index = WEB / "index.html"
+html = index.read_text(encoding="utf-8")
+voice_tag = '<script src="assets/pico/voice.js"></script>'
+extra = voice_tag + '\n<script src="assets/pico/supertonic-voice.js"></script>\n<script src="assets/pico/litertlm-offline.js"></script>'
+if "assets/pico/supertonic-voice.js" not in html:
+    if voice_tag not in html:
+        raise SystemExit("Could not locate voice.js script tag in web-app/index.html")
+    html = html.replace(voice_tag, extra, 1)
+index.write_text(html, encoding="utf-8")
+
+# Fail closed unless all expected embedded model assets are present.
+for rel in [
+    "supertonic/onnx/duration_predictor.onnx",
+    "supertonic/onnx/text_encoder.onnx",
+    "supertonic/onnx/vector_estimator.onnx",
+    "supertonic/onnx/vocoder.onnx",
+    "supertonic/onnx/tts.json",
+    "supertonic/onnx/unicode_indexer.json",
+    *[f"supertonic/voice_styles/F{i}.json" for i in range(1, 6)],
+]:
+    p = ASSET_DIR / rel
+    if not p.exists() or p.stat().st_size == 0:
+        raise SystemExit(f"Missing bundled Supertonic asset: {p}")
+model = ASSET_DIR / "litertlm/Qwen3-0.6B_dynamic_wi4b32_afp32.litertlm"
+if not model.exists() or model.stat().st_size < 100_000_000:
+    raise SystemExit("Bundled Qwen3 LiteRT-LM model missing or unexpectedly small")
+print("Offline runtime patched into current web-app 1.1.0: Supertonic F1-F5 + Qwen3-0.6B.")
