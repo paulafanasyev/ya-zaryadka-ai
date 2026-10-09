@@ -91,6 +91,19 @@ jobs:
       - name: Apply embedded offline AI and native Supertonic TTS (BridgeActivity registration fix)
         run: python3 offline-ai-port/apply-to-web-app.py
 
+      - name: Bundle and verify built-in Qwen3-0.6B offline model
+        shell: bash
+        run: |
+          set -euo pipefail
+          MODEL="web-app/android/app/src/main/assets/litertlm/Qwen3-0.6B_dynamic_wi4b32_afp32.litertlm"
+          URL="https://huggingface.co/litert-community/Qwen3-0.6B/resolve/a3c5d805ae362dff7f580bc25f2dfb9a5a7eaa76/Qwen3-0.6B_dynamic_wi4b32_afp32.litertlm?download=true"
+          mkdir -p "$(dirname "$MODEL")"
+          curl -fL --retry 4 --retry-delay 3 "$URL" -o "$MODEL"
+          test "$(stat -c%s "$MODEL")" = "344671744"
+          echo "03e7da1eb1108b50dffaa9bb52cc7bcbad2eb0c66ca990267f480c1e545d2856  $MODEL" | sha256sum --check -
+          echo "Verified built-in model:"
+          ls -lh "$MODEL"
+
       - name: Sync injected offline adapters into Android web assets
         working-directory: web-app
         run: npx cap copy android
@@ -102,7 +115,10 @@ jobs:
           node scripts/release-smoke.mjs
           node --check assets/pico/supertonic-voice.js
           node --check assets/pico/litertlm-offline.js
-          ! grep -q "MODEL_ASSET" ../offline-ai-port/android/PicoLocalLLMPlugin.kt
+          grep -q "ensureBundledModelFile" ../offline-ai-port/android/PicoLocalLLMPlugin.kt
+          MODEL="android/app/src/main/assets/litertlm/Qwen3-0.6B_dynamic_wi4b32_afp32.litertlm"
+          test "$(stat -c%s "$MODEL")" = "344671744"
+          echo "03e7da1eb1108b50dffaa9bb52cc7bcbad2eb0c66ca990267f480c1e545d2856  $MODEL" | sha256sum --check -
 
       - name: Set release version
         working-directory: web-app
@@ -293,11 +309,11 @@ jobs:
         if: always() && steps.package.outcome == 'success'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ya-zaryadka-ai-1.1.1-selectable-offline-ai-${{ github.run_id }}
-          name: Я-Зарядка AI 1.1.1 — 5 офлайн-голосов + выбор ИИ
+          tag_name: ya-zaryadka-ai-1.1.2-embedded-offline-ai-${{ github.run_id }}
+          name: Я-Зарядка AI 1.1.2 — встроенный офлайн-ИИ + 5 русских голосов
           body: |
-            Версия приложения: 1.1.1.
-            Включает пять русских офлайн-голосов Supertonic 3 (F1–F5). Большая языковая модель не встраивается в APK: в Настройках пользователь выбирает и скачивает один из трёх вариантов Qwen3 под возможности телефона. Перед активацией проверяются точный размер и SHA-256. Светлана ★ будет добавлена после публикации проверенного пакета с подтверждённым качеством.
+            Версия приложения: 1.1.2.
+            Включает встроенную Qwen3-0.6B INT4 (329 МиБ), которая подготавливается локально при первом запуске и работает без сервера/интернета, а также пять русских офлайн-голосов Supertonic 3 (F1–F5). Дополнительные варианты Qwen3-0.6B Mixed и Qwen3-1.7B скачиваются отдельно и проверяются по точному размеру и SHA-256. Qwen3 — базовая локальная модель Пико, не обученная модель Светлана ★; Светлана ★ останется недоступной до публикации проверенного пакета с подтверждённым качеством.
             Workflow run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           files: web-app/build/artifacts/${{ steps.package.outputs.apk_name }}
           draft: false
