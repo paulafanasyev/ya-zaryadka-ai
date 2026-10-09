@@ -748,7 +748,7 @@ async function downloadOfflineModelSettings(modelId) {
   var statusEl = $("#offlineAiModelsStatus");
   var button = document.querySelector('[data-act="offline-ai-model"][data-arg="' + modelId + '"]');
   var models = {
-    "qwen3-0.6b-int4": { name: "Qwen3-0.6B INT4", size: "329 МиБ" },
+    "qwen3-0.6b-int4": { name: "Qwen3-0.6B INT4 · встроенная", size: "329 МиБ", bundled: true },
     "qwen3-0.6b-mixed-int4": { name: "Qwen3-0.6B Mixed INT4", size: "475 МиБ" },
     "qwen3-1.7b": { name: "Qwen3-1.7B INT4", size: "932 МиБ" }
   };
@@ -757,8 +757,8 @@ async function downloadOfflineModelSettings(modelId) {
     if (statusEl) statusEl.textContent = "Каталог офлайн-моделей недоступен в этой сборке. Обновите приложение.";
     return;
   }
-  if (button) { button.disabled = true; button.textContent = "Проверка…"; }
-  if (statusEl) statusEl.textContent = "Проверяю файл и совместимость " + chosen.name + "…";
+  if (button) { button.disabled = true; button.textContent = chosen.bundled ? "Подготовка встроенной модели…" : "Проверка…"; }
+  if (statusEl) statusEl.textContent = chosen.bundled ? "Подготавливаю встроенную модель из APK. Это может занять несколько секунд; интернет не нужен." : "Проверяю файл и совместимость " + chosen.name + "…";
   var listener = null;
   try {
     var listed = await plugin.listModels();
@@ -793,8 +793,8 @@ async function downloadOfflineModelSettings(modelId) {
 }
 function offlineAISettingsCard() {
   return '<section class="section" id="offlineAiSettingsCard"><h3>Офлайн ИИ Пико — выберите модель</h3>' +
-    '<p class="small muted">Модель больше не встроена в APK: приложение стало заметно меньше. Выберите один вариант под память телефона. Загрузка работает на Android; каждый файл проверяется по точному размеру и SHA-256 перед запуском.</p>' +
-    '<div class="item"><span class="grow"><b>Qwen3-0.6B INT4 · компактная</b><span class="small muted" style="display:block">329 МиБ · для телефонов с ограниченной памятью</span></span><button class="btn sm" data-act="offline-ai-model" data-arg="qwen3-0.6b-int4">Скачать / выбрать</button></div>' +
+    '<p class="small muted">Компактная Qwen3-0.6B уже находится внутри APK и работает без сервера и интернета. Две дополнительные модели скачиваются отдельно по запросу. Перед запуском проверяются размер и SHA-256.</p>' +
+    '<div class="item"><span class="grow"><b>Qwen3-0.6B INT4 · компактная</b><span class="small muted" style="display:block">329 МиБ внутри APK · первый запуск без интернета</span></span><button class="btn sm" data-act="offline-ai-model" data-arg="qwen3-0.6b-int4">Запустить / выбрать</button></div>' +
     '<div class="item"><span class="grow"><b>Qwen3-0.6B Mixed INT4 · сбалансированная</b><span class="small muted" style="display:block">475 МиБ · альтернативная квантовка</span></span><button class="btn sm" data-act="offline-ai-model" data-arg="qwen3-0.6b-mixed-int4">Скачать / выбрать</button></div>' +
     '<div class="item"><span class="grow"><b>Qwen3-1.7B INT4 · расширенная</b><span class="small muted" style="display:block">932 МиБ · нужен более мощный телефон и больше RAM</span></span><button class="btn sm" data-act="offline-ai-model" data-arg="qwen3-1.7b">Скачать / выбрать</button></div>' +
     '<p class="small muted" id="offlineAiModelsStatus" aria-live="polite">Модель ещё не выбрана. Скачайте одну из моделей, чтобы включить офлайн-чат.</p>' +
