@@ -152,6 +152,7 @@ class PicoLocalLLMPlugin : Plugin() {
                 if (!DOWNLOADABLE_MODELS.containsKey(modelId)) {
                     throw IllegalArgumentException("Неизвестная модель: $modelId")
                 }
+                if (modelId == BUNDLED_MODEL_ID) ensureBundledModelFile()
                 run {
                     val spec = DOWNLOADABLE_MODELS.getValue(modelId)
                     val file = File(modelDirectory(), spec.fileName)
