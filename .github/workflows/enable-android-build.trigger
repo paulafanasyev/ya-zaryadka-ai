@@ -1,1 +1,1 @@
-Final 1.1.2 build: embedded Qwen3-0.6B, non-blocking first-run setup status, Capacitor registerPlugin bundle, signed APK asset SHA verification, emulator smoke.
+Retry 1.1.2 after fixing Kotlin AssetFileDescriptor.length property; include bundled Qwen3 SHA verification in signed APK and emulator smoke.
