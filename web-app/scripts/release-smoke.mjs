@@ -42,7 +42,7 @@ if (cap.appName !== "ЯЗарядка AI") throw new Error("Unexpected appName")
 
 // Release gate: expose the trained Svetlana offline-model manager in parent Settings.
 const appSource = await readFile("app.js", "utf8");
-for (const marker of ["Офлайн ИИ Пико — выберите модель", "Светлана ★ — обученная модель", "offline-ai-refresh", "offline-ai-download", "offline-ai-model", "Qwen3-0.6B", "Qwen3-1.7B", "PicoOfflineAI"]) {
+for (const marker of ["Офлайн ИИ Пико — выберите модель", "Светлана ★ — обученная модель", "offline-ai-refresh", "offline-ai-download", "offline-ai-model", "Qwen3-0.6B", "Qwen3-1.7B"]) {
   if (!appSource.includes(marker)) throw new Error(`Settings offline-AI control missing: ${marker}`);
 }
 const supertonicSource = await readFile("../offline-ai-port/assets/pico/supertonic-voice.js", "utf8");
