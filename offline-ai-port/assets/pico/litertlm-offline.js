@@ -168,22 +168,8 @@
     updateToggleText();
   }
 
-  document.addEventListener('click', function (e) {
-    if (!enabled()) return;
-    var target = e.target && e.target.closest ? e.target.closest('button,a,[role="button"],div') : e.target;
-    if (!target) return;
-    if (target.closest && target.closest('#yz-local-ai')) return;
-    var text = (target.textContent || '').replace(/\s+/g, ' ').trim();
-    if (/^Спроси Пико$|^Спроси Пико\b/.test(text)) {
-      e.preventDefault();
-      e.stopPropagation();
-      if (e.stopImmediatePropagation) e.stopImmediatePropagation();
-      openChat();
-    }
-  }, true);
-
-  css();
-  setInterval(injectSettings, 500);
+  // The main Pico chat and Settings screen own the UI. Do not intercept their clicks
+  // or inject a second settings card; expose only the bundled-model bridge.
   window.PicoLocalAI = {
     enabled: enabled,
     setEnabled: setEnabled,
