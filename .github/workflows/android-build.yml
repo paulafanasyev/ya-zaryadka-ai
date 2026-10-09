@@ -1,4 +1,4 @@
-name: Build Я-Зарядка AI 1.1.0 — Светлана ★ + 5 офлайн-голосов
+name: Build Я-Зарядка AI 1.1.0 — 5 офлайн-голосов + выбор ИИ
 
 on:
   workflow_dispatch:
@@ -70,14 +70,14 @@ jobs:
         working-directory: web-app
         run: npx cap sync android
 
-      - name: Bundle Supertonic 3 F1-F5 and Qwen3 offline model
+      - name: Bundle Supertonic 3 F1-F5 (AI models are downloaded on demand)
         shell: bash
         run: |
           set -euo pipefail
           ASSETS="web-app/android/app/src/main/assets"
           REV="aafc6e32416a594460b32413efc49d7fe4ce6d46"
           BASE="https://huggingface.co/supertone-oss-archive/supertonic-3/resolve/$REV"
-          mkdir -p "$ASSETS/supertonic/onnx" "$ASSETS/supertonic/voice_styles" "$ASSETS/litertlm"
+          mkdir -p "$ASSETS/supertonic/onnx" "$ASSETS/supertonic/voice_styles"
           for f in duration_predictor.onnx text_encoder.onnx vector_estimator.onnx vocoder.onnx tts.json unicode_indexer.json; do
             curl -fL --retry 3 --retry-delay 2 -o "$ASSETS/supertonic/onnx/$f" "$BASE/onnx/$f"
             test -s "$ASSETS/supertonic/onnx/$f"
@@ -86,13 +86,7 @@ jobs:
             curl -fL --retry 3 --retry-delay 2 -o "$ASSETS/supertonic/voice_styles/$v.json" "$BASE/voice_styles/$v.json"
             test -s "$ASSETS/supertonic/voice_styles/$v.json"
           done
-          MODEL="$ASSETS/litertlm/Qwen3-0.6B_dynamic_wi4b32_afp32.litertlm"
-          curl -fL --retry 3 --retry-delay 2 -o "$MODEL" "https://huggingface.co/litert-community/Qwen3-0.6B/resolve/main/Qwen3-0.6B_dynamic_wi4b32_afp32.litertlm"
-          test -s "$MODEL"
-          size="$(stat -c '%s' "$MODEL")"
-          test "$size" -gt 100000000
-          echo "Bundled offline model size: $size bytes"
-          du -sh "$ASSETS/supertonic" "$MODEL"
+          du -sh "$ASSETS/supertonic"
 
       - name: Apply embedded offline AI and native Supertonic TTS (BridgeActivity registration fix)
         run: python3 offline-ai-port/apply-to-web-app.py
@@ -108,7 +102,7 @@ jobs:
           node scripts/release-smoke.mjs
           node --check assets/pico/supertonic-voice.js
           node --check assets/pico/litertlm-offline.js
-          test -s android/app/src/main/assets/litertlm/Qwen3-0.6B_dynamic_wi4b32_afp32.litertlm
+          ! grep -R "MODEL_ASSET" ../plugins/pico-offline-llm/android/src/main/java
 
       - name: Set release version
         working-directory: web-app
