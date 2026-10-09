@@ -95,7 +95,7 @@ jobs:
           echo "Bundled offline model size: $size bytes"
           du -sh "$ASSETS/supertonic" "$MODEL"
 
-      - name: Apply embedded offline AI and native Supertonic TTS
+      - name: Apply embedded offline AI and native Supertonic TTS (BridgeActivity registration fix)
         run: python3 offline-ai-port/apply-to-web-app.py
 
       - name: Sync injected offline adapters into Android web assets
