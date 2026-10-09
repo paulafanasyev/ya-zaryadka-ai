@@ -743,12 +743,39 @@ async function downloadOfflineAISettings() {
     refreshOfflineAISettings();
   }
 }
+async function testBundledOfflineAISettings() {
+  var statusEl = $('#offlineAiBundledStatus');
+  var button = $('#offlineAiBundledTest');
+  var localAI = window.PicoLocalAI;
+  if (button) { button.disabled = true; button.textContent = 'Запускаю Qwen3…'; }
+  if (statusEl) statusEl.textContent = 'Копирую встроенную модель во внутреннюю память и запускаю движок. Первый запуск может занять несколько минут.';
+  try {
+    if (!localAI || !localAI.plugin || typeof localAI.plugin.ready !== 'function') {
+      throw new Error('Нативный мост PicoLocalLLM не зарегистрирован в APK.');
+    }
+    var result = await localAI.plugin.ready();
+    if (!result || result.ready !== true) throw new Error('Движок не подтвердил готовность модели.');
+    if (statusEl) statusEl.textContent = 'Qwen3-0.6B готова на устройстве. Проверка движка пройдена; отправьте вопрос Пико для проверки генерации.';
+    if (button) button.textContent = 'Qwen3 готова';
+  } catch (error) {
+    if (statusEl) statusEl.textContent = 'Qwen3 не запустилась: ' + String((error && error.message) || error);
+    if (button) button.textContent = 'Повторить проверку Qwen3';
+  } finally {
+    if (button) button.disabled = false;
+  }
+}
 function offlineAISettingsCard() {
-  return '<section class="section" id="offlineAiSettingsCard"><h3>Светлана ★ — офлайн-модель ИИ</h3>' +
-    '<p class="small muted">Модель скачивается на устройство один раз, после чего локальные ответы не требуют интернета. Перед активацией приложение проверяет размер и SHA-256 файла.</p>' +
+  return '<section class="section" id="offlineAiSettingsCard"><h3>Офлайн ИИ — модели на телефоне</h3>' +
+    '<p class="small muted"><b>Qwen3-0.6B</b> уже включена в APK: отдельное скачивание не требуется. Кнопка ниже копирует модель во внутреннюю память и проверяет запуск нативного движка.</p>' +
+    '<p class="small muted" id="offlineAiBundledStatus" aria-live="polite">Встроенная модель ещё не проверена в этой сессии.</p>' +
+    '<div class="row"><button class="btn sm" id="offlineAiBundledTest" data-act="offline-ai-test">Подготовить / проверить Qwen3</button></div>' +
+    '<hr>' +
+    '<h3>Светлана ★ — обученная модель</h3>' +
+    '<p class="small muted">Скачивание станет доступно только после публикации пакета с проверенными SHA-256, происхождением и статусом качества PASS. Пока такого пакета нет, приложение блокирует установку, чтобы не скачать непроверенные веса.</p>' +
     '<p class="small muted" id="offlineAiSettingsStatus" aria-live="polite">Проверяю доступность проверенной модели…</p>' +
-    '<div class="row"><button class="btn sm soft" data-act="offline-ai-refresh">Проверить статус</button>' +
-    '<button class="btn sm" id="offlineAiSettingsDownload" data-act="offline-ai-download" disabled>Проверка модели…</button></div></section>';
+    '<div class="row"><button class="btn sm soft" data-act="offline-ai-refresh">Проверить статус Светланы ★</button>' +
+    '<button class="btn sm" id="offlineAiSettingsDownload" data-act="offline-ai-download" disabled>Проверка модели…</button></div>' +
+    '<p class="small muted">Другие модели нельзя безопасно предложить для скачивания, пока для них не подготовлены совместимые LiteRT-LM-файлы и проверенные манифесты.</p></section>';
 }
 function pSettings() {
   return '<div class="list">' + numSet('piggyPercent', 'Доля в Копилку, %', 'Сколько от каждой награды откладывается', 0, 50) + numSet('interestPercent', 'Проценты Копилки, %', 'Начисляются Молниями раз в неделю', 0, 10) + numSet('exchangeRate', 'Курс Молнии', 'Сколько Сердец за 1 Молнию', 1, 10) + numSet('hintIntervalSec', 'Пауза между подсказками, сек', 'Как часто Пико поправляет технику', 4, 20) +
@@ -1000,6 +1027,7 @@ var ACT = {
   's-voice': function () { update(function (s) { return Object.assign({}, s, { settings: Object.assign({}, s.settings, { voice: !s.settings.voice }) }); }); var b = $('#voiceBtn'); if (b) { b.innerHTML = state.settings.voice ? IC.speak : IC.mute; b.setAttribute('aria-pressed', String(!!state.settings.voice)); } if (!state.settings.voice) { hush(); toast('Пико говорит субтитрами'); } else say('Я снова с тобой! Слушай подсказки.', { prio: 3 }); },
   'offline-ai-refresh': function () { refreshOfflineAISettings(); },
   'offline-ai-download': function () { downloadOfflineAISettings(); },
+  'offline-ai-test': function () { testBundledOfflineAISettings(); },
   's-skip': function () { if (S && S.phase === 'go') finishExercise(false); },
   's-manual': function () { if (!S || S.phase !== 'go' || S.paused) return; var t = performance.now(); var last = S.lastManual || S.exStart; S.lastManual = t; onRep({ amp: 70, form: 75, dur: Math.max(0.3, (t - last) / 1000) }); },
   'result-done': function () { ui.screen = null; ui.tab = 'home'; render(); },
