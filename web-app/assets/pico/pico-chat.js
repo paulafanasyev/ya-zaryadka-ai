@@ -25,7 +25,8 @@
   var btn = el('button', { id: 'pk-btn', type: 'button', 'aria-label': 'Спросить Пико' }, 'Пико');
   var panel = el('div', { id: 'pk-panel', role: 'dialog', 'aria-label': 'Спроси Пико' });
   var head = el('div', { id: 'pk-head' }); head.appendChild(el('span', {}, 'Спроси Пико')); var gear = el('button', { type: 'button', 'aria-label': 'Для родителей' }, '⚙'); var close = el('button', { type: 'button', 'aria-label': 'Закрыть' }, '×'); head.appendChild(gear); head.appendChild(close);
-  var voiceWrap = el('div', { id: 'pk-voice-wrap' }); var voiceBtn = el('button', { id: 'pk-voice-btn', type: 'button' }, 'Проверить голос Пико'); voiceWrap.appendChild(voiceBtn);\n  var offlineWrap = el('div', { id: 'pk-offline-wrap' });
+  var voiceWrap = el('div', { id: 'pk-voice-wrap' }); var voiceBtn = el('button', { id: 'pk-voice-btn', type: 'button' }, 'Проверить голос Пико'); voiceWrap.appendChild(voiceBtn);
+  var offlineWrap = el('div', { id: 'pk-offline-wrap' });
   var offlineBtn = el('button', { id: 'pk-offline-btn', type: 'button' }, 'Проверка офлайн-ИИ…');
   offlineWrap.appendChild(offlineBtn);
   var chips = el('div', { id: 'pk-chips' });
