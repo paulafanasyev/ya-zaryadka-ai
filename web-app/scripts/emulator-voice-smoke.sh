@@ -168,7 +168,7 @@ if input_point is not None:
     tap(input_point)
 else:
     size = adb("shell", "wm", "size")
-    sm = re.search(r"(\\d+)x(\\d+)", size)
+    sm = re.search(r"(\d+)x(\d+)", size)
     if not sm:
         raise RuntimeError(f"Cannot determine emulator display size: {size}")
     width, height = map(int, sm.groups())
@@ -185,7 +185,7 @@ while time.time() < end:
     try:
         root = hierarchy()
         last = visible_labels(root)
-        texts = "\\n".join(t + " " + d for t, d, _, _ in last)
+        texts = "\n".join(t + " " + d for t, d, _, _ in last)
         failures = [
             "Встроенный офлайн-ИИ не запустился",
             "Qwen3 не запустилась",
