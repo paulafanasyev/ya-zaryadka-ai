@@ -1,0 +1,38 @@
+name: Cleanup bad Android releases
+
+on:
+  push:
+    branches:
+      - feature/supertonic3-litertlm-offline
+    paths:
+      - .github/workflows/cleanup-bad-releases.yml
+
+permissions:
+  contents: write
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Delete invalid PR12 builds and all v0.9.x releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh api --paginate "/repos/$REPO/releases?per_page=100" > "$RUNNER_TEMP/releases.json"
+          jq -r '.[] | select(
+            (.tag_name == "offline-ai-supertonic3-37885201784") or
+            (.tag_name == "offline-ai-supertonic3-37885205281") or
+            (.tag_name | startswith("v0.9"))
+          ) | [.id, .tag_name] | @tsv' "$RUNNER_TEMP/releases.json" |
+          while IFS=$'\t' read -r id tag; do
+            [ -n "$id" ] || continue
+            echo "Deleting release $tag ($id)"
+            gh api --method DELETE "/repos/$REPO/releases/$id"
+            if gh api "/repos/$REPO/git/ref/tags/$tag" >/dev/null 2>&1; then
+              gh api --method DELETE "/repos/$REPO/git/refs/tags/$tag"
+            fi
+          done
+          echo "Cleanup completed."
