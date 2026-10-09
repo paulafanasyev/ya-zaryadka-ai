@@ -42,7 +42,7 @@ if (cap.appName !== "ЯЗарядка AI") throw new Error("Unexpected appName")
 
 // Release gate: expose the trained Svetlana offline-model manager in parent Settings.
 const appSource = await readFile("app.js", "utf8");
-for (const marker of ["Светлана ★ — офлайн-модель ИИ", "offline-ai-refresh", "offline-ai-download", "PicoOfflineAI"]) {
+for (const marker of ["Офлайн ИИ — модели на телефоне", "Светлана ★ — обученная модель", "offline-ai-refresh", "offline-ai-download", "offline-ai-test", "Qwen3-0.6B", "PicoOfflineAI"]) {
   if (!appSource.includes(marker)) throw new Error(`Settings offline-AI control missing: ${marker}`);
 }
 const supertonicSource = await readFile("../offline-ai-port/assets/pico/supertonic-voice.js", "utf8");
@@ -127,6 +127,13 @@ if (nativeTtsIndex < 0 || picoChatIndex < 0 || nativeTtsIndex > picoChatIndex) {
 }
 const picoChatSource = await readFile("assets/pico/pico-chat.js", "utf8");
 if (!picoChatSource.includes("PikoNativeTTS")) throw new Error("Pico chat has no native TTS fallback");
+if (!picoChatSource.includes("window.PicoLocalAI") || !picoChatSource.includes("localAI.plugin.generate")) {
+  throw new Error("Main Pico chat is not wired to the bundled Qwen3 offline model");
+}
+const offlineAiSource = await readFile("../offline-ai-port/assets/pico/litertlm-offline.js", "utf8");
+if (!offlineAiSource.includes("window.PicoLocalAI") || offlineAiSource.includes("setInterval(injectSettings, 500)")) {
+  throw new Error("Offline AI bridge is missing or still injects a competing settings UI");
+}
 
 for (const m of html.matchAll(/(?:src|href)="([^"]+\.(?:js|css))"/g)) {
   if (!/^(assets\/|[\w-]+\.(js|css)$)/.test(m[1])) throw new Error(`index.html: ${m[1]} не попадёт в APK`);
