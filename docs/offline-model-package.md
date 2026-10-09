@@ -2,13 +2,15 @@
 
 ## Architecture
 
-The APK contains the LiteRT-LM runtime through an Android-only Capacitor bridge. The plugin has no iOS binary dependency, keeping the iPhone build independent of the Android LLM engine. The trained weights are distributed as a separate .litertlm package, downloaded once to Android app-private files storage. The app checks the exact byte count and SHA-256 before activating the model. After activation, Pico sends prompts to the on-device runtime and does not need an inference server for those responses.
+The Android APK bundles the LiteRT-LM runtime and the compact Qwen3-0.6B INT4 model. On first use, the app copies the model from the APK assets into app-private storage on a worker thread and verifies the exact byte count and SHA-256. The model then runs locally; the chat does not require a server or internet connection. The extra Qwen3-0.6B Mixed and Qwen3-1.7B packages remain optional downloads and are verified before activation. The Android-only native bridge keeps the iPhone build independent of LiteRT-LM.
 
-The first download requires an internet connection and enough free storage for the model. The app package stays smaller than an APK with multi-gigabyte weights embedded. The current downloader does not promise resumable downloads; if the transfer fails, retrying may start it again.
+The built-in Qwen3 model is the default local Pico model, not the trained Svetlana ★ model. Its presence proves packaging and runtime wiring, not child-safety quality; the application still applies a restricted system prompt and response filtering. The separately trained Svetlana ★ package remains gated on merge/conversion, quality evaluation, immutable hosting, and an on-device offline test.
 
-## Current status: pending
+## Current status
 
-The model artifact is not published yet. The app must keep the download control disabled until an actual trained model is merged, converted, and smoke-tested. Do not mark the manifest as ready merely because conversion completes. Do not substitute the untrained base Gemma model or a LoRA sidecar for the trained model package.
+- Qwen3-0.6B INT4: bundled in APK; build must verify exact size and SHA-256.
+- Qwen3-0.6B Mixed INT4 and Qwen3-1.7B INT4: optional downloads.
+- Svetlana ★ trained package: PENDING; training acceptance remains NOT_PROVEN. Do not label Qwen3 as Svetlana or mark the trained package ready until it passes the quality gate.
 
 Source adapter archive SHA-256:
 
