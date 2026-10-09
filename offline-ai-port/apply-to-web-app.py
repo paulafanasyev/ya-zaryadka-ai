@@ -34,15 +34,27 @@ regs = (
     "        registerPlugin(com.yazaryadka.ai.PicoLocalLLMPlugin.class);\n"
 )
 if "PicoSupertonicTTSPlugin.class" not in ms or "PicoLocalLLMPlugin.class" not in ms:
-    marker = "super.onCreate(savedInstanceState);"
-    if marker not in ms:
-        raise SystemExit("MainActivity has an unexpected shape; refusing unsafe plugin registration")
     lines = []
     if "PicoSupertonicTTSPlugin.class" not in ms:
         lines.append("registerPlugin(com.yazaryadka.ai.supertonic.PicoSupertonicTTSPlugin.class);")
     if "PicoLocalLLMPlugin.class" not in ms:
         lines.append("registerPlugin(com.yazaryadka.ai.PicoLocalLLMPlugin.class);")
-    ms = ms.replace(marker, "\n        ".join(lines) + "\n        " + marker, 1)
+    marker = "super.onCreate(savedInstanceState);"
+    if marker in ms:
+        ms = ms.replace(marker, "\\n        ".join(lines) + "\\n        " + marker, 1)
+    else:
+        # Capacitor may generate an empty BridgeActivity subclass with no onCreate method.
+        cls = re.search(r"(public\\s+class\\s+MainActivity\\s+extends\\s+BridgeActivity\\s*\\{)", ms)
+        if not cls:
+            raise SystemExit("Unknown MainActivity shape; refusing unsafe plugin registration")
+        method = (
+            "\\n    @Override\\n"
+            "    public void onCreate(android.os.Bundle savedInstanceState) {\\n"
+            + "".join("        " + line + "\\n" for line in lines)
+            + "        super.onCreate(savedInstanceState);\\n"
+            "    }\\n"
+        )
+        ms = ms[:cls.end()] + method + ms[cls.end():]
 main.write_text(ms, encoding="utf-8")
 
 # Kotlin + Android runtime dependencies for Supertonic and LiteRT-LM.
