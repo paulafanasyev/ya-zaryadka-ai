@@ -221,6 +221,14 @@ jobs:
           echo "apk_name=${APK_NAME}" >> "$GITHUB_OUTPUT"
           ls -lh "build/artifacts/${APK_NAME}"
 
+      - name: Free build caches before emulator setup
+        if: steps.package.outcome == 'success'
+        run: |
+          set -euo pipefail
+          # The release APK is already signed and packaged; reclaim disk before downloading the emulator image.
+          rm -rf "$ANDROID_HOME/platforms/android-36" "$ANDROID_HOME/build-tools/36.0.0" "$HOME/.gradle/caches"
+          df -h /
+
       - name: Run Pico voice smoke on Android emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -240,6 +248,7 @@ jobs:
             timeout 300s bash web-app/scripts/emulator-voice-smoke.sh "web-app/build/artifacts/${{ steps.package.outputs.apk_name }}"
 
       - name: Publish APK as GitHub Release asset
+        if: always() && steps.package.outcome == 'success'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: investor-demo-${{ github.run_id }}
@@ -253,6 +262,7 @@ jobs:
           prerelease: true
 
       - name: Upload signed release APK as short-retention workflow artifact
+        if: always() && steps.package.outcome == 'success'
         uses: actions/upload-artifact@v4
         continue-on-error: true
         with:
