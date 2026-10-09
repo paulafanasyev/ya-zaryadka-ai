@@ -1,4 +1,4 @@
-name: Build Я-Зарядка AI 1.1.0 — 5 офлайн-голосов + выбор ИИ
+name: Build Я-Зарядка AI 1.1.1 — 5 офлайн-голосов + выбор ИИ
 
 on:
   workflow_dispatch:
@@ -293,10 +293,10 @@ jobs:
         if: always() && steps.package.outcome == 'success'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ya-zaryadka-ai-1.1.0-svetlana-star-${{ github.run_id }}
-          name: Я-Зарядка AI 1.1.0 — 5 офлайн-голосов + выбор ИИ
+          tag_name: ya-zaryadka-ai-1.1.1-svetlana-star-${{ github.run_id }}
+          name: Я-Зарядка AI 1.1.1 — 5 офлайн-голосов + выбор ИИ
           body: |
-            Версия приложения: 1.1.0.
+            Версия приложения: 1.1.1.
             Включает пять русских офлайн-голосов Supertonic 3 (F1–F5). Большая языковая модель не встраивается в APK: в Настройках пользователь выбирает и скачивает один из трёх вариантов Qwen3 под возможности телефона. Перед активацией проверяются точный размер и SHA-256. Светлана ★ будет добавлена после публикации проверенного пакета с подтверждённым качеством.
             Workflow run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           files: web-app/build/artifacts/${{ steps.package.outputs.apk_name }}
