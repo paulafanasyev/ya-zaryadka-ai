@@ -255,6 +255,11 @@ jobs:
           APKSIGNER="$(find "$ANDROID_HOME/build-tools" -maxdepth 2 -type f -name apksigner | sort -V | tail -1)"
           test -x "$APKSIGNER"
           "$APKSIGNER" verify --verbose --print-certs "$APK"
+          MODEL_ASSET="assets/litertlm/Qwen3-0.6B_dynamic_wi4b32_afp32.litertlm"
+          unzip -l "$APK" | grep -F "$MODEL_ASSET"
+          MODEL_HASH="$(unzip -p "$APK" "$MODEL_ASSET" | sha256sum | cut -d ' ' -f1)"
+          test "$MODEL_HASH" = "03e7da1eb1108b50dffaa9bb52cc7bcbad2eb0c66ca990267f480c1e545d2856"
+          echo "Embedded Qwen3 model SHA-256: $MODEL_HASH"
           echo "Release APK: $APK"
           sha256sum "$APK"
 
