@@ -58,6 +58,7 @@ if (!supertonicSource.includes("!isSupertonicConfig(c)")) {
 const nativeVoiceCalls = [];
 const systemVoiceCalls = [];
 const bundledVoiceCalls = [];
+const originalTestCalls = [];
 let selectedVoice = { mode: "irina", voice: "" };
 const mockNativePlugin = {
   speak: async options => { nativeVoiceCalls.push(options); return { played: true }; },
@@ -70,7 +71,7 @@ const mockWindow = {
     get: () => selectedVoice,
     set: config => { selectedVoice = config; },
     label: () => "test voice",
-    test: async () => { systemVoiceCalls.push("system-test"); },
+    test: async config => { originalTestCalls.push(config); },
     speak: async text => { systemVoiceCalls.push(text); }
   },
   PikoBundledTTS: {
@@ -90,6 +91,19 @@ for (const voice of ["F1", "F2", "F3", "F4", "F5"]) {
 }
 assert.equal(systemVoiceCalls.length, 0, "Supertonic voices unexpectedly routed to the phone's system TTS");
 assert.equal(bundledVoiceCalls.length, 0, "Supertonic voices unexpectedly fell back to Piper");
+
+// Non-Supertonic voices must keep their original routes.
+const nativeCallsBeforeFallbacks = nativeVoiceCalls.length;
+mockWindow.PikoVoice.set({ mode: "irina", voice: "" });
+await mockWindow.PikoBundledTTS.speak("Проверка Ирины");
+await mockWindow.PikoVoice.test({ mode: "irina", voice: "" });
+assert.equal(bundledVoiceCalls.length, 1, "Irina/Piper was not preserved as a separate voice");
+assert.equal(originalTestCalls.length, 1, "Irina voice test was not preserved");
+assert.equal(nativeVoiceCalls.length, nativeCallsBeforeFallbacks, "Irina was unexpectedly sent to Supertonic");
+await mockWindow.PikoVoice.test({ mode: "system", voice: "ru-RU-phone-test" });
+assert.equal(originalTestCalls.length, 2, "System voice test was not preserved");
+assert.equal(nativeVoiceCalls.length, nativeCallsBeforeFallbacks, "System voice was unexpectedly sent to Supertonic");
+
 
 const supertonicSyntax = spawnSync(process.execPath, ["--check", "../offline-ai-port/assets/pico/supertonic-voice.js"], { encoding: "utf8" });
 if (supertonicSyntax.status !== 0) {
