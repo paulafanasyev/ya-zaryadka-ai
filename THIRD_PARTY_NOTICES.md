@@ -20,3 +20,10 @@ Before publishing or distributing a build, verify and retain:
 ## Audit status
 
 This document defines the boundary and release checklist; it is **not** a claim that every transitive dependency and every media/model asset has already been individually cleared. A release must not be marked license-audited until an SBOM/license report for its exact commit and asset inventory has been reviewed and retained.
+
+## Historical reference audit (2026-10-10)
+
+- `main` contains the current proprietary `LICENSE`.
+- The following non-main branches were checked and had no `LICENSE`: `apk-build`, `app`, `chore/yazaryadka-ai-v2-training`, `ci/apk-only-artifact`, `feat/pico-offline-model-package`, `feature/supertonic3-litertlm-offline`, `fix/android-camera-permission`, `fix/android-embedded-piko-voice`, `fix/embed-offline-ai-five-voices`, `interactive-ai-charging-for-kids-8d0a9`, `pico-brain`, `piko-ai-voice`, `restore-v0.9.1`, `svetlana-ai-apk`, `vietnamese`, `y-zaryadka-ai-site-a9431`.
+- A sample of historical tags (`apk-test-1`, `v0.3.0-build.2`, selected investor-demo/iOS-demo tags, and selected 1.1.0–1.1.2 tags) also had no `LICENSE`. This was a spot-check, not an exhaustive check of every tag.
+- These refs were not rewritten. A new license on `main` does not amend old commits/tags or retroactively revoke permissions already granted under an earlier license.
