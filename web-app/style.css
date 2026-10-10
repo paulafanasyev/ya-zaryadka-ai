@@ -303,3 +303,5 @@ h2.sec{font-size:1.35rem;font-weight:600}
 @keyframes glow{from{opacity:.55}to{opacity:1}}
 @keyframes breathe{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.creator-credit{display:flex;align-items:center;justify-content:center;gap:8px;margin:18px auto 0;color:inherit;text-decoration:none;font-size:.75rem;opacity:.9}.creator-credit img{display:block;width:92px;height:auto;border-radius:5px;background:#fff}.creator-credit span{max-width:130px;text-align:left}
