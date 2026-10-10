@@ -409,3 +409,6 @@ footer{padding:56px 0 48px;color:var(--snow)}
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
   .js .rv{opacity:1;transform:none}
 }
+
+/* Creator attribution */
+.creator-logo{display:inline-block;width:76px;height:auto;vertical-align:middle;border-radius:6px;margin-right:10px;background:#fff}.f-bottom .dev{display:flex;align-items:center;gap:8px;flex-wrap:wrap}@media(max-width:640px){.creator-logo{width:64px}}
