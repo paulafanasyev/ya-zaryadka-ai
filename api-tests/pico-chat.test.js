@@ -1,5 +1,4 @@
 'use strict';
-// Запуск: node --test api-tests/pico-chat.test.js
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const handler = require('../api/pico/chat.js');
@@ -87,7 +86,11 @@ test('лимит запросов: 429 после 12 в минуту', async () 
   assert.equal(last.code, 429);
 });
 
-test('не POST — 405, пустой текст — 400', async () => {
-  const a = mockRes(); await handler({ method: 'GET', headers: {} }, a); assert.equal(a.code, 405);
+test('GET — проверка без ключей, PUT — 405, пустой текст — 400', async () => {
+  const old = process.env.AI_API_KEY; process.env.AI_API_KEY = 'sk-secret-test-123';
+  const g = mockRes(); await handler({ method: 'GET', headers: {} }, g); assert.equal(g.code, 200);
+  assert.equal(g.body.configured, true); assert.ok(!JSON.stringify(g.body).includes('sk-secret'));
+  if (old === undefined) delete process.env.AI_API_KEY; else process.env.AI_API_KEY = old;
+  const a = mockRes(); await handler({ method: 'PUT', headers: {} }, a); assert.equal(a.code, 405);
   const b = mockRes(); await handler(req({ text: '   ' }), b); assert.equal(b.code, 400);
 });

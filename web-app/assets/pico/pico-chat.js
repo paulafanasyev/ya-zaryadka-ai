@@ -1,6 +1,7 @@
 // «Спроси Пико»: зарядка, учёба по шагам, рисование и полезные дела. Готовых ответов на домашку Пико не даёт.
 // Работает сразу: по умолчанию отвечает сервер Я-Зарядки (POST /api/pico/chat), вводить ничего не нужно.
 // Взрослый в родительском режиме может указать свой сервер Светланы или отключить чат (очистить адрес).
+// Окно чата живёт внутри окна приложения (#shell): на компьютере это «телефон» по центру, на телефоне — весь экран.
 (function () {
   'use strict';
   if (typeof document === 'undefined') return;
@@ -22,7 +23,8 @@
 
   var css = el('style', {}, '' +
     '#pk-btn{position:fixed;right:14px;bottom:88px;z-index:50;width:60px;height:60px;border-radius:50%;border:0;background:#3a9c39;color:#fff;font:700 13px Montserrat,system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.25)}' +
-    '#pk-panel{position:fixed;inset:auto 10px 10px 10px;max-height:78vh;z-index:51;display:none;flex-direction:column;background:#fff;border-radius:22px;box-shadow:0 10px 40px rgba(0,0,0,.3);overflow:hidden;font:15px Jost,system-ui,sans-serif;color:#1d2b1d}' +
+    '#pk-panel{position:fixed;inset:auto 10px 10px 10px;max-height:78vh;z-index:80;display:none;flex-direction:column;background:#fff;border-radius:22px;box-shadow:0 10px 40px rgba(0,0,0,.3);overflow:hidden;font:15px Jost,system-ui,sans-serif;color:#1d2b1d}' +
+    '#shell>#pk-panel{position:absolute;inset:auto 8px calc(8px + env(safe-area-inset-bottom,0px)) 8px;max-height:calc(100% - 24px)}' +
     '#pk-panel.on{display:flex}#pk-head{display:flex;align-items:center;gap:8px;padding:12px 14px;background:#3a9c39;color:#fff;font-weight:700}#pk-head button{margin-left:auto;background:none;border:0;color:#fff;font-size:22px}' +
     '#pk-chips{display:flex;gap:6px;padding:8px 10px;flex-wrap:wrap}#pk-chips button{border:0;border-radius:14px;padding:7px 11px;background:#e8f5e4;font:inherit}' +
     '#pk-log{flex:1;overflow:auto;padding:8px 12px;display:flex;flex-direction:column;gap:8px;min-height:160px}' +
@@ -40,7 +42,7 @@
   var form = el('form', { id: 'pk-form' }); var input = el('input', { type: 'text', maxlength: '500', placeholder: 'Напиши Пико…', 'aria-label': 'Сообщение' }); form.appendChild(input); form.appendChild(el('button', { type: 'submit' }, '➤'));
   var set = el('div', { id: 'pk-set' });
   [head, chips, log, form, set].forEach(function (n) { panel.appendChild(n); });
-  document.body.appendChild(btn); document.body.appendChild(panel);
+  var host = document.getElementById('shell') || document.body; document.body.appendChild(btn); host.appendChild(panel);
 
   function say(text, who) { var m = el('div', { class: 'pk-m ' + (who === 'me' ? 'pk-me' : 'pk-pico') }, text); log.appendChild(m); log.scrollTop = log.scrollHeight; return m; }
   function speak(text) { try { var v = window.PikoBundledTTS; if (cfg.voice === false || !v) return; v.stop && v.stop(); v.speak(text).catch(function () { /* без голоса */ }); } catch (e) { /* без голоса */ } }
@@ -58,15 +60,15 @@
     var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 30000) : null;
     var past = history.slice();
     fetch(url.replace(/\/+$/, '') + '/api/pico/chat', { method: 'POST', headers: headers, body: JSON.stringify({ text: text, history: past, conversationId: cfg.conv || undefined }), signal: ctrl ? ctrl.signal : undefined })
-      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { s: r.status, j: j }; }); })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { s: r.status, j: j || {} }; }); })
       .then(function (x) {
         if (x.s === 403 && cfg.conv) { cfg.conv = null; save(); }
         var ok = x.s === 200 && x.j && typeof x.j.answer === 'string';
-        var t = ok ? x.j.answer : x.s === 429 ? 'Я немного устал, давай через минутку!' : x.s === 401 ? 'Меня надо заново подключить. Позови взрослого.' : x.s === 503 ? 'Я пока отдыхаю. Давай порисуем или решим пример без интернета!' : 'Что-то пошло не так. Попробуем ещё раз?';
+        var t = ok ? x.j.answer : x.s === 429 ? 'Я немного устал, давай через минутку!' : x.s === 401 ? 'Меня надо заново подключить. Позови взрослого.' : x.s === 503 ? 'Я пока отдыхаю. Давай порисуем или решим пример без интернета! (код 503)' : 'Что-то пошло не так. Попробуем ещё раз? (код ' + x.s + ')';
         if (ok) { cfg.conv = x.j.conversationId; save(); remember('user', text); remember('assistant', t); }
         wait.textContent = t; speak(t);
       })
-      .catch(function () { wait.textContent = 'Нет связи с Пико. Проверь интернет.'; })
+      .catch(function (e) { wait.textContent = e && e.name === 'AbortError' ? 'Пико долго думает. Попробуй спросить ещё раз.' : 'Нет связи с Пико. Проверь интернет.'; })
       .then(function () { if (timer) clearTimeout(timer); busy = false; });
   }
   form.onsubmit = function (e) { e.preventDefault(); send(input.value); };
