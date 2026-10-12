@@ -1,11 +1,21 @@
-// «Спроси Пико»: репетитор, уроки и рисование по шагам. Отвечает Светлана в режиме Пико
-// (сервер Svetlana-2.0, POST /api/pico/chat, детский токен). Готовых ответов на домашку Пико не даёт.
-// Подключает родитель в своём кабинете (после PIN): адрес сервера и токен. Без настройки Пико просит позвать взрослого.
+// «Спроси Пико»: зарядка, учёба по шагам, рисование и полезные дела. Готовых ответов на домашку Пико не даёт.
+// Работает сразу: по умолчанию отвечает сервер Я-Зарядки (POST /api/pico/chat), вводить ничего не нужно.
+// Взрослый в родительском режиме может указать свой сервер Светланы или отключить чат (очистить адрес).
 (function () {
   'use strict';
   if (typeof document === 'undefined') return;
   var KEY = 'yz_pico_chat_v1';
+  var SITE = 'https://я-зарядка.рф';
+  var SITE_ORIGIN = 'https://xn----8sbapnu4bzhe.xn--p1ai';
+  // На сайте — тот же адрес, в приложении (Android/iOS) — сервер я-зарядка.рф.
+  var DEFAULT_URL = (function () {
+    try { var h = location.hostname; if (location.protocol === 'https:' && (h === 'xn----8sbapnu4bzhe.xn--p1ai' || h === 'www.xn----8sbapnu4bzhe.xn--p1ai' || /^ya-zaryadka-ai[a-z0-9-]*\.vercel\.app$/.test(h))) return location.origin; } catch (e) { /* нет location */ }
+    return SITE_ORIGIN;
+  })();
+  // Адрес не задан — используем сервер по умолчанию; пустая строка — взрослый отключил чат.
+  function serverUrl() { return typeof cfg.url === 'string' ? cfg.url.trim() : DEFAULT_URL; }
   var cfg = load();
+  var history = [];
   function load() { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { return {}; } }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch (e) { /* нет места */ } }
   function el(tag, attrs, text) { var n = document.createElement(tag); for (var k in attrs || {}) n.setAttribute(k, attrs[k]); if (text != null) n.textContent = text; return n; }
@@ -25,7 +35,7 @@
   var panel = el('div', { id: 'pk-panel', role: 'dialog', 'aria-label': 'Спроси Пико' });
   var head = el('div', { id: 'pk-head' }); head.appendChild(el('span', {}, 'Спроси Пико')); var gear = el('button', { type: 'button', 'aria-label': 'Для родителей' }, '⚙'); var close = el('button', { type: 'button', 'aria-label': 'Закрыть' }, '×'); head.appendChild(gear); head.appendChild(close);
   var chips = el('div', { id: 'pk-chips' });
-  [['📚 Домашка', 'Помоги мне с домашним заданием'], ['🎓 Урок', 'Расскажи мне что-нибудь интересное и проверь, понял ли я'], ['🎨 Рисуем', 'Давай нарисуем что-нибудь по шагам']].forEach(function (c) { var b = el('button', { type: 'button' }, c[0]); b.onclick = function () { send(c[1]); }; chips.appendChild(b); });
+  [['💪 Зарядка', 'Как правильно делать приседания?'], ['📚 Домашка', 'Помоги мне с домашним заданием'], ['🎓 Урок', 'Расскажи мне что-нибудь интересное и проверь, понял ли я'], ['🎨 Рисуем', 'Давай нарисуем что-нибудь по шагам']].forEach(function (c) { var b = el('button', { type: 'button' }, c[0]); b.onclick = function () { send(c[1]); }; chips.appendChild(b); });
   var log = el('div', { id: 'pk-log', 'aria-live': 'polite' });
   var form = el('form', { id: 'pk-form' }); var input = el('input', { type: 'text', maxlength: '500', placeholder: 'Напиши Пико…', 'aria-label': 'Сообщение' }); form.appendChild(input); form.appendChild(el('button', { type: 'submit' }, '➤'));
   var set = el('div', { id: 'pk-set' });
@@ -34,27 +44,35 @@
 
   function say(text, who) { var m = el('div', { class: 'pk-m ' + (who === 'me' ? 'pk-me' : 'pk-pico') }, text); log.appendChild(m); log.scrollTop = log.scrollHeight; return m; }
   function speak(text) { try { var v = window.PikoBundledTTS; if (cfg.voice === false || !v) return; v.stop && v.stop(); v.speak(text).catch(function () { /* без голоса */ }); } catch (e) { /* без голоса */ } }
+  function remember(role, content) { history.push({ role: role, content: String(content).slice(0, 600) }); if (history.length > 8) history = history.slice(-8); }
   var busy = false;
   function send(text) {
     text = String(text || '').trim(); if (!text || busy) return;
-    if (!cfg.url || !cfg.token) { say('Попроси маму или папу подключить меня в родительском режиме. А рисовать и решать примеры можно и без интернета!'); return; }
+    cfg = load();
+    var url = serverUrl();
+    if (!url) { say('Чат со мной выключен взрослым. Зато рисовать и решать примеры можно и без интернета!'); return; }
     busy = true; say(text, 'me'); input.value = ''; var wait = say('Пико думает…');
-    fetch(cfg.url.replace(/\/+$/, '') + '/api/pico/chat', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + cfg.token }, body: JSON.stringify({ text: text, conversationId: cfg.conv || undefined }) })
-      .then(function (r) { return r.json().then(function (j) { return { s: r.status, j: j }; }); })
+    var headers = { 'Content-Type': 'application/json' };
+    if (cfg.token) headers.Authorization = 'Bearer ' + cfg.token;
+    var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 30000) : null;
+    var past = history.slice();
+    fetch(url.replace(/\/+$/, '') + '/api/pico/chat', { method: 'POST', headers: headers, body: JSON.stringify({ text: text, history: past, conversationId: cfg.conv || undefined }), signal: ctrl ? ctrl.signal : undefined })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { s: r.status, j: j }; }); })
       .then(function (x) {
         if (x.s === 403 && cfg.conv) { cfg.conv = null; save(); }
-        var t = x.s === 200 ? x.j.answer : x.s === 429 ? 'Я немного устал, давай через минутку!' : x.s === 401 ? 'Меня надо заново подключить. Позови взрослого.' : 'Что-то пошло не так. Попробуем ещё раз?';
-        if (x.s === 200) { cfg.conv = x.j.conversationId; save(); }
+        var ok = x.s === 200 && x.j && typeof x.j.answer === 'string';
+        var t = ok ? x.j.answer : x.s === 429 ? 'Я немного устал, давай через минутку!' : x.s === 401 ? 'Меня надо заново подключить. Позови взрослого.' : x.s === 503 ? 'Я пока отдыхаю. Давай порисуем или решим пример без интернета!' : 'Что-то пошло не так. Попробуем ещё раз?';
+        if (ok) { cfg.conv = x.j.conversationId; save(); remember('user', text); remember('assistant', t); }
         wait.textContent = t; speak(t);
       })
       .catch(function () { wait.textContent = 'Нет связи с Пико. Проверь интернет.'; })
-      .then(function () { busy = false; });
+      .then(function () { if (timer) clearTimeout(timer); busy = false; });
   }
   form.onsubmit = function (e) { e.preventDefault(); send(input.value); };
-  btn.onclick = function () { panel.classList.add('on'); if (!log.childNodes.length) say(cfg.url ? 'Привет! Я Пико. С чем помочь: домашка, урок или порисуем?' : 'Привет! Я Пико. Чтобы поболтать со мной через интернет, попроси взрослого подключить меня (⚙ — как это сделать).'); input.focus(); };
+  btn.onclick = function () { cfg = load(); panel.classList.add('on'); if (!log.childNodes.length) say(serverUrl() ? 'Привет! Я Пико. С чем помочь: зарядка, домашка, урок или порисуем?' : 'Привет! Я Пико. Чат со мной сейчас выключен взрослым, но рисовать и решать примеры можно без интернета!'); input.focus(); };
   close.onclick = function () { panel.classList.remove('on'); set.classList.remove('on'); };
-  // Подключение — только в кабинете родителя (после PIN): Меню → Родительский режим → «Подарки, цели в рублях и голос Пико» → «Спроси Пико».
-  gear.onclick = function () { say('Подключить меня может взрослый: Меню → Родительский режим → «Подарки, цели в рублях и голос Пико» → «Спроси Пико».'); };
+  gear.onclick = function () { say('Для взрослых: я уже подключён к серверу ' + SITE + ' и отвечаю только про зарядку, учёбу, рисование и полезные дела. Отключить меня или указать свой сервер можно в разделе Меню → Родительский режим → «Магазин целей: цены в рублях и курс» → «Спроси Пико».'); };
   // Во время зарядки (камера на экране) кнопку прячем, чтобы не мешала.
   setInterval(function () { var v = document.querySelector('video'); btn.style.display = v && v.offsetParent !== null ? 'none' : ''; }, 1000);
 })();
