@@ -6,9 +6,10 @@
   'use strict';
   if (typeof document === 'undefined') return;
   var KEY = 'yz_pico_chat_v1';
-  var SITE = 'https://я-зарядка.рф';
-  var SITE_ORIGIN = 'https://xn----8sbapnu4bzhe.xn--p1ai';
-  // На сайте — тот же адрес, в приложении (Android/iOS) — сервер я-зарядка.рф.
+  // Пока я-зарядка.рф не подключён к хостингу, сервер Пико живёт на Vercel. Когда домен заработает, поменять здесь.
+  var SITE = 'https://ya-zaryadka-ai.vercel.app';
+  var SITE_ORIGIN = SITE;
+  // На сайте — тот же адрес, в приложении (Android/iOS) — сервер SITE_ORIGIN.
   var DEFAULT_URL = (function () {
     try { var h = location.hostname; if (location.protocol === 'https:' && (h === 'xn----8sbapnu4bzhe.xn--p1ai' || h === 'www.xn----8sbapnu4bzhe.xn--p1ai' || /^ya-zaryadka-ai[a-z0-9-]*\.vercel\.app$/.test(h))) return location.origin; } catch (e) { /* нет location */ }
     return SITE_ORIGIN;
@@ -74,7 +75,7 @@
   form.onsubmit = function (e) { e.preventDefault(); send(input.value); };
   btn.onclick = function () { cfg = load(); panel.classList.add('on'); if (!log.childNodes.length) say(serverUrl() ? 'Привет! Я Пико. С чем помочь: зарядка, домашка, урок или порисуем?' : 'Привет! Я Пико. Чат со мной сейчас выключен взрослым, но рисовать и решать примеры можно без интернета!'); input.focus(); };
   close.onclick = function () { panel.classList.remove('on'); set.classList.remove('on'); };
-  gear.onclick = function () { say('Для взрослых: я уже подключён к серверу ' + SITE + ' и отвечаю только про зарядку, учёбу, рисование и полезные дела. Отключить меня или указать свой сервер можно в разделе Меню → Родительский режим → «Магазин целей: цены в рублях и курс» → «Спроси Пико».'); };
+  gear.onclick = function () { say('Для взрослых: я уже подключён к серверу Я-Зарядки и отвечаю только про зарядку, учёбу, рисование и полезные дела. Отключить меня или указать свой сервер можно в разделе Меню → Родительский режим → «Магазин целей: цены в рублях и курс» → «Спроси Пико».'); };
   // Во время зарядки (камера на экране) кнопку прячем, чтобы не мешала.
   setInterval(function () { var v = document.querySelector('video'); btn.style.display = v && v.offsetParent !== null ? 'none' : ''; }, 1000);
 })();
