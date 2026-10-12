@@ -227,3 +227,4 @@ jobs:
           name: ya-zaryadka-ai-android-${{ steps.package.outputs.apk_name }}
           path: web-app/build/artifacts/${{ steps.package.outputs.apk_name }}
           if-no-files-found: error
+          retention-days: 7
