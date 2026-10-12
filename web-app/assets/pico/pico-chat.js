@@ -1,12 +1,19 @@
 // «Спроси Пико»: зарядка, учёба по шагам, рисование и полезные дела. Готовых ответов на домашку Пико не даёт.
-// Отвечает сервер Я-Зарядки (POST /api/pico/chat) или свой сервер Светланы — адрес задаёт взрослый
-// в родительском режиме (после PIN). Токен нужен, только если он включён на сервере.
-// Без подключения Пико просит позвать взрослого.
+// Работает сразу: по умолчанию отвечает сервер Я-Зарядки (POST /api/pico/chat), вводить ничего не нужно.
+// Взрослый в родительском режиме может указать свой сервер Светланы или отключить чат (очистить адрес).
 (function () {
   'use strict';
   if (typeof document === 'undefined') return;
   var KEY = 'yz_pico_chat_v1';
   var SITE = 'https://я-зарядка.рф';
+  var SITE_ORIGIN = 'https://xn----8sbapnu4bzhe.xn--p1ai';
+  // На сайте — тот же адрес, в приложении (Android/iOS) — сервер я-зарядка.рф.
+  var DEFAULT_URL = (function () {
+    try { var h = location.hostname; if (location.protocol === 'https:' && (h === 'xn----8sbapnu4bzhe.xn--p1ai' || h === 'www.xn----8sbapnu4bzhe.xn--p1ai' || /^ya-zaryadka-ai[a-z0-9-]*\.vercel\.app$/.test(h))) return location.origin; } catch (e) { /* нет location */ }
+    return SITE_ORIGIN;
+  })();
+  // Адрес не задан — используем сервер по умолчанию; пустая строка — взрослый отключил чат.
+  function serverUrl() { return typeof cfg.url === 'string' ? cfg.url.trim() : DEFAULT_URL; }
   var cfg = load();
   var history = [];
   function load() { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { return {}; } }
@@ -42,14 +49,15 @@
   function send(text) {
     text = String(text || '').trim(); if (!text || busy) return;
     cfg = load();
-    if (!cfg.url) { say('Попроси маму или папу подключить меня в родительском режиме. А рисовать и решать примеры можно и без интернета!'); return; }
+    var url = serverUrl();
+    if (!url) { say('Чат со мной выключен взрослым. Зато рисовать и решать примеры можно и без интернета!'); return; }
     busy = true; say(text, 'me'); input.value = ''; var wait = say('Пико думает…');
     var headers = { 'Content-Type': 'application/json' };
     if (cfg.token) headers.Authorization = 'Bearer ' + cfg.token;
     var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
     var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 30000) : null;
     var past = history.slice();
-    fetch(cfg.url.replace(/\/+$/, '') + '/api/pico/chat', { method: 'POST', headers: headers, body: JSON.stringify({ text: text, history: past, conversationId: cfg.conv || undefined }), signal: ctrl ? ctrl.signal : undefined })
+    fetch(url.replace(/\/+$/, '') + '/api/pico/chat', { method: 'POST', headers: headers, body: JSON.stringify({ text: text, history: past, conversationId: cfg.conv || undefined }), signal: ctrl ? ctrl.signal : undefined })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { s: r.status, j: j }; }); })
       .then(function (x) {
         if (x.s === 403 && cfg.conv) { cfg.conv = null; save(); }
@@ -62,9 +70,9 @@
       .then(function () { if (timer) clearTimeout(timer); busy = false; });
   }
   form.onsubmit = function (e) { e.preventDefault(); send(input.value); };
-  btn.onclick = function () { cfg = load(); panel.classList.add('on'); if (!log.childNodes.length) say(cfg.url ? 'Привет! Я Пико. С чем помочь: зарядка, домашка, урок или порисуем?' : 'Привет! Я Пико. Чтобы поболтать со мной через интернет, попроси взрослого подключить меня (⚙ — как это сделать).'); input.focus(); };
+  btn.onclick = function () { cfg = load(); panel.classList.add('on'); if (!log.childNodes.length) say(serverUrl() ? 'Привет! Я Пико. С чем помочь: зарядка, домашка, урок или порисуем?' : 'Привет! Я Пико. Чат со мной сейчас выключен взрослым, но рисовать и решать примеры можно без интернета!'); input.focus(); };
   close.onclick = function () { panel.classList.remove('on'); set.classList.remove('on'); };
-  gear.onclick = function () { say('Подключить меня может взрослый: Меню → Родительский режим → «Магазин целей: цены в рублях и курс» → «Спроси Пико». Адрес сервера: ' + SITE + ', токен можно оставить пустым.'); };
+  gear.onclick = function () { say('Для взрослых: я уже подключён к серверу ' + SITE + ' и отвечаю только про зарядку, учёбу, рисование и полезные дела. Отключить меня или указать свой сервер можно в разделе Меню → Родительский режим → «Магазин целей: цены в рублях и курс» → «Спроси Пико».'); };
   // Во время зарядки (камера на экране) кнопку прячем, чтобы не мешала.
   setInterval(function () { var v = document.querySelector('video'); btn.style.display = v && v.offsetParent !== null ? 'none' : ''; }, 1000);
 })();
