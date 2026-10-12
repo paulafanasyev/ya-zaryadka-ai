@@ -43,6 +43,16 @@ test('CORS: preflight с сайта разрешён', async () => {
   assert.equal(res.headers['access-control-allow-origin'], 'https://xn----8sbapnu4bzhe.xn--p1ai');
 });
 
+test('CORS: любой адрес сборки Vercel проекта Я-Зарядки разрешён', async () => {
+  const o = 'https://ya-zaryadka-cd5vi322o-xongphavietnam-8810.vercel.app';
+  const res = mockRes();
+  await handler({ method: 'OPTIONS', headers: { origin: o } }, res);
+  assert.equal(res.headers['access-control-allow-origin'], o);
+  const bad = mockRes();
+  await handler({ method: 'OPTIONS', headers: { origin: 'https://evil-ya-zaryadka.vercel.app' } }, bad);
+  assert.equal(bad.headers['access-control-allow-origin'], undefined);
+});
+
 test('чужой сайт не получает CORS-доступ', async () => {
   const res = mockRes();
   await handler({ method: 'OPTIONS', headers: { origin: 'https://evil.example' } }, res);

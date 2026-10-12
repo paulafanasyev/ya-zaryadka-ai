@@ -11,7 +11,7 @@
   var SITE_ORIGIN = SITE;
   // На сайте — тот же адрес, в приложении (Android/iOS) — сервер SITE_ORIGIN.
   var DEFAULT_URL = (function () {
-    try { var h = location.hostname; if (location.protocol === 'https:' && (h === 'xn----8sbapnu4bzhe.xn--p1ai' || h === 'www.xn----8sbapnu4bzhe.xn--p1ai' || /^ya-zaryadka-ai[a-z0-9-]*\.vercel\.app$/.test(h))) return location.origin; } catch (e) { /* нет location */ }
+    try { var h = location.hostname; if (location.protocol === 'https:' && (h === 'xn----8sbapnu4bzhe.xn--p1ai' || h === 'www.xn----8sbapnu4bzhe.xn--p1ai' || /^ya-zaryadka[a-z0-9-]*\.vercel\.app$/.test(h))) return location.origin; } catch (e) { /* нет location */ }
     return SITE_ORIGIN;
   })();
   // Адрес не задан — используем сервер по умолчанию; пустая строка — взрослый отключил чат.
