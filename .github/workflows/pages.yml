@@ -35,6 +35,7 @@ jobs:
           set -euo pipefail
           npm install
           node scripts/build-piko-tts.mjs
+          node scripts/build-pico-offline-ai.mjs
 
       - name: Prepare existing site
         run: |

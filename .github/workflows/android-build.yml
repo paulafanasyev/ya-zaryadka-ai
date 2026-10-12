@@ -1,14 +1,13 @@
-name: Build Я-Зарядка AI for Android (permanent release APK)
+name: Build Я-Зарядка AI 1.1.2 — встроенный офлайн-ИИ + 5 русских голосов
 
 on:
   workflow_dispatch:
   push:
     paths:
-      - "web-app/**"
-      - ".github/workflows/android-build.yml"
+      - ".github/workflows/enable-android-build.trigger"
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: android-build
@@ -70,6 +69,56 @@ jobs:
       - name: Sync Android
         working-directory: web-app
         run: npx cap sync android
+
+      - name: Bundle Supertonic 3 F1-F5 (AI models are downloaded on demand)
+        shell: bash
+        run: |
+          set -euo pipefail
+          ASSETS="web-app/android/app/src/main/assets"
+          REV="aafc6e32416a594460b32413efc49d7fe4ce6d46"
+          BASE="https://huggingface.co/supertone-oss-archive/supertonic-3/resolve/$REV"
+          mkdir -p "$ASSETS/supertonic/onnx" "$ASSETS/supertonic/voice_styles"
+          for f in duration_predictor.onnx text_encoder.onnx vector_estimator.onnx vocoder.onnx tts.json unicode_indexer.json; do
+            curl -fL --retry 3 --retry-delay 2 -o "$ASSETS/supertonic/onnx/$f" "$BASE/onnx/$f"
+            test -s "$ASSETS/supertonic/onnx/$f"
+          done
+          for v in F1 F2 F3 F4 F5; do
+            curl -fL --retry 3 --retry-delay 2 -o "$ASSETS/supertonic/voice_styles/$v.json" "$BASE/voice_styles/$v.json"
+            test -s "$ASSETS/supertonic/voice_styles/$v.json"
+          done
+          du -sh "$ASSETS/supertonic"
+
+      - name: Apply embedded offline AI and native Supertonic TTS (BridgeActivity registration fix)
+        run: python3 offline-ai-port/apply-to-web-app.py
+
+      - name: Bundle and verify built-in Qwen3-0.6B offline model
+        shell: bash
+        run: |
+          set -euo pipefail
+          MODEL="web-app/android/app/src/main/assets/litertlm/Qwen3-0.6B_dynamic_wi4b32_afp32.litertlm"
+          URL="https://huggingface.co/litert-community/Qwen3-0.6B/resolve/a3c5d805ae362dff7f580bc25f2dfb9a5a7eaa76/Qwen3-0.6B_dynamic_wi4b32_afp32.litertlm?download=true"
+          mkdir -p "$(dirname "$MODEL")"
+          curl -fL --retry 4 --retry-delay 3 "$URL" -o "$MODEL"
+          test "$(stat -c%s "$MODEL")" = "344671744"
+          echo "03e7da1eb1108b50dffaa9bb52cc7bcbad2eb0c66ca990267f480c1e545d2856  $MODEL" | sha256sum --check -
+          echo "Verified built-in model:"
+          ls -lh "$MODEL"
+
+      - name: Sync injected offline adapters into Android web assets
+        working-directory: web-app
+        run: npx cap copy android
+
+      - name: Validate embedded AI and voice bridge
+        working-directory: web-app
+        run: |
+          set -euo pipefail
+          node scripts/release-smoke.mjs
+          node --check assets/pico/supertonic-voice.js
+          node --check assets/pico/litertlm-offline.js
+          grep -q "ensureBundledModelFile" ../offline-ai-port/android/PicoLocalLLMPlugin.kt
+          MODEL="android/app/src/main/assets/litertlm/Qwen3-0.6B_dynamic_wi4b32_afp32.litertlm"
+          test "$(stat -c%s "$MODEL")" = "344671744"
+          echo "03e7da1eb1108b50dffaa9bb52cc7bcbad2eb0c66ca990267f480c1e545d2856  $MODEL" | sha256sum --check -
 
       - name: Set release version
         working-directory: web-app
@@ -195,7 +244,7 @@ jobs:
 
       - name: Build signed release APK
         working-directory: web-app/android
-        run: ./gradlew --no-daemon clean assembleRelease
+        run: ./gradlew --no-daemon clean assembleRelease assembleDebug
 
       - name: Verify release APK
         working-directory: web-app
@@ -206,6 +255,11 @@ jobs:
           APKSIGNER="$(find "$ANDROID_HOME/build-tools" -maxdepth 2 -type f -name apksigner | sort -V | tail -1)"
           test -x "$APKSIGNER"
           "$APKSIGNER" verify --verbose --print-certs "$APK"
+          MODEL_ASSET="assets/litertlm/Qwen3-0.6B_dynamic_wi4b32_afp32.litertlm"
+          unzip -l "$APK" | grep -F "$MODEL_ASSET"
+          MODEL_HASH="$(unzip -p "$APK" "$MODEL_ASSET" | sha256sum | cut -d ' ' -f1)"
+          test "$MODEL_HASH" = "03e7da1eb1108b50dffaa9bb52cc7bcbad2eb0c66ca990267f480c1e545d2856"
+          echo "Embedded Qwen3 model SHA-256: $MODEL_HASH"
           echo "Release APK: $APK"
           sha256sum "$APK"
 
@@ -215,15 +269,67 @@ jobs:
         run: |
           set -euo pipefail
           VERSION="$(node -p "require('./package.json').version")"
-          APK_NAME="Ya-Zaryadka-AI-${VERSION}-release.apk"
+          APK_NAME="Ya-Zaryadka-AI-${VERSION}-5-Russian-Offline-Voices-Selectable-Offline-AI-release.apk"
           mkdir -p build/artifacts
           cp android/app/build/outputs/apk/release/app-release.apk "build/artifacts/${APK_NAME}"
           echo "apk_name=${APK_NAME}" >> "$GITHUB_OUTPUT"
-          ls -lh "build/artifacts/${APK_NAME}"
+          TEST_APK_NAME="Ya-Zaryadka-AI-${VERSION}-e2e-debug.apk"
+          cp android/app/build/outputs/apk/debug/app-debug.apk "build/artifacts/${TEST_APK_NAME}"
+          echo "test_apk_name=${TEST_APK_NAME}" >> "$GITHUB_OUTPUT"
+          ls -lh "build/artifacts/${APK_NAME}" "build/artifacts/${TEST_APK_NAME}"
 
-      - name: Upload signed release APK
+      - name: Free build caches before emulator setup
+        if: steps.package.outcome == 'success'
+        run: |
+          set -euo pipefail
+          # Keep the packaged signed APK; remove duplicate build inputs/outputs and caches before downloading the emulator image.
+          rm -rf "$ANDROID_HOME/platforms/android-36" "$ANDROID_HOME/build-tools/36.0.0" "$HOME/.gradle/caches"
+          rm -rf web-app/android/app/src/main/assets web-app/android/app/build web-app/android/.gradle web-app/node_modules
+          echo "Disk space after cleanup:"
+          df -h /
+          echo "Largest remaining top-level directories:"
+          du -xhd1 "$GITHUB_WORKSPACE" 2>/dev/null | sort -h | tail -15 || true
+
+      - name: Run Pico voice smoke on Android emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          # API 33's Pixel 6 AVD tries to reserve ~7.4 GB userdata on this runner and
+          # fails before boot. Use a smaller API 30 AVD with an explicit 2 GB data disk.
+          api-level: 30
+          target: default
+          arch: x86_64
+          profile: pixel_2
+          disk-size: 2G
+          ram-size: 2048M
+          heap-size: 512M
+          emulator-boot-timeout: 360
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
+          disable-animations: true
+          script: |
+            set -eu
+            adb wait-for-device
+            timeout 420s bash web-app/scripts/emulator-voice-smoke.sh "web-app/build/artifacts/${{ steps.package.outputs.test_apk_name }}"
+
+      - name: Publish APK as GitHub Release asset
+        if: always() && steps.package.outcome == 'success'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ya-zaryadka-ai-1.1.2-embedded-offline-ai-${{ github.run_id }}
+          name: Я-Зарядка AI 1.1.2 — встроенный офлайн-ИИ + 5 русских голосов
+          body: |
+            Версия приложения: 1.1.2.
+            Включает встроенную Qwen3-0.6B INT4 (329 МиБ), которая подготавливается локально при первом запуске и работает без сервера/интернета, а также пять русских офлайн-голосов Supertonic 3 (F1–F5). Дополнительные варианты Qwen3-0.6B Mixed и Qwen3-1.7B скачиваются отдельно и проверяются по точному размеру и SHA-256. Qwen3 — базовая локальная модель Пико, не обученная модель Светлана ★; Светлана ★ останется недоступной до публикации проверенного пакета с подтверждённым качеством.
+            Workflow run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          files: web-app/build/artifacts/${{ steps.package.outputs.apk_name }}
+          draft: false
+          prerelease: true
+
+      - name: Upload signed release APK as short-retention workflow artifact
+        if: always() && steps.package.outcome == 'success'
         uses: actions/upload-artifact@v4
+        continue-on-error: true
         with:
           name: ya-zaryadka-ai-android-${{ steps.package.outputs.apk_name }}
           path: web-app/build/artifacts/${{ steps.package.outputs.apk_name }}
           if-no-files-found: error
+          retention-days: 1

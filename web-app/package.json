@@ -1,13 +1,13 @@
 {
   "name": "ya-zaryadka-ai",
-  "version": "1.1.0",
+  "version": "1.1.2",
   "private": true,
   "license": "SEE LICENSE IN LICENSE",
   "description": "ЯЗарядка AI: детская зарядка с тренером Пико (веб, Android, iOS)",
   "scripts": {
     "start": "python3 -m http.server 8080",
     "vendor": "bash scripts/vendor-mediapipe.sh",
-    "test": "node scripts/release-smoke.mjs",
+    "test": "npm run build:pico-offline-ai && node scripts/release-smoke.mjs",
     "build:www": "node scripts/prepare-www.mjs",
     "assets": "capacitor-assets generate --iconBackgroundColor '#3a9c39' --iconBackgroundColorDark '#1d5c21' --splashBackgroundColor '#3a9c39' --splashBackgroundColorDark '#1d5c21'",
     "native:add": "npm run build:www && (test -d android || cap add android) && (test -d ios || cap add ios || true)",
@@ -15,7 +15,8 @@
     "android:apk": "npm run native:sync && cd android && ./gradlew assembleRelease",
     "android:aab": "npm run native:sync && cd android && ./gradlew bundleRelease",
     "android:debug": "npm run native:sync && cd android && ./gradlew assembleDebug",
-    "ios:open": "npm run native:sync && cap open ios"
+    "ios:open": "npm run native:sync && cap open ios",
+    "build:pico-offline-ai": "node scripts/build-pico-offline-ai.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^8.5.2",
@@ -27,7 +28,9 @@
     "@capacitor-community/keep-awake": "^8.0.1",
     "@capacitor-community/text-to-speech": "^8.0.2",
     "@jtsage/piper-tts-web": "1.2.0",
-    "onnxruntime-web": "1.22.0"
+    "onnxruntime-web": "1.22.0",
+    "@yz/pico-model-integrity": "file:plugins/pico-model-integrity",
+    "@yz/pico-offline-llm": "file:plugins/pico-offline-llm"
   },
   "devDependencies": {
     "@capacitor/assets": "^3.0.5",
