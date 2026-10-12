@@ -3,6 +3,7 @@
  *
  * Тело: { text, history?: [{ role: 'user'|'assistant', content }], conversationId? }
  * Ответ: { answer, conversationId }
+ * GET /api/pico/chat — проверка: { ok, configured, model } (ключи не показываются).
  *
  * Модель — та же, что у Светланы (OpenAI-совместимый API, anymodel):
  *   AI_API_KEY, AI_BASE_URL (https://anymodel.org/v1), AI_MODEL (am/free)
@@ -42,7 +43,7 @@ function cors(req, res) {
     res.setHeader('Access-Control-Allow-Origin', origin);
     res.setHeader('Vary', 'Origin');
   }
-  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
   res.setHeader('Access-Control-Max-Age', '86400');
 }
@@ -77,6 +78,8 @@ async function handler(req, res) {
   cors(req, res);
   res.setHeader('Cache-Control', 'no-store');
   if (req.method === 'OPTIONS') return res.status(204).end();
+  // GET — проверка из браузера: видит ли сервер ключи (сами ключи не показываются).
+  if (req.method === 'GET') return res.status(200).json({ ok: true, configured: !!(process.env.AI_API_KEY && process.env.AI_BASE_URL), model: process.env.AI_MODEL || 'am/free' });
   if (req.method !== 'POST') return res.status(405).json({ error: 'method_not_allowed' });
 
   const need = process.env.PICO_TOKEN;
