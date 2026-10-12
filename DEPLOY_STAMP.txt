@@ -1,0 +1,2 @@
+Сборка для Vercel: 2026-10-12, включает исправление «Спроси Пико» для адресов ya-zaryadka-*.vercel.app.
+Проверка сервера Пико: <адрес сайта>/api/pico/chat → {"ok":true,"configured":true}
