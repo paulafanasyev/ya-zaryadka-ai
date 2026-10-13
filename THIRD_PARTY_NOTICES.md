@@ -31,3 +31,7 @@ This document defines the boundary and release checklist; it is **not** a claim 
 ## Specific asset-license finding: Russian Irina voice
 
 The bundled `ru_RU-irina-medium.onnx` model and its config are published in the [Piper voices repository](https://huggingface.co/rhasspy/piper-voices/tree/main/ru/ru_RU/irina/medium), whose repository-level metadata says MIT. However, the model's own [MODEL_CARD](https://huggingface.co/rhasspy/piper-voices/blob/main/ru/ru_RU/irina/medium/MODEL_CARD) explicitly lists the source dataset license as **Unknown**. The runtime package license does not resolve that dataset-rights uncertainty. Treat the voice model's rights for commercial redistribution as **NOT PROVEN** until the upstream dataset/voice rights are clarified.
+
+## Bundled pose model: MediaPipe Pose Landmarker (2026-10-14)
+
+`web-app/scripts/vendor-mediapipe.mjs` (runs on `npm install`) copies the `@mediapipe/tasks-vision` 0.10.14 runtime (`vision_bundle.mjs`, `wasm/`, Apache-2.0, upstream `LICENSE` kept next to it) into `web-app/vendor/mediapipe` and downloads `pose_landmarker_lite.task` from Google's `mediapipe-models` bucket. The Android APK and the Vercel site ship these files, so the app no longer has to reach jsDelivr or Google on first run. The runtime package license is Apache-2.0; the separately published model's terms (Google's MediaPipe model card) should be reviewed and retained with the release, per the checklist above.
