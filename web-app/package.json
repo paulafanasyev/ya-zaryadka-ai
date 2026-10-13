@@ -6,7 +6,8 @@
   "description": "ЯЗарядка AI: детская зарядка с тренером Пико (веб, Android, iOS)",
   "scripts": {
     "start": "python3 -m http.server 8080",
-    "vendor": "bash scripts/vendor-mediapipe.sh",
+    "postinstall": "node scripts/vendor-mediapipe.mjs",
+    "vendor": "node scripts/vendor-mediapipe.mjs",
     "test": "node scripts/release-smoke.mjs",
     "build:www": "node scripts/prepare-www.mjs",
     "assets": "capacitor-assets generate --iconBackgroundColor '#3a9c39' --iconBackgroundColorDark '#1d5c21' --splashBackgroundColor '#3a9c39' --splashBackgroundColorDark '#1d5c21'",
@@ -27,6 +28,7 @@
     "@capacitor-community/keep-awake": "^8.0.1",
     "@capacitor-community/text-to-speech": "^8.0.2",
     "@jtsage/piper-tts-web": "1.2.0",
+    "@mediapipe/tasks-vision": "0.10.14",
     "onnxruntime-web": "1.22.0"
   },
   "devDependencies": {

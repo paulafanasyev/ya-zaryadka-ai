@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { readFile, access } from "node:fs/promises";
+import { readFile, access, stat } from "node:fs/promises";
 import { constants, existsSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 
@@ -31,6 +31,15 @@ if (existsSync("assets/tts") || process.env.YZ_REQUIRE_TTS) {
   for (const f of ["assets/tts/piko-tts.js", "assets/tts/ru_RU-irina-medium.onnx", "assets/tts/ru_RU-irina-medium.onnx.json"]) await access(f, constants.R_OK);
 } else console.warn("! assets/tts нет: голос Ирина не собран (нормально для веба/iOS, на iOS Пико говорит голосом системы)");
 
+// Распознавание позы встраивается после npm install (scripts/vendor-mediapipe.mjs). Без него зарядка зависит
+// от jsDelivr и Google, которые из РФ бывают недоступны.
+if (existsSync("vendor/mediapipe") || process.env.YZ_REQUIRE_VENDOR) {
+  for (const f of ["vendor/mediapipe/vision_bundle.mjs", "vendor/mediapipe/pose_landmarker_lite.task", "vendor/mediapipe/wasm/vision_wasm_internal.js", "vendor/mediapipe/wasm/vision_wasm_internal.wasm"]) await access(f, constants.R_OK);
+  if ((await stat("vendor/mediapipe/pose_landmarker_lite.task")).size < 1_000_000) throw new Error("vendor/mediapipe: модель позы подозрительно маленькая");
+} else console.warn("! vendor/mediapipe нет: запусти npm install, иначе модель позы грузится из интернета");
+const appJs = await readFile("app.js", "utf8");
+if (!appJs.includes("var LOCAL = 'vendor/mediapipe'")) throw new Error("app.js больше не ищет встроенную модель в vendor/mediapipe");
+
 const pkg = JSON.parse(await readFile("package.json", "utf8"));
 const cap = JSON.parse(await readFile("capacitor.config.json", "utf8"));
 if (pkg.version !== "1.1.0") throw new Error(`Expected package version 1.1.0, got ${pkg.version}`);
@@ -57,6 +66,10 @@ for (const smoke of ["scripts/pico-smoke.mjs", "scripts/pico-ui-smoke.mjs"]) {
   process.stdout.write(r.stdout || "");
   if (r.status !== 0) { process.stderr.write(r.stderr || ""); throw new Error(`Smoke failed: ${smoke}`); }
 }
+
+// «Спроси Пико» не отправляет вопросы ребёнка, пока родитель не разрешил чат PIN-кодом.
+const chat = await readFile("assets/pico/pico-chat.js", "utf8");
+if (!/if \(!consented\(\)\) \{[^}]*askConsent\(text\); return; \}/.test(chat)) throw new Error("pico-chat.js: нет проверки разрешения родителя перед отправкой");
 
 const plistExpectation = "Я-Зарядка AI использует камеру для анализа упражнений";
 if (!plistExpectation.includes("камеру")) throw new Error("Camera permission expectation missing");

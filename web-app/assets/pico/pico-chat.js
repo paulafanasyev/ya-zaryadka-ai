@@ -1,5 +1,8 @@
 // «Спроси Пико»: зарядка, учёба по шагам, рисование и полезные дела. Готовых ответов на домашку Пико не даёт.
-// Работает сразу: по умолчанию отвечает сервер Я-Зарядки (POST /api/pico/chat), вводить ничего не нужно.
+// Отвечает сервер Я-Зарядки (POST /api/pico/chat), вводить адрес не нужно.
+// Вопросы ребёнка уходят на сервер и во внешнюю ИИ-модель, поэтому чат включается только после разрешения
+// взрослого: один раз ввести PIN родителя. Разрешение привязано к текущему PIN (после смены PIN или
+// «Удалить все данные» его нужно дать заново) и отзывается кнопкой ⚙ в окне чата.
 // Взрослый в родительском режиме может указать свой сервер Светланы или отключить чат (очистить адрес).
 // Окно чата живёт внутри окна приложения (#shell): на компьютере это «телефон» по центру, на телефоне — весь экран.
 (function () {
@@ -22,6 +25,30 @@
   function save() { try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch (e) { /* нет места */ } }
   function el(tag, attrs, text) { var n = document.createElement(tag); for (var k in attrs || {}) n.setAttribute(k, attrs[k]); if (text != null) n.textContent = text; return n; }
 
+  // ---------- разрешение родителя (тот же PIN и та же блокировка, что в app.js) ----------
+  var PIN_KEY = 'yz_parent_pin_v2', LOCK_KEY = 'yz_parent_lock_v1', OK_KEY = 'yz_pico_chat_consent_v1';
+  var ITER = 150000, FREE = 5, BASE_LOCK = 30000, MAX_LOCK = 900000;
+  function readJ(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }
+  function pinRec() { var r = readJ(PIN_KEY); return r && r.salt && r.hash ? r : null; }
+  function consented() { var c = readJ(OK_KEY), r = pinRec(); return !!(c && r && c.salt === r.salt); }
+  function hex(b) { return Array.prototype.map.call(b, function (x) { return x.toString(16).padStart(2, '0'); }).join(''); }
+  function unhex(h) { var a = new Uint8Array(h.length / 2); for (var i = 0; i < a.length; i++) a[i] = parseInt(h.substr(i * 2, 2), 16); return a; }
+  function checkPin(pin) {
+    var now = Date.now(), lock = readJ(LOCK_KEY) || { fails: 0, until: 0 }, rec = pinRec();
+    if (!rec) return Promise.resolve({ ok: false, nopin: true });
+    if (lock.until > now) return Promise.resolve({ ok: false, lockedMs: lock.until - now, left: 0 });
+    if (typeof crypto === 'undefined' || !crypto.subtle || typeof TextEncoder === 'undefined') return Promise.resolve({ ok: false, nocrypto: true });
+    return crypto.subtle.importKey('raw', new TextEncoder().encode(pin), 'PBKDF2', false, ['deriveBits'])
+      .then(function (key) { return crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: unhex(rec.salt), iterations: rec.iter || ITER }, key, 256); })
+      .then(function (bits) {
+        if (hex(new Uint8Array(bits)) === rec.hash) { localStorage.removeItem(LOCK_KEY); return { ok: true, salt: rec.salt }; }
+        var fails = (lock.fails || 0) + 1;
+        var until = fails >= FREE ? now + Math.min(MAX_LOCK, BASE_LOCK * Math.pow(2, fails - FREE)) : 0;
+        try { localStorage.setItem(LOCK_KEY, JSON.stringify({ fails: fails, until: until })); } catch (e) { /* нет места */ }
+        return { ok: false, lockedMs: until ? until - now : 0, left: Math.max(0, FREE - fails) };
+      });
+  }
+
   var css = el('style', {}, '' +
     '#pk-btn{position:fixed;right:14px;bottom:88px;z-index:50;width:60px;height:60px;border-radius:50%;border:0;background:#3a9c39;color:#fff;font:700 13px Montserrat,system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.25)}' +
     '#pk-panel{position:fixed;inset:auto 10px 10px 10px;max-height:78vh;z-index:80;display:none;flex-direction:column;background:#fff;border-radius:22px;box-shadow:0 10px 40px rgba(0,0,0,.3);overflow:hidden;font:15px Jost,system-ui,sans-serif;color:#1d2b1d}' +
@@ -30,6 +57,8 @@
     '#pk-chips{display:flex;gap:6px;padding:8px 10px;flex-wrap:wrap}#pk-chips button{border:0;border-radius:14px;padding:7px 11px;background:#e8f5e4;font:inherit}' +
     '#pk-log{flex:1;overflow:auto;padding:8px 12px;display:flex;flex-direction:column;gap:8px;min-height:160px}' +
     '.pk-m{max-width:85%;padding:9px 12px;border-radius:16px;white-space:pre-wrap;line-height:1.35}.pk-me{align-self:flex-end;background:#3a9c39;color:#fff}.pk-pico{align-self:flex-start;background:#f1f4ef}' +
+    '.pk-gate{white-space:normal}.pk-gate p{margin:6px 0}.pk-gate-row{display:flex;gap:6px;margin-top:6px}.pk-gate-row input{width:96px;border:1px solid #cfd8ca;border-radius:12px;padding:8px;font:inherit}' +
+    '.pk-gate-row button,.pk-revoke{border:0;border-radius:12px;padding:8px 12px;background:#3a9c39;color:#fff;font:inherit}.pk-revoke{display:block;margin-top:8px}.pk-gate-msg{color:#b3261e;min-height:1.2em}' +
     '#pk-form{display:flex;gap:6px;padding:10px;border-top:1px solid #e3e8df}#pk-form input{flex:1;border:1px solid #cfd8ca;border-radius:14px;padding:10px;font:inherit}#pk-form button{border:0;border-radius:14px;padding:0 14px;background:#3a9c39;color:#fff;font:inherit}' +
     '#pk-set{padding:12px;display:none;flex-direction:column;gap:8px}#pk-set.on{display:flex}#pk-set input{border:1px solid #cfd8ca;border-radius:12px;padding:9px;font:inherit}#pk-set button{border:0;border-radius:12px;padding:10px;background:#3a9c39;color:#fff;font:inherit}');
   document.head.appendChild(css);
@@ -48,12 +77,48 @@
   function say(text, who) { var m = el('div', { class: 'pk-m ' + (who === 'me' ? 'pk-me' : 'pk-pico') }, text); log.appendChild(m); log.scrollTop = log.scrollHeight; return m; }
   function speak(text) { try { var v = window.PikoBundledTTS; if (cfg.voice === false || !v) return; v.stop && v.stop(); v.speak(text).catch(function () { /* без голоса */ }); } catch (e) { /* без голоса */ } }
   function remember(role, content) { history.push({ role: role, content: String(content).slice(0, 600) }); if (history.length > 8) history = history.slice(-8); }
+
+  // Карточка «Для взрослого»: что уходит на сервер и поле для PIN. Вопрос ребёнка ждёт и уйдёт после разрешения.
+  var gate = null, pending = null;
+  function askConsent(text) {
+    if (text) pending = text;
+    if (gate && gate.parentNode) { log.scrollTop = log.scrollHeight; return; }
+    gate = el('div', { class: 'pk-m pk-pico pk-gate' });
+    gate.appendChild(el('b', {}, 'Для взрослого'));
+    gate.appendChild(el('p', {}, 'Чтобы Пико отвечал, вопросы ребёнка отправляются на сервер Я-Зарядки и во внешнюю ИИ-модель. Имя, возраст и видео с камеры туда не уходят, но ребёнок может сам написать что-то личное. Чтобы разрешить чат, введите PIN родителя.'));
+    var row = el('div', { class: 'pk-gate-row' });
+    var pin = el('input', { type: 'password', inputmode: 'numeric', maxlength: '4', autocomplete: 'off', placeholder: 'PIN', 'aria-label': 'PIN родителя' });
+    var ok = el('button', { type: 'button' }, 'Разрешить');
+    var msg = el('p', { class: 'pk-gate-msg', 'aria-live': 'polite' });
+    row.appendChild(pin); row.appendChild(ok); gate.appendChild(row); gate.appendChild(msg);
+    ok.onclick = function () {
+      var v = String(pin.value || '').trim(); pin.value = '';
+      if (!/^\d{4}$/.test(v)) { msg.textContent = 'Нужен PIN из 4 цифр.'; return; }
+      ok.disabled = true; msg.textContent = 'Проверяю…';
+      checkPin(v).then(function (r) {
+        ok.disabled = false;
+        if (r.ok) {
+          try { localStorage.setItem(OK_KEY, JSON.stringify({ salt: r.salt, at: Date.now() })); } catch (e) { /* нет места */ }
+          gate.remove(); gate = null; say('Спасибо! Теперь можно спрашивать.');
+          var t = pending; pending = null; if (t) send(t);
+          return;
+        }
+        msg.textContent = r.nopin ? 'PIN родителя ещё не задан. Задайте его: Меню → Родительский режим.'
+          : r.nocrypto ? 'Браузер не умеет проверять PIN. Откройте приложение через https.'
+          : r.lockedMs ? 'Слишком много попыток. Подождите ' + Math.ceil(r.lockedMs / 1000) + ' сек.'
+          : 'Неверный PIN. Осталось попыток: ' + r.left + '.';
+      }).catch(function () { ok.disabled = false; msg.textContent = 'Не получилось проверить PIN. Попробуйте ещё раз.'; });
+    };
+    log.appendChild(gate); log.scrollTop = log.scrollHeight;
+  }
+
   var busy = false;
   function send(text) {
     text = String(text || '').trim(); if (!text || busy) return;
     cfg = load();
     var url = serverUrl();
     if (!url) { say('Чат со мной выключен взрослым. Зато рисовать и решать примеры можно и без интернета!'); return; }
+    if (!consented()) { input.value = ''; askConsent(text); return; }
     busy = true; say(text, 'me'); input.value = ''; var wait = say('Пико думает…');
     var headers = { 'Content-Type': 'application/json' };
     if (cfg.token) headers.Authorization = 'Bearer ' + cfg.token;
@@ -73,9 +138,22 @@
       .then(function () { if (timer) clearTimeout(timer); busy = false; });
   }
   form.onsubmit = function (e) { e.preventDefault(); send(input.value); };
-  btn.onclick = function () { cfg = load(); panel.classList.add('on'); if (!log.childNodes.length) say(serverUrl() ? 'Привет! Я Пико. С чем помочь: зарядка, домашка, урок или порисуем?' : 'Привет! Я Пико. Чат со мной сейчас выключен взрослым, но рисовать и решать примеры можно без интернета!'); input.focus(); };
+  btn.onclick = function () {
+    cfg = load(); panel.classList.add('on');
+    if (!log.childNodes.length) say(serverUrl() ? 'Привет! Я Пико. С чем помочь: зарядка, домашка, урок или порисуем?' : 'Привет! Я Пико. Чат со мной сейчас выключен взрослым, но рисовать и решать примеры можно без интернета!');
+    if (serverUrl() && !consented()) askConsent();
+    input.focus();
+  };
   close.onclick = function () { panel.classList.remove('on'); set.classList.remove('on'); };
-  gear.onclick = function () { say('Для взрослых: я уже подключён к серверу Я-Зарядки и отвечаю только про зарядку, учёбу, рисование и полезные дела. Отключить меня или указать свой сервер можно в разделе Меню → Родительский режим → «Магазин целей: цены в рублях и курс» → «Спроси Пико».'); };
+  gear.onclick = function () {
+    say('Для взрослых: я подключён к серверу Я-Зарядки и отвечаю только про зарядку, учёбу, рисование и полезные дела. Вопросы ребёнка уходят на сервер и во внешнюю ИИ-модель, поэтому чат работает только с разрешения родителя. Отключить меня или указать свой сервер можно в разделе Меню → Родительский режим → «Магазин целей: цены в рублях и курс» → «Спроси Пико».');
+    if (consented()) {
+      var m = say('Чат разрешён родителем.');
+      var b = el('button', { type: 'button', class: 'pk-revoke' }, 'Отозвать разрешение');
+      b.onclick = function () { localStorage.removeItem(OK_KEY); m.textContent = 'Разрешение отозвано. Чтобы снова включить чат, понадобится PIN родителя.'; };
+      m.appendChild(b);
+    }
+  };
   // Во время зарядки (камера на экране) кнопку прячем, чтобы не мешала.
   setInterval(function () { var v = document.querySelector('video'); btn.style.display = v && v.offsetParent !== null ? 'none' : ''; }, 1000);
 })();
