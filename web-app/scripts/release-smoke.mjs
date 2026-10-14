@@ -53,7 +53,7 @@ for (const m of html.matchAll(/(?:src|href)="([^"]+\.(?:js|css))"/g)) {
   if (!/^assets\/tts\//.test(m[1])) await access(m[1], constants.R_OK);
 }
 
-for (const file of ["app.js", "core.js", "detector.js", ...PICO]) {
+for (const file of ["app.js", "core.js", "detector.js", "etalon.js", ...PICO]) {
   const r = spawnSync(process.execPath, ["--check", file], { encoding: "utf8" });
   if (r.status !== 0) {
     process.stderr.write(r.stderr || "");
@@ -61,7 +61,7 @@ for (const file of ["app.js", "core.js", "detector.js", ...PICO]) {
   }
 }
 
-for (const smoke of ["scripts/pico-smoke.mjs", "scripts/pico-ui-smoke.mjs"]) {
+for (const smoke of ["scripts/pico-smoke.mjs", "scripts/pico-ui-smoke.mjs", "scripts/etalon-smoke.mjs"]) {
   const r = spawnSync(process.execPath, [smoke], { encoding: "utf8" });
   process.stdout.write(r.stdout || "");
   if (r.status !== 0) { process.stderr.write(r.stderr || ""); throw new Error(`Smoke failed: ${smoke}`); }

@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Эталон из видео — ЯЗарядка AI</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; connect-src 'self' https:; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<style>
+body{margin:0;font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;background:#eef6ea;color:#1d2b1d}
+main{max-width:980px;margin:0 auto;padding:20px 16px 60px}
+h1{color:#256f29;margin:0 0 4px}h2{color:#256f29;font-size:19px;margin:0 0 10px}
+.card{background:#fff;border-radius:18px;padding:18px;margin:14px 0;box-shadow:0 6px 20px rgba(0,0,0,.06)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:760px){.grid{grid-template-columns:1fr}}
+label{display:block;font-size:14px;color:#46604a}input,select,textarea{width:100%;box-sizing:border-box;border:1px solid #cfd8ca;border-radius:10px;padding:8px;font:inherit}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:end}.row>*{flex:1;min-width:90px}
+button{border:0;border-radius:12px;padding:10px 16px;background:#3a9c39;color:#fff;font:600 15px system-ui;cursor:pointer}button:disabled{opacity:.45;cursor:default}
+button.soft{background:#e3f3dc;color:#1d5c21}button.link{background:none;color:#b3261e;padding:0 4px;font-weight:400}
+video,canvas{width:100%;max-height:360px;background:#000;border-radius:12px;object-fit:contain}
+#status{min-height:1.5em;font-weight:600;color:#256f29}#status.bad{color:#b3261e}
+#result{white-space:pre-wrap;background:#f4f8f1;border-radius:12px;padding:12px;min-height:3em}
+.hint{font-size:14px;color:#5b6f5c}ol{margin:6px 0 0;padding-left:20px}
+body.busy button{pointer-events:none;opacity:.6}
+</style>
+</head>
+<body>
+<main id="etalon">
+<h1>Эталон из видео</h1>
+<p class="hint">Для взрослого. Загрузи видео упражнения, и Пико научится его считать и проверять технику. Видео обрабатывается в этом браузере и никуда не отправляется.</p>
+
+<div class="card">
+<h2>Как снять эталон</h2>
+<ol class="hint">
+<li>Телефон стоит неподвижно, человек виден целиком, от головы до ног, лицом к камере.</li>
+<li>В кадре один человек, светло, фон спокойный.</li>
+<li>3–5 чистых повторов в спокойном темпе, с паузой в исходной позе между повторами. Для удержания (как «Цапля»): 5–10 секунд в позе.</li>
+<li>Лишнее в начале и в конце обрежь полями «с» и «по».</li>
+</ol>
+</div>
+
+<div class="card grid">
+<div>
+<label>Видео<input type="file" id="file" accept="video/*"></label>
+<div class="row" style="margin-top:10px">
+<label>с, сек<input type="number" id="from" min="0" step="0.1" value="0"></label>
+<label>по, сек<input type="number" id="to" min="0" step="0.1"></label>
+</div>
+<video id="video" muted playsinline controls style="margin-top:10px"></video>
+</div>
+<div>
+<label>Название (видит ребёнок)<input type="text" id="name" maxlength="40" placeholder="Например, Присед с хлопком"></label>
+<label style="margin-top:8px">id латиницей (можно пусто, сделаю из названия)<input type="text" id="id" maxlength="40" placeholder="prised_hlopok"></label>
+<label style="margin-top:8px">Подсказка Пико<textarea id="cue" rows="2" maxlength="160" placeholder="Колени смотрят туда же, куда носки."></textarea></label>
+<div class="row" style="margin-top:8px">
+<label>Тип<select id="kind"><option value="reps">Повторы</option><option value="hold">Удержание позы</option></select></label>
+<label>Мин. повтор, мс<input type="number" id="minRep" value="400" min="200" step="50"></label>
+</div>
+<div class="row" style="margin-top:8px">
+<label>Норма 4–6 лет<input type="number" id="n1" value="6" min="1" max="60"></label>
+<label>7–10 лет<input type="number" id="n2" value="8" min="1" max="60"></label>
+<label>11+ лет<input type="number" id="n3" value="12" min="1" max="60"></label>
+</div>
+<p class="hint">Для удержания норма в секундах.</p>
+</div>
+</div>
+
+<div class="card">
+<div class="row" style="flex:none">
+<button type="button" id="build">Сделать эталон</button>
+<button type="button" id="check" class="soft" disabled>Проверить на этом видео</button>
+<button type="button" id="add" class="soft" disabled>Добавить в пакет</button>
+</div>
+<p id="status" aria-live="polite"></p>
+<canvas id="canvas"></canvas>
+<p id="result" aria-live="polite"></p>
+</div>
+
+<div class="card">
+<h2>Пакет упражнений (<span id="packCount">0</span>)</h2>
+<ul id="pack"></ul>
+<div class="row" style="flex:none">
+<button type="button" id="download" disabled>Скачать exercises.json</button>
+<button type="button" id="clear" class="soft">Очистить пакет</button>
+</div>
+<p class="hint">Скачанный файл уже содержит упражнения, которые есть в приложении сейчас, плюс новые. Пришли его, и я добавлю его в приложение: упражнения появятся в программе «Новые упражнения».</p>
+</div>
+</main>
+<script src="assets/pico/pico-templates.js"></script>
+<script src="etalon.js"></script>
+</body>
+</html>
