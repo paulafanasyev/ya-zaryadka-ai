@@ -1,0 +1,62 @@
+name: Build REG.RU static site
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "index.html"
+      - "assets/**"
+      - "privacy.html"
+      - "terms.html"
+      - "web-app/**"
+      - ".github/workflows/build-regru-static.yml"
+      - ".github/workflows/pages.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build-static:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout website
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Build bundled offline Piko voice
+        working-directory: web-app
+        run: |
+          set -euo pipefail
+          npm install
+          node scripts/build-piko-tts.mjs
+
+      - name: Prepare static site
+        run: |
+          set -euo pipefail
+          rm -rf site
+          mkdir -p site
+          rsync -a --exclude='.git/' --exclude='.github/' --exclude='yz-runtime-transfer.txt' --exclude='web-app/node_modules/' --exclude='web-app/android/' --exclude='web-app/ios/' ./ site/
+          test -f site/index.html
+          test -f site/privacy.html
+          test -f site/terms.html
+          test -f site/web-app/index.html
+          test -f site/web-app/app.js
+          test -f site/web-app/core.js
+          test -f site/web-app/detector.js
+          test -f site/web-app/style.css
+          test -f site/web-app/assets/tts/piko-tts.js
+          test -f site/web-app/assets/tts/ru_RU-irina-medium.onnx
+          test -f site/web-app/assets/tts/piper_phonemize.wasm
+
+      - name: Upload static site archive
+        uses: actions/upload-artifact@v4
+        with:
+          name: ya-zaryadka-static-site
+          path: site/
+          if-no-files-found: error
+          retention-days: 7
