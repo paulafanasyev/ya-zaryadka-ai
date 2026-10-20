@@ -54,8 +54,10 @@ GitHub Pages: https://paulafanasyev.github.io/ya-zaryadka-ai/
 
 Android-сборка выполняется через GitHub Actions. Для iOS предусмотрена сборка и отдельный workflow подписи. Публичная установка iOS требует действующей Apple-подписи и соответствующего профиля распространения.
 
-RuStore:
-https://www.rustore.ru/catalog/app/app.vercel.yazaryadk
+RuStore (пакет `app.vercel.yazaryadka`, первая версия 1.0.1 от 23.12.2024):
+https://www.rustore.ru/catalog/app/app.vercel.yazaryadka
+
+Android appId в `web-app/capacitor.config.json` совпадает с пакетом в RuStore, иначе новая сборка не встанет обновлением.
 
 ## Организация
 
