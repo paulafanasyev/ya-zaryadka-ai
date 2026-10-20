@@ -44,7 +44,8 @@ const pkg = JSON.parse(await readFile("package.json", "utf8"));
 const cap = JSON.parse(await readFile("capacitor.config.json", "utf8"));
 // Версия в формате X.Y.Z: из неё сборка считает versionCode (каждый релиз в RuStore должен быть больше предыдущего).
 if (!/^\d+\.\d+\.\d+$/.test(pkg.version)) throw new Error(`Expected package version X.Y.Z, got ${pkg.version}`);
-if (cap.appId !== "com.yazaryadka.ai") throw new Error("Unexpected appId");
+// Пакет обязан совпадать с приложением в RuStore (rustore.ru/catalog/app/app.vercel.yazaryadka), иначе это не обновление.
+if (cap.appId !== "app.vercel.yazaryadka") throw new Error("Unexpected appId");
 if (cap.appName !== "ЯЗарядка AI") throw new Error("Unexpected appName");
 
 // Всё, что подключает index.html, должно лежать там, куда сборка APK копирует файлы (корень www и assets/).

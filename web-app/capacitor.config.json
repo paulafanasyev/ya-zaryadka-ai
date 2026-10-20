@@ -1,5 +1,5 @@
 {
-  "appId": "com.yazaryadka.ai",
+  "appId": "app.vercel.yazaryadka",
   "appName": "ЯЗарядка AI",
   "webDir": "www",
   "loggingBehavior": "none",
