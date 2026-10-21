@@ -1,0 +1,18 @@
+{
+  "status": "inventory_only_pending_asset_rights_and_source_media",
+  "source_repository": "https://github.com/webvic/i_workout_zorka",
+  "source_repository_license": "No license identified in repository metadata; reuse rights not established by repository visibility alone.",
+  "discovered_assets": {
+    "annotation_csv": "present; exercise names and segment timings extracted into exercises.json",
+    "instructor_keypoints_csv": "present in source repo; not copied",
+    "pupil_fragments_csv": "present in source repo; not copied because they may encode personal/biometric data",
+    "python_processing_scripts": "present in source repo; not copied because no license was identified",
+    "mp3_audio": "not found among tracked repository files",
+    "exercise_video_files": "not found among tracked repository files; annotation contains filenames/references only"
+  },
+  "next_required_steps": [
+    "Obtain the original MP3/audio and exercise videos from the project archive or former team.",
+    "Confirm ownership/licence for the recordings, videos, code and any datasets before integrating them into the app.",
+    "Review pupil-related material for consent, privacy and retention requirements."
+  ]
+}
