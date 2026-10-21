@@ -15,6 +15,7 @@
     "xn----8sbapnu4bzhe.xn--p1ai",
     "www.xn----8sbapnu4bzhe.xn--p1ai",
     "ya-zaryadka-ai.vercel.app",
+    "paulafanasyev.github.io",
     "localhost",
     "127.0.0.1",
   ];
