@@ -1,0 +1,235 @@
+{
+  "schema": "ya-zaryadka-ai.legacy-exercise-catalog",
+  "schema_version": 1,
+  "provenance": {
+    "source_repository": "https://github.com/webvic/i_workout_zorka",
+    "source_file": "instructor_workout_source/df_keypoints_annotation.csv",
+    "source_ref": "main",
+    "source_file_url": "https://github.com/webvic/i_workout_zorka/blob/main/instructor_workout_source/df_keypoints_annotation.csv",
+    "generated_at": "2026-10-22",
+    "note": "Catalog metadata extracted from public annotations. No pupil videos, pupil keypoint files, audio recordings, or third-party Python source code are copied."
+  },
+  "exercises": [
+    {
+      "id": "legacy-zorka-01",
+      "name": "Марш на месте",
+      "instructor_demonstration_segments": [],
+      "reference_recording_segments": [
+        {
+          "start_seconds": "27,48",
+          "end_seconds": "68,23",
+          "activity_type": "Запись"
+        }
+      ],
+      "recorded_repetition_counts": [
+        32
+      ],
+      "media_status": "referenced_in_source_annotation_but_media_file_not_present_in_source_repository"
+    },
+    {
+      "id": "legacy-zorka-02",
+      "name": "Руки перед грудью - в стороны",
+      "instructor_demonstration_segments": [
+        {
+          "start_seconds": "68,23",
+          "end_seconds": "94,07",
+          "activity_type": "Демонстрация"
+        }
+      ],
+      "reference_recording_segments": [
+        {
+          "start_seconds": "94,07",
+          "end_seconds": "120,77",
+          "activity_type": "Запись"
+        }
+      ],
+      "recorded_repetition_counts": [
+        4
+      ],
+      "media_status": "referenced_in_source_annotation_but_media_file_not_present_in_source_repository"
+    },
+    {
+      "id": "legacy-zorka-03",
+      "name": "Повороты туловища с наклоном вперед",
+      "instructor_demonstration_segments": [
+        {
+          "start_seconds": "120,77",
+          "end_seconds": "165,09",
+          "activity_type": "Демонстрация"
+        }
+      ],
+      "reference_recording_segments": [
+        {
+          "start_seconds": "165,09",
+          "end_seconds": "219,67",
+          "activity_type": "Запись"
+        }
+      ],
+      "recorded_repetition_counts": [
+        7
+      ],
+      "media_status": "referenced_in_source_annotation_but_media_file_not_present_in_source_repository"
+    },
+    {
+      "id": "legacy-zorka-04",
+      "name": "Приседания на одно колено",
+      "instructor_demonstration_segments": [
+        {
+          "start_seconds": "219,67",
+          "end_seconds": "259,68",
+          "activity_type": "Демонстрация"
+        }
+      ],
+      "reference_recording_segments": [
+        {
+          "start_seconds": "259,68",
+          "end_seconds": "362,61",
+          "activity_type": "Запись"
+        }
+      ],
+      "recorded_repetition_counts": [
+        8
+      ],
+      "media_status": "referenced_in_source_annotation_but_media_file_not_present_in_source_repository"
+    },
+    {
+      "id": "legacy-zorka-05",
+      "name": "Поднимаем вытянутую ногу к противоположной руке",
+      "instructor_demonstration_segments": [
+        {
+          "start_seconds": "362,61",
+          "end_seconds": "396,97",
+          "activity_type": "Демонстрация"
+        }
+      ],
+      "reference_recording_segments": [
+        {
+          "start_seconds": "396,97",
+          "end_seconds": "454,55",
+          "activity_type": "Запись"
+        }
+      ],
+      "recorded_repetition_counts": [
+        8
+      ],
+      "media_status": "referenced_in_source_annotation_but_media_file_not_present_in_source_repository"
+    },
+    {
+      "id": "legacy-zorka-06",
+      "name": "Сгибание ног лежа",
+      "instructor_demonstration_segments": [
+        {
+          "start_seconds": "454,55",
+          "end_seconds": "484,59",
+          "activity_type": "Демонстрация"
+        }
+      ],
+      "reference_recording_segments": [
+        {
+          "start_seconds": "484,59",
+          "end_seconds": "575,63",
+          "activity_type": "Запись"
+        }
+      ],
+      "recorded_repetition_counts": [
+        11
+      ],
+      "media_status": "referenced_in_source_annotation_but_media_file_not_present_in_source_repository"
+    },
+    {
+      "id": "legacy-zorka-07",
+      "name": "Лежим на полу, ноги в стороны",
+      "instructor_demonstration_segments": [
+        {
+          "start_seconds": "575,63",
+          "end_seconds": "585,66",
+          "activity_type": "Демонстрация"
+        },
+        {
+          "start_seconds": "585,66",
+          "end_seconds": "619,13",
+          "activity_type": "Демонстрация"
+        }
+      ],
+      "reference_recording_segments": [],
+      "recorded_repetition_counts": [],
+      "media_status": "referenced_in_source_annotation_but_media_file_not_present_in_source_repository"
+    },
+    {
+      "id": "legacy-zorka-08",
+      "name": "Наклоны в стороны с поднятыми руками",
+      "instructor_demonstration_segments": [
+        {
+          "start_seconds": "619,13",
+          "end_seconds": "661,55",
+          "activity_type": "Демонстрация"
+        }
+      ],
+      "reference_recording_segments": [
+        {
+          "start_seconds": "661,55",
+          "end_seconds": "715,23",
+          "activity_type": "Запись"
+        }
+      ],
+      "recorded_repetition_counts": [
+        6
+      ],
+      "media_status": "referenced_in_source_annotation_but_media_file_not_present_in_source_repository"
+    },
+    {
+      "id": "legacy-zorka-09",
+      "name": "Прыжки со скрещением ног",
+      "instructor_demonstration_segments": [
+        {
+          "start_seconds": "715,23",
+          "end_seconds": "743",
+          "activity_type": "Демонстрация"
+        }
+      ],
+      "reference_recording_segments": [
+        {
+          "start_seconds": "743",
+          "end_seconds": "782,81",
+          "activity_type": "Запись"
+        }
+      ],
+      "recorded_repetition_counts": [
+        32
+      ],
+      "media_status": "referenced_in_source_annotation_but_media_file_not_present_in_source_repository"
+    },
+    {
+      "id": "legacy-zorka-10",
+      "name": "Марш на месте 2",
+      "instructor_demonstration_segments": [],
+      "reference_recording_segments": [
+        {
+          "start_seconds": "782,81",
+          "end_seconds": "861,5",
+          "activity_type": "Запись"
+        }
+      ],
+      "recorded_repetition_counts": [
+        50
+      ],
+      "media_status": "referenced_in_source_annotation_but_media_file_not_present_in_source_repository"
+    },
+    {
+      "id": "legacy-zorka-11",
+      "name": "Руки вверх - опускаем через стороны",
+      "instructor_demonstration_segments": [],
+      "reference_recording_segments": [
+        {
+          "start_seconds": "861,5",
+          "end_seconds": "894,73",
+          "activity_type": "Запись"
+        }
+      ],
+      "recorded_repetition_counts": [
+        5
+      ],
+      "media_status": "referenced_in_source_annotation_but_media_file_not_present_in_source_repository"
+    }
+  ]
+}
