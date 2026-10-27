@@ -2,10 +2,12 @@
 import { readFile, access, stat } from "node:fs/promises";
 import { constants, existsSync } from "node:fs";
 import { spawnSync } from "node:child_process";
+import { runInNewContext } from "node:vm";
 
 const PICO = ["assets/pico/pico-templates.js", "assets/pico/tutor.js", "assets/pico/economy.js", "assets/pico/voice.js", "assets/pico/pico-chat.js", "assets/pico/ui.js"];
 const required = [
   "index.html",
+  "assets/champions/champions.js",
   "app.js",
   "core.js",
   "detector.js",
@@ -26,6 +28,18 @@ const required = [
 for (const file of required) {
   await access(file, constants.R_OK);
 }
+
+// Каталог чемпионов обязан корректно загружаться и содержать проверяемую структуру источника.
+const championSource = await readFile("assets/champions/champions.js", "utf8");
+const championWindow = {};
+runInNewContext(championSource, { window: championWindow });
+const championCatalog = championWindow.YZChampions;
+if (!championCatalog || !Array.isArray(championCatalog.champions)) throw new Error("YZChampions catalog missing or invalid");
+const gurny = championCatalog.champions.find((item) => item && item.id === "vladimir-gurny");
+if (!gurny || !gurny.exerciseLibrary || !/^https:\/\//.test(gurny.exerciseLibrary.sourceUrl || "")) throw new Error("Gurny entry or public video archive URL missing");
+const clips = gurny.exerciseLibrary.sourceVideos;
+if (!Array.isArray(clips) || clips.length === 0 || clips.some((name) => typeof name !== "string" || !name.trim()) || new Set(clips).size !== clips.length) throw new Error("Gurny video list is empty, invalid, or contains duplicates");
+if (!Array.isArray(gurny.exerciseLibrary.movements)) throw new Error("Gurny movement review status must be represented by a movements array");
 // Встроенный голос Ирина собирается в сборке Android (scripts/build-piko-tts.mjs) до этого теста: там он обязателен.
 if (existsSync("assets/tts") || process.env.YZ_REQUIRE_TTS) {
   for (const f of ["assets/tts/piko-tts.js", "assets/tts/ru_RU-irina-medium.onnx", "assets/tts/ru_RU-irina-medium.onnx.json"]) await access(f, constants.R_OK);
@@ -50,12 +64,13 @@ if (cap.appName !== "ЯЗарядка AI") throw new Error("Unexpected appName")
 
 // Всё, что подключает index.html, должно лежать там, куда сборка APK копирует файлы (корень www и assets/).
 const html = await readFile("index.html", "utf8");
+if (!html.includes('src="assets/champions/champions.js"')) throw new Error("index.html does not load the Champions catalog");
 for (const m of html.matchAll(/(?:src|href)="([^"]+\.(?:js|css))"/g)) {
   if (!/^(assets\/|[\w-]+\.(js|css)$)/.test(m[1])) throw new Error(`index.html: ${m[1]} не попадёт в APK`);
   if (!/^assets\/tts\//.test(m[1])) await access(m[1], constants.R_OK);
 }
 
-for (const file of ["app.js", "core.js", "detector.js", "etalon.js", ...PICO]) {
+for (const file of ["app.js", "core.js", "detector.js", "etalon.js", "assets/champions/champions.js", ...PICO]) {
   const r = spawnSync(process.execPath, ["--check", file], { encoding: "utf8" });
   if (r.status !== 0) {
     process.stderr.write(r.stderr || "");
