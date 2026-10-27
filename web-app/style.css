@@ -354,3 +354,5 @@ h2.sec{font-size:1.35rem;font-weight:600}
  .champion-reference video{aspect-ratio:3/4}
  .champion-preview-wrap video{max-height:35vh}
 }
+
+.champion-ref-sound{display:block;width:100%;margin-top:6px;padding:6px 8px;border:1px solid #ffffff40;border-radius:8px;background:#ffffff15;color:#fff;font:inherit;font-size:.72rem;cursor:pointer}
