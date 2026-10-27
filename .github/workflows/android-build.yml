@@ -3,6 +3,8 @@ name: Build Я-Зарядка AI for Android (permanent release APK)
 on:
   workflow_dispatch:
   push:
+    branches-ignore:
+      - "feature/champions-vladimir-gurny"
     paths:
       - "web-app/**"
       - ".github/workflows/android-build.yml"
