@@ -305,3 +305,25 @@ h2.sec{font-size:1.35rem;font-weight:600}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
 .creator-credit{display:flex;align-items:center;justify-content:center;gap:8px;margin:18px auto 0;color:inherit;text-decoration:none;font-size:.75rem;opacity:.9}.creator-credit img{display:block;width:92px;height:auto;border-radius:5px;background:#fff}.creator-credit span{max-width:130px;text-align:left}
+
+/* ---------- Зарядка чемпионов ---------- */
+.champion-prog{border:1px solid #b7d9ac;background:linear-gradient(135deg,#fff 0%,#f0f9eb 100%)}
+.champion-star{background:linear-gradient(135deg,#e8bd53,#ad7621);color:#fff}
+.champion-back{display:inline-flex;align-items:center;gap:8px;margin:0 0 14px;padding:6px 0;color:#fff;font-weight:700}
+.champion-back svg{width:20px;height:20px;flex:none}
+.champion-page .card{display:block}
+.champion-intro{border:1px solid #d9e9d2;background:linear-gradient(145deg,#fff,#f1f8ed)}
+.champion-intro .eyebrow,.champion-exercises .eyebrow{display:block;margin-bottom:8px;color:var(--g3);font-size:.75rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.champion-intro h2,.champion-exercises h2{font-family:var(--head);font-size:1.3rem;line-height:1.2;margin:0 0 10px;overflow-wrap:anywhere}
+.champion-intro p,.champion-exercises p,.champion-sources p{margin-top:8px}
+.champion-heading{font-family:var(--head);font-size:1.08rem;line-height:1.25;margin:0 0 10px}
+.champion-awards{display:flex;flex-direction:column}
+.champion-awards .item{align-items:flex-start;gap:10px}
+.champion-awards .ico-g{color:#ae7a25;background:#fff5d8;border-radius:12px}
+.champion-awards .ico-g svg{width:18px;height:18px}
+.champion-awards .grow b{display:block;line-height:1.3}
+.champion-source{display:inline-block;margin-top:4px;font-size:.82rem;color:var(--g3);text-decoration:underline;text-underline-offset:2px}
+.champion-exercises{border:1px solid #d7e6ce}
+.champion-video-link{display:flex;align-items:center;justify-content:center;margin:14px 0 8px;text-align:center;text-decoration:none;min-height:48px}
+.champion-sources a{color:var(--g3);text-decoration:underline;text-underline-offset:2px}
+.champion-sources p{line-height:1.8}
