@@ -768,7 +768,7 @@ async function loadEngine() {
 function vSession() {
   var p = S.prog;
   return '<div class="sess' + (S.referenceVideoUrl ? ' champion-session' : '') + '"><div class="cam"><video id="v" playsinline muted autoplay></video><canvas id="c"></canvas>' +
-    (S.referenceVideoUrl ? '<aside class="champion-reference"><span>Повторяй за тренером</span><video id="championReferenceVideo" src="' + esc(S.referenceVideoUrl) + '" playsinline muted loop autoplay></video><small>' + esc(S.referenceVideoName || 'Эталонное упражнение') + '</small></aside>' : '') +
+    (S.referenceVideoUrl ? '<aside class="champion-reference"><span>Повторяй за тренером</span><video id="championReferenceVideo" src="' + esc(S.referenceVideoUrl) + '" playsinline muted loop autoplay></video><button class="champion-ref-sound" data-act="champion-ref-sound" aria-pressed="false">Включить звук видео</button><small>' + esc(S.referenceVideoName || 'Эталонное упражнение') + '</small></aside>' : '') +
     '<div class="nocam" id="nocam" hidden></div>' +
     '<button class="round-back cam-back" data-act="s-stop" aria-label="Закончить">' + IC.back + '</button>' +
     '<button class="round-back cam-music" data-act="s-music" id="musicBtn" aria-label="Музыка" aria-pressed="' + !!state.settings.music + '">' + (state.settings.music ? IC.note : IC.noteOff) + '</button>' +
@@ -949,6 +949,7 @@ var ACT = {
   'champion-back': function () { ui.screen = null; ui.tab = ui.championReturnTab || 'workout'; render(); },
   'champion-start': function () { startChampionWorkout(); },
   'champion-skip': function () { startChampionWorkout(); },
+  'champion-ref-sound': function () { var v = $('#championReferenceVideo'), b = document.querySelector('[data-act="champion-ref-sound"]'); if (!v) return; v.muted = !v.muted; if (b) { b.textContent = v.muted ? 'Включить звук видео' : 'Выключить звук видео'; b.setAttribute('aria-pressed', String(!v.muted)); } },
   'deeds-cat': function (a) { ui.deedCat = a; ui.tab = 'deeds'; render(); },
   'result-rewards': function () { ui.screen = null; ui.tab = 'rewards'; render(); },
   'splash-go': function () { ui.splash = false; render(); speak(greeting().replace(/<[^>]+>/g, ''), 'happy'); },
