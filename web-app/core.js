@@ -12,7 +12,10 @@
     toes: { id: 'toes', kind: 'toes', name: 'Достань до носочков', description: 'Наклон вниз к носкам и обратно.', cue: 'Тянись руками к носочкам, колени прямые.', norms: [5, 6, 8], unit: 'раз', maxSec: 90 },
     punch: { id: 'punch', kind: 'punch', name: 'Удары в стороны', description: 'По очереди выбрасываем руки в стороны на уровне плеч.', cue: 'Выпрямляй руку в сторону, как боксёр.', norms: [10, 16, 20], unit: 'раз', maxSec: 90 },
     heron: { id: 'heron', kind: 'heron', name: 'Цапля', description: 'Стоим на одной ноге и держим равновесие.', cue: 'Подними одну ногу и стой как цапля.', norms: [8, 12, 20], unit: 'сек', maxSec: 60 },
-    plane: { id: 'plane', kind: 'plane', name: 'Самолёт', description: 'Руки в стороны на уровне плеч, держим позу.', cue: 'Раскрой руки-крылья и держи их ровно.', norms: [5, 8, 12], unit: 'сек', maxSec: 60 }
+    plane: { id: 'plane', kind: 'plane', name: 'Самолёт', description: 'Руки в стороны на уровне плеч, держим позу.', cue: 'Раскрой руки-крылья и держи их ровно.', norms: [5, 8, 12], unit: 'сек', maxSec: 60 },
+    neck: { id: 'neck', kind: 'neck', name: 'Наклоны головы', description: 'Медленно наклоняем голову к плечу и возвращаем в центр.', cue: 'Наклоняй голову к плечу мягко, плечи держи ровно.', norms: [4, 6, 8], unit: 'раз', maxSec: 60 },
+    twist: { id: 'twist', kind: 'twist', name: 'Повороты корпуса', description: 'Поворачиваем плечи вправо и влево, таз остаётся на месте.', cue: 'Поворачивай плечи в стороны без рывка, таз оставляй на месте.', norms: [6, 8, 10], unit: 'раз', maxSec: 90 },
+    trunk: { id: 'trunk', kind: 'trunk', name: 'Наклоны корпуса', description: 'Наклоны корпуса и возвращение в устойчивое положение.', cue: 'Наклоняйся плавно, возвращайся прямо и не делай резких движений.', norms: [4, 6, 8], unit: 'раз', maxSec: 90 }
   };
   function ageBand(age) { return age <= 6 ? 0 : age <= 10 ? 1 : 2; }
   function targetFor(ex, age) { return Math.max(3, ex.norms[ageBand(age)]); }
@@ -20,7 +23,7 @@
     { id: 'morning', name: 'Утренняя зарядка', description: '5 упражнений для бодрого утра', exercises: ['arms', 'squat', 'jack', 'bend', 'heron'] },
     { id: 'easy', name: 'Весёлый старт', description: 'Лёгкая зарядка для малышей 4–7 лет', exercises: ['spring', 'arms', 'knees', 'plane'] },
     { id: 'power', name: 'Сила и ловкость', description: 'Для тех, кто хочет посильнее', exercises: ['squat', 'punch', 'toes', 'knees', 'heron'] },
-    { id: 'all', name: 'Все упражнения', description: 'Все 10 упражнений по очереди', exercises: ['arms', 'spring', 'squat', 'jack', 'bend', 'knees', 'toes', 'punch', 'plane', 'heron'] }
+    { id: 'all', name: 'Все базовые упражнения', description: '10 основных упражнений по очереди', exercises: ['arms', 'spring', 'squat', 'jack', 'bend', 'knees', 'toes', 'punch', 'plane', 'heron'] }
   ];
   var FRAME_HINTS = { no_person: 'Встань перед камерой, я тебя пока не вижу.', too_close: 'Отойди чуть назад, чтобы я видел тебя целиком, от головы до ног.', too_far: 'Подойди немного ближе к телефону.', multiple: 'Я вижу несколько человек. Пусть в кадре останется один спортсмен.', dark: 'Здесь темновато. Включи свет, пожалуйста.' };
   var STATUS_LABEL = { init: 'Готовлюсь', ok: 'Вижу тебя', no_person: 'Не вижу тебя', too_close: 'Слишком близко', too_far: 'Слишком далеко', multiple: 'Несколько людей', dark: 'Темно' };
