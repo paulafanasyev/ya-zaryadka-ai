@@ -1,11 +1,8 @@
 name: Build Я-Зарядка AI for Android (permanent release APK)
 
+# Temporarily manual-only: avoid automatic APK builds while the Android build quota is unavailable.
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - "web-app/**"
-      - ".github/workflows/android-build.yml"
 
 permissions:
   contents: read

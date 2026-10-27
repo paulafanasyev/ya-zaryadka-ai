@@ -169,9 +169,86 @@
       if (ok && level > 0.35) issue(t, 'arms_level');
       hold(P, t, ok, sp / 3.2 * 100, 100 - Math.max(0, level - 0.1) * 150);
     }
-    var FN = { squat: function (P, t) { squatLike(P, t, SQUAT); }, spring: function (P, t) { squatLike(P, t, SPRING); }, jack: jack, arms: arms, bend: bend, knees: knees, toes: toes, punch: punch, heron: heron, plane: plane };
+    // Head side-tilts: compare the ears against the shoulder line, then count only when the head returns to center.
+    function neck(P, t) {
+      var w = shoulderW(P), leftEar = P[7], rightEar = P[8];
+      if (!leftEar || !rightEar || (leftEar.visibility != null && leftEar.visibility < 0.35) || (rightEar.visibility != null && rightEar.visibility < 0.35)) return;
+      var tilt = ((leftEar.y - rightEar.y) - (P[LS].y - P[RS].y)) / w;
+      var mag = Math.abs(tilt);
+      if (st.phase !== 'tilted') {
+        if (mag >= 0.16) { st.phase = 'tilted'; st.max = mag; st.side = tilt >= 0 ? 1 : -1; }
+        return;
+      }
+      st.max = Math.max(st.max, mag);
+      if (mag < 0.07) {
+        st.phase = 'center';
+        emitRep(t, clamp(st.max / 0.28 * 100, 0, 100), 100, null, 400);
+        return;
+      }
+      if (tilt * st.side < 0 && mag >= 0.16) {
+        emitRep(t, clamp(st.max / 0.28 * 100, 0, 100), 100, null, 400);
+        st.max = mag; st.side = tilt >= 0 ? 1 : -1;
+      }
+    }
+    // Front-facing torso rotation: shoulder depth difference relative to the pelvis is more useful than 2-D x coordinates alone.
+    function twist(P, t) {
+      var w = shoulderW(P);
+      if (typeof P[LS].z !== 'number' || typeof P[RS].z !== 'number' || typeof P[LH].z !== 'number' || typeof P[RH].z !== 'number') return;
+      var raw = ((P[LS].z - P[RS].z) - (P[LH].z - P[RH].z)) / w;
+      if (typeof st.twistBase !== 'number') {
+        if (Math.abs(raw) > 0.16) return;
+        st.twistBase = raw;
+      }
+      var a = raw - st.twistBase, mag = Math.abs(a);
+      if (st.phase !== 'twisted') {
+        if (mag >= 0.16) { st.phase = 'twisted'; st.max = mag; st.side = a >= 0 ? 1 : -1; }
+        else st.twistBase = st.twistBase * 0.98 + raw * 0.02;
+        return;
+      }
+      st.max = Math.max(st.max, mag);
+      if (mag < 0.07) {
+        st.phase = 'center';
+        emitRep(t, clamp(st.max / 0.32 * 100, 0, 100), 100, null, 350);
+        st.twistBase = st.twistBase * 0.8 + raw * 0.2;
+        return;
+      }
+      if (a * st.side < 0 && mag >= 0.16) {
+        emitRep(t, clamp(st.max / 0.32 * 100, 0, 100), 100, null, 350);
+        st.max = mag; st.side = a >= 0 ? 1 : -1;
+      }
+    }
+    // Forward folds and controlled back bends: track shoulder-to-hip height and depth, and count on return to a stable upright pose.
+    function trunk(P, t) {
+      var s = mid(P[LS], P[RS]), h = mid(P[LH], P[RH]), w = shoulderW(P);
+      var height = Math.max(0.025, h.y - s.y);
+      var sz = (typeof P[LS].z === 'number' && typeof P[RS].z === 'number') ? (P[LS].z + P[RS].z) / 2 : 0;
+      var hz = (typeof P[LH].z === 'number' && typeof P[RH].z === 'number') ? (P[LH].z + P[RH].z) / 2 : 0;
+      var depth = sz - hz;
+      if (typeof st.baseHeight !== 'number') { st.baseHeight = height; st.baseDepth = depth; }
+      var fold = clamp((st.baseHeight - height) / Math.max(0.025, st.baseHeight), 0, 1);
+      var depthDelta = Math.abs(depth - st.baseDepth) / w;
+      var excursion = Math.max(fold, depthDelta * 0.75);
+      var neutral = height > st.baseHeight * 0.82 && depthDelta < 0.09;
+      if (st.phase !== 'bent') {
+        if (neutral) {
+          st.baseHeight = st.baseHeight * 0.98 + height * 0.02;
+          st.baseDepth = st.baseDepth * 0.98 + depth * 0.02;
+          return;
+        }
+        if (fold >= 0.22 || depthDelta >= 0.12) { st.phase = 'bent'; st.max = excursion; }
+        return;
+      }
+      st.max = Math.max(st.max, excursion);
+      if (neutral) {
+        st.phase = 'center';
+        emitRep(t, clamp(st.max / 0.42 * 100, 0, 100), 100, null, 500);
+        st.baseHeight = st.baseHeight * 0.8 + height * 0.2;
+        st.baseDepth = st.baseDepth * 0.8 + depth * 0.2;
+      }
+    }
+    var FN = { squat: function (P, t) { squatLike(P, t, SQUAT); }, spring: function (P, t) { squatLike(P, t, SPRING); }, jack: jack, arms: arms, bend: bend, knees: knees, toes: toes, punch: punch, heron: heron, plane: plane, neck: neck, twist: twist, trunk: trunk };
     var fn = FN[kind] || null;
-    return { kind: kind, supported: !!fn, reset: function (t) { st.t0 = t; st.h = null; }, update: function (P, t) { out = []; if (fn && P && P.length >= 33) fn(P, t); return out; }, count: function () { return st.n; } };
+    return { kind: kind, supported: !!fn, reset: function (t) { st.t0 = t; st.h = null; if (kind === 'neck' || kind === 'twist' || kind === 'trunk') { st.phase = 'idle'; delete st.twistBase; delete st.baseHeight; delete st.baseDepth; } }, update: function (P, t) { out = []; if (fn && P && P.length >= 33) fn(P, t); return out; }, count: function () { return st.n; } };
   }
   function quality(poses, light) {
     if (typeof light === 'number' && light < 35) return 'dark';
@@ -189,11 +266,11 @@
     var prev = null;
     return function (P) {
       var i, nx;
-      if (!prev || prev.length !== P.length) { prev = []; for (i = 0; i < P.length; i++) prev.push({ x: P[i].x, y: P[i].y, visibility: P[i].visibility }); return prev; }
+      if (!prev || prev.length !== P.length) { prev = []; for (i = 0; i < P.length; i++) prev.push({ x: P[i].x, y: P[i].y, z: typeof P[i].z === 'number' ? P[i].z : 0, visibility: P[i].visibility }); return prev; }
       nx = [];
-      for (i = 0; i < P.length; i++) nx.push({ x: prev[i].x + alpha * (P[i].x - prev[i].x), y: prev[i].y + alpha * (P[i].y - prev[i].y), visibility: P[i].visibility });
+      for (i = 0; i < P.length; i++) nx.push({ x: prev[i].x + alpha * (P[i].x - prev[i].x), y: prev[i].y + alpha * (P[i].y - prev[i].y), z: prev[i].z + alpha * ((typeof P[i].z === 'number' ? P[i].z : 0) - prev[i].z), visibility: P[i].visibility });
       prev = nx; return nx;
     };
   }
-  return { KINDS: ['squat', 'spring', 'jack', 'arms', 'bend', 'knees', 'toes', 'punch', 'heron', 'plane'], createDetector: createDetector, quality: quality, smoother: smoother, geometry: { ang: ang, mid: mid, dist: dist, lean: lean } };
+  return { KINDS: ['squat', 'spring', 'jack', 'arms', 'bend', 'knees', 'toes', 'punch', 'heron', 'plane', 'neck', 'twist', 'trunk'], createDetector: createDetector, quality: quality, smoother: smoother, geometry: { ang: ang, mid: mid, dist: dist, lean: lean } };
 });
