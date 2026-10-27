@@ -527,54 +527,44 @@ function vChampion() {
 
 
 // ---------- Champion reference video ----------
-var CHAMPION_PUBLIC_KEY = 'https://disk.yandex.ru/d/aMRqnRdfC2boVA';
 var championVideoCache = {};
-var championVideoPending = {};
 function resolveChampionVideo(index) {
   var clip = championMovementAt(index);
   if (!clip || !clip.video) return Promise.reject(new Error('Для этого фрагмента ещё не задан счётчик'));
   var name = clip.video;
-  if (championVideoCache[name]) return Promise.resolve({ name: name, title: clip.title, kind: clip.kind, note: clip.note || '', url: championVideoCache[name] });
-  if (championVideoPending[name]) return championVideoPending[name];
-  var api = 'https://cloud-api.yandex.net/v1/disk/public/resources/download?public_key=' + encodeURIComponent(CHAMPION_PUBLIC_KEY) + '&path=' + encodeURIComponent('/' + name);
-  championVideoPending[name] = (async function () {
-    var controller = typeof AbortController === 'function' ? new AbortController() : null;
-    var timeout = controller ? setTimeout(function () { controller.abort(); }, 10000) : null;
-    var response;
-    try {
-      response = await fetch(api, controller ? { signal: controller.signal } : {});
-    } catch (err) {
-      if (err && err.name === 'AbortError') throw new Error('Тайм-аут получения ссылки на видео');
-      throw err;
-    } finally {
-      if (timeout !== null) clearTimeout(timeout);
-    }
-    if (!response.ok) throw new Error('Яндекс Диск не выдал ссылку на видео (' + response.status + ')');
-    var data = await response.json();
-    if (!data.href) throw new Error('Ссылка на видео отсутствует');
-    championVideoCache[name] = data.href;
-    return { name: name, title: clip.title, kind: clip.kind, note: clip.note || '', url: data.href };
-  })();
-  return championVideoPending[name].then(function (item) {
-    delete championVideoPending[name];
-    return item;
-  }, function (err) {
-    delete championVideoPending[name];
-    throw err;
-  });
+  if (championVideoCache[name]) {
+    return Promise.resolve({ name: name, title: clip.title, kind: clip.kind, note: clip.note || '', url: championVideoCache[name] });
+  }
+  var url = new URL('/api/champion-video', location.origin);
+  url.searchParams.set('file', name);
+  championVideoCache[name] = url.href;
+  return Promise.resolve({ name: name, title: clip.title, kind: clip.kind, note: clip.note || '', url: url.href });
 }
 function initChampionPreview() {
   var video = $('#championPreviewVideo'), status = $('#championPreviewStatus');
   if (!video || video.dataset.loading === String(ui.championVideoIndex || 0)) return;
   video.dataset.loading = String(ui.championVideoIndex || 0);
-  if (status) status.textContent = 'Загружаю видео из публичного архива…';
-  resolveChampionVideo(ui.championVideoIndex || 0).then(function (item) {
-    if (!$('#championPreviewVideo') || $('#championVideoSelect') && Number($('#championVideoSelect').value) !== Number(ui.championVideoIndex || 0)) return;
-    video.src = item.url; video.load();
-    if (status) status.textContent = 'Видео готово. Счётчик Пико: ' + item.title + '. ' + item.note;
-    ui.championVideoUrl = item.url; ui.championVideoName = item.title + ' — ' + item.name;
+  var selectedIndex = Number(ui.championVideoIndex || 0);
+  if (status) status.textContent = 'Подключаю поток эталонного видео…';
+  video.onerror = function () {
+    if (Number(video.dataset.loading) !== selectedIndex || Number(ui.championVideoIndex || 0) !== selectedIndex) return;
+    if (status) status.textContent = 'Видео временно недоступно. Пико всё равно может начать счёт по камере.';
+    console.warn('[Champions] same-origin video stream failed');
+  };
+  video.onloadedmetadata = function () {
+    if (Number(video.dataset.loading) !== selectedIndex || Number(ui.championVideoIndex || 0) !== selectedIndex) return;
+    var item = championMovementAt(selectedIndex);
+    if (status && item) status.textContent = 'Видео готово. Счётчик Пико: ' + item.title + '. ' + (item.note || '');
+  };
+  resolveChampionVideo(selectedIndex).then(function (item) {
+    if (!$('#championPreviewVideo') || $('#championVideoSelect') && Number($('#championVideoSelect').value) !== selectedIndex) return;
+    video.src = item.url;
+    video.load();
+    ui.championVideoUrl = item.url;
+    ui.championVideoName = item.title + ' — ' + item.name;
+    if (status) status.textContent = 'Подключаю видео. Счётчик Пико: ' + item.title;
   }).catch(function (err) {
-    if (status) status.textContent = 'Не удалось загрузить фрагмент из Яндекс Диска. Зарядку можно начать без видео.';
+    if (status) status.textContent = 'Не удалось подключить эталонное видео. Зарядку можно начать без него.';
     video.removeAttribute('src'); video.load();
     console.warn('[Champions] video resolution failed', err);
   });
@@ -586,8 +576,16 @@ function mountChampionReference(item, clipName) {
   var existing = $('#championReferenceVideo');
   if (existing) {
     if (existing.src !== item.url) { existing.src = item.url; existing.load(); }
-    var existingLabel = document.querySelector('.champion-reference small');
+    var existingPanel = document.querySelector('.champion-reference');
+    var existingLabel = existingPanel && existingPanel.querySelector('small');
+    var existingHeading = existingPanel && existingPanel.querySelector('span');
     if (existingLabel) existingLabel.textContent = S.referenceVideoName;
+    if (existing) existing.onerror = function () {
+      existing.style.display = 'none';
+      if (existingHeading) existingHeading.textContent = 'Видео временно недоступно';
+      if (existingLabel) existingLabel.textContent = 'Пико продолжает считать движение по камере';
+      console.warn('[Champions] reference video stream failed');
+    };
     return;
   }
   var cam = $('.cam');
@@ -611,6 +609,12 @@ function mountChampionReference(item, clipName) {
   sound.textContent = 'Включить звук видео';
   var label = document.createElement('small');
   label.textContent = S.referenceVideoName;
+  video.onerror = function () {
+    video.style.display = 'none';
+    heading.textContent = 'Видео временно недоступно';
+    label.textContent = 'Пико продолжает считать движение по камере';
+    console.warn('[Champions] reference video stream failed');
+  };
   panel.appendChild(heading);
   panel.appendChild(video);
   panel.appendChild(sound);
