@@ -395,7 +395,6 @@ h2.sec{font-size:1.35rem;font-weight:600}
 #main :where(button,.btn-green,.btn-dark,.btn-soft,.btn-ghost,.champion-video-link){max-width:100%;white-space:normal;overflow-wrap:break-word;line-height:1.25}
 #main :where(input,select,textarea){max-width:100%;min-width:0}
 @media(min-width:600px){
-  #shell{width:min(100%,600px)}
   #main{scrollbar-gutter:stable}
   #main .pad{padding-inline:24px}
   #main .panel{padding:20px}
