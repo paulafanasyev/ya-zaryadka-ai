@@ -12,7 +12,7 @@ Environment=NODE_ENV=production
 Environment=HOST=127.0.0.1
 Environment=PORT=3000
 EnvironmentFile=-%ROOT%/.env
-ExecStart=/usr/bin/node %ROOT%/server.js
+ExecStart=%NODE_BIN% %ROOT%/server.js
 Restart=on-failure
 RestartSec=3
 TimeoutStopSec=15
