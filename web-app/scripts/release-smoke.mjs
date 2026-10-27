@@ -38,7 +38,7 @@ if (!championCatalog || !Array.isArray(championCatalog.champions)) throw new Err
 const gurny = championCatalog.champions.find((item) => item && item.id === "vladimir-gurny");
 if (!gurny || !gurny.exerciseLibrary || !/^https:\/\//.test(gurny.exerciseLibrary.sourceUrl || "")) throw new Error("Gurny entry or public video archive URL missing");
 const clips = gurny.exerciseLibrary.sourceVideos;
-if (!Array.isArray(clips) || clips.length === 0 || clips.some((name) => typeof name !== "string" || !name.trim()) || new Set(clips).size !== clips.length) throw new Error("Gurny video list is empty, invalid, or contains duplicates");
+if (!Array.isArray(clips) || clips.length !== 15 || clips.some((name) => typeof name !== "string" || !name.trim()) || new Set(clips).size !== clips.length) throw new Error(`Expected 15 unique Gurny source videos; got ${Array.isArray(clips) ? clips.length : "invalid list"}`);
 if (!Array.isArray(gurny.exerciseLibrary.movements)) throw new Error("Gurny movement review status must be represented by a movements array");
 // Встроенный голос Ирина собирается в сборке Android (scripts/build-piko-tts.mjs) до этого теста: там он обязателен.
 if (existsSync("assets/tts") || process.env.YZ_REQUIRE_TTS) {
