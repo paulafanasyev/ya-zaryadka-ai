@@ -130,3 +130,5 @@ box.appendChild(img);box.classList.add('pk-on');const set=m=>{if(A[m]){img.src=A
 const say=document.getElementById('say');let k=0,tm;if(say)new MutationObserver(()=>{k++;set(k%4===0?'happy':k%4===2?'think':'talk');clearTimeout(tm);tm=setTimeout(()=>set('idle'),1900)}).observe(say,{childList:true,characterData:true,subtree:true});
 box.addEventListener('click',()=>{set('happy');clearTimeout(tm);tm=setTimeout(()=>set('idle'),1500)})};
 M.forEach(m=>{const s=document.createElement('script');s.src=B+m+'.js';s.async=false;s.onload=s.onerror=()=>{if(--left===0)done()};document.head.appendChild(s)})})();
+
+;(function(){var v=document.getElementById('championsRoutineVideo');var s=document.getElementById('championsRoutineStatus');if(!v)return;v.addEventListener('loadedmetadata',function(){if(s)s.textContent='Полный комплекс готов к просмотру.';});v.addEventListener('error',function(){if(s)s.textContent='Плеер недоступен на этой версии сайта. Откройте эталонный видеоархив по ссылке ниже.';});})();

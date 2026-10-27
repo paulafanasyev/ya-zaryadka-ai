@@ -18,7 +18,7 @@
 <link rel="icon" href="web-app/icon-192.png">
 <link rel="preload" href="web-app/fonts/Montserrat.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="web-app/fonts/Jost.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/site/site.css?v=4">
+<link rel="stylesheet" href="assets/site/site.css?v=5">
 <style>.apk-note{margin-top:12px;font-size:.9rem;opacity:.85}.apk-note a{color:inherit;text-decoration:underline}</style>
 </head>
 <body>
@@ -268,7 +268,15 @@
         <p class="eyebrow">Эталонные материалы</p>
         <h3>«Зарядка Гурного 2.0»</h3>
         <p>Исходные ролики тренера собраны в видеоархиве. Сейчас важно сверить каждое движение с оригиналом: название, порядок, темп, безопасную амплитуду и условия подсчёта повторений. Только после этой проверки упражнения станут полноценными тренировками с подсказками Пико.</p>
-        <a class="btn btn-green champions-archive" href="https://disk.yandex.ru/d/aMRqnRdfC2boVA" target="_blank" rel="noopener noreferrer">Открыть эталонный видеоархив</a>
+        <div class="champions-routine" aria-labelledby="champions-routine-title">
+           <h4 id="champions-routine-title">Полный комплекс упражнений</h4>
+           <p class="champions-routine-caption">Посмотрите последовательность движений с тренером и помощницей. В приложении можно пропустить просмотр и перейти к отдельным упражнениям.</p>
+           <video id="championsRoutineVideo" controls playsinline preload="metadata" aria-label="Полный комплекс упражнений с тренером и помощницей">
+             <source src="api/champion-video?file=2_5276136515888507513%20%281%29.mp4" type="video/mp4">
+           </video>
+           <p class="champions-routine-caption" id="championsRoutineStatus" role="status">Если ролик не открывается на этой версии сайта, воспользуйтесь архивом по ссылке ниже.</p>
+         </div>
+         <a class="btn btn-green champions-archive" href="https://disk.yandex.ru/d/aMRqnRdfC2boVA" target="_blank" rel="noopener noreferrer">Открыть эталонный видеоархив</a>
         <p class="champions-note">Библиотека задумана как расширяемая: сейчас первый участник — Владимир Гурный; далее можно добавлять других спортсменов и их комплексы.</p>
         <div class="champions-sources">
           <b>Источники биографии</b>
@@ -491,6 +499,6 @@
   </div>
 </footer>
 
-<script src="assets/site/site.js?v=4" defer></script>
+<script src="assets/site/site.js?v=5" defer></script>
 </body>
 </html>

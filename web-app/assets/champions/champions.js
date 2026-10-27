@@ -79,6 +79,7 @@
         ],
         exerciseLibrary: {
           title: 'Зарядка Гурного 2.0',
+          routineVideo: '2_5276136515888507513 (1).mp4',
           sourceUrl: 'https://disk.yandex.ru/d/aMRqnRdfC2boVA',
           status: 'pending_video_review',
           statusText: 'Исходный видеоархив доступен. Названия, порядок движений и правила распознавания Пико нужно сверить с каждым роликом до публикации как готовых упражнений.',
