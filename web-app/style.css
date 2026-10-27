@@ -376,3 +376,34 @@ h2.sec{font-size:1.35rem;font-weight:600}
 .champion-profile-copy h2{overflow-wrap:anywhere}
 .champion-profile-copy p{margin-top:8px}
 @media(max-width:370px){.champion-profile{grid-template-columns:92px minmax(0,1fr);gap:10px}.champion-profile-copy .eyebrow{font-size:.65rem}.champion-profile-copy h2{font-size:1.12rem}.champion-profile-copy p{font-size:.88rem}}
+
+
+/* Production typography: avoid cramped copy and overflow on narrow phones and desktop preview */
+#main{min-width:0}
+#main :where(h1,h2,h3,p,li,dd,dt,label,small,.hint,.muted,.small,.champion-source,.champion-sources a){
+  overflow-wrap:break-word;
+  word-break:normal;
+  text-wrap:pretty;
+}
+#main :where(p,.hint,.muted,.small,li,dd){line-height:1.5}
+#main :where(.panel,.item,.card,.section,.champion-intro,.champion-exercises,.champion-routine,.champion-profile-copy){min-width:0}
+#main :where(.champion-intro p,.champion-exercises p,.champion-sources p,.champion-routine>p,.champion-profile-copy p){text-align:left;line-height:1.55}
+#main .champion-intro h2,#main .champion-exercises h2,#main .champion-routine h3{line-height:1.25;text-wrap:balance}
+#main .champion-profile-copy h2{overflow-wrap:anywhere;line-height:1.2}
+#main .champion-video-list li{overflow-wrap:anywhere;line-height:1.45}
+#main .champion-current-movement .hint{line-height:1.5}
+#main :where(button,.btn-green,.btn-dark,.btn-soft,.btn-ghost,.champion-video-link){max-width:100%;white-space:normal;overflow-wrap:break-word;line-height:1.25}
+#main :where(input,select,textarea){max-width:100%;min-width:0}
+@media(min-width:600px){
+  #shell{width:min(100%,600px)}
+  #main{scrollbar-gutter:stable}
+  #main .pad{padding-inline:24px}
+  #main .panel{padding:20px}
+}
+@media(max-width:420px){
+  #main :where(.pad,.ob){padding-inline:16px}
+  #main .panel{padding:16px}
+  #main .champion-intro,#main .champion-exercises{padding:16px}
+  #main .champion-routine{padding:12px}
+  #main :where(h1,h2,h3){letter-spacing:-.02em}
+}
