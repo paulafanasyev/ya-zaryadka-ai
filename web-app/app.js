@@ -492,11 +492,6 @@ function featuredChampion() {
   return catalog && Array.isArray(catalog.champions) ? (catalog.champions.find(function (x) { return x.id === 'vladimir-gurny'; }) || null) : null;
 }
 
-function championMovementAt(index) {
-  var c = featuredChampion(), movements = c && c.exerciseLibrary && c.exerciseLibrary.movements || [];
-  return movements[Number(index) || 0] || null;
-}
-
 function vChampion() {
   var c = featuredChampion();
   if (!c) return hdr('<h1 class="hdr-t">Зарядка чемпионов</h1>') + '<div class="page"><div class="card">Каталог чемпионов пока недоступен.</div><button class="btn-green wide" data-act="champion-back">Назад к программам</button></div>';
@@ -520,19 +515,6 @@ function vChampion() {
 
 
 // ---------- Champion reference video ----------
-var championVideoCache = {};
-function resolveChampionVideo(index) {
-  var clip = championMovementAt(index);
-  if (!clip || !clip.video) return Promise.reject(new Error('Для этого фрагмента ещё не задан счётчик'));
-  var name = clip.video;
-  if (championVideoCache[name]) {
-    return Promise.resolve({ name: name, title: clip.title, kind: clip.kind, note: clip.note || '', url: championVideoCache[name] });
-  }
-  var url = new URL('/api/champion-video', location.origin);
-  url.searchParams.set('file', name);
-  championVideoCache[name] = url.href;
-  return Promise.resolve({ name: name, title: clip.title, kind: clip.kind, note: clip.note || '', url: url.href });
-}
 function initChampionRoutinePreview() {
   var video = $('#championRoutineVideo'), status = $('#championRoutineStatus');
   var c = featuredChampion();
@@ -545,60 +527,6 @@ function initChampionRoutinePreview() {
   video.onerror = function () { if (status) status.textContent = 'Общий ролик временно недоступен. Можно начать зарядку без видео; Пико будет считать движения по камере.'; };
   video.src = url.href;
   video.load();
-}
-function mountChampionReference(item, clipName) {
-  if (!item || !item.url || !S || ui.screen !== 'session' || S.championClipFilename !== clipName || S.phase === 'thanks') return;
-  S.referenceVideoUrl = item.url;
-  S.referenceVideoName = item.title;
-  var existing = $('#championReferenceVideo');
-  if (existing) {
-    if (existing.src !== item.url) { existing.src = item.url; existing.load(); }
-    var existingPanel = document.querySelector('.champion-reference');
-    var existingLabel = existingPanel && existingPanel.querySelector('small');
-    var existingHeading = existingPanel && existingPanel.querySelector('span');
-    if (existingLabel) existingLabel.textContent = S.referenceVideoName;
-    if (existing) existing.onerror = function () {
-      existing.style.display = 'none';
-      if (existingHeading) existingHeading.textContent = 'Видео временно недоступно';
-      if (existingLabel) existingLabel.textContent = 'Пико продолжает считать движение по камере';
-      console.warn('[Champions] reference video stream failed');
-    };
-    return;
-  }
-  var cam = $('.cam');
-  if (!cam) return;
-  var panel = document.createElement('aside');
-  panel.className = 'champion-reference';
-  var heading = document.createElement('span');
-  heading.textContent = 'Повторяй за тренером';
-  var video = document.createElement('video');
-  video.id = 'championReferenceVideo';
-  video.src = item.url;
-  video.setAttribute('playsinline', '');
-  video.loop = true;
-  video.autoplay = true;
-  video.muted = true;
-  var sound = document.createElement('button');
-  sound.type = 'button';
-  sound.className = 'champion-ref-sound';
-  sound.setAttribute('data-act', 'champion-ref-sound');
-  sound.setAttribute('aria-pressed', 'false');
-  sound.textContent = 'Включить звук видео';
-  var label = document.createElement('small');
-  label.textContent = S.referenceVideoName;
-  video.onerror = function () {
-    video.style.display = 'none';
-    heading.textContent = 'Видео временно недоступно';
-    label.textContent = 'Пико продолжает считать движение по камере';
-    console.warn('[Champions] reference video stream failed');
-  };
-  panel.appendChild(heading);
-  panel.appendChild(video);
-  panel.appendChild(sound);
-  panel.appendChild(label);
-  cam.appendChild(panel);
-  var playPromise = video.play();
-  if (playPromise && typeof playPromise.catch === 'function') playPromise.catch(function () {});
 }
 function startChampionWorkout() {
   var c = featuredChampion();
@@ -627,8 +555,6 @@ function startChampionWorkout() {
   ui.championClipFilename = '';
   ui.championVideoUrl = routineUrl.href;
   ui.championVideoName = 'Полный комплекс с тренером и помощницей';
-  ui.championVideoUrl = '';
-  ui.championVideoName = routine[0].title;
   hush();
   startSession(pid);
 }
@@ -859,7 +785,7 @@ function vSession() {
 async function startSession(pid) {
   var prog = C.PROGRAMS.find(function (p) { return p.id === pid; }); if (!prog) return;
   S = { prog: prog, idx: -1, groups: [], cur: [], n: 0, det: null, ex: null, target: 0, phase: 'boot', status: 'init', cand: null, candAt: 0, lastT: -1, frame: 0, light: 128, asp: 0.75, smooth: YZ.smoother(0.5), lastHint: 0, lastFrameHint: 0, raf: 0, noCam: false, paused: false, pausedAt: 0, exStart: 0, stream: null, timers: [], referenceVideoUrl: ui.championVideoUrl || '', referenceVideoName: ui.championVideoName || '', championClipFilename: ui.championClipFilename || '', championRoutine: !!ui.championRoutine, championMovements: ui.championRoutineMovements || [] };
-  ui.championRoutine = false; ui.championRoutineMovements = [];
+  ui.championRoutine = false; ui.championRoutineMovements = []; ui.championVideoUrl = ''; ui.championVideoName = ''; ui.championClipFilename = '';
   ui.screen = 'session'; $('#tabs').hidden = true; $('#main').className = 'dark notabs';
   $('#main').innerHTML = vSession(); $('#main').scrollTop = 0;
   hush(); Music.start(); if (NATIVE.awake) { try { NATIVE.awake.keepAwake().catch(function () { }); S.nativeAwake = true; } catch (e) { } } say('Включаю камеру. Встань так, чтобы я видел тебя целиком, от головы до ног.', { prio: 3, mood: 'thinking' });
@@ -895,7 +821,7 @@ function nextExercise() {
   var ex = C.EXERCISES[S.prog.exercises[S.idx]];
   var routineMove = S.championRoutine ? S.championMovements[S.idx] : null;
   S.ex = ex; S.target = C.targetFor(ex, state.profile.age); S.det = YZ.createDetector(ex.kind); S.cur = []; S.n = 0; S.phase = 'prep';
-  $('#exStep').textContent = (S.championRoutine ? 'Этап ' : 'Упражнение ') + (S.idx + 1) + ' из ' + S.prog.exercises.length;
+  $('#exStep').textContent = (S.championRoutine ? 'Движение ' : 'Упражнение ') + (S.idx + 1) + ' из ' + S.prog.exercises.length;
   $('#exName').textContent = routineMove ? routineMove.title : ex.name; $('#exDesc').textContent = routineMove ? (routineMove.note || ex.description) : ex.description;
   $('#cntN').textContent = '0'; $('#cntT').textContent = '/ ' + S.target + ' ' + ex.unit; $('#exBar').style.width = '0'; $('#tm').textContent = '00:00';
   document.querySelectorAll('#exDots i').forEach(function (el, i) { el.className = i < S.idx ? 'done' : i === S.idx ? 'cur' : ''; });
