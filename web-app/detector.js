@@ -246,7 +246,7 @@
         st.baseDepth = st.baseDepth * 0.8 + depth * 0.2;
       }
     }
-    var FN = { squat: function (P, t) { squatLike(P, t, SQUAT); }, spring: function (P, t) { squatLike(P, t, SPRING); }, jack: jack, arms: arms, bend: bend, knees: knees, toes: toes, punch: punch, heron: heron, plane: plane };
+    var FN = { squat: function (P, t) { squatLike(P, t, SQUAT); }, spring: function (P, t) { squatLike(P, t, SPRING); }, jack: jack, arms: arms, bend: bend, knees: knees, toes: toes, punch: punch, heron: heron, plane: plane, neck: neck, twist: twist, trunk: trunk };
     var fn = FN[kind] || null;
     return { kind: kind, supported: !!fn, reset: function (t) { st.t0 = t; st.h = null; if (kind === 'neck' || kind === 'twist' || kind === 'trunk') { st.phase = 'idle'; delete st.twistBase; delete st.baseHeight; delete st.baseDepth; } }, update: function (P, t) { out = []; if (fn && P && P.length >= 33) fn(P, t); return out; }, count: function () { return st.n; } };
   }
