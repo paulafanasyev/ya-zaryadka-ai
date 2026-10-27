@@ -492,6 +492,11 @@ function featuredChampion() {
   return catalog && Array.isArray(catalog.champions) ? (catalog.champions.find(function (x) { return x.id === 'vladimir-gurny'; }) || null) : null;
 }
 
+function championMovementAt(index) {
+  var c = featuredChampion(), movements = c && c.exerciseLibrary && c.exerciseLibrary.movements || [];
+  return movements[Number(index) || 0] || null;
+}
+
 function vChampion() {
   var c = featuredChampion();
   if (!c) return hdr('<h1 class="hdr-t">Зарядка чемпионов</h1>') + '<div class="page"><div class="card">Каталог чемпионов пока недоступен.</div><button class="btn-green wide" data-act="champion-back">Назад к программам</button></div>';
@@ -500,11 +505,22 @@ function vChampion() {
   }).join('');
   var sources = (c.sources || []).map(function (a) { return '<a href="' + esc(a.url) + '" target="_blank" rel="noopener noreferrer">' + esc(a.title) + '</a>'; }).join(' · ');
   var sourceVideos = (c.exerciseLibrary.sourceVideos || []).map(function (name) { return '<li>' + esc(name) + '</li>'; }).join('');
-  return hdr('<button class="champion-back" data-act="champion-back">' + IC.back + '<span>Назад к программам</span></button><h1 class="hdr-t">Зарядка чемпионов</h1><p class="hdr-s">Первая коллекция — по эталонным материалам Владимира Гурного.</p>') +
+  var movements = c.exerciseLibrary.movements || [];
+  var selectedIndex = movements.length ? Math.max(0, Math.min(movements.length - 1, Number(ui.championVideoIndex) || 0)) : 0;
+  ui.championVideoIndex = selectedIndex;
+  var selectedMovement = movements[selectedIndex] || null;
+  var selectedExercise = selectedMovement && C.EXERCISES[selectedMovement.kind];
+  var movementOptions = movements.map(function (m, i) {
+    return '<option value="' + i + '"' + (i === selectedIndex ? ' selected' : '') + '>' + esc(m.title) + ' — ' + esc(m.video) + '</option>';
+  }).join('');
+  return hdr('<button class="champion-back" data-act="champion-back">' + IC.back + '<span>Назад к программам</span></button><h1 class="hdr-t">Зарядка чемпионов</h1><p class="hdr-s">Эталонные фрагменты с выбранным детектором Пико.</p>') +
     '<div class="page champion-page">' +
     '<div class="card champion-intro"><span class="eyebrow">Первый участник коллекции</span><h2>' + esc(c.name) + '</h2><p>' + esc(c.description) + '</p><div class="chips"><span class="chip">' + esc(c.category) + '</span><span class="chip">' + esc(c.sport) + '</span></div></div>' +
     '<div class="card"><h2 class="champion-heading">Спортивные достижения</h2><div class="champion-awards">' + honors + '</div></div>' +
-    '<div class="card champion-exercises"><span class="eyebrow">Тренировка по эталонному видео</span><h2>«' + esc(c.exerciseLibrary.title) + '»</h2><p>Выбери ролик, посмотри показ или пропусти просмотр. Во время упражнения видео останется справа, а Пико будет считать выбранный тип движения по камере.</p><label class="champion-field">Видео тренера<select id="championVideoSelect">' + (c.exerciseLibrary.sourceVideos || []).map(function (name, i) { return '<option value="' + i + '"' + (i === (ui.championVideoIndex || 0) ? ' selected' : '') + '>' + esc(name) + '</option>'; }).join('') + '</select></label><label class="champion-field">Тип движения для счётчика<select id="championKindSelect">' + Object.keys(C.EXERCISES).map(function (k) { return '<option value="' + esc(k) + '"' + (k === (ui.championDetectorKind || 'arms') ? ' selected' : '') + '>' + esc(C.EXERCISES[k].name) + '</option>'; }).join('') + '</select></label><div class="champion-preview-wrap"><video id="championPreviewVideo" controls playsinline preload="metadata" aria-label="Эталонное видео упражнения"></video><div id="championPreviewStatus" class="hint" role="status">Загружаю видео из публичного архива…</div></div><div class="champion-actions"><button class="btn-green wide" data-act="champion-start">Посмотрел — начать зарядку</button><button class="btn-green wide champion-skip" data-act="champion-skip">Пропустить видео и начать</button></div><a class="champion-source" href="' + esc(c.exerciseLibrary.sourceUrl) + '" target="_blank" rel="noopener noreferrer">Открыть весь архив на Яндекс Диске</a><p class="hint champion-limitation">Сейчас Пико считает выбранный тип движения существующим детектором. Соответствие конкретного ролика движению ещё не размечено, поэтому автоматическую классификацию движений из видео пока не подтверждаем.</p><details class="champion-video-list"><summary>Исходные ролики (' + (c.exerciseLibrary.sourceVideos || []).length + ')</summary><ul>' + sourceVideos + '</ul></details></div>' +
+    '<div class="card champion-exercises"><span class="eyebrow">Тренировка по эталонному видео</span><h2>«' + esc(c.exerciseLibrary.title) + '»</h2><p>Выбери размеченный фрагмент. Пико автоматически подберёт счётчик движения для этой записи; вручную выбирать тип упражнения больше не нужно. Во время занятия держись лицом к фронтальной камере и помещайся в кадре целиком.</p>' +
+    (movements.length ? '<label class="champion-field">Упражнение и эталонный ролик<select id="championVideoSelect">' + movementOptions + '</select></label>' : '<p class="hint">Нет размеченных фрагментов с поддерживаемым детектором.</p>') +
+    (selectedMovement ? '<div class="champion-current-movement"><b>Счётчик Пико: ' + esc(selectedExercise ? selectedExercise.name : selectedMovement.kind) + '</b><p class="hint">' + esc(selectedMovement.note || 'Движение размечено по видео.') + '</p></div>' : '') +
+    '<div class="champion-preview-wrap"><video id="championPreviewVideo" controls playsinline preload="metadata" aria-label="Эталонное видео упражнения"></video><div id="championPreviewStatus" class="hint" role="status">Загружаю видео из публичного архива…</div></div><div class="champion-actions"><button class="btn-green wide" data-act="champion-start">Посмотрел — начать зарядку</button><button class="btn-green wide champion-skip" data-act="champion-skip">Пропустить просмотр и начать</button></div><a class="champion-source" href="' + esc(c.exerciseLibrary.sourceUrl) + '" target="_blank" rel="noopener noreferrer">Открыть весь архив на Яндекс Диске</a><p class="hint champion-limitation">Соответствие коротких роликов типу упражнения размечено по просмотру фрагментов, но точность счётчика ещё требует проверки на реальной фронтальной камере. Длинные записи со смешанными упражнениями и архивные видеоматериалы не включены в автоматический выбор, чтобы Пико не считал неподходящее движение.</p><details class="champion-video-list"><summary>Все исходные видео архива (' + (c.exerciseLibrary.sourceVideos || []).length + ')</summary><ul>' + sourceVideos + '</ul></details></div>' +
     '<div class="card champion-sources"><h2 class="champion-heading">Источники биографии</h2><p>' + sources + '</p></div>' +
     '</div>';
 }
@@ -514,10 +530,10 @@ function vChampion() {
 var CHAMPION_PUBLIC_KEY = 'https://disk.yandex.ru/d/aMRqnRdfC2boVA';
 var championVideoCache = {};
 async function resolveChampionVideo(index) {
-  var c = featuredChampion(), names = c && c.exerciseLibrary && c.exerciseLibrary.sourceVideos || [];
-  var name = names[Number(index) || 0];
-  if (!name) throw new Error('Видео не найдено в каталоге');
-  if (championVideoCache[name]) return { name: name, url: championVideoCache[name] };
+  var clip = championMovementAt(index);
+  if (!clip || !clip.video) throw new Error('Для этого фрагмента ещё не задан счётчик');
+  var name = clip.video;
+  if (championVideoCache[name]) return { name: name, title: clip.title, kind: clip.kind, note: clip.note || '', url: championVideoCache[name] };
   var api = 'https://cloud-api.yandex.net/v1/disk/public/resources/download?public_key=' + encodeURIComponent(CHAMPION_PUBLIC_KEY) + '&path=' + encodeURIComponent('/' + name);
   var controller = typeof AbortController === 'function' ? new AbortController() : null;
   var timeout = controller ? setTimeout(function () { controller.abort(); }, 10000) : null;
@@ -534,7 +550,7 @@ async function resolveChampionVideo(index) {
   var data = await response.json();
   if (!data.href) throw new Error('Ссылка на видео отсутствует');
   championVideoCache[name] = data.href;
-  return { name: name, url: data.href };
+  return { name: name, title: clip.title, kind: clip.kind, note: clip.note || '', url: data.href };
 }
 function initChampionPreview() {
   var video = $('#championPreviewVideo'), status = $('#championPreviewStatus');
@@ -544,8 +560,8 @@ function initChampionPreview() {
   resolveChampionVideo(ui.championVideoIndex || 0).then(function (item) {
     if (!$('#championPreviewVideo') || $('#championVideoSelect') && Number($('#championVideoSelect').value) !== Number(ui.championVideoIndex || 0)) return;
     video.src = item.url; video.load();
-    if (status) status.textContent = 'Видео готово. Нажми ▶ для просмотра или сразу начни зарядку.';
-    ui.championVideoUrl = item.url; ui.championVideoName = item.name;
+    if (status) status.textContent = 'Видео готово. Счётчик Пико: ' + item.title + '. ' + item.note;
+    ui.championVideoUrl = item.url; ui.championVideoName = item.title + ' — ' + item.name;
   }).catch(function (err) {
     if (status) status.textContent = 'Не удалось встроенно загрузить ролик. Открой архив по ссылке ниже; зарядку можно начать отдельно.';
     video.removeAttribute('src'); video.load();
@@ -553,21 +569,31 @@ function initChampionPreview() {
   });
 }
 async function startChampionWorkout() {
-  var c = featuredChampion(), names = c && c.exerciseLibrary && c.exerciseLibrary.sourceVideos || [];
-  var index = Number(ui.championVideoIndex || 0), kind = ui.championDetectorKind || 'arms';
-  try { var item = await resolveChampionVideo(index); ui.championVideoUrl = item.url; ui.championVideoName = item.name; }
-  catch (err) { ui.championVideoUrl = ''; ui.championVideoName = names[index] || ''; toast('Видео недоступно внутри приложения. Можно начать зарядку без него.'); }
+  var clip = championMovementAt(ui.championVideoIndex || 0);
+  if (!clip || !clip.kind) { toast('Для этого видео ещё не размечено упражнение'); return; }
+  var kind = clip.kind;
+  try {
+    var item = await resolveChampionVideo(ui.championVideoIndex || 0);
+    ui.championVideoUrl = item.url; ui.championVideoName = item.title + ' — ' + item.name;
+  } catch (err) {
+    ui.championVideoUrl = ''; ui.championVideoName = clip.title + ' — ' + clip.video;
+    toast('Эталонное видео не загрузилось. Зарядку можно начать без видео.');
+  }
   var ex = C.EXERCISES[kind];
-  if (!ex || !YZ.createDetector(kind).supported) { toast('Для этого движения нет счётчика Пико'); return; }
+  var detector = YZ.createDetector(kind);
+  if (!ex || !detector.supported) { toast('Для этого движения ещё не готов счётчик Пико'); return; }
   var pid = 'champion-' + kind;
   var prog = C.PROGRAMS.find(function (p) { return p.id === pid; });
-  if (!prog) { prog = { id: pid, name: 'Зарядка чемпионов · ' + ex.name, description: 'Выбранный тип движения с эталонным видео', exercises: [kind] }; C.PROGRAMS.push(prog); }
-  else prog.exercises = [kind];
+  if (!prog) { prog = { id: pid, name: 'Зарядка чемпионов · ' + ex.name, description: 'Эталонный фрагмент: ' + clip.title, exercises: [kind] }; C.PROGRAMS.push(prog); }
+  else { prog.name = 'Зарядка чемпионов · ' + ex.name; prog.description = 'Эталонный фрагмент: ' + clip.title; prog.exercises = [kind]; }
   hush(); startSession(pid);
 }
 document.addEventListener('change', function (e) {
-  if (e.target && e.target.id === 'championVideoSelect') { ui.championVideoIndex = Number(e.target.value) || 0; ui.championVideoUrl = ''; ui.championVideoName = ''; initChampionPreview(); }
-  else if (e.target && e.target.id === 'championKindSelect') ui.championDetectorKind = e.target.value || 'arms';
+  if (e.target && e.target.id === 'championVideoSelect') {
+    ui.championVideoIndex = Number(e.target.value) || 0;
+    ui.championVideoUrl = ''; ui.championVideoName = '';
+    initChampionPreview();
+  }
 });
 
 // ---------- prep (инструкция перед зарядкой) ----------
@@ -908,7 +934,7 @@ function loop() {
   if (q !== 'ok') { S.smooth = YZ.smoother(0.5); return; }
   if (S.status !== 'ok' || S.phase !== 'go' || S.paused) return;
   var raw = poses[0], P = [];
-  for (var i = 0; i < raw.length; i++) P.push({ x: raw[i].x * S.asp, y: raw[i].y, visibility: raw[i].visibility });
+  for (var i = 0; i < raw.length; i++) P.push({ x: raw[i].x * S.asp, y: raw[i].y, z: typeof raw[i].z === 'number' ? raw[i].z * S.asp : 0, visibility: raw[i].visibility });
   var evs = S.det.update(S.smooth(P), t);
   for (var k = 0; k < evs.length && S && S.phase === 'go'; k++) {
     var ev = evs[k];
@@ -955,7 +981,7 @@ var ACT = {
   'set-skin': function (a) { update(function (s) { return Object.assign({}, s, { settings: Object.assign({}, s.settings, { skin: a }) }); }); render(); speak(a === 'blue' ? 'Привет! Теперь я синий. Погнали!' : 'Привет! Я снова зелёный. Заряжаемся!', 'happy'); },
   prep: function (a) { hush(); ui.prepProg = a; ui.screen = 'prep'; render(); speak('Поставь телефон вертикально и отойди так, чтобы я видел тебя целиком.', 'idle'); },
   'prep-back': function () { hush(); ui.screen = null; render(); },
-  'champion-open': function () { hush(); ui.championReturnTab = ui.tab || 'workout'; ui.championVideoIndex = ui.championVideoIndex || 0; ui.championDetectorKind = ui.championDetectorKind || 'arms'; ui.screen = 'champion'; render(); },
+  'champion-open': function () { hush(); ui.championReturnTab = ui.tab || 'workout'; ui.championVideoIndex = ui.championVideoIndex || 0; ui.screen = 'champion'; render(); },
   'champion-back': function () { ui.screen = null; ui.tab = ui.championReturnTab || 'workout'; render(); },
   'champion-start': function () { startChampionWorkout(); },
   'champion-skip': function () { startChampionWorkout(); },
