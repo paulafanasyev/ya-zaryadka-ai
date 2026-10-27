@@ -39,8 +39,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '22'
-          cache: npm
-          cache-dependency-path: web-app/package.json
 
       - name: Install web app and vendor pose model
         working-directory: web-app
