@@ -366,3 +366,13 @@ h2.sec{font-size:1.35rem;font-weight:600}
 .champion-routine video{display:block;width:100%;max-height:58vh;aspect-ratio:16/9;object-fit:contain;background:#10130f;border-radius:12px}
 .champion-routine .champion-skip{margin-top:8px}
 .champion-routine[hidden]{display:none!important}
+
+
+/* Champion profile portrait */
+.champion-profile{display:grid;grid-template-columns:minmax(104px,32%) minmax(0,1fr);gap:14px;align-items:start}
+.champion-portrait{display:block;width:100%;height:auto;aspect-ratio:2/3;object-fit:cover;object-position:50% 26%;border-radius:14px;background:#ecece7;box-shadow:0 8px 20px rgba(30,60,32,.12)}
+.champion-profile-copy{min-width:0}
+.champion-profile-copy .eyebrow{display:block;margin-bottom:8px;color:var(--g3);font-size:.72rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+.champion-profile-copy h2{overflow-wrap:anywhere}
+.champion-profile-copy p{margin-top:8px}
+@media(max-width:370px){.champion-profile{grid-template-columns:92px minmax(0,1fr);gap:10px}.champion-profile-copy .eyebrow{font-size:.65rem}.champion-profile-copy h2{font-size:1.12rem}.champion-profile-copy p{font-size:.88rem}}
