@@ -327,3 +327,8 @@ h2.sec{font-size:1.35rem;font-weight:600}
 .champion-video-link{display:flex;align-items:center;justify-content:center;margin:14px 0 8px;text-align:center;text-decoration:none;min-height:48px}
 .champion-sources a{color:var(--g3);text-decoration:underline;text-underline-offset:2px}
 .champion-sources p{line-height:1.8}
+
+.champion-video-list{margin:8px 0 14px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:#fbfcf9}
+.champion-video-list summary{cursor:pointer;font-weight:700;color:var(--g3)}
+.champion-video-list ul{margin:10px 0 0;padding-left:18px;display:grid;gap:6px}
+.champion-video-list li{font-size:.82rem;overflow-wrap:anywhere;color:var(--gray)}
