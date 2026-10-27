@@ -529,28 +529,39 @@ function vChampion() {
 // ---------- Champion reference video ----------
 var CHAMPION_PUBLIC_KEY = 'https://disk.yandex.ru/d/aMRqnRdfC2boVA';
 var championVideoCache = {};
-async function resolveChampionVideo(index) {
+var championVideoPending = {};
+function resolveChampionVideo(index) {
   var clip = championMovementAt(index);
-  if (!clip || !clip.video) throw new Error('Для этого фрагмента ещё не задан счётчик');
+  if (!clip || !clip.video) return Promise.reject(new Error('Для этого фрагмента ещё не задан счётчик'));
   var name = clip.video;
-  if (championVideoCache[name]) return { name: name, title: clip.title, kind: clip.kind, note: clip.note || '', url: championVideoCache[name] };
+  if (championVideoCache[name]) return Promise.resolve({ name: name, title: clip.title, kind: clip.kind, note: clip.note || '', url: championVideoCache[name] });
+  if (championVideoPending[name]) return championVideoPending[name];
   var api = 'https://cloud-api.yandex.net/v1/disk/public/resources/download?public_key=' + encodeURIComponent(CHAMPION_PUBLIC_KEY) + '&path=' + encodeURIComponent('/' + name);
-  var controller = typeof AbortController === 'function' ? new AbortController() : null;
-  var timeout = controller ? setTimeout(function () { controller.abort(); }, 10000) : null;
-  var response;
-  try {
-    response = await fetch(api, controller ? { signal: controller.signal } : {});
-  } catch (err) {
-    if (err && err.name === 'AbortError') throw new Error('Тайм-аут получения ссылки на видео');
+  championVideoPending[name] = (async function () {
+    var controller = typeof AbortController === 'function' ? new AbortController() : null;
+    var timeout = controller ? setTimeout(function () { controller.abort(); }, 10000) : null;
+    var response;
+    try {
+      response = await fetch(api, controller ? { signal: controller.signal } : {});
+    } catch (err) {
+      if (err && err.name === 'AbortError') throw new Error('Тайм-аут получения ссылки на видео');
+      throw err;
+    } finally {
+      if (timeout !== null) clearTimeout(timeout);
+    }
+    if (!response.ok) throw new Error('Яндекс Диск не выдал ссылку на видео (' + response.status + ')');
+    var data = await response.json();
+    if (!data.href) throw new Error('Ссылка на видео отсутствует');
+    championVideoCache[name] = data.href;
+    return { name: name, title: clip.title, kind: clip.kind, note: clip.note || '', url: data.href };
+  })();
+  return championVideoPending[name].then(function (item) {
+    delete championVideoPending[name];
+    return item;
+  }, function (err) {
+    delete championVideoPending[name];
     throw err;
-  } finally {
-    if (timeout !== null) clearTimeout(timeout);
-  }
-  if (!response.ok) throw new Error('Яндекс Диск не выдал ссылку на видео (' + response.status + ')');
-  var data = await response.json();
-  if (!data.href) throw new Error('Ссылка на видео отсутствует');
-  championVideoCache[name] = data.href;
-  return { name: name, title: clip.title, kind: clip.kind, note: clip.note || '', url: data.href };
+  });
 }
 function initChampionPreview() {
   var video = $('#championPreviewVideo'), status = $('#championPreviewStatus');
@@ -563,22 +574,56 @@ function initChampionPreview() {
     if (status) status.textContent = 'Видео готово. Счётчик Пико: ' + item.title + '. ' + item.note;
     ui.championVideoUrl = item.url; ui.championVideoName = item.title + ' — ' + item.name;
   }).catch(function (err) {
-    if (status) status.textContent = 'Не удалось встроенно загрузить ролик. Открой архив по ссылке ниже; зарядку можно начать отдельно.';
+    if (status) status.textContent = 'Не удалось загрузить фрагмент из Яндекс Диска. Зарядку можно начать без видео.';
     video.removeAttribute('src'); video.load();
     console.warn('[Champions] video resolution failed', err);
   });
 }
-async function startChampionWorkout() {
-  var clip = championMovementAt(ui.championVideoIndex || 0);
+function mountChampionReference(item, clipName) {
+  if (!item || !item.url || !S || ui.screen !== 'session' || S.championClipFilename !== clipName || S.phase === 'thanks') return;
+  S.referenceVideoUrl = item.url;
+  S.referenceVideoName = item.title + ' — ' + item.name;
+  var existing = $('#championReferenceVideo');
+  if (existing) {
+    if (existing.src !== item.url) { existing.src = item.url; existing.load(); }
+    var existingLabel = document.querySelector('.champion-reference small');
+    if (existingLabel) existingLabel.textContent = S.referenceVideoName;
+    return;
+  }
+  var cam = $('.cam');
+  if (!cam) return;
+  var panel = document.createElement('aside');
+  panel.className = 'champion-reference';
+  var heading = document.createElement('span');
+  heading.textContent = 'Повторяй за тренером';
+  var video = document.createElement('video');
+  video.id = 'championReferenceVideo';
+  video.src = item.url;
+  video.setAttribute('playsinline', '');
+  video.loop = true;
+  video.autoplay = true;
+  video.muted = true;
+  var sound = document.createElement('button');
+  sound.type = 'button';
+  sound.className = 'champion-ref-sound';
+  sound.setAttribute('data-act', 'champion-ref-sound');
+  sound.setAttribute('aria-pressed', 'false');
+  sound.textContent = 'Включить звук видео';
+  var label = document.createElement('small');
+  label.textContent = S.referenceVideoName;
+  panel.appendChild(heading);
+  panel.appendChild(video);
+  panel.appendChild(sound);
+  panel.appendChild(label);
+  cam.appendChild(panel);
+  var playPromise = video.play();
+  if (playPromise && typeof playPromise.catch === 'function') playPromise.catch(function () {});
+}
+function startChampionWorkout() {
+  var clipIndex = Number(ui.championVideoIndex) || 0;
+  var clip = championMovementAt(clipIndex);
   if (!clip || !clip.kind) { toast('Для этого видео ещё не размечено упражнение'); return; }
   var kind = clip.kind;
-  try {
-    var item = await resolveChampionVideo(ui.championVideoIndex || 0);
-    ui.championVideoUrl = item.url; ui.championVideoName = item.title + ' — ' + item.name;
-  } catch (err) {
-    ui.championVideoUrl = ''; ui.championVideoName = clip.title + ' — ' + clip.video;
-    toast('Эталонное видео не загрузилось. Зарядку можно начать без видео.');
-  }
   var ex = C.EXERCISES[kind];
   var detector = YZ.createDetector(kind);
   if (!ex || !detector.supported) { toast('Для этого движения ещё не готов счётчик Пико'); return; }
@@ -586,7 +631,17 @@ async function startChampionWorkout() {
   var prog = C.PROGRAMS.find(function (p) { return p.id === pid; });
   if (!prog) { prog = { id: pid, name: 'Зарядка чемпионов · ' + ex.name, description: 'Эталонный фрагмент: ' + clip.title, exercises: [kind] }; C.PROGRAMS.push(prog); }
   else { prog.name = 'Зарядка чемпионов · ' + ex.name; prog.description = 'Эталонный фрагмент: ' + clip.title; prog.exercises = [kind]; }
-  hush(); startSession(pid);
+  ui.championClipFilename = clip.video;
+  ui.championVideoUrl = championVideoCache[clip.video] || '';
+  ui.championVideoName = clip.title + ' — ' + clip.video;
+  hush();
+  startSession(pid);
+  resolveChampionVideo(clipIndex).then(function (item) {
+    mountChampionReference(item, clip.video);
+  }).catch(function (err) {
+    console.warn('[Champions] reference video unavailable; continuing workout without it', err);
+    if (S && ui.screen === 'session' && S.championClipFilename === clip.video) toast('Видео недоступно; Пико продолжает считать упражнение по камере.');
+  });
 }
 document.addEventListener('change', function (e) {
   if (e.target && e.target.id === 'championVideoSelect') {
@@ -822,7 +877,7 @@ function vSession() {
 }
 async function startSession(pid) {
   var prog = C.PROGRAMS.find(function (p) { return p.id === pid; }); if (!prog) return;
-  S = { prog: prog, idx: -1, groups: [], cur: [], n: 0, det: null, ex: null, target: 0, phase: 'boot', status: 'init', cand: null, candAt: 0, lastT: -1, frame: 0, light: 128, asp: 0.75, smooth: YZ.smoother(0.5), lastHint: 0, lastFrameHint: 0, raf: 0, noCam: false, paused: false, pausedAt: 0, exStart: 0, stream: null, timers: [], referenceVideoUrl: ui.championVideoUrl || '', referenceVideoName: ui.championVideoName || '' };
+  S = { prog: prog, idx: -1, groups: [], cur: [], n: 0, det: null, ex: null, target: 0, phase: 'boot', status: 'init', cand: null, candAt: 0, lastT: -1, frame: 0, light: 128, asp: 0.75, smooth: YZ.smoother(0.5), lastHint: 0, lastFrameHint: 0, raf: 0, noCam: false, paused: false, pausedAt: 0, exStart: 0, stream: null, timers: [], referenceVideoUrl: ui.championVideoUrl || '', referenceVideoName: ui.championVideoName || '', championClipFilename: ui.championClipFilename || '' };
   ui.screen = 'session'; $('#tabs').hidden = true; $('#main').className = 'dark notabs';
   $('#main').innerHTML = vSession(); $('#main').scrollTop = 0;
   hush(); Music.start(); if (NATIVE.awake) { try { NATIVE.awake.keepAwake().catch(function () { }); S.nativeAwake = true; } catch (e) { } } say('Включаю камеру. Встань так, чтобы я видел тебя целиком, от головы до ног.', { prio: 3, mood: 'thinking' });
