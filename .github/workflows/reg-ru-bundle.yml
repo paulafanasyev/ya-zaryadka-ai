@@ -1,6 +1,8 @@
 name: REG.RU production bundle
 
 on:
+  push:
+    branches: [audit/reg-ru-production-bundle]
   pull_request:
     branches: [main]
     paths:
