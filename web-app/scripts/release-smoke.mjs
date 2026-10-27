@@ -78,7 +78,7 @@ for (const file of ["app.js", "core.js", "detector.js", "etalon.js", "assets/cha
   }
 }
 
-for (const smoke of ["scripts/pico-smoke.mjs", "scripts/pico-ui-smoke.mjs", "scripts/etalon-smoke.mjs"]) {
+for (const smoke of ["scripts/pico-smoke.mjs", "scripts/pico-ui-smoke.mjs", "scripts/etalon-smoke.mjs", "scripts/champion-detector-smoke.mjs"]) {
   const r = spawnSync(process.execPath, [smoke], { encoding: "utf8" });
   process.stdout.write(r.stdout || "");
   if (r.status !== 0) { process.stderr.write(r.stderr || ""); throw new Error(`Smoke failed: ${smoke}`); }
