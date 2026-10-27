@@ -40,7 +40,22 @@ The public Yandex Disk API reports 56 objects: 15 video files, 34 images, 3 audi
 14. `Видео WhatsApp 2025-03-24 в 20.33.07_4ad5144b.mp4`
 15. `Видео WhatsApp 2025-03-24 в 20.33.30_85b44e44.mp4`
 
-The app currently exposes the source archive and displays the inventory. It **does not yet claim that these videos have been analyzed into executable exercise definitions**. The `exerciseLibrary.movements` array remains empty until each clip is inspected.
+The app preserves all source videos in the inventory and offers **nine short clips with a preliminary visual movement mapping and a matching pose detector**. The mappings are intentionally limited to clips that could be reviewed as individual movement examples; longer mixed routines and historical footage are not selectable as if they represented one exercise.
+
+Preliminary mappings currently in the web branch:
+- `20250213_211815.mp4` and `Видео WhatsApp 2025-03-24 в 20.31.10_47862fea.mp4` — head tilts to the side (`neck`);
+- `20250213_211847.mp4` and `Видео WhatsApp 2025-03-24 в 20.31.57_330d7a97.mp4` — torso twists with arms held in front (`twist`);
+- `20250213_211932.mp4` and `20250213_212246.mp4` — trunk bends / return to upright (`trunk`);
+- `20250213_212723.mp4` and `Видео WhatsApp 2025-03-24 в 20.33.30_85b44e44.mp4` — squat cycle (`squat`);
+- `Видео WhatsApp 2025-03-24 в 20.33.07_4ad5144b.mp4` — forward bend toward the floor (`toes`).
+
+The web UI uses these mappings to select the counter automatically; children no longer choose a detector manually for these clips. Three movement detectors were added for head tilt, torso twist and trunk bends. The detector smoke test uses synthetic landmark sequences and proves a full test cycle produces a count. This is **not yet proof of real-camera accuracy**; phone/browser testing and comparison against the source videos are still required.
+
+The remaining video records stay in the archive inventory only:
+- `f12220.mp4` and `f12222.mp4` are archival parachuting-sport footage, not exercise demonstrations;
+- `2_5276136515888507513 (1).mp4` and `IMG_9844.MOV` are long mixed recordings that need timecode-level exercise segmentation;
+- `IMG_0202.MP4` needs framing/content review before assigning a countable movement;
+- the download request for `Видео WhatsApp 2025-03-24 в 20.32.34_b51e7f2e.mp4` intermittently returned HTTP 500, so it remains unmapped.
 
 ## Required work before activating as countable exercises
 
