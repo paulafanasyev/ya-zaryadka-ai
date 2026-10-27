@@ -1,9 +1,9 @@
 'use strict';
 
-// Same-origin streaming proxy for the nine short, mapped exercise clips.
-// The browser cannot reliably play Yandex Disk's cross-origin attachment URLs, so
-// this function forwards Range requests and returns video/mp4 without Content-Disposition.
+// Same-origin streaming proxy for the exercise videos. Forward byte ranges and
+// stream with backpressure; do not buffer multi-hundred-megabyte MP4 files.
 const { Readable } = require('node:stream');
+const { pipeline } = require('node:stream/promises');
 
 const PUBLIC_KEY = 'https://disk.yandex.ru/d/aMRqnRdfC2boVA';
 const ALLOWED = new Set([
@@ -21,10 +21,12 @@ const ALLOWED = new Set([
 
 const sourceCache = new Map();
 const SOURCE_CACHE_MS = 60_000;
+const METADATA_TIMEOUT_MS = 8_000;
+const UPSTREAM_HEADERS_TIMEOUT_MS = 15_000;
 
 function sendError(res, status, message) {
   if (res.headersSent) {
-    res.destroy();
+    if (!res.destroyed) res.destroy();
     return;
   }
   res.statusCode = status;
@@ -34,7 +36,24 @@ function sendError(res, status, message) {
   res.end(JSON.stringify({ error: message }));
 }
 
-async function sourceUrlFor(filename) {
+// Limit the wait for upstream response headers, but clear the timer as soon as
+// headers arrive. The combined signal remains active for client cancellation
+// without imposing an arbitrary timeout on the video body itself.
+async function fetchResponseHeaders(url, options, clientSignal, timeoutMs) {
+  const timeoutController = new AbortController();
+  const signal = AbortSignal.any([clientSignal, timeoutController.signal]);
+  const timer = setTimeout(() => {
+    timeoutController.abort(new DOMException('Upstream response headers timed out', 'TimeoutError'));
+  }, timeoutMs);
+
+  try {
+    return await fetch(url, { ...options, signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function sourceUrlFor(filename, clientSignal) {
   const cached = sourceCache.get(filename);
   if (cached && cached.expiresAt > Date.now()) return cached.url;
 
@@ -44,7 +63,7 @@ async function sourceUrlFor(filename) {
 
   const response = await fetch(metadataUrl, {
     headers: { Accept: 'application/json' },
-    signal: AbortSignal.timeout(8_000),
+    signal: AbortSignal.any([clientSignal, AbortSignal.timeout(METADATA_TIMEOUT_MS)]),
   });
   if (!response.ok) throw new Error('Yandex metadata HTTP ' + response.status);
 
@@ -61,29 +80,37 @@ async function sourceUrlFor(filename) {
   return fileUrl.href;
 }
 
-async function streamVideo(req, res, filename, retryStaleUrl = true) {
-  const url = await sourceUrlFor(filename);
-  const headers = {};
-  if (typeof req.headers.range === 'string' && /^bytes=\d*-\d*(?:,\d*-\d*)*$/.test(req.headers.range)) {
-    headers.Range = req.headers.range;
-  }
-  if (typeof req.headers['if-range'] === 'string') headers['If-Range'] = req.headers['if-range'];
+async function cancelBody(response) {
+  if (response.body) await response.body.cancel().catch(() => {});
+}
 
-  const upstream = await fetch(url, {
+async function streamVideo(req, res, filename, clientSignal, retryStaleUrl = true) {
+  const url = await sourceUrlFor(filename, clientSignal);
+  const headers = {};
+  const range = req.headers.range;
+  if (typeof range === 'string' && /^bytes=\d*-\d*(?:,\d*-\d*)*$/.test(range)) {
+    headers.Range = range;
+  }
+  if (typeof req.headers['if-range'] === 'string') {
+    headers['If-Range'] = req.headers['if-range'];
+  }
+
+  const upstream = await fetchResponseHeaders(url, {
     method: req.method,
     headers,
     redirect: 'follow',
-    signal: AbortSignal.timeout(12_000),
-  });
+  }, clientSignal, UPSTREAM_HEADERS_TIMEOUT_MS);
 
   if (upstream.status === 403 && retryStaleUrl) {
     sourceCache.delete(filename);
-    if (upstream.body) await upstream.body.cancel().catch(() => {});
-    return streamVideo(req, res, filename, false);
+    await cancelBody(upstream);
+    return streamVideo(req, res, filename, clientSignal, false);
   }
+
   if (![200, 206, 416].includes(upstream.status)) {
-    if (upstream.body) await upstream.body.cancel().catch(() => {});
-    throw new Error('Yandex video HTTP ' + upstream.status);
+    const status = upstream.status;
+    await cancelBody(upstream);
+    throw new Error('Yandex video HTTP ' + status);
   }
 
   res.statusCode = upstream.status;
@@ -98,17 +125,20 @@ async function streamVideo(req, res, filename, retryStaleUrl = true) {
     if (value) res.setHeader(header, value);
   }
 
-  // Do not forward Yandex's Content-Disposition: attachment; the client is a video element.
   if (req.method === 'HEAD' || !upstream.body) {
-    if (upstream.body) await upstream.body.cancel().catch(() => {});
+    await cancelBody(upstream);
     res.end();
     return;
   }
-  Readable.fromWeb(upstream.body).pipe(res);
+
+  // pipeline provides backpressure and propagates both upstream and client
+  // socket errors instead of leaving an unhandled stream error behind.
+  await pipeline(Readable.fromWeb(upstream.body), res);
 }
 
 module.exports = async function championVideoHandler(req, res) {
   res.setHeader('X-Content-Type-Options', 'nosniff');
+
   if (req.method !== 'GET' && req.method !== 'HEAD') {
     res.setHeader('Allow', 'GET, HEAD');
     return sendError(res, 405, 'Method not allowed');
@@ -116,14 +146,41 @@ module.exports = async function championVideoHandler(req, res) {
 
   let filename = typeof req.query?.file === 'string' ? req.query.file : '';
   if (!filename && typeof req.url === 'string') {
-    try { filename = new URL(req.url, 'https://localhost').searchParams.get('file') || ''; } catch {}
+    try {
+      filename = new URL(req.url, 'https://localhost').searchParams.get('file') || '';
+    } catch {
+      filename = '';
+    }
   }
   if (!ALLOWED.has(filename)) return sendError(res, 404, 'Exercise video not found');
 
+  const controller = new AbortController();
+  const abortForDisconnectedClient = () => {
+    if (!controller.signal.aborted) {
+      controller.abort(new Error('Client disconnected'));
+    }
+  };
+  const onResponseClose = () => {
+    if (!res.writableEnded) abortForDisconnectedClient();
+  };
+
+  req.once('aborted', abortForDisconnectedClient);
+  res.once('close', onResponseClose);
+
   try {
-    await streamVideo(req, res, filename);
+    await streamVideo(req, res, filename, controller.signal);
   } catch (err) {
+    // A disconnected client should end quietly; don't misreport it as a
+    // failure of the upstream video provider.
+    if (controller.signal.aborted) {
+      if (!res.writableEnded && !res.destroyed) res.destroy();
+      return;
+    }
     console.error('[champion-video] stream failed:', err && err.message ? err.message : err);
-    sendError(res, err && err.name === 'TimeoutError' ? 504 : 502, 'Exercise video is temporarily unavailable');
+    const timedOut = err && (err.name === 'TimeoutError' || err.name === 'AbortError');
+    sendError(res, timedOut ? 504 : 502, 'Exercise video is temporarily unavailable');
+  } finally {
+    req.removeListener('aborted', abortForDisconnectedClient);
+    res.removeListener('close', onResponseClose);
   }
 };

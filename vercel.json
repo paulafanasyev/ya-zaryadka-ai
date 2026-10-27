@@ -6,7 +6,7 @@
       "maxDuration": 30
     },
     "api/champion-video.js": {
-      "maxDuration": 30
+      "maxDuration": 300
     }
   }
 }
