@@ -1,0 +1,34 @@
+[Unit]
+Description=Я-Зарядка AI production web app and API
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=yazaryadka
+Group=yazaryadka
+WorkingDirectory=%ROOT%
+Environment=NODE_ENV=production
+Environment=HOST=127.0.0.1
+Environment=PORT=3000
+EnvironmentFile=-%ROOT%/.env
+ExecStart=/usr/bin/node %ROOT%/server.js
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=15
+KillSignal=SIGINT
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectHome=true
+ProtectSystem=strict
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+LockPersonality=true
+UMask=0027
+LimitNOFILE=65536
+
+[Install]
+WantedBy=multi-user.target
