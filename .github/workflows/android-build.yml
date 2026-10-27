@@ -47,6 +47,9 @@ jobs:
 
       - name: Run release smoke
         working-directory: web-app
+        env:
+          YZ_REQUIRE_TTS: "1"
+          YZ_REQUIRE_VENDOR: "1"
         run: npm test
 
       - name: Prepare Capacitor web assets
