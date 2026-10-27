@@ -487,3 +487,14 @@ h1,h2,h3,h4{letter-spacing:-.012em;line-height:1.14;overflow-wrap:break-word;wor
 .champions-profile-copy{min-width:0}
 .champions-profile-copy>.sub{margin-top:18px;max-width:68ch}
 @media(max-width:480px){.champions-profile{grid-template-columns:minmax(96px,31%) minmax(0,1fr);gap:12px}.champions-portrait img{border-radius:13px}.champions-profile-copy>.sub{font-size:.92rem;margin-top:12px}.champions-profile-copy .champions-name{font-size:1.18rem}.champions-portrait figcaption{font-size:.7rem}}
+
+
+/* Production copy alignment for Champions */
+.champions-profile-copy,.champions-side{text-align:left}
+.champions-profile-copy .champions-name{margin-bottom:10px}
+.champions-profile-copy .champions-birth{max-width:52ch;line-height:1.55;color:var(--ink-2)}
+.champions-profile-copy>.sub,.champions-side>p:not(.eyebrow){text-wrap:pretty}
+.champions-side h3{max-width:22ch}
+.champions-side>p:not(.eyebrow){max-width:62ch}
+.champions-list li{line-height:1.55}
+@media(max-width:480px){.champions-profile-copy .champions-birth{font-size:.86rem;line-height:1.45}}
