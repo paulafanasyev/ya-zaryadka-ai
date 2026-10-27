@@ -356,3 +356,6 @@ h2.sec{font-size:1.35rem;font-weight:600}
 }
 
 .champion-ref-sound{display:block;width:100%;margin-top:6px;padding:6px 8px;border:1px solid #ffffff40;border-radius:8px;background:#ffffff15;color:#fff;font:inherit;font-size:.72rem;cursor:pointer}
+.champion-current-movement{margin:12px 0;padding:12px 14px;border:1px solid #d8e8ce;border-radius:12px;background:#f4f9f0;color:var(--ink)}
+.champion-current-movement>b{display:block;line-height:1.35}
+.champion-current-movement .hint{margin:6px 0 0;line-height:1.45;color:var(--gray)}
