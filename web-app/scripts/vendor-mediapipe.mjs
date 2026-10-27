@@ -42,6 +42,19 @@ const { version } = JSON.parse(await readFile(join(PKG, "package.json"), "utf8")
 
 await mkdir(join(OUT, "wasm"), { recursive: true });
 for (const f of ["vision_bundle.mjs", "LICENSE"]) if (existsSync(join(PKG, f))) await copyFile(join(PKG, f), join(OUT, f));
+
+// The npm package declares Apache-2.0 but does not ship a top-level LICENSE file.
+// Keep the official license next to the bundled runtime for redistribution compliance.
+const licenseFile = join(OUT, "LICENSE");
+if (!existsSync(licenseFile)) {
+  try {
+    const license = await get("https://www.apache.org/licenses/LICENSE-2.0.txt");
+    if (license.length < 10_000) bail("Apache-2.0 LICENSE download looks incomplete");
+    await writeFile(licenseFile, license);
+  } catch (e) {
+    bail("could not obtain Apache-2.0 LICENSE (" + (e && e.message ? e.message : e) + ")");
+  }
+}
 const wasm = (await readdir(join(PKG, "wasm"))).filter((n) => /\.(js|wasm)$/.test(n));
 if (!wasm.some((n) => n.endsWith(".wasm"))) bail("в пакете нет wasm-файлов");
 for (const n of wasm) await copyFile(join(PKG, "wasm", n), join(OUT, "wasm", n));
