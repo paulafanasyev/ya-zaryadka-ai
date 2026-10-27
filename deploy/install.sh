@@ -47,7 +47,8 @@ find "$ROOT" -type d -exec chmod 0750 {} +
 find "$ROOT" -type f -exec chmod 0640 {} +
 chmod 0640 "$ROOT/.env"
 
-sed "s|%ROOT%|$ROOT|g" "$ROOT/deploy/ya-zaryadka-ai.service" > "/etc/systemd/system/$SERVICE_NAME.service"
+NODE_BIN="$(command -v node)"
+sed -e "s|%ROOT%|$ROOT|g" -e "s|%NODE_BIN%|$NODE_BIN|g" "$ROOT/deploy/ya-zaryadka-ai.service" > "/etc/systemd/system/$SERVICE_NAME.service"
 chmod 0644 "/etc/systemd/system/$SERVICE_NAME.service"
 systemctl daemon-reload
 systemctl enable "$SERVICE_NAME.service"
