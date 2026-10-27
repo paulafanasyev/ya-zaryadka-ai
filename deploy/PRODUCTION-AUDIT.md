@@ -11,7 +11,7 @@
 
 - Добавлен Node.js/Express сервер для Ubuntu 24.04; подключены существующие API чата и потокового видео.
 - Добавлены systemd unit, установщик, шаблон `.env.example`, примеры Nginx для HTTPS reverse proxy и ограничение частоты чата.
-- Подготовлен полный архив сайта и backend с 50 публичными файлами, встроенной моделью MediaPipe и WASM runtime.
+- Подготовлен полный архив сайта и backend с 51 публичным файлом, встроенной моделью MediaPipe и WASM runtime.
 - В главном сайте canonical/OG URL переведены на домен `https://xn----8sbapnu4bzhe.xn--p1ai/`; отсутствующий APK не рекламируется как локальная загрузка — кнопки ведут в RuStore.
 - Выровнены переносы, межстрочный интервал и ширина текстовых блоков на desktop/mobile в `assets/site/site.css` и `web-app/style.css`; CSS сайта использует cache key `v=7`, PWA — `yz-v22`.
 
