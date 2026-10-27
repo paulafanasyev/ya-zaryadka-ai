@@ -86,7 +86,7 @@ function start() {
   });
   server.keepAliveTimeout = 65_000;
   server.headersTimeout = 66_000;
-  server.requestTimeout = 0;
+  server.requestTimeout = 60_000;
   const stop = (signal) => {
     console.log('[server] received ' + signal + ', closing');
     server.close((err) => {
