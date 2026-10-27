@@ -492,9 +492,9 @@ h1,h2,h3,h4{letter-spacing:-.012em;line-height:1.14;overflow-wrap:break-word;wor
 /* Production copy alignment for Champions */
 .champions-profile-copy,.champions-side{text-align:left}
 .champions-profile-copy .champions-name{margin-bottom:10px}
-.champions-profile-copy .champions-birth{max-width:52ch;line-height:1.55;color:var(--ink-2)}
+.champions-profile-copy .champions-credentials{max-width:52ch;line-height:1.55;color:var(--ink-2)}
 .champions-profile-copy>.sub,.champions-side>p:not(.eyebrow){text-wrap:pretty}
 .champions-side h3{max-width:22ch}
 .champions-side>p:not(.eyebrow){max-width:62ch}
 .champions-list li{line-height:1.55}
-@media(max-width:480px){.champions-profile-copy .champions-birth{font-size:.86rem;line-height:1.45}}
+@media(max-width:480px){.champions-profile-copy .champions-credentials{font-size:.86rem;line-height:1.45}}
