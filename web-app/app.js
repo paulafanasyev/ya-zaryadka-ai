@@ -499,15 +499,12 @@ function vChampion() {
     return '<div class="item champion-award"><span class="ico-g" aria-hidden="true">★</span><div class="grow"><b>' + esc(a.title) + '</b><div class="hint">' + esc(a.detail) + '</div><a class="champion-source" href="' + esc(a.sourceUrl) + '" target="_blank" rel="noopener noreferrer">Источник: ' + esc(a.sourceTitle) + '</a></div></div>';
   }).join('');
   var sources = (c.sources || []).map(function (a) { return '<a href="' + esc(a.url) + '" target="_blank" rel="noopener noreferrer">' + esc(a.title) + '</a>'; }).join(' · ');
-  var movements = c.exerciseLibrary.movements || [];
-
   return hdr('<button class="champion-back" data-act="champion-back">' + IC.back + '<span>Назад к программам</span></button><h1 class="hdr-t">Зарядка чемпионов</h1><p class="hdr-s">Один полный комплекс: Пико последовательно считает движения в одной тренировке.</p>') +
     '<div class="page champion-page">' +
     '<div class="card champion-intro"><span class="eyebrow">Первый участник коллекции</span><h2>' + esc(c.name) + '</h2><p>' + esc(c.description) + '</p><div class="chips"><span class="chip">' + esc(c.category) + '</span><span class="chip">' + esc(c.sport) + '</span></div></div>' +
     '<div class="card"><h2 class="champion-heading">Спортивные достижения</h2><div class="champion-awards">' + honors + '</div></div>' +
     '<div class="card champion-exercises"><span class="eyebrow">Тренировка по эталонному видео</span><h2>«' + esc(c.exerciseLibrary.title) + '»</h2><p>Один общий ролик с тренером и помощницей. Во время занятия Пико последовательно включает подходящий счётчик для каждого размеченного движения и собирает результат в одной тренировке.</p>' +
      '<section class="champion-routine" id="championRoutinePanel" aria-labelledby="championRoutineTitle"><span class="eyebrow">Полный комплекс перед стартом</span><h3 id="championRoutineTitle">Сначала посмотри зарядку целиком</h3><p>Тренер показывает комплекс движений вместе с помощницей. Посмотри весь ролик или пропусти просмотр и сразу начни единую тренировку.</p><video id="championRoutineVideo" controls playsinline preload="metadata" aria-label="Полный комплекс упражнений с тренером и помощницей"></video><p id="championRoutineStatus" class="hint" role="status">Подключаю полный комплекс…</p><button class="btn-green wide champion-skip" type="button" data-act="champion-routine-skip">Пропустить просмотр</button></section>' +
-    '' +
      '<div class="champion-actions"><button class="btn-green wide" data-act="champion-start">Начать полный комплекс</button></div><a class="champion-source" href="' + esc(c.exerciseLibrary.sourceUrl) + '" target="_blank" rel="noopener noreferrer">Открыть весь архив на Яндекс Диске</a><p class="hint champion-limitation">Пико считает движения по очереди: для каждого движения используется свой алгоритм. Точность и соответствие разметки ещё нужно подтвердить на фронтальной камере.</p></div>' +
     '<div class="card champion-sources"><h2 class="champion-heading">Источники биографии</h2><p>' + sources + '</p></div>' +
     '</div>';
