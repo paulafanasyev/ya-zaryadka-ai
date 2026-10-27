@@ -47,7 +47,7 @@ async function verifyPin(pin) {
 }
 
 // ---------- UI state ----------
-var ui = { tab: 'home', screen: null, ob: 0, obName: '', obAge: 8, obConsent: false, obSkin: null, deedCat: 'deed', parentUntil: 0, ptab: 'inbox', pin: '', pinMode: null, pinFirst: '', pinMsg: '', pinBusy: false, confirmDel: false, result: null, menuView: null };
+var ui = { tab: 'home', screen: null, ob: 0, obName: '', obAge: 8, obConsent: false, obSkin: null, deedCat: 'deed', parentUntil: 0, ptab: 'inbox', pin: '', pinMode: null, pinFirst: '', pinMsg: '', pinBusy: false, confirmDel: false, result: null, menuView: null, championReturnTab: 'workout' };
 var PARENT_TTL = 15 * 60 * 1000;
 function parentOpen() { return Date.now() < ui.parentUntil; }
 function touchParent() { if (parentOpen()) ui.parentUntil = Date.now() + PARENT_TTL; }
@@ -383,6 +383,7 @@ function render() {
   else if (ui.splash) { html = vSplash('splash-go'); tabs.hidden = true; light = false; }
   else if (ui.screen === 'result') { html = vResult(); tabs.hidden = true; }
   else if (ui.screen === 'prep') { html = vPrep(); tabs.hidden = true; light = false; }
+  else if (ui.screen === 'champion') { html = vChampion(); tabs.hidden = true; light = true; }
   else if (ui.screen === 'parent') { html = parentOpen() ? vParent() : vPin(); tabs.hidden = true; }
   else {
     tabs.hidden = false;
@@ -474,13 +475,36 @@ function sessRow(x) { return '<div class="item"><div class="grow"><b>' + esc(x.p
 function vWorkout() {
   var age = state.profile.age, rec = recProgram();
   var progs = C.PROGRAMS.slice().sort(function (a, b) { return (b.id === rec) - (a.id === rec); });
-  return hdr('<h1 class="hdr-t">Зарядка</h1><p class="hdr-s">Выбери программу. Пико посчитает повторы и подскажет технику.</p>') + '<div class="page">' +
+  var champion = featuredChampion();
+  var championCard = champion ? '<button class="card prog champion-prog" data-act="champion-open"><span class="pnum champion-star" aria-hidden="true">★</span><div class="pbody"><b class="ptitle">Зарядка чемпионов</b><span class="hint">Первый участник — ' + esc(champion.name) + '</span><span class="hint">' + esc(champion.description) + '</span><div class="chips"><span class="chip">Спортивный эталон</span><span class="chip">Видеоархив</span></div></div><span class="pgo">' + IC.play + '</span></button>' : '';
+  return hdr('<h1 class="hdr-t">Зарядка</h1><p class="hdr-s">Выбери программу. Пико посчитает повторы и подскажет технику.</p>') + '<div class="page">' + championCard +
     progs.map(function (p, i) {
       var secs = p.exercises.reduce(function (a, k) { var e = C.EXERCISES[k]; return a + (e.unit === 'сек' ? C.targetFor(e, age) : C.targetFor(e, age) * 2.2) + 8; }, 0);
       var mins = Math.max(2, Math.round(secs / 60));
       return '<button class="card prog" data-act="prep" data-arg="' + p.id + '"><span class="pnum">' + p.exercises.length + '</span><div class="pbody"><b class="ptitle">' + esc(p.name) + (i === 0 ? ' <em class="tagp">для тебя</em>' : '') + '</b><span class="hint">' + esc(p.description) + ' · ~' + mins + ' мин</span><div class="chips">' +
         p.exercises.slice(0, 4).map(function (k) { return '<span class="chip">' + esc(C.EXERCISES[k].name) + '</span>'; }).join('') + (p.exercises.length > 4 ? '<span class="chip">+' + (p.exercises.length - 4) + '</span>' : '') + '</div></div><span class="pgo">' + IC.play + '</span></button>';
     }).join('') + '</div>';
+}
+
+function featuredChampion() {
+  var catalog = window.YZChampions;
+  return catalog && Array.isArray(catalog.champions) ? (catalog.champions.find(function (x) { return x.id === 'vladimir-gurny'; }) || null) : null;
+}
+
+function vChampion() {
+  var c = featuredChampion();
+  if (!c) return hdr('<h1 class="hdr-t">Зарядка чемпионов</h1>') + '<div class="page"><div class="card">Каталог чемпионов пока недоступен.</div><button class="btn-green wide" data-act="champion-back">Назад к программам</button></div>';
+  var honors = (c.achievements || []).map(function (a) {
+    return '<div class="item champion-award"><span class="ico-g" aria-hidden="true">★</span><div class="grow"><b>' + esc(a.title) + '</b><div class="hint">' + esc(a.detail) + '</div><a class="champion-source" href="' + esc(a.sourceUrl) + '" target="_blank" rel="noopener noreferrer">Источник: ' + esc(a.sourceTitle) + '</a></div></div>';
+  }).join('');
+  var sources = (c.sources || []).map(function (a) { return '<a href="' + esc(a.url) + '" target="_blank" rel="noopener noreferrer">' + esc(a.title) + '</a>'; }).join(' · ');
+  return hdr('<button class="champion-back" data-act="champion-back">' + IC.back + '<span>Назад к программам</span></button><h1 class="hdr-t">Зарядка чемпионов</h1><p class="hdr-s">Первая коллекция — по эталонным материалам Владимира Гурного.</p>') +
+    '<div class="page champion-page">' +
+    '<div class="card champion-intro"><span class="eyebrow">Первый участник коллекции</span><h2>' + esc(c.name) + '</h2><p>' + esc(c.description) + '</p><div class="chips"><span class="chip">' + esc(c.category) + '</span><span class="chip">' + esc(c.sport) + '</span></div></div>' +
+    '<div class="card"><h2 class="champion-heading">Спортивные достижения</h2><div class="champion-awards">' + honors + '</div></div>' +
+    '<div class="card champion-exercises"><span class="eyebrow">Эталонные материалы</span><h2>«' + esc(c.exerciseLibrary.title) + '»</h2><p>' + esc(c.exerciseLibrary.statusText) + '</p><a class="btn-green wide champion-video-link" href="' + esc(c.exerciseLibrary.sourceUrl) + '" target="_blank" rel="noopener noreferrer">Открыть видеоархив</a><p class="hint">После разметки каждого ролика в приложении появятся отдельные упражнения с названием, порядком выполнения и подсказками Пико. До проверки эти движения не выдаются за распознаваемые упражнения.</p></div>' +
+    '<div class="card champion-sources"><h2 class="champion-heading">Источники биографии</h2><p>' + sources + '</p></div>' +
+    '</div>';
 }
 
 // ---------- prep (инструкция перед зарядкой) ----------
@@ -867,6 +891,8 @@ var ACT = {
   'set-skin': function (a) { update(function (s) { return Object.assign({}, s, { settings: Object.assign({}, s.settings, { skin: a }) }); }); render(); speak(a === 'blue' ? 'Привет! Теперь я синий. Погнали!' : 'Привет! Я снова зелёный. Заряжаемся!', 'happy'); },
   prep: function (a) { hush(); ui.prepProg = a; ui.screen = 'prep'; render(); speak('Поставь телефон вертикально и отойди так, чтобы я видел тебя целиком.', 'idle'); },
   'prep-back': function () { hush(); ui.screen = null; render(); },
+  'champion-open': function () { hush(); ui.championReturnTab = ui.tab || 'workout'; ui.screen = 'champion'; render(); },
+  'champion-back': function () { ui.screen = null; ui.tab = ui.championReturnTab || 'workout'; render(); },
   'deeds-cat': function (a) { ui.deedCat = a; ui.tab = 'deeds'; render(); },
   'result-rewards': function () { ui.screen = null; ui.tab = 'rewards'; render(); },
   'splash-go': function () { ui.splash = false; render(); speak(greeting().replace(/<[^>]+>/g, ''), 'happy'); },
@@ -958,6 +984,7 @@ if (NATIVE.on) {
 function nativeBack() {
   if (S && ui.screen === 'session') { ACT['s-stop'](); return; }
   if (ui.screen === 'prep') { ACT['prep-back'](); return; }
+  if (ui.screen === 'champion') { ACT['champion-back'](); return; }
   if (ui.screen === 'parent') { ACT['close-parent'](); return; }
   if (ui.screen === 'result') { ACT['result-done'](); return; }
   if (ui.menuView) { ACT['menu-view'](''); return; }
