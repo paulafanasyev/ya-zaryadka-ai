@@ -519,7 +519,17 @@ async function resolveChampionVideo(index) {
   if (!name) throw new Error('Видео не найдено в каталоге');
   if (championVideoCache[name]) return { name: name, url: championVideoCache[name] };
   var api = 'https://cloud-api.yandex.net/v1/disk/public/resources/download?public_key=' + encodeURIComponent(CHAMPION_PUBLIC_KEY) + '&path=' + encodeURIComponent('/' + name);
-  var response = await fetch(api);
+  var controller = typeof AbortController === 'function' ? new AbortController() : null;
+  var timeout = controller ? setTimeout(function () { controller.abort(); }, 10000) : null;
+  var response;
+  try {
+    response = await fetch(api, controller ? { signal: controller.signal } : {});
+  } catch (err) {
+    if (err && err.name === 'AbortError') throw new Error('Тайм-аут получения ссылки на видео');
+    throw err;
+  } finally {
+    if (timeout !== null) clearTimeout(timeout);
+  }
   if (!response.ok) throw new Error('Яндекс Диск не выдал ссылку на видео (' + response.status + ')');
   var data = await response.json();
   if (!data.href) throw new Error('Ссылка на видео отсутствует');
