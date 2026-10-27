@@ -477,3 +477,13 @@ h1,h2,h3,h4{letter-spacing:-.012em;line-height:1.14;overflow-wrap:break-word;wor
 .champions-routine video{display:block;width:100%;max-height:55vh;aspect-ratio:16/9;object-fit:contain;background:#050605;border-radius:11px}
 .champions-routine-caption{margin:8px 0 0!important;font-size:.86rem;line-height:1.5;color:oklch(91% .015 135)!important}
 @media(max-width:480px){.champions-routine{padding:11px}.champions-routine video{max-height:38vh}}
+
+
+/* Champion profile portrait */
+.champions-profile{display:grid;grid-template-columns:minmax(112px,.28fr) minmax(0,1fr);gap:clamp(16px,3vw,26px);align-items:start}
+.champions-portrait{min-width:0;margin:4px 0 0}
+.champions-portrait img{display:block;width:100%;height:auto;aspect-ratio:2/3;object-fit:cover;object-position:50% 26%;border-radius:18px;box-shadow:0 12px 28px rgba(0,0,0,.18);background:#ecece7}
+.champions-portrait figcaption{margin-top:7px;text-align:center;font-size:.78rem;line-height:1.25;color:var(--ink-2)}
+.champions-profile-copy{min-width:0}
+.champions-profile-copy>.sub{margin-top:18px;max-width:68ch}
+@media(max-width:480px){.champions-profile{grid-template-columns:minmax(96px,31%) minmax(0,1fr);gap:12px}.champions-portrait img{border-radius:13px}.champions-profile-copy>.sub{font-size:.92rem;margin-top:12px}.champions-profile-copy .champions-name{font-size:1.18rem}.champions-portrait figcaption{font-size:.7rem}}
