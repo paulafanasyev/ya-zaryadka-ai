@@ -1,0 +1,49 @@
+# «Зарядка чемпионов»: Владимир Борисович Гурный
+
+## Public profile
+
+Use the full name **Владимир Борисович Гурный** (not «Виталий Гурнов»).
+
+The new catalog entry lives in `web-app/assets/champions/champions.js`. It is loaded by `web-app/index.html`, rendered from `web-app/app.js`, and included in the service-worker shell cache.
+
+## Biography sources
+
+- [Российский государственный архив кинофотодокументов](https://photo.rgakfd.ru/person/770116): born 1941; parachutist; Honored Master of Sports; multiple champion and record-holder of the USSR and world.
+- [«Чемпионат» biography](https://www.championat.com/authors/4949/1.html): Honored Master of Sports of the USSR, Honored Coach of the USSR in parachuting, 42-time USSR record-holder, 8,152 parachute jumps, including more than 500 test and 50 experimental jumps.
+- [List of Honored Coaches of the USSR for 1979](https://sport-strana.ru/zasluzhennyj-trener-sssr-1979/): Vladimir Gurny listed for parachuting.
+- [Project meeting on RUTUBE](https://rutube.ru/video/e1fca7b7cb83b37ff53304e616176278/): project partner describes him as world champion and head coach of the USSR parachuting team and confirms a meeting around Ya-Zaryadka.
+
+Exact lists of every championship and the dates/results for each title were not established from these sources. Do not expand the achievement list without further archival evidence.
+
+## Source video archive
+
+Public archive: https://disk.yandex.ru/d/aMRqnRdfC2boVA  
+Folder title: **«Зарядка Гурного 2.0»**  
+The scrape identified these eight video files and 32 image files in the folder:
+
+1. `20250213_211815.mp4`
+2. `20250213_211847.mp4`
+3. `20250213_211932.mp4`
+4. `20250213_212246.mp4`
+5. `20250213_212723.mp4`
+6. `2_5276136515888507513 (1).mp4`
+7. `IMG_0202.MP4`
+8. `IMG_9844.MOV`
+
+The app currently exposes the source archive and displays the inventory. It **does not yet claim that these videos have been analyzed into executable exercise definitions**. The `exerciseLibrary.movements` array remains empty until each clip is inspected.
+
+## Required work before activating as countable exercises
+
+For every source clip, record:
+
+- verified movement name, source filename, start/end timecodes and order;
+- setup, starting/ending positions, movement phases, pace and safe range of motion;
+- whether the motion maps to an existing `YZDetector` exercise type or requires a new detector;
+- coach cues for Pico and age-appropriate scaled repetitions/duration;
+- manual and automated validation of the counter against representative footage.
+
+Only after this review should exercises be added as countable training items. A profile/catalog entry alone does not prove pose-recognition or correct repetition counting. Keep separate evidence for source/video review, code/CI, packaged APK and a physical-device runtime test.
+
+## Future champions
+
+Add future athletes as additional records in the `champions` array. Each entry should include a stable id, verified bio/achievements with source URLs, a source video folder, and an explicit video-review status. Avoid implying endorsement or permission to use a person's name, likeness or video unless the project has the necessary authorization.
