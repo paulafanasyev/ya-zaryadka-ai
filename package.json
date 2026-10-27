@@ -1,0 +1,18 @@
+{
+  "name": "ya-zaryadka-ai-reg-ru",
+  "version": "1.1.1",
+  "private": true,
+  "description": "Production Node.js server for Я-Зарядка AI on Ubuntu 24.04 / REG.RU VPS",
+  "license": "SEE LICENSE IN LICENSE",
+  "engines": {
+    "node": ">=22.14.0"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node deploy/production-smoke.cjs"
+  },
+  "dependencies": {
+    "dotenv": "17.2.4",
+    "express": "5.2.1"
+  }
+}

@@ -498,3 +498,57 @@ h1,h2,h3,h4{letter-spacing:-.012em;line-height:1.14;overflow-wrap:break-word;wor
 .champions-side>p:not(.eyebrow){max-width:62ch}
 .champions-list li{line-height:1.55}
 @media(max-width:480px){.champions-profile-copy .champions-credentials{font-size:.86rem;line-height:1.45}}
+
+
+/* Production typography alignment: consistent line lengths, wrapping and card copy alignment */
+:where(.hero .lead,.intro-grid p,.qa dd,.day p,.tile p,.goal-list p,.honor p,.prize p,.script li,.support-panel .sub,.partners-panel .sub,.champions-copy p,.champions-side p,.author p,.org dd,.reach a span,.champions-note,.champions-stats span){
+  text-align:left;
+  overflow-wrap:break-word;
+  word-break:normal;
+  text-wrap:pretty;
+}
+:where(.hero-grid,.intro-grid,.goals,.qa,.day,.bento,.goal-list,.honor,.contest,.contest-l,.contest-r,.author,.c-split,.org,.reach,.support-panel,.partners-panel,.champions-sheet,.champions-copy,.champions-side){min-width:0}
+.hero .lead,.sub,.qa dd,.day p,.tile p,.goal-list p,.honor p,.prize p,.support-panel .sub,.partners-panel .sub,.champions-copy>.sub,.champions-side>p:not(.eyebrow),.author p,.org dd{
+  line-height:1.58;
+  max-width:100%;
+}
+.partner-card{text-align:left}
+.partner-name,.partner-action{max-width:100%;overflow-wrap:break-word;text-wrap:pretty}
+.champions-side,.champions-copy,.support-panel>div,.partners-panel>div,.author>div,.org,.reach{text-align:left}
+.qa dd{margin-inline:0}
+.author-req dd,.org dd{overflow-wrap:anywhere}
+.cta-row .btn{white-space:normal;line-height:1.25;text-align:center;max-width:100%;height:auto;min-height:52px}
+
+@media(max-width:1060px){
+  .hero-grid>div:first-child,.intro-grid>div,.goals>div,.contest-l,.contest-r,.author>div,.org,.reach{min-width:0}
+  .hero .lead{max-width:62ch}
+  .support-panel{align-items:start}
+  .champions-sheet{align-items:start}
+}
+@media(max-width:640px){
+  .hero .lead{max-width:none;font-size:1.08rem;line-height:1.55}
+  .h2{max-width:100%;line-height:1.14;text-wrap:balance}
+  .day p{max-width:none}
+  .tile{padding:24px 22px}
+  .tile h3{line-height:1.22}
+  .qa{gap:20px}
+  .qa div{padding-bottom:18px}
+  .goal-list li{min-width:0;gap:12px}
+  .author-req{min-width:0;gap:12px}
+  .author-req dd,.org dd{overflow-wrap:anywhere}
+  .org dl{gap:16px 14px}
+  .reach a{min-width:0;align-items:flex-start}
+  .reach a span{min-width:0;overflow-wrap:anywhere}
+  .support-panel .btn{white-space:normal;line-height:1.25;padding-block:12px}
+  .partner-card{padding:20px}
+  .partner-name{font-size:1rem;line-height:1.35}
+  .champions-stats>div{min-width:0}
+  .f-bottom,.f-bottom>span{min-width:0;overflow-wrap:anywhere}
+  .cta-row .btn{padding:12px 18px}
+}
+@media(max-width:380px){
+  .org dl{grid-template-columns:1fr}
+  .hero-facts{gap:8px 12px;font-size:.8rem}
+  .contest-l,.contest-r{padding-inline:18px}
+  .support-panel,.partners-panel{padding-inline:18px}
+}
