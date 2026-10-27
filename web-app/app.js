@@ -533,6 +533,7 @@ function startChampionWorkout() {
   var movements = c && c.exerciseLibrary && c.exerciseLibrary.movements || [];
   if (!movements.length) { toast('В полном комплексе пока нет размеченных движений'); return; }
   if (!c.exerciseLibrary.routineVideo) { toast('Не задано видео полного комплекса'); return; }
+  var preview = $('#championRoutineVideo'); if (preview) preview.pause();
   var routine = movements.map(function (clip, index) { return Object.assign({}, clip, { catalogIndex: index }); });
   for (var i = 0; i < routine.length; i++) {
     var clip = routine[i], ex = clip && C.EXERCISES[clip.kind];
