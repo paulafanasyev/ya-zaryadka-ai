@@ -17,10 +17,11 @@
 
 ## Результаты проверок — sandbox, 27 октября 2026
 
-- **PASS — production dependency audit:** `npm audit --omit=dev --audit-level=high` вернул 0 уязвимостей в runtime-зависимостях backend.
+- **PASS — dependency audit:** `npm audit --omit=dev --audit-level=high` вернул 0 уязвимостей как для backend, так и для production-зависимостей веб-приложения.
 - **PASS — HTTP smoke:** главная страница, health endpoint, статус чата, валидация пустого сообщения, запрет неразрешённого видео и изоляция node_modules.
 - **PASS — static resources:** проверены 49 локальных ссылок HTML; обязательные файлы MediaPipe присутствуют.
 - **PASS — syntax:** backend handlers и установщик проверены синтаксически; все JS/MJS веб-приложения прошли `node --check`.
+- **PASS — licensing:** MediaPipe runtime declares Apache-2.0; полный официальный текст лицензии включён рядом с vendored runtime, в том числе когда npm-пакет не содержит LICENSE-файла.
 - **PASS — archive integrity:** `unzip -t` завершился без ошибок; в ZIP нет `.env` и `node_modules`. Размер архива около 11 MB, распакованный пакет около 25 MB.
 - **NOT RUN — GitHub Actions:** workflow на ветке аудита завершался до реального запуска шагов (GitHub job сообщил `runner_id=0`, список шагов пуст). Поэтому это не считается тестом CI.
 - **NOT PROVEN — реальные устройства:** реальная точность счётчиков передней камерой, работа разрешений/камеры и воспроизведение видео на Android/iPhone требуют ручной проверки.
