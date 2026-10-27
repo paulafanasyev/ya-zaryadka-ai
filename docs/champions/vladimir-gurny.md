@@ -22,7 +22,7 @@ Exact lists of every championship and the dates/results for each title were not 
 
 Public archive: https://disk.yandex.ru/d/aMRqnRdfC2boVA  
 Folder title: **«Зарядка Гурного 2.0»**  
-The scrape identified these eight video files and 32 image files in the folder:
+The public Yandex Disk API reports 56 objects: 15 video files, 34 images, 3 audio files, and 4 documents/presentations. The browser listing initially exposed only part of the archive, so the API inventory is authoritative for cataloguing. The app exposes all 15 video files:
 
 1. `20250213_211815.mp4`
 2. `20250213_211847.mp4`
@@ -32,6 +32,13 @@ The scrape identified these eight video files and 32 image files in the folder:
 6. `2_5276136515888507513 (1).mp4`
 7. `IMG_0202.MP4`
 8. `IMG_9844.MOV`
+9. `f12220.mp4`
+10. `f12222.mp4`
+11. `Видео WhatsApp 2025-03-24 в 20.31.10_47862fea.mp4`
+12. `Видео WhatsApp 2025-03-24 в 20.31.57_330d7a97.mp4`
+13. `Видео WhatsApp 2025-03-24 в 20.32.34_b51e7f2e.mp4`
+14. `Видео WhatsApp 2025-03-24 в 20.33.07_4ad5144b.mp4`
+15. `Видео WhatsApp 2025-03-24 в 20.33.30_85b44e44.mp4`
 
 The app currently exposes the source archive and displays the inventory. It **does not yet claim that these videos have been analyzed into executable exercise definitions**. The `exerciseLibrary.movements` array remains empty until each clip is inspected.
 
