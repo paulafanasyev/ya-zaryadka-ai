@@ -19,6 +19,7 @@ assert.ok(appSource.includes('aria-label="Видеоведущий Владим�
 assert.ok(appSource.includes("setChampionCoachClip(routineMove)"), "current movement must select its source clip");
 assert.ok(appSource.includes("S.championRoutine && S.championCoachSound"), "original coach audio must suppress Pico TTS");
 assert.ok(appSource.includes("Music.stop(0.25)"), "background music must stop for the original coach voice");
+assert.ok(appSource.includes("video.controls = true;"), "native controls must appear when mobile autoplay is blocked");
 assert.ok(styleSource.includes("width:clamp(104px,25%,160px)"), "coach mini-player must use quarter-width sizing");
 assert.ok(styleSource.includes("left:10px"), "coach mini-player must stay in the bottom-left corner");
 for (const movement of gurny.exerciseLibrary.movements) {
