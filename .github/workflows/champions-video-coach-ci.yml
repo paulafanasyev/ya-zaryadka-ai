@@ -2,14 +2,8 @@ name: Champions video coach CI
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     branches: [main]
-    paths:
-      - "web-app/**"
-      - "api/champion-video.js"
-      - "docs/champions/**"
-      - ".github/workflows/champions-video-coach-ci.yml"
-  push:
-    branches: [feature/champions-gurny-video-coach]
     paths:
       - "web-app/**"
       - "api/champion-video.js"
