@@ -97,8 +97,12 @@ for (const clip of gurny.exerciseLibrary.movements) {
 const pkg = JSON.parse(await readFile("package.json", "utf8"));
 const cap = JSON.parse(await readFile("capacitor.config.json", "utf8"));
 const threeVendorScript = await readFile("scripts/vendor-three.mjs", "utf8");
+const serviceWorker = await readFile("sw.js", "utf8");
 if (pkg.dependencies.three !== "0.187.0" || !threeVendorScript.includes("three.module.js") || !threeVendorScript.includes("LICENSE")) {
   throw new Error("Pinned local Three.js dependency or MIT license vendor step is missing");
+}
+if (!serviceWorker.includes("return c.add(path).catch(function () { return null; });")) {
+  throw new Error("missing optional Three.js must not prevent service worker installation");
 }
 if (process.env.YZ_REQUIRE_THREE && !existsSync("vendor/three/three.module.js")) {
   throw new Error("YZ_REQUIRE_THREE=1 but local Three.js was not copied to vendor/three");
