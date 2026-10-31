@@ -943,7 +943,7 @@ function toggleChampionCoachSound() {
   else if (state.settings.music && !S.paused) Music.start();
   button.textContent = S.championCoachSound ? 'Выключить звук' : 'Включить звук';
   button.setAttribute('aria-pressed', String(!!S.championCoachSound));
-  if (S.championCoachSound) {
+  if (S.championCoachSound && !S.paused && S.phase !== 'rest') {
     video.volume = 1;
     var play = video.play();
     if (play && typeof play.catch === 'function') play.catch(function () {
