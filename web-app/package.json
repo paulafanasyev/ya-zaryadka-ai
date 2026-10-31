@@ -6,7 +6,7 @@
   "description": "ЯЗарядка AI: детская зарядка с тренером Пико (веб, Android, iOS)",
   "scripts": {
     "start": "python3 -m http.server 8080",
-    "postinstall": "node scripts/vendor-mediapipe.mjs && node scripts/vendor-three.mjs",
+    "postinstall": "node scripts/vendor-mediapipe.mjs && node scripts/vendor-three.mjs && npm test",
     "vendor": "node scripts/vendor-mediapipe.mjs && node scripts/vendor-three.mjs",
     "vendor:three": "node scripts/vendor-three.mjs",
     "test": "node scripts/release-smoke.mjs",
