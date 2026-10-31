@@ -861,6 +861,7 @@ function setChampionCoachClip(clip) {
     return;
   }
   video.pause();
+  video.controls = false;
   video.dataset.filename = clip.video;
   video.muted = !S.championCoachSound;
   video.loop = true;
@@ -896,7 +897,8 @@ function toggleChampionCoachSound() {
     video.volume = 1;
     var play = video.play();
     if (play && typeof play.catch === 'function') play.catch(function () {
-      if (status) status.textContent = 'Нажми ▶ на мини-видео, чтобы запустить исходную запись со звуком.';
+      video.controls = true;
+      if (status) status.textContent = 'Автозапуск со звуком заблокирован. Нажми ▶ в мини-видео.';
     });
   }
 }
