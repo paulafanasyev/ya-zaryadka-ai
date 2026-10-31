@@ -807,7 +807,7 @@ async function loadEngine() {
 }
 function vSession() {
   var p = S.prog;
-  var coach = S.championRoutine ? '<aside class="champion-coach-pip" id="championCoachPip" aria-label="3D-демонстратор и видео упражнения из архива" hidden><div class="champion-coach-pip-head"><b>Демонстрация движений</b><button type="button" id="championCoachMode" data-act="champion-coach-mode" aria-pressed="false">Видео упражнения</button></div><canvas id="championAvatarCanvas" class="champion-avatar-pip-canvas" data-champion-avatar data-status="championCoachStatus" aria-label="Персональная 3D-модель Владимира Борисовича Гурного по исходному видео"></canvas><video id="championCoachVideo" hidden playsinline muted loop preload="metadata" aria-label="Видеозапись упражнения из архива; демонстратор может отличаться от Владимира Гурного"></video><button type="button" class="champion-coach-sound" id="championCoachSound" data-act="champion-coach-sound" aria-pressed="false" hidden>Включить звук видео</button><small id="championCoachStatus" role="status">Персональная модель v2 по IMG_9844.MOV: фотофактура лица, белая олимпийка с надписью «СССР»; геометрия тела и движения реконструированы.</small></aside>' : '';
+  var coach = S.championRoutine ? '<aside class="champion-coach-pip" id="championCoachPip" aria-label="Цифровой 3D-аватар Владимира Борисовича Гурного" hidden><div class="champion-coach-pip-head"><b>Цифровой аватар Гурного</b></div><canvas id="championAvatarCanvas" class="champion-avatar-pip-canvas" data-champion-avatar data-status="championCoachStatus" aria-label="Цифровой 3D-аватар Владимира Борисовича Гурного"></canvas><small id="championCoachStatus" role="status">Персональный 3D-аватар Гурного: лицо по IMG_9844.MOV, белая олимпийка с надписью «СССР».</small></aside>' : '';
   return '<div class="sess"><div class="cam"><video id="v" playsinline muted autoplay></video><canvas id="c"></canvas>' + coach +
     '<div class="nocam" id="nocam" hidden></div>' +
     '<button class="round-back cam-back" data-act="s-stop" aria-label="Закончить">' + IC.back + '</button>' +
@@ -868,11 +868,26 @@ function setChampionCoachClip(clip) {
   var canvas = $('#championAvatarCanvas'), mode = $('#championCoachMode');
   var sound = $('#championCoachSound'), status = $('#championCoachStatus');
   if (!panel || !video || !canvas) return;
-  if (!clip || !clip.video) {
+  if (!clip) {
     panel.hidden = true;
     return;
   }
+  // The workout coach is always the personalized 3D Gurny avatar.
+  // Archive demonstration videos must never replace the avatar during live exercise counting.
+  S.championCoachMode = 'avatar';
   panel.hidden = false;
+  video.pause();
+  video.hidden = true;
+  canvas.hidden = false;
+  if (window.YZChampionAvatar) window.YZChampionAvatar.setVisible(canvas, true);
+  if (sound) sound.hidden = true;
+  if (window.YZChampionAvatar) {
+    window.YZChampionAvatar.setPose(canvas, clip.kind);
+    window.YZChampionAvatar.setPaused(canvas, !!S.paused || S.phase === 'rest');
+  } else if (status) {
+    status.textContent = 'Загружается цифровой 3D-аватар Гурного.';
+  }
+  return;
   if (S.championCoachMode !== 'video') {
     video.pause();
     video.hidden = true;
