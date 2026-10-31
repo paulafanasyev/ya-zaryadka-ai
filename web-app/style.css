@@ -423,11 +423,11 @@ h2.sec{font-size:1.35rem;font-weight:600}
 .champion-avatar-card{overflow:hidden}
 .champion-avatar-preview{
   display:block;width:100%;height:230px;min-height:190px;border-radius:14px;
-  background:radial-gradient(ellipse at 50% 38%,#344d3d 0%,#182b21 58%,#0e1913 100%);
+  background:radial-gradient(ellipse at 50% 30%,#eef1ea 0%,#c4d3c8 58%,#849b8a 100%);
 }
 .champion-avatar-pip-canvas{
   display:block;width:100%!important;height:clamp(112px,25vw,168px)!important;
-  aspect-ratio:3/4;border-radius:7px;background:radial-gradient(ellipse at 50% 38%,#344d3d 0%,#182b21 58%,#0e1913 100%);
+  aspect-ratio:3/4;border-radius:7px;background:radial-gradient(ellipse at 50% 30%,#eef1ea 0%,#c4d3c8 58%,#849b8a 100%);
 }
 .champion-avatar-pip-canvas[hidden],.champion-coach-pip video[hidden]{display:none!important}
 .champion-coach-sound{
