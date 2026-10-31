@@ -44,6 +44,7 @@ assert.ok(avatarStageSource.includes("addPhotoFace") && avatarStageSource.includ
 assert.ok(avatarStageSource.includes("addSovietChestMark") && avatarStageSource.includes("СССР"), "the white tracksuit must carry the requested USSR inscription");
 assert.ok(avatarStageSource.includes("addProfileSilhouette") && avatarStageSource.includes("new THREE.ExtrudeGeometry(beardShape"), "the model must retain 3D beard and ear volume in profile view");
 assert.ok(avatarStageSource.includes("const skull = ball(parent, mat.skin") && avatarStageSource.includes("rearHairGeometry") && avatarStageSource.includes("upperHairGeometry"), "the head must keep continuous skull and silver hair volume behind the photo face");
+assert.ok(avatarStageSource.includes("photoBlinkLeft") && avatarStageSource.includes("mat.blinkLid"), "the photo-textured face must keep visible animated eyelids");
 assert.ok(avatarStageSource.includes("const noseBridge = 0.036") && avatarStageSource.includes("const noseTip = 0.044"), "the face surface must contain a real 3D nose bridge and tip projection");
 assert.ok(appSource.includes('id="championAvatarCanvas"'), "3D avatar canvas must be wired into the workout");
 assert.ok(appSource.includes("championCoachMode: 'avatar'"), "3D avatar must be the default workout coach mode");
