@@ -39,14 +39,16 @@ assert.ok(appSource.includes("setVisible(canvas, false)"), "video mode must susp
 assert.ok(appSource.includes("setPaused('championAvatarCanvas', true)"), "3D avatar must pause during workout rests");
 assert.ok(appSource.includes("S.phase !== 'rest'"), "original video must not start while the workout is resting");
 assert.ok(appSource.includes("S.phase === 'rest'"), "switching to 3D mode during rest must preserve the pause");
-assert.ok(avatarStageSource.includes("Это не портрет Владимира Борисовича"), "neutral mannequin must not be presented as Gurny's likeness");
+assert.ok(avatarStageSource.includes("PHOTO_FACE_DATA_URI"), "the approved frontal face reference must be embedded in the 3D model");
+assert.ok(avatarStageSource.includes("addPhotoFace") && avatarStageSource.includes("CanvasTexture"), "the face reference must be mapped to curved 3D surfaces");
+assert.ok(avatarStageSource.includes("addSovietChestMark") && avatarStageSource.includes("СССР"), "the white tracksuit must carry the requested USSR inscription");
 assert.ok(appSource.includes('id="championAvatarCanvas"'), "3D avatar canvas must be wired into the workout");
 assert.ok(appSource.includes("championCoachMode: 'avatar'"), "3D avatar must be the default workout coach mode");
-assert.ok(appSource.includes("персональный 3D-прототип v1 по кадрам IMG_9844.MOV"), "the workout should identify the individualized reference prototype");
-assert.ok(avatarStageSource.includes('gurny-reference-prototype-v1'), "the personalized Gurny avatar profile must be versioned");
+assert.ok(appSource.includes("персональная 3D-модель v2 с лицевой фототекстурой из IMG_9844.MOV"), "the workout should identify the individualized reference prototype");
+assert.ok(avatarStageSource.includes('gurny-photo-reference-v2'), "the personalized Gurny avatar profile must be versioned");
 assert.ok(avatarStageSource.includes("mat.beardLight") && avatarStageSource.includes("mat.jacket") && avatarStageSource.includes("mat.blue"), "the prototype should contain distinct age, tracksuit and facial materials");
 assert.ok(avatarStageSource.includes("rig.eyeLeft") && avatarStageSource.includes("blinkPhase"), "the prototype should expose basic facial animation");
-assert.ok(appSource.includes("Персональный 3D-прототип v1"), "the workout must label this as an early prototype, not a finished digital twin");
+assert.ok(appSource.includes("Персональная 3D-модель v2"), "the workout must label this as an early prototype, not a finished digital twin");
 assert.ok(appSource.includes("идентификация инструктора в этом длинном файле ещё проверяется"), "the long archive routine must not be misattributed before full review");
 
 assert.ok(appSource.includes("toggleChampionCoachMode"), "user must be able to switch to original video");
