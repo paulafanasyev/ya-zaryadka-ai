@@ -38,7 +38,6 @@ jobs:
           node --check app.js
           node --check assets/champions/avatar-stage.js
           node --check scripts/vendor-three.mjs
-          node --check app.js
           node --check ../api/champion-video.js
 
       - name: Run Champions detector smoke
