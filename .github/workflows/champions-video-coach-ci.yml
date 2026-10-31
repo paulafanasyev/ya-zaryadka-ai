@@ -36,6 +36,7 @@ jobs:
         run: |
           set -euo pipefail
           node --check app.js
+          node --check assets/champions/avatar-stage.js
           node --check ../api/champion-video.js
 
       - name: Run Champions detector smoke
