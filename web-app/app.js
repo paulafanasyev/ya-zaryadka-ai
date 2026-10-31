@@ -855,7 +855,7 @@ function setChampionCoachClip(clip) {
     if (video.paused && !S.paused) {
       var retry = video.play();
       if (retry && typeof retry.catch === 'function') retry.catch(function () {
-        if (status) status.textContent = 'Нажми ▶, чтобы продолжить оригинальную запись.';
+        if (status) status.textContent = 'Нажми «Включить звук», чтобы повторно запустить оригинальную запись.';
       });
     }
     return;
@@ -878,7 +878,7 @@ function setChampionCoachClip(clip) {
   if (!S.paused) {
     var play = video.play();
     if (play && typeof play.catch === 'function') play.catch(function () {
-      if (status) status.textContent = 'Нажми ▶ на мини-видео, чтобы включить показ упражнения.';
+      if (status) status.textContent = 'Нажми «Включить звук», чтобы запустить оригинальную запись; затем звук можно выключить.';
     });
   }
 }
@@ -888,7 +888,8 @@ function toggleChampionCoachSound() {
   var video = $('#championCoachVideo'), button = $('#championCoachSound'), status = $('#championCoachStatus');
   if (!video || !button) return;
   video.muted = !S.championCoachSound;
-  if (S.championCoachSound) hush();
+  if (S.championCoachSound) { hush(); setPiko('idle'); Music.stop(0.25); }
+  else if (state.settings.music && !S.paused) Music.start();
   button.textContent = S.championCoachSound ? 'Выключить звук' : 'Включить звук';
   button.setAttribute('aria-pressed', String(!!S.championCoachSound));
   if (S.championCoachSound) {
