@@ -4,6 +4,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.m
   "use strict";
 
   const mounted = new WeakMap();
+  const active = new Map();
   const failed = new WeakSet();
   const TARGET_FPS = 30;
   const FRAME_MS = 1000 / TARGET_FPS;
@@ -283,6 +284,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.m
       renderer.dispose();
       try { renderer.forceContextLoss(); } catch (error) {}
       mounted.delete(canvas);
+      active.delete(canvas);
     }
 
     if (resizeObserver) resizeObserver.observe(canvas);
@@ -306,12 +308,16 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.m
       dispose: dispose
     };
     mounted.set(canvas, api);
+    active.set(canvas, api);
     setStatus(canvas, "Нейтральный 3D-прототип загружается. Это не портрет Гурного.");
     syncRender();
     return api;
   }
 
   function scan() {
+    active.forEach(function (api, canvas) {
+      if (!canvas.isConnected) api.dispose();
+    });
     document.querySelectorAll("canvas[data-champion-avatar]").forEach(function (canvas) { create(canvas); });
   }
   function getApi(canvasOrId) {
