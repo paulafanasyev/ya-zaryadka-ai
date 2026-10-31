@@ -37,6 +37,7 @@ const championCatalog = championWindow.YZChampions;
 if (!championCatalog || !Array.isArray(championCatalog.champions)) throw new Error("YZChampions catalog missing or invalid");
 const gurny = championCatalog.champions.find((item) => item && item.id === "vladimir-gurny");
 if (!gurny || !gurny.exerciseLibrary || !/^https:\/\//.test(gurny.exerciseLibrary.sourceUrl || "")) throw new Error("Gurny entry or public video archive URL missing");
+if (gurny.exerciseLibrary.coachReferenceVideo !== "IMG_9844.MOV") throw new Error("Gurny coaching reference video is missing");
 const clips = gurny.exerciseLibrary.sourceVideos;
 if (!Array.isArray(clips) || clips.length !== 15 || clips.some((name) => typeof name !== "string" || !name.trim()) || new Set(clips).size !== clips.length) throw new Error(`Expected 15 unique Gurny source videos; got ${Array.isArray(clips) ? clips.length : "invalid list"}`);
 if (!Array.isArray(gurny.exerciseLibrary.movements)) throw new Error("Gurny movement review status must be represented by a movements array");
@@ -93,6 +94,7 @@ for (const clip of gurny.exerciseLibrary.movements) {
     throw new Error("Mapped Gurny video is not allow-listed by api/champion-video.js: " + clip.video);
   }
 }
+if (!videoApi.includes("'IMG_9844.MOV'")) throw new Error("Gurny's coaching reference video is not allow-listed");
 
 const pkg = JSON.parse(await readFile("package.json", "utf8"));
 const cap = JSON.parse(await readFile("capacitor.config.json", "utf8"));
