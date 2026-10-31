@@ -152,6 +152,13 @@ function showSub(text) { document.querySelectorAll('[data-sub]').forEach(functio
 function say(text, o) {
   o = o || {};
   if (!text) return;
+  // Keep captions/callbacks, but never layer Pico's generated TTS over Gurny's original recording.
+  if (S && S.championRoutine && S.championCoachSound) {
+    showSub(text);
+    if (o.mood) setPiko(o.mood);
+    if (typeof o.onend === 'function') o.onend();
+    return;
+  }
   var item = { text: text, prio: o.prio || 2, mood: o.mood, onend: o.onend, gen: VQ.gen };
   if (VQ.cur) {
     if (item.prio === 1) { if (item.onend) item.onend(); return; }
@@ -780,7 +787,7 @@ async function loadEngine() {
 }
 function vSession() {
   var p = S.prog;
-  var coach = S.championRoutine ? '<aside class="champion-coach-pip" id="championCoachPip" aria-label="Видеоведущий Владимир Борисович Гурный"><div class="champion-coach-pip-head"><b>Владимир Гурный</b><button type="button" id="championCoachSound" data-act="champion-coach-sound" aria-pressed="false">Включить звук</button></div><video id="championCoachVideo" playsinline muted autoplay loop controls preload="metadata" aria-label="Оригинальная запись упражнения с Владимиром Борисовичем Гурным"></video><small id="championCoachStatus" role="status">Загружаю оригинальную запись…</small></aside>' : '';
+  var coach = S.championRoutine ? '<aside class="champion-coach-pip" id="championCoachPip" aria-label="Видеоведущий Владимир Борисович Гурный" hidden><div class="champion-coach-pip-head"><b>Владимир Гурный</b><button type="button" id="championCoachSound" data-act="champion-coach-sound" aria-pressed="false">Включить звук</button></div><video id="championCoachVideo" playsinline muted autoplay loop preload="metadata" aria-label="Оригинальная запись упражнения с Владимиром Борисовичем Гурным"></video><small id="championCoachStatus" role="status">Загружаю оригинальную запись…</small></aside>' : '';
   return '<div class="sess"><div class="cam"><video id="v" playsinline muted autoplay></video><canvas id="c"></canvas>' + coach +
     '<div class="nocam" id="nocam" hidden></div>' +
     '<button class="round-back cam-back" data-act="s-stop" aria-label="Закончить">' + IC.back + '</button>' +
@@ -859,6 +866,12 @@ function setChampionCoachClip(clip) {
   video.loop = true;
   var url = new URL('/api/champion-video', location.origin);
   url.searchParams.set('file', clip.video);
+  video.onloadedmetadata = function () {
+    if (status) status.textContent = 'Оригинальная запись упражнения загружена.';
+  };
+  video.onerror = function () {
+    if (status) status.textContent = 'Не удалось загрузить ролик. Проверь соединение и продолжай по текстовой инструкции.';
+  };
   video.src = url.href;
   if (status) status.textContent = 'Оригинальное видео: ' + clip.title;
   video.load();
@@ -875,6 +888,7 @@ function toggleChampionCoachSound() {
   var video = $('#championCoachVideo'), button = $('#championCoachSound'), status = $('#championCoachStatus');
   if (!video || !button) return;
   video.muted = !S.championCoachSound;
+  if (S.championCoachSound) hush();
   button.textContent = S.championCoachSound ? 'Выключить звук' : 'Включить звук';
   button.setAttribute('aria-pressed', String(!!S.championCoachSound));
   if (S.championCoachSound) {
