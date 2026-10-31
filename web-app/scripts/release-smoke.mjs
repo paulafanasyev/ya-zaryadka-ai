@@ -68,6 +68,16 @@ if (!workoutCss.includes(".cam .champion-coach-pip") ||
   throw new Error("Gurny coach must be displayed at quarter-width in the bottom-left camera corner");
 }
 const videoApi = await readFile("../api/champion-video.js", "utf8");
+const avatarModule = await readFile("assets/champions/avatar-stage.js", "utf8");
+if (!appJs.includes('id="championAvatarCanvas"') || !appJs.includes("championCoachMode: 'avatar'")) {
+  throw new Error("3D avatar is not the default Champions coach stage");
+}
+if (!avatarModule.includes("three@0.180.0/build/three.module.js") || !avatarModule.includes("setPose: function")) {
+  throw new Error("3D avatar renderer or exercise pose API is missing");
+}
+if (!avatarModule.includes("это не портрет Владимира Борисовича")) {
+  throw new Error("neutral 3D demonstrator must not be misrepresented as a real-person replica");
+}
 for (const clip of gurny.exerciseLibrary.movements) {
   if (!videoApi.includes("'" + clip.video + "'")) {
     throw new Error("Mapped Gurny video is not allow-listed by api/champion-video.js: " + clip.video);
