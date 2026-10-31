@@ -1057,7 +1057,7 @@ function endSession() {
   var sh = $('#sheetD'), ov = $('#ov');
   if (ov) ov.hidden = true;
   if (sh) sh.innerHTML = '<div class="thanks"><h2>Спасибо!<br>Зарядка сделана!</h2><p>Пико считает твои баллы: Точность, Меткость и Кучность. Ещё пара секунд, и на экране появятся результаты.</p><div class="row" style="justify-content:center;gap:14px"><span class="spin"></span><b class="num big-t" id="thT">00:03</b></div></div>';
-  hush(); Music.stop(0.4); Music.fanfare(true); say('Ура! Спасибо! Зарядка сделана! Сейчас посчитаю твои баллы.', { prio: 3, mood: 'thinking' });
+  hush(); Music.stop(0.4); if (!S.championCoachSound) Music.fanfare(true); say('Ура! Спасибо! Зарядка сделана! Сейчас посчитаю твои баллы.', { prio: 3, mood: 'thinking' });
   var my = S, left = 3;
   var tick = function () { if (S !== my) return; left--; var el = $('#thT'); if (el) el.textContent = '00:0' + Math.max(0, left); if (left > 0) setTimeout(tick, 1000); else { S = null; finishSession(groups, prog, manual); } };
   setTimeout(tick, 1000);
