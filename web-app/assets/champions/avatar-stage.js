@@ -303,7 +303,7 @@ import("../../vendor/three/three.module.js").catch(function () {\n  // Vercel st
       });
     } catch (error) {
       failed.add(canvas);
-      setStatus(canvas, "3D-графика недоступна в этом браузере. Можно включить оригинальное видео.");
+      setStatus(canvas, "3D-графика недоступна. Проверь поддержку WebGL и обнови страницу.");
       return null;
     }
 
@@ -440,10 +440,10 @@ import("../../vendor/three/three.module.js").catch(function () {\n  // Vercel st
       paused = true;
       if (frame) cancelAnimationFrame(frame);
       frame = 0;
-      setStatus(canvas, "3D-контекст потерян. Переключись на оригинальное видео.");
+      setStatus(canvas, "3D-контекст потерян. Обнови страницу, чтобы восстановить аватар.");
     }
     function onContextRestored() {
-      setStatus(canvas, "3D-контекст восстановлен. Чтобы продолжить, повторно включи 3D-режим.");
+      setStatus(canvas, "3D-контекст восстановлен. Аватар снова готов к отображению.");
       syncRender();
     }
     canvas.addEventListener("webglcontextlost", onContextLost, false);
@@ -525,6 +525,6 @@ import("../../vendor/three/three.module.js").catch(function () {\n  // Vercel st
   document.querySelectorAll("canvas[data-champion-avatar]").forEach(function (canvas) {
     const id = canvas.dataset ? canvas.dataset.status : "";
     const status = id ? document.getElementById(id) : null;
-    if (status) status.textContent = "Не удалось загрузить 3D-модуль. Переключись на оригинальное видео."; 
+    if (status) status.textContent = "Не удалось загрузить 3D-модуль. Проверь соединение и поддержку WebGL."; 
   });
 });
