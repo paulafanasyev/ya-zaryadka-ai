@@ -780,7 +780,8 @@ async function loadEngine() {
 }
 function vSession() {
   var p = S.prog;
-  return '<div class="sess"><div class="cam"><video id="v" playsinline muted autoplay></video><canvas id="c"></canvas>' +
+  var coach = S.championRoutine ? '<aside class="champion-coach-pip" id="championCoachPip" aria-label="Видеоведущий Владимир Борисович Гурный"><div class="champion-coach-pip-head"><b>Владимир Гурный</b><button type="button" id="championCoachSound" data-act="champion-coach-sound" aria-pressed="false">Включить звук</button></div><video id="championCoachVideo" playsinline muted autoplay loop controls preload="metadata" aria-label="Оригинальная запись упражнения с Владимиром Борисовичем Гурным"></video><small id="championCoachStatus" role="status">Загружаю оригинальную запись…</small></aside>' : '';
+  return '<div class="sess"><div class="cam"><video id="v" playsinline muted autoplay></video><canvas id="c"></canvas>' + coach +
     '<div class="nocam" id="nocam" hidden></div>' +
     '<button class="round-back cam-back" data-act="s-stop" aria-label="Закончить">' + IC.back + '</button>' +
     '<button class="round-back cam-music" data-act="s-music" id="musicBtn" aria-label="Музыка" aria-pressed="' + !!state.settings.music + '">' + (state.settings.music ? IC.note : IC.noteOff) + '</button>' +
@@ -798,7 +799,7 @@ function vSession() {
 }
 async function startSession(pid) {
   var prog = C.PROGRAMS.find(function (p) { return p.id === pid; }); if (!prog) return;
-  S = { prog: prog, idx: -1, groups: [], cur: [], n: 0, det: null, ex: null, target: 0, phase: 'boot', status: 'init', cand: null, candAt: 0, lastT: -1, frame: 0, light: 128, asp: 0.75, smooth: YZ.smoother(0.5), lastHint: 0, lastFrameHint: 0, raf: 0, noCam: false, paused: false, pausedAt: 0, exStart: 0, stream: null, timers: [], referenceVideoUrl: ui.championVideoUrl || '', referenceVideoName: ui.championVideoName || '', championClipFilename: ui.championClipFilename || '', championRoutine: !!ui.championRoutine, championMovements: ui.championRoutineMovements || [] };
+  S = { prog: prog, idx: -1, groups: [], cur: [], n: 0, det: null, ex: null, target: 0, phase: 'boot', status: 'init', cand: null, candAt: 0, lastT: -1, frame: 0, light: 128, asp: 0.75, smooth: YZ.smoother(0.5), lastHint: 0, lastFrameHint: 0, raf: 0, noCam: false, paused: false, pausedAt: 0, exStart: 0, stream: null, timers: [], referenceVideoUrl: ui.championVideoUrl || '', referenceVideoName: ui.championVideoName || '', championClipFilename: ui.championClipFilename || '', championRoutine: !!ui.championRoutine, championMovements: ui.championRoutineMovements || [], championCoachSound: false };
   ui.championRoutine = false; ui.championRoutineMovements = []; ui.championVideoUrl = ''; ui.championVideoName = ''; ui.championClipFilename = '';
   ui.screen = 'session'; $('#tabs').hidden = true; $('#main').className = 'dark notabs';
   $('#main').innerHTML = vSession(); $('#main').scrollTop = 0;
@@ -829,11 +830,67 @@ function noCam(msg) {
   speak(msg, 'error');
 }
 function later(fn, ms) { var my = S; var id = setTimeout(function () { if (S === my) fn(); }, ms); S.timers.push(id); }
+function pauseChampionCoachVideo() {
+  var video = $('#championCoachVideo');
+  if (video && !video.paused) video.pause();
+}
+function setChampionCoachClip(clip) {
+  if (!S || !S.championRoutine) return;
+  var panel = $('#championCoachPip'), video = $('#championCoachVideo');
+  var status = $('#championCoachStatus');
+  if (!panel || !video) return;
+  if (!clip || !clip.video) {
+    panel.hidden = true;
+    return;
+  }
+  panel.hidden = false;
+  if (video.dataset.filename === clip.video) {
+    if (video.paused && !S.paused) {
+      var retry = video.play();
+      if (retry && typeof retry.catch === 'function') retry.catch(function () {
+        if (status) status.textContent = 'Нажми ▶, чтобы продолжить оригинальную запись.';
+      });
+    }
+    return;
+  }
+  video.pause();
+  video.dataset.filename = clip.video;
+  video.muted = !S.championCoachSound;
+  video.loop = true;
+  var url = new URL('/api/champion-video', location.origin);
+  url.searchParams.set('file', clip.video);
+  video.src = url.href;
+  if (status) status.textContent = 'Оригинальное видео: ' + clip.title;
+  video.load();
+  if (!S.paused) {
+    var play = video.play();
+    if (play && typeof play.catch === 'function') play.catch(function () {
+      if (status) status.textContent = 'Нажми ▶ на мини-видео, чтобы включить показ упражнения.';
+    });
+  }
+}
+function toggleChampionCoachSound() {
+  if (!S || !S.championRoutine) return;
+  S.championCoachSound = !S.championCoachSound;
+  var video = $('#championCoachVideo'), button = $('#championCoachSound'), status = $('#championCoachStatus');
+  if (!video || !button) return;
+  video.muted = !S.championCoachSound;
+  button.textContent = S.championCoachSound ? 'Выключить звук' : 'Включить звук';
+  button.setAttribute('aria-pressed', String(!!S.championCoachSound));
+  if (S.championCoachSound) {
+    video.volume = 1;
+    var play = video.play();
+    if (play && typeof play.catch === 'function') play.catch(function () {
+      if (status) status.textContent = 'Нажми ▶ на мини-видео, чтобы запустить исходную запись со звуком.';
+    });
+  }
+}
 function nextExercise() {
   S.idx++;
   if (S.idx >= S.prog.exercises.length) return endSession();
   var ex = C.EXERCISES[S.prog.exercises[S.idx]];
   var routineMove = S.championRoutine ? S.championMovements[S.idx] : null;
+  setChampionCoachClip(routineMove);
   S.ex = ex; S.target = C.targetFor(ex, state.profile.age); S.det = YZ.createDetector(ex.kind); S.cur = []; S.n = 0; S.phase = 'prep';
   $('#exStep').textContent = (S.championRoutine ? 'Движение ' : 'Упражнение ') + (S.idx + 1) + ' из ' + S.prog.exercises.length;
   $('#exName').textContent = routineMove ? routineMove.title : ex.name; $('#exDesc').textContent = routineMove ? (routineMove.note || ex.description) : ex.description;
@@ -860,6 +917,7 @@ function onRep(ev) {
 }
 function finishExercise(timeout) {
   if (S.phase !== 'go' && S.phase !== 'prep') return;
+  pauseChampionCoachVideo();
   S.groups.push(S.cur); S.phase = 'rest';
   var last = S.idx + 1 >= S.prog.exercises.length;
   coachDone(timeout, last); if (!last) Music.fanfare(false);
@@ -922,6 +980,7 @@ function loop() {
 }
 function stopCamera() {
   if (!S) return;
+  pauseChampionCoachVideo();
   cancelAnimationFrame(S.raf); S.timers.forEach(clearTimeout);
   if (S.stream) S.stream.getTracks().forEach(function (tr) { tr.stop(); });
   if (S.wake) { try { S.wake.release(); } catch (e) { } S.wake = null; }
@@ -962,6 +1021,7 @@ var ACT = {
   'champion-open': function () { hush(); ui.championReturnTab = ui.tab || 'workout'; ui.championVideoIndex = ui.championVideoIndex || 0; ui.screen = 'champion'; render(); },
   'champion-back': function () { ui.screen = null; ui.tab = ui.championReturnTab || 'workout'; render(); },
   'champion-fullscreen': function () { openChampionCoachFullscreen(); },
+  'champion-coach-sound': function () { toggleChampionCoachSound(); },
   'champion-routine-skip': function () { var v = $('#championRoutineVideo'); if (v) { v.pause(); } startChampionWorkout(); },
   'champion-start': function () { startChampionWorkout(); },
   'champion-skip': function () { startChampionWorkout(); },
@@ -987,8 +1047,8 @@ var ACT = {
   's-pause': function () {
     if (!S || S.phase !== 'go') return;
     S.paused = !S.paused; var t = performance.now();
-    if (S.paused) { Music.pause(); S.pausedAt = t; $('#pauseBtn').innerHTML = IC.play; speak('Пауза. Отдохни немного.'); }
-    else { S.exStart += t - S.pausedAt; S.det.reset(t); $('#pauseBtn').innerHTML = IC.pause; Music.resume(); speak('Продолжаем!'); }
+    if (S.paused) { pauseChampionCoachVideo(); Music.pause(); S.pausedAt = t; $('#pauseBtn').innerHTML = IC.play; speak('Пауза. Отдохни немного.'); }
+    else { S.exStart += t - S.pausedAt; S.det.reset(t); $('#pauseBtn').innerHTML = IC.pause; Music.resume(); var cv = $('#championCoachVideo'); if (cv) { var cp = cv.play(); if (cp && typeof cp.catch === 'function') cp.catch(function () {}); } speak('Продолжаем!'); }
   },
   's-music': function () { update(function (s) { return Object.assign({}, s, { settings: Object.assign({}, s.settings, { music: !s.settings.music }) }); }); var b = $('#musicBtn'); if (b) { b.innerHTML = state.settings.music ? IC.note : IC.noteOff; b.setAttribute('aria-pressed', String(!!state.settings.music)); } if (state.settings.music) { if (!S || !S.paused) Music.start(); } else Music.stop(0.3); },
   'sound-test': function () { var ok = Music.beep(); hush(); VQ.warned = false; say('Привет! Это Пико. Ты меня слышишь?', { prio: 3, mood: 'happy' }); var el = $('#soundInfo'); var pre = ok ? 'Музыка: работает. ' : 'Музыка: звук не поддерживается. '; if (NATIVE.tts) { if (el) el.textContent = pre + 'Проверяю голос…'; voiceInfoNative().then(function (t) { var e2 = $('#soundInfo'); if (e2) e2.textContent = pre + t; }); } else if (el) el.textContent = pre + voiceInfo(); },
