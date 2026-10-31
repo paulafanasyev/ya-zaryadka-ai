@@ -54,6 +54,26 @@ if (existsSync("vendor/mediapipe") || process.env.YZ_REQUIRE_VENDOR) {
 const appJs = await readFile("app.js", "utf8");
 if (!appJs.includes("var LOCAL = 'vendor/mediapipe'")) throw new Error("app.js больше не ищет встроенную модель в vendor/mediapipe");
 
+// В режиме «Зарядка чемпионов» оригинальный ролик должен быть закреплён поверх камеры
+// в левом нижнем углу; для каждого упражнения API обязан разрешать соответствующий исходный MP4.
+if (!appJs.includes('id="championCoachPip"') ||
+    !appJs.includes('data-act="champion-coach-sound"') ||
+    !appJs.includes("setChampionCoachClip(routineMove)")) {
+  throw new Error("Gurny picture-in-picture coach or original-audio control is missing");
+}
+const workoutCss = await readFile("style.css", "utf8");
+if (!workoutCss.includes(".cam .champion-coach-pip") ||
+    !workoutCss.includes("width:clamp(104px,25%,160px)") ||
+    !workoutCss.includes("left:10px")) {
+  throw new Error("Gurny coach must be displayed at quarter-width in the bottom-left camera corner");
+}
+const videoApi = await readFile("../api/champion-video.js", "utf8");
+for (const clip of gurny.exerciseLibrary.movements) {
+  if (!videoApi.includes("'" + clip.video + "'")) {
+    throw new Error("Mapped Gurny video is not allow-listed by api/champion-video.js: " + clip.video);
+  }
+}
+
 const pkg = JSON.parse(await readFile("package.json", "utf8"));
 const cap = JSON.parse(await readFile("capacitor.config.json", "utf8"));
 // Версия в формате X.Y.Z: из неё сборка считает versionCode (каждый релиз в RuStore должен быть больше предыдущего).
