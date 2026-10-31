@@ -65,8 +65,12 @@ import("../../vendor/three/three.module.js").then(function (THREE) {
       const curve = new THREE.CatmullRomCurve3(points.map(p => new THREE.Vector3(p[0], p[1], p[2])));
       return mesh(parent, new THREE.TubeGeometry(curve, Math.max(8, points.length * 5), radius, 7, false), material);
     }
-    function addPhotoFace(parent) {
-      const texture = new THREE.TextureLoader().load(PHOTO_FACE_DATA_URI);
+    function addPhotoFace(parent, fallbackDetails) {
+      const texture = new THREE.TextureLoader().load(PHOTO_FACE_DATA_URI, function () {
+        if (fallbackDetails) fallbackDetails.visible = false;
+      }, undefined, function () {
+        if (fallbackDetails) fallbackDetails.visible = true;
+      });
       texture.colorSpace = THREE.SRGBColorSpace;
       texture.anisotropy = 4;
       const geometry = new THREE.PlaneGeometry(0.4, 0.55, 28, 36);
@@ -177,46 +181,47 @@ import("../../vendor/three/three.module.js").then(function (THREE) {
     line(rig.body, [[0.105, 0.79, 0.196], [0.075, 0.71, 0.251], [0, 0.65, 0.272]], 0.009, mat.jacketShade);
 
     rig.head = new THREE.Group(); rig.head.position.set(0, 1.1, 0); rig.body.add(rig.head);
-    ball(rig.head, mat.skin, [0, 0.015, 0], [0.2, 0.275, 0.19]);
-    ball(rig.head, mat.skin, [0, -0.105, 0.045], [0.16, 0.155, 0.15]);
-    ball(rig.head, mat.skin, [-0.205, -0.005, 0], [0.046, 0.078, 0.055]);
-    ball(rig.head, mat.skin, [0.205, -0.005, 0], [0.046, 0.078, 0.055]);
+    rig.faceDetails = new THREE.Group(); rig.head.add(rig.faceDetails);
+    ball(rig.faceDetails, mat.skin, [0, 0.015, 0], [0.2, 0.275, 0.19]);
+    ball(rig.faceDetails, mat.skin, [0, -0.105, 0.045], [0.16, 0.155, 0.15]);
+    ball(rig.faceDetails, mat.skin, [-0.205, -0.005, 0], [0.046, 0.078, 0.055]);
+    ball(rig.faceDetails, mat.skin, [0.205, -0.005, 0], [0.046, 0.078, 0.055]);
     // Receding grey hairline and silver temples are separated for later grooming detail.
-    ball(rig.head, mat.hair, [0, 0.195, -0.005], [0.205, 0.095, 0.178]);
-    ball(rig.head, mat.hairLight, [-0.162, 0.11, -0.005], [0.06, 0.13, 0.145]);
-    ball(rig.head, mat.hairLight, [0.162, 0.11, -0.005], [0.06, 0.13, 0.145]);
+    ball(rig.faceDetails, mat.hair, [0, 0.195, -0.005], [0.205, 0.095, 0.178]);
+    ball(rig.faceDetails, mat.hairLight, [-0.162, 0.11, -0.005], [0.06, 0.13, 0.145]);
+    ball(rig.faceDetails, mat.hairLight, [0.162, 0.11, -0.005], [0.06, 0.13, 0.145]);
     for (let i = 0; i < 5; i++) {
       const x = -0.12 + i * 0.06;
-      line(rig.head, [[x, 0.245, -0.02], [x + 0.012, 0.27, 0.035], [x + 0.02, 0.255, 0.105]], 0.004, mat.hairLight);
+      line(rig.faceDetails, [[x, 0.245, -0.02], [x + 0.012, 0.27, 0.035], [x + 0.02, 0.255, 0.105]], 0.004, mat.hairLight);
     }
-    rig.eyeLeft = ball(rig.head, mat.eyeWhite, [-0.077, 0.045, 0.174], [0.043, 0.023, 0.018]);
-    rig.eyeRight = ball(rig.head, mat.eyeWhite, [0.077, 0.045, 0.174], [0.043, 0.023, 0.018]);
-    ball(rig.head, mat.iris, [-0.077, 0.044, 0.192], [0.013, 0.015, 0.008]);
-    ball(rig.head, mat.iris, [0.077, 0.044, 0.192], [0.013, 0.015, 0.008]);
-    ball(rig.head, mat.pupil, [-0.077, 0.044, 0.199], [0.006, 0.009, 0.004]);
-    ball(rig.head, mat.pupil, [0.077, 0.044, 0.199], [0.006, 0.009, 0.004]);
-    line(rig.head, [[-0.125, 0.085, 0.175], [-0.08, 0.103, 0.184], [-0.035, 0.087, 0.176]], 0.009, mat.brow);
-    line(rig.head, [[0.035, 0.087, 0.176], [0.08, 0.103, 0.184], [0.125, 0.085, 0.175]], 0.009, mat.brow);
-    ball(rig.head, mat.skinShade, [0, -0.005, 0.184], [0.026, 0.061, 0.035]);
-    ball(rig.head, mat.skin, [0, -0.047, 0.21], [0.036, 0.025, 0.03]);
-    ball(rig.head, mat.skinShade, [-0.014, -0.067, 0.202], [0.007, 0.008, 0.01]);
-    ball(rig.head, mat.skinShade, [0.014, -0.067, 0.202], [0.007, 0.008, 0.01]);
+    rig.eyeLeft = ball(rig.faceDetails, mat.eyeWhite, [-0.077, 0.045, 0.174], [0.043, 0.023, 0.018]);
+    rig.eyeRight = ball(rig.faceDetails, mat.eyeWhite, [0.077, 0.045, 0.174], [0.043, 0.023, 0.018]);
+    ball(rig.faceDetails, mat.iris, [-0.077, 0.044, 0.192], [0.013, 0.015, 0.008]);
+    ball(rig.faceDetails, mat.iris, [0.077, 0.044, 0.192], [0.013, 0.015, 0.008]);
+    ball(rig.faceDetails, mat.pupil, [-0.077, 0.044, 0.199], [0.006, 0.009, 0.004]);
+    ball(rig.faceDetails, mat.pupil, [0.077, 0.044, 0.199], [0.006, 0.009, 0.004]);
+    line(rig.faceDetails, [[-0.125, 0.085, 0.175], [-0.08, 0.103, 0.184], [-0.035, 0.087, 0.176]], 0.009, mat.brow);
+    line(rig.faceDetails, [[0.035, 0.087, 0.176], [0.08, 0.103, 0.184], [0.125, 0.085, 0.175]], 0.009, mat.brow);
+    ball(rig.faceDetails, mat.skinShade, [0, -0.005, 0.184], [0.026, 0.061, 0.035]);
+    ball(rig.faceDetails, mat.skin, [0, -0.047, 0.21], [0.036, 0.025, 0.03]);
+    ball(rig.faceDetails, mat.skinShade, [-0.014, -0.067, 0.202], [0.007, 0.008, 0.01]);
+    ball(rig.faceDetails, mat.skinShade, [0.014, -0.067, 0.202], [0.007, 0.008, 0.01]);
     // Grey moustache and short beard form an editable facial blockout, not a final likeness.
-    ball(rig.head, mat.beard, [0, -0.12, 0.16], [0.13, 0.105, 0.085]);
-    ball(rig.head, mat.beardLight, [0, -0.18, 0.12], [0.105, 0.105, 0.08]);
-    ball(rig.head, mat.beardLight, [-0.052, -0.099, 0.208], [0.064, 0.026, 0.032], [0, 0, -0.15]);
-    ball(rig.head, mat.beardLight, [0.052, -0.099, 0.208], [0.064, 0.026, 0.032], [0, 0, 0.15]);
+    ball(rig.faceDetails, mat.beard, [0, -0.12, 0.16], [0.13, 0.105, 0.085]);
+    ball(rig.faceDetails, mat.beardLight, [0, -0.18, 0.12], [0.105, 0.105, 0.08]);
+    ball(rig.faceDetails, mat.beardLight, [-0.052, -0.099, 0.208], [0.064, 0.026, 0.032], [0, 0, -0.15]);
+    ball(rig.faceDetails, mat.beardLight, [0.052, -0.099, 0.208], [0.064, 0.026, 0.032], [0, 0, 0.15]);
     for (let i = 0; i < 7; i++) {
       const x = -0.075 + i * 0.025;
-      line(rig.head, [[x, -0.17, 0.195], [x * 0.8, -0.225, 0.17], [x * 0.45, -0.26, 0.12]], 0.0035, mat.beardLight);
+      line(rig.faceDetails, [[x, -0.17, 0.195], [x * 0.8, -0.225, 0.17], [x * 0.45, -0.26, 0.12]], 0.0035, mat.beardLight);
     }
     for (let i = 0; i < 3; i++) {
       const y = 0.133 - i * 0.018;
-      line(rig.head, [[-0.085, y, 0.15], [0, y - 0.006, 0.174], [0.085, y, 0.15]], 0.0028, mat.wrinkle);
+      line(rig.faceDetails, [[-0.085, y, 0.15], [0, y - 0.006, 0.174], [0.085, y, 0.15]], 0.0028, mat.wrinkle);
     }
-    line(rig.head, [[-0.12, 0.015, 0.151], [-0.14, -0.02, 0.144], [-0.13, -0.052, 0.14]], 0.003, mat.wrinkle);
-    line(rig.head, [[0.12, 0.015, 0.151], [0.14, -0.02, 0.144], [0.13, -0.052, 0.14]], 0.003, mat.wrinkle);
-    rig.facePhoto = addPhotoFace(rig.head);
+    line(rig.faceDetails, [[-0.12, 0.015, 0.151], [-0.14, -0.02, 0.144], [-0.13, -0.052, 0.14]], 0.003, mat.wrinkle);
+    line(rig.faceDetails, [[0.12, 0.015, 0.151], [0.14, -0.02, 0.144], [0.13, -0.052, 0.14]], 0.003, mat.wrinkle);
+    rig.facePhoto = addPhotoFace(rig.head, rig.faceDetails);
     rig.sovietInsignia = addSovietChestMark(rig.body);
 
     arm(-1); arm(1); leg(-1); leg(1);
@@ -345,14 +350,23 @@ import("../../vendor/three/three.module.js").then(function (THREE) {
     function disposeObject(object) {
       const geometries = new Set();
       const materials = new Set();
+      const textures = new Set();
       object.traverse(function (child) {
         if (!child.isMesh) return;
         if (child.geometry) geometries.add(child.geometry);
         const list = Array.isArray(child.material) ? child.material : [child.material];
-        list.forEach(function (material) { if (material) materials.add(material); });
+        list.forEach(function (material) {
+          if (!material) return;
+          materials.add(material);
+          Object.keys(material).forEach(function (key) {
+            const value = material[key];
+            if (value && value.isTexture) textures.add(value);
+          });
+        });
       });
       geometries.forEach(function (geometry) { geometry.dispose(); });
       materials.forEach(function (material) { if (material.dispose) material.dispose(); });
+      textures.forEach(function (texture) { texture.dispose(); });
     }
     function onContextLost(event) {
       event.preventDefault();
