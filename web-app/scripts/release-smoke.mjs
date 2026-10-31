@@ -55,36 +55,50 @@ if (existsSync("vendor/mediapipe") || process.env.YZ_REQUIRE_VENDOR) {
 const appJs = await readFile("app.js", "utf8");
 if (!appJs.includes("var LOCAL = 'vendor/mediapipe'")) throw new Error("app.js больше не ищет встроенную модель в vendor/mediapipe");
 
-// В режиме «Зарядка чемпионов» оригинальный ролик должен быть закреплён поверх камеры
-// в левом нижнем углу; для каждого упражнения API обязан разрешать соответствующий исходный MP4.
+// The live workout coach is strictly the personalized Gurny 3D avatar.
+// Archive workout clips and the long reference video are allowed only outside the live camera PIP.
 if (!appJs.includes('id="championCoachPip"') ||
-    !appJs.includes('data-act="champion-coach-sound"') ||
-    !appJs.includes("setChampionCoachClip(routineMove)")) {
-  throw new Error("Gurny picture-in-picture coach or original-audio control is missing");
+    !appJs.includes('id="championAvatarCanvas"') ||
+    !appJs.includes("setChampionCoachClip(routineMove)") ||
+    !appJs.includes("setPose(canvas, clip.kind)") ||
+    !appJs.includes("setVisible(canvas, true)")) {
+  throw new Error("Gurny 3D avatar is not wired as the live workout coach");
+}
+for (const forbidden of ["championCoachVideo", "championCoachSound", "championCoachMode", "toggleChampionCoachMode", "toggleChampionCoachSound"]) {
+  if (appJs.includes(forbidden)) throw new Error("Live workout must not contain a video replacement path: " + forbidden);
+}
+const workoutSession = appJs.match(/function vSession\(\)[\s\S]*?\n\}/);
+if (!workoutSession || !workoutSession[0].includes('data-champion-avatar') ||
+    /<video[^>]*champion/i.test(workoutSession[0])) {
+  throw new Error("Live workout PIP must render the avatar canvas only");
 }
 const workoutCss = await readFile("style.css", "utf8");
 if (!workoutCss.includes(".cam .champion-coach-pip") ||
     !workoutCss.includes("width:clamp(104px,25%,160px)") ||
     !workoutCss.includes("left:10px")) {
-  throw new Error("Gurny coach must be displayed at quarter-width in the bottom-left camera corner");
+  throw new Error("Gurny avatar PIP must remain visible in the bottom-left camera corner");
 }
 const videoApi = await readFile("../api/champion-video.js", "utf8");
 const avatarModule = await readFile("assets/champions/avatar-stage.js", "utf8");
-if (!appJs.includes('id="championAvatarCanvas"') || !appJs.includes("championCoachMode: 'avatar'")) {
-  throw new Error("3D avatar is not the default Champions coach stage");
+if (!avatarModule.includes("../../vendor/three/three.module.js") ||
+    !avatarModule.includes("https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js") ||
+    !avatarModule.includes("setPose: function") ||
+    !avatarModule.includes("IntersectionObserver") ||
+    !avatarModule.includes("forceContextLoss")) {
+  throw new Error("3D avatar renderer must have local Three.js and pinned CDN fallback");
 }
-if (!avatarModule.includes("../../vendor/three/three.module.js") || avatarModule.includes("cdn.jsdelivr.net/npm/three@") || !avatarModule.includes("setPose: function") || !avatarModule.includes("IntersectionObserver") || !avatarModule.includes("forceContextLoss")) {
-  throw new Error("3D avatar renderer or exercise pose API is missing");
-}
-if (!appJs.includes("if (video) video.muted = true;") || !appJs.includes("if (S.championCoachSound) Music.stop(0.1); else Music.resume();") || !appJs.includes("setVisible(canvas, false)") || !appJs.includes("setPaused('championAvatarCanvas', true)") || !appJs.includes("S.phase !== 'rest'") || !appJs.includes("S.phase === 'rest'") || !appJs.includes("S.phase !== 'rest')") || !appJs.includes("!(S && S.championRoutine && S.championCoachSound)") || !appJs.includes("!last && !S.championCoachSound")) {
-  throw new Error("original coach audio must not overlap with 3D mode or background music");
+if (!appJs.includes("Music.resume();") ||
+    !appJs.includes("setVisible('championAvatarCanvas', false)") ||
+    !appJs.includes("setPaused('championAvatarCanvas', true)") ||
+    !appJs.includes("setPaused('championAvatarCanvas', false)")) {
+  throw new Error("Avatar visibility and pause lifecycle is incomplete");
 }
 const endSessionAudio = appJs.match(/function endSession\(\)[\s\S]*?\n\}/);
-if (!endSessionAudio || !endSessionAudio[0].includes("championCoachSound") || !endSessionAudio[0].includes("fanfare")) {
-  throw new Error("Workout completion must preserve the original coach audio priority");
+if (!endSessionAudio || !endSessionAudio[0].includes("Music.fanfare(true)") || !endSessionAudio[0].includes("stopCamera()")) {
+  throw new Error("Workout completion must stop the avatar and play the completion fanfare");
 }
-if (!appJs.includes("coachVideo.removeAttribute('src')") || !appJs.includes("coachPanel.hidden = true")) {
-  throw new Error("workout teardown must hide the coach and release the source video");
+if (!appJs.includes("coachPanel.hidden = true")) {
+  throw new Error("Workout teardown must hide and release the avatar coach panel");
 }
 if (!appJs.includes("идентификация инструктора в этом длинном файле ещё проверяется") || !appJs.includes("Короткие ролики упражнений — архивные демонстрации движений")) {
   throw new Error("Archive exercise clips and long routine must not be misattributed to Gurny");
@@ -93,11 +107,11 @@ if (!avatarModule.includes("gurny-photo-reference-v2") ||
     !avatarModule.includes("PHOTO_FACE_DATA_URI") || !avatarModule.includes("addPhotoFace") ||
     !avatarModule.includes("addSovietChestMark") || !avatarModule.includes("СССР") ||
     !avatarModule.includes("addProfileSilhouette") || !avatarModule.includes("new THREE.ExtrudeGeometry(beardShape") ||
-    !avatarModule.includes("const skull = ball(parent, mat.skin") || !avatarModule.includes("rearHairGeometry") || !avatarModule.includes("upperHairGeometry") ||
-    !avatarModule.includes("photoBlinkLeft") || !avatarModule.includes("mat.blinkLid") ||
-    !avatarModule.includes("const noseBridge = 0.036") || !avatarModule.includes("const noseTip = 0.044") ||
-    !avatarModule.includes("mat.jacket") || !avatarModule.includes("mat.blue") ||
-    !avatarModule.includes("blinkPhase")) {
+    !avatarModule.includes("const skull = ball(parent, mat.skin") || !avatarModule.includes("rearHairGeometry") ||
+    !avatarModule.includes("upperHairGeometry") || !avatarModule.includes("photoBlinkLeft") ||
+    !avatarModule.includes("mat.blinkLid") || !avatarModule.includes("const noseBridge = 0.036") ||
+    !avatarModule.includes("const noseTip = 0.044") || !avatarModule.includes("mat.jacket") ||
+    !avatarModule.includes("mat.blue") || !avatarModule.includes("blinkPhase")) {
   throw new Error("Gurny photo-reference v2, USSR tracksuit inscription or exercise animation is missing");
 }
 for (const clip of gurny.exerciseLibrary.movements) {
