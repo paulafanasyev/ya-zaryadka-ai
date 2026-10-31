@@ -57,7 +57,9 @@ assert.ok(appSource.includes("идентификация инструктора 
 
 const sessionMarkup = appSource.match(/function vSession\(\)[\s\S]*?\n\}/);
 assert.ok(sessionMarkup && sessionMarkup[0].includes('data-champion-avatar'), "live coach session must contain the avatar canvas");
-assert.ok(!sessionMarkup[0].includes("<video"), "the live workout PIP must not contain a video element");
+const liveVideoTags = sessionMarkup[0].match(/<video\\b[^>]*>/g) || [];
+assert.equal(liveVideoTags.length, 1, "the camera feed is the only video element in the live workout session");
+assert.ok(liveVideoTags[0].includes('id="v"'), "the only live video element must be the user's camera, not a coach recording");
 for (const forbidden of ["championCoachVideo", "championCoachSound", "championCoachMode", "toggleChampionCoachMode", "toggleChampionCoachSound"]) {
   assert.ok(!appSource.includes(forbidden), "live workout must not contain a video-replacement path: " + forbidden);
 }
