@@ -72,7 +72,7 @@ const avatarModule = await readFile("assets/champions/avatar-stage.js", "utf8");
 if (!appJs.includes('id="championAvatarCanvas"') || !appJs.includes("championCoachMode: 'avatar'")) {
   throw new Error("3D avatar is not the default Champions coach stage");
 }
-if (!avatarModule.includes("three@0.180.0/build/three.module.js") || !avatarModule.includes("import(\"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js\")") || !avatarModule.includes("setPose: function") || !avatarModule.includes("IntersectionObserver") || !avatarModule.includes("forceContextLoss")) {
+if (!avatarModule.includes("../../vendor/three/three.module.js") || avatarModule.includes("cdn.jsdelivr.net/npm/three@") || !avatarModule.includes("setPose: function") || !avatarModule.includes("IntersectionObserver") || !avatarModule.includes("forceContextLoss")) {
   throw new Error("3D avatar renderer or exercise pose API is missing");
 }
 if (!appJs.includes("if (video) video.muted = true;") || !appJs.includes("if (S.championCoachSound) Music.stop(0.1); else Music.resume();") || !appJs.includes("setVisible(canvas, false)") || !appJs.includes("setPaused('championAvatarCanvas', true)") || !appJs.includes("S.phase !== 'rest'") || !appJs.includes("S.phase === 'rest'") || !appJs.includes("S.phase !== 'rest')") || !appJs.includes("!(S && S.championRoutine && S.championCoachSound)") || !appJs.includes("!last && !S.championCoachSound")) {
@@ -96,6 +96,13 @@ for (const clip of gurny.exerciseLibrary.movements) {
 
 const pkg = JSON.parse(await readFile("package.json", "utf8"));
 const cap = JSON.parse(await readFile("capacitor.config.json", "utf8"));
+const threeVendorScript = await readFile("scripts/vendor-three.mjs", "utf8");
+if (pkg.dependencies.three !== "0.187.0" || !threeVendorScript.includes("three.module.js") || !threeVendorScript.includes("LICENSE")) {
+  throw new Error("Pinned local Three.js dependency or MIT license vendor step is missing");
+}
+if (process.env.YZ_REQUIRE_THREE && !existsSync("vendor/three/three.module.js")) {
+  throw new Error("YZ_REQUIRE_THREE=1 but local Three.js was not copied to vendor/three");
+}
 // Версия в формате X.Y.Z: из неё сборка считает versionCode (каждый релиз в RuStore должен быть больше предыдущего).
 if (!/^\d+\.\d+\.\d+$/.test(pkg.version)) throw new Error(`Expected package version X.Y.Z, got ${pkg.version}`);
 // Пакет обязан совпадать с приложением в RuStore (rustore.ru/catalog/app/app.vercel.yazaryadka), иначе это не обновление.
