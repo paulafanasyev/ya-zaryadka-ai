@@ -49,6 +49,8 @@ assert.ok(appSource.includes("!(S && S.championRoutine && S.championCoachSound)"
 assert.ok(appSource.includes("!last && !S.championCoachSound"), "inter-exercise fanfare must not overlap original coach audio");
 assert.ok(styleSource.includes(".champion-avatar-pip-canvas"), "3D avatar PiP must have dedicated sizing");
 assert.ok(appSource.includes('id="championCoachPip"'), "coach mini-player must start hidden");
+assert.ok(appSource.includes("Видео упражнения") && appSource.includes("Видео упражнения из архива"), "archive movement clips must not be mislabeled as Gurny's original video");
+assert.ok(appSource.includes("Включить звук видео"), "archive clip audio control must be labeled generically");
 assert.ok(appSource.includes("setChampionCoachClip(routineMove)"), "current movement must select its source clip");
 assert.ok(appSource.includes("S.championRoutine && S.championCoachSound"), "original coach audio must suppress Pico TTS");
 assert.ok(appSource.includes("Music.stop(0.25)"), "background music must stop for the original coach voice");
