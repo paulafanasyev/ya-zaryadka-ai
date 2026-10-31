@@ -1,4 +1,4 @@
-import("https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js").then(function (THREE) {
+import("../../vendor/three/three.module.js").then(function (THREE) {
 (function () {
   "use strict";
 
