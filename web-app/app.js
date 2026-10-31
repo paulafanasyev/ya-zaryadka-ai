@@ -866,7 +866,7 @@ function setChampionCoachClip(clip) {
     if (mode) { mode.textContent = 'Оригинальное видео'; mode.setAttribute('aria-pressed', 'false'); }
     if (window.YZChampionAvatar) {
       window.YZChampionAvatar.setPose(canvas, clip.kind);
-      window.YZChampionAvatar.setPaused(canvas, !!S.paused);
+      window.YZChampionAvatar.setPaused(canvas, !!S.paused || S.phase === 'rest');
     } else if (status) {
       status.textContent = '3D-модуль загружается. Можно переключиться на оригинальное видео.';
     }
@@ -885,7 +885,7 @@ function setChampionCoachClip(clip) {
   }
   if (mode) { mode.textContent = '3D-аватар'; mode.setAttribute('aria-pressed', 'true'); }
   if (video.dataset.filename === clip.video) {
-    if (video.paused && !S.paused) {
+    if (video.paused && !S.paused && S.phase !== 'rest') {
       var retry = video.play();
       if (retry && typeof retry.catch === 'function') retry.catch(function () {
         video.controls = true;
@@ -910,7 +910,7 @@ function setChampionCoachClip(clip) {
   video.src = url.href;
   if (status) status.textContent = 'Оригинальное видео: ' + clip.title;
   video.load();
-  if (!S.paused) {
+  if (!S.paused && S.phase !== 'rest') {
     var play = video.play();
     if (play && typeof play.catch === 'function') play.catch(function () {
       video.controls = true;
