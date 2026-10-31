@@ -985,7 +985,7 @@ function finishExercise(timeout) {
   S.groups.push(S.cur); S.phase = 'rest';
   var last = S.idx + 1 >= S.prog.exercises.length;
   if (window.YZChampionAvatar) window.YZChampionAvatar.setPaused('championAvatarCanvas', true);
-  coachDone(timeout, last); if (!last) Music.fanfare(false);
+  coachDone(timeout, last); if (!last && !S.championCoachSound) Music.fanfare(false);
   var ov = $('#ov'); ov.hidden = false; $('#ovTop').textContent = timeout ? 'Время вышло' : 'Готово!'; $('#ovBig').textContent = '✓';
   $('#ovSub').textContent = last ? 'Последнее упражнение позади' : 'Дальше: ' + C.EXERCISES[S.prog.exercises[S.idx + 1]].name;
   later(nextExercise, last ? 2500 : 4500);
@@ -1116,7 +1116,7 @@ var ACT = {
     if (S.paused) { pauseChampionCoachVideo(); Music.pause(); S.pausedAt = t; $('#pauseBtn').innerHTML = IC.play; speak('Пауза. Отдохни немного.'); }
     else { S.exStart += t - S.pausedAt; S.det.reset(t); $('#pauseBtn').innerHTML = IC.pause; if (S.championCoachSound) Music.stop(0.1); else Music.resume(); if (window.YZChampionAvatar) window.YZChampionAvatar.setPaused('championAvatarCanvas', false); var cv = $('#championCoachVideo'); if (cv && !cv.hidden) { var cp = cv.play(); if (cp && typeof cp.catch === 'function') cp.catch(function () {}); } speak('Продолжаем!'); }
   },
-  's-music': function () { update(function (s) { return Object.assign({}, s, { settings: Object.assign({}, s.settings, { music: !s.settings.music }) }); }); var b = $('#musicBtn'); if (b) { b.innerHTML = state.settings.music ? IC.note : IC.noteOff; b.setAttribute('aria-pressed', String(!!state.settings.music)); } if (state.settings.music) { if (!S || !S.paused) Music.start(); } else Music.stop(0.3); },
+  's-music': function () { update(function (s) { return Object.assign({}, s, { settings: Object.assign({}, s.settings, { music: !s.settings.music }) }); }); var b = $('#musicBtn'); if (b) { b.innerHTML = state.settings.music ? IC.note : IC.noteOff; b.setAttribute('aria-pressed', String(!!state.settings.music)); } if (state.settings.music) { if ((!S || !S.paused) && !(S && S.championRoutine && S.championCoachSound)) Music.start(); } else Music.stop(0.3); },
   'sound-test': function () { var ok = Music.beep(); hush(); VQ.warned = false; say('Привет! Это Пико. Ты меня слышишь?', { prio: 3, mood: 'happy' }); var el = $('#soundInfo'); var pre = ok ? 'Музыка: работает. ' : 'Музыка: звук не поддерживается. '; if (NATIVE.tts) { if (el) el.textContent = pre + 'Проверяю голос…'; voiceInfoNative().then(function (t) { var e2 = $('#soundInfo'); if (e2) e2.textContent = pre + t; }); } else if (el) el.textContent = pre + voiceInfo(); },
   's-voice': function () { update(function (s) { return Object.assign({}, s, { settings: Object.assign({}, s.settings, { voice: !s.settings.voice }) }); }); var b = $('#voiceBtn'); if (b) { b.innerHTML = state.settings.voice ? IC.speak : IC.mute; b.setAttribute('aria-pressed', String(!!state.settings.voice)); } if (!state.settings.voice) { hush(); toast('Пико говорит субтитрами'); } else say('Я снова с тобой! Слушай подсказки.', { prio: 3 }); },
   's-skip': function () { if (S && S.phase === 'go') finishExercise(false); },
