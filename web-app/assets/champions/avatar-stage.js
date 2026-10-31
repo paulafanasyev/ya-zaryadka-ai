@@ -4,8 +4,16 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.m
   "use strict";
 
   const mounted = new WeakMap();
+  const failed = new WeakSet();
   const TARGET_FPS = 30;
   const FRAME_MS = 1000 / TARGET_FPS;
+  const POSE_LABELS = {
+    neck: "наклоны головы",
+    twist: "повороты корпуса",
+    trunk: "наклоны корпуса",
+    squat: "приседания",
+    toes: "наклоны к носкам"
+  };
 
   function setStatus(canvas, message) {
     const id = canvas && canvas.dataset ? canvas.dataset.status : "";
@@ -15,7 +23,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.m
 
   function buildMannequin(scene) {
     const rig = {};
-    const materials = {
+    const mat = {
       skin: new THREE.MeshStandardMaterial({ color: 0xc99573, roughness: 0.78 }),
       shirt: new THREE.MeshStandardMaterial({ color: 0x2f8b4a, roughness: 0.72 }),
       shirtLight: new THREE.MeshStandardMaterial({ color: 0x54b66a, roughness: 0.72 }),
@@ -46,16 +54,16 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.m
     }
     function arm(side) {
       const shoulder = new THREE.Group();
-      shoulder.position.set(side * 0.37, 1.73, 0);
+      shoulder.position.set(side * 0.37, 0.77, 0);
       rig.body.add(shoulder);
-      capsule(shoulder, 0.105, 0.24, materials.shirt, 0, -0.18, 0);
-      sphere(shoulder, 0.105, materials.shirt, 0, -0.35, 0);
+      capsule(shoulder, 0.105, 0.24, mat.shirt, 0, -0.18, 0);
+      sphere(shoulder, 0.105, mat.shirt, 0, -0.35, 0);
       const elbow = new THREE.Group();
       elbow.position.y = -0.37;
       shoulder.add(elbow);
-      capsule(elbow, 0.078, 0.25, materials.skin, 0, -0.18, 0);
-      sphere(elbow, 0.068, materials.skin, 0, -0.35, 0);
-      const hand = sphere(elbow, 0.075, materials.skin, 0, -0.44, 0.015, 0.92, 1.08, 0.72);
+      capsule(elbow, 0.078, 0.25, mat.skin, 0, -0.18, 0);
+      sphere(elbow, 0.068, mat.skin, 0, -0.35, 0);
+      const hand = sphere(elbow, 0.075, mat.skin, 0, -0.44, 0.015, 0.92, 1.08, 0.72);
       rig[side < 0 ? "leftArm" : "rightArm"] = shoulder;
       rig[side < 0 ? "leftElbow" : "rightElbow"] = elbow;
       rig[side < 0 ? "leftHand" : "rightHand"] = hand;
@@ -64,21 +72,21 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.m
       const hip = new THREE.Group();
       hip.position.set(side * 0.15, 0.96, 0);
       rig.root.add(hip);
-      capsule(hip, 0.12, 0.36, materials.trousers, 0, -0.20, 0);
-      sphere(hip, 0.11, materials.trousers, 0, -0.40, 0);
+      capsule(hip, 0.12, 0.36, mat.trousers, 0, -0.20, 0);
+      sphere(hip, 0.11, mat.trousers, 0, -0.40, 0);
       const knee = new THREE.Group();
       knee.position.y = -0.40;
       hip.add(knee);
-      capsule(knee, 0.09, 0.36, materials.trousers, 0, -0.19, 0);
+      capsule(knee, 0.09, 0.36, mat.trousers, 0, -0.19, 0);
       const ankle = new THREE.Group();
       ankle.position.y = -0.39;
       knee.add(ankle);
-      const foot = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.12, 0.34), materials.shoes);
+      const foot = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.12, 0.34), mat.shoes);
       foot.position.set(0, -0.04, 0.09);
       foot.castShadow = true;
       foot.receiveShadow = true;
       ankle.add(foot);
-      sphere(ankle, 0.075, materials.shoes, 0, -0.01, 0.15, 1.05, 0.72, 1.35);
+      sphere(ankle, 0.075, mat.shoes, 0, -0.01, 0.15, 1.05, 0.72, 1.35);
       rig[side < 0 ? "leftLeg" : "rightLeg"] = hip;
       rig[side < 0 ? "leftKnee" : "rightKnee"] = knee;
       rig[side < 0 ? "leftAnkle" : "rightAnkle"] = ankle;
@@ -87,45 +95,47 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.m
     rig.root = new THREE.Group();
     scene.add(rig.root);
     rig.body = new THREE.Group();
+    rig.body.position.y = 0.96;
     rig.root.add(rig.body);
 
-    capsule(rig.body, 0.275, 0.53, materials.shirt, 0, 1.37, 0);
-    const chest = sphere(rig.body, 0.335, materials.shirt, 0, 1.63, 0, 1.12, 0.58, 0.78);
-    chest.scale.x *= 1.0;
-    capsule(rig.body, 0.19, 0.15, materials.trousers, 0, 0.96, 0);
-    capsule(rig.body, 0.085, 0.18, materials.skin, 0, 1.91, 0);
+    // The torso pivots at the hips, so forward bends keep the legs and feet grounded.
+    capsule(rig.body, 0.275, 0.53, mat.shirt, 0, 0.42, 0);
+    sphere(rig.body, 0.335, mat.shirt, 0, 0.67, 0, 1.12, 0.58, 0.78);
+    capsule(rig.body, 0.19, 0.15, mat.trousers, 0, 0.04, 0);
+    capsule(rig.body, 0.085, 0.18, mat.skin, 0, 0.92, 0);
 
     rig.head = new THREE.Group();
-    rig.head.position.set(0, 2.08, 0);
+    rig.head.position.set(0, 1.12, 0);
     rig.body.add(rig.head);
-    sphere(rig.head, 0.245, materials.skin, 0, 0, 0, 0.92, 1.10, 0.94);
-    // Neutral facial details make the generic demonstrator readable without copying a real person's face.
-    sphere(rig.head, 0.052, materials.skin, -0.228, -0.005, 0, 0.75, 1.1, 0.75);
-    sphere(rig.head, 0.052, materials.skin, 0.228, -0.005, 0, 0.75, 1.1, 0.75);
-    sphere(rig.head, 0.037, materials.eyeWhite, -0.087, 0.044, 0.207, 1.0, 0.72, 0.58);
-    sphere(rig.head, 0.037, materials.eyeWhite, 0.087, 0.044, 0.207, 1.0, 0.72, 0.58);
-    sphere(rig.head, 0.018, materials.eyeDark, -0.084, 0.043, 0.232);
-    sphere(rig.head, 0.018, materials.eyeDark, 0.09, 0.043, 0.232);
-    capsule(rig.head, 0.014, 0.045, materials.hair, -0.087, 0.104, 0.198);
-    capsule(rig.head, 0.014, 0.045, materials.hair, 0.087, 0.104, 0.198);
-    sphere(rig.head, 0.045, materials.skin, 0, -0.035, 0.215, 0.68, 1.12, 0.92);
-    capsule(rig.head, 0.014, 0.055, materials.eyeDark, 0, -0.103, 0.208);
-    sphere(rig.head, 0.25, materials.hair, 0, 0.13, -0.025, 0.98, 0.48, 0.96);
-    sphere(rig.head, 0.09, materials.hair, -0.19, 0.035, -0.015, 0.58, 1.35, 0.85);
-    sphere(rig.head, 0.09, materials.hair, 0.19, 0.035, -0.015, 0.58, 1.35, 0.85);
+    sphere(rig.head, 0.245, mat.skin, 0, 0, 0, 0.92, 1.10, 0.94);
+    sphere(rig.head, 0.052, mat.skin, -0.228, -0.005, 0, 0.75, 1.1, 0.75);
+    sphere(rig.head, 0.052, mat.skin, 0.228, -0.005, 0, 0.75, 1.1, 0.75);
+    sphere(rig.head, 0.037, mat.eyeWhite, -0.087, 0.044, 0.207, 1, 0.72, 0.58);
+    sphere(rig.head, 0.037, mat.eyeWhite, 0.087, 0.044, 0.207, 1, 0.72, 0.58);
+    sphere(rig.head, 0.018, mat.eyeDark, -0.084, 0.043, 0.232);
+    sphere(rig.head, 0.018, mat.eyeDark, 0.09, 0.043, 0.232);
+    rig.leftBrow = capsule(rig.head, 0.014, 0.045, mat.hair, -0.087, 0.104, 0.198);
+    rig.rightBrow = capsule(rig.head, 0.014, 0.045, mat.hair, 0.087, 0.104, 0.198);
+    rig.leftBrow.rotation.z = Math.PI / 2;
+    rig.rightBrow.rotation.z = Math.PI / 2;
+    sphere(rig.head, 0.045, mat.skin, 0, -0.035, 0.215, 0.68, 1.12, 0.92);
+    rig.mouth = capsule(rig.head, 0.012, 0.055, mat.eyeDark, 0, -0.103, 0.208);
+    rig.mouth.rotation.z = Math.PI / 2;
+    sphere(rig.head, 0.25, mat.hair, 0, 0.13, -0.025, 0.98, 0.48, 0.96);
+    sphere(rig.head, 0.09, mat.hair, -0.19, 0.035, -0.015, 0.58, 1.35, 0.85);
+    sphere(rig.head, 0.09, mat.hair, 0.19, 0.035, -0.015, 0.58, 1.35, 0.85);
 
     arm(-1);
     arm(1);
     leg(-1);
     leg(1);
 
-    const seam = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.34, 0.012), materials.shirtLight);
-    seam.position.set(0, 1.39, 0.275);
-    rig.body.add(seam);
-    const badge = new THREE.Mesh(new THREE.CircleGeometry(0.047, 20), materials.accent);
-    badge.position.set(0.13, 1.53, 0.275);
+    const shirtSeam = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.34, 0.012), mat.shirtLight);
+    shirtSeam.position.set(0, 0.43, 0.275);
+    rig.body.add(shirtSeam);
+    const badge = new THREE.Mesh(new THREE.CircleGeometry(0.047, 20), mat.accent);
+    badge.position.set(0.13, 0.57, 0.275);
     rig.body.add(badge);
-
     const floor = new THREE.Mesh(
       new THREE.CircleGeometry(0.62, 40),
       new THREE.MeshBasicMaterial({ color: 0x6f9479, transparent: true, opacity: 0.18 })
@@ -137,18 +147,15 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.m
   }
 
   function create(canvas) {
-    if (!canvas || mounted.has(canvas)) return mounted.get(canvas);
+    if (!canvas || mounted.has(canvas) || failed.has(canvas)) return mounted.get(canvas);
     let renderer;
     try {
       renderer = new THREE.WebGLRenderer({
-        canvas: canvas,
-        alpha: true,
-        antialias: false,
-        powerPreference: "low-power",
-        stencil: false,
-        depth: true
+        canvas: canvas, alpha: true, antialias: false,
+        powerPreference: "low-power", stencil: false, depth: true
       });
     } catch (error) {
+      failed.add(canvas);
       setStatus(canvas, "3D-графика недоступна в этом браузере. Можно включить оригинальное видео.");
       return null;
     }
@@ -171,25 +178,27 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.m
     const rig = buildMannequin(scene);
     let pose = "idle";
     let paused = false;
-    let visible = !canvas.hidden;
+    let requestedVisible = !canvas.hidden;
+    let inViewport = typeof IntersectionObserver === "undefined";
     let frame = 0;
     let lastFrameAt = 0;
     let disposed = false;
     const clock = new THREE.Clock();
-    const resizeObserver = typeof ResizeObserver !== "undefined" ? new ResizeObserver(function () {
-      syncRender();
-    }) : null;
+    const resizeObserver = typeof ResizeObserver !== "undefined" ? new ResizeObserver(syncRender) : null;
     const intersectionObserver = typeof IntersectionObserver !== "undefined" ? new IntersectionObserver(function (entries) {
-      visible = !!(entries[0] && entries[0].isIntersecting);
+      inViewport = !!(entries[0] && entries[0].isIntersecting);
       syncRender();
     }, { threshold: 0.01 }) : null;
 
     function shouldRender() {
-      if (disposed || paused || document.hidden || canvas.hidden || !canvas.isConnected) return false;
-      if (intersectionObserver && !visible) return false;
-      const width = canvas.clientWidth;
-      const height = canvas.clientHeight;
-      return width > 2 && height > 2;
+      if (disposed || paused || document.hidden || !requestedVisible || canvas.hidden || !canvas.isConnected) return false;
+      if (intersectionObserver && !inViewport) return false;
+      if (!intersectionObserver) {
+        const rect = canvas.getBoundingClientRect();
+        if (rect.width <= 2 || rect.height <= 2 || rect.bottom <= 0 || rect.top >= window.innerHeight ||
+            rect.right <= 0 || rect.left >= window.innerWidth) return false;
+      }
+      return canvas.clientWidth > 2 && canvas.clientHeight > 2;
     }
     function syncRender() {
       if (disposed) return;
@@ -227,35 +236,40 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.m
       const t = clock.getElapsedTime();
       if (!paused) {
         const wave = Math.sin(t * 1.55);
-        rig.root.position.y = 0.025 * Math.sin(t * 1.8);
-        rig.body.rotation.x = pose === "trunk" ? 0.25 * wave : pose === "toes" ? 0.48 + 0.10 * wave : 0.018 * wave;
-        rig.body.rotation.y = pose === "twist" ? 0.34 * wave : 0.025 * wave;
-        rig.head.rotation.z = pose === "neck" ? 0.22 * wave : 0.025 * Math.sin(t);
-        rig.head.rotation.x = pose === "neck" ? 0.04 * Math.sin(t * 1.55) : 0;
-        rig.leftLeg.rotation.x = pose === "squat" ? 0.34 + 0.27 * Math.max(0, wave) : 0.015 * wave;
+        const bend = 0.5 + 0.5 * Math.sin(t * 1.3);
+        rig.root.position.y = pose === "squat" ? -0.13 * bend : 0.008 * Math.sin(t * 1.8);
+        rig.body.rotation.x = pose === "trunk" ? 0.20 * wave : pose === "toes" ? 0.43 + 0.045 * wave : 0.012 * wave;
+        rig.body.rotation.y = pose === "twist" ? 0.30 * wave : 0.015 * wave;
+        rig.head.rotation.z = pose === "neck" ? 0.22 * wave : 0.012 * Math.sin(t);
+        rig.head.rotation.x = pose === "neck" ? 0.035 * Math.sin(t * 1.55) : 0;
+        rig.leftLeg.rotation.x = pose === "squat" ? -0.20 * bend : 0.008 * wave;
         rig.rightLeg.rotation.x = rig.leftLeg.rotation.x;
-        rig.leftKnee.rotation.x = pose === "squat" ? 0.55 + 0.35 * Math.max(0, wave) : 0.015;
+        rig.leftKnee.rotation.x = pose === "squat" ? 0.82 * bend : 0.008;
         rig.rightKnee.rotation.x = rig.leftKnee.rotation.x;
-        rig.leftArm.rotation.x = pose === "toes" ? 0.72 : pose === "squat" ? -0.28 : 0.035 * wave;
+        rig.leftAnkle.rotation.x = pose === "squat" ? -0.15 * bend : 0;
+        rig.rightAnkle.rotation.x = rig.leftAnkle.rotation.x;
+        rig.leftArm.rotation.x = pose === "toes" ? -0.48 : pose === "squat" ? -0.32 * bend : 0.025 * wave;
         rig.rightArm.rotation.x = rig.leftArm.rotation.x;
-        rig.leftArm.rotation.z = pose === "neck" ? -0.12 : 0;
-        rig.rightArm.rotation.z = pose === "neck" ? 0.12 : 0;
-        rig.leftElbow.rotation.x = pose === "toes" ? -0.25 : 0;
-        rig.rightElbow.rotation.x = pose === "toes" ? -0.25 : 0;
+        rig.leftArm.rotation.z = pose === "neck" ? -0.06 : 0;
+        rig.rightArm.rotation.z = pose === "neck" ? 0.06 : 0;
+        rig.leftElbow.rotation.x = pose === "toes" ? -0.36 : pose === "squat" ? -0.20 : 0;
+        rig.rightElbow.rotation.x = rig.leftElbow.rotation.x;
       }
       renderer.render(scene, camera);
       frame = requestAnimationFrame(animate);
     }
 
     function disposeObject(object) {
+      const geometries = new Set();
+      const materials = new Set();
       object.traverse(function (child) {
         if (!child.isMesh) return;
-        if (child.geometry) child.geometry.dispose();
+        if (child.geometry) geometries.add(child.geometry);
         const list = Array.isArray(child.material) ? child.material : [child.material];
-        list.forEach(function (material) {
-          if (material && material.dispose) material.dispose();
-        });
+        list.forEach(function (material) { if (material) materials.add(material); });
       });
+      geometries.forEach(function (geometry) { geometry.dispose(); });
+      materials.forEach(function (material) { if (material.dispose) material.dispose(); });
     }
     function dispose() {
       if (disposed) return;
@@ -276,8 +290,9 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.m
     document.addEventListener("visibilitychange", syncRender);
     const api = {
       setPose: function (kind) {
-        pose = kind || "idle";
-        setStatus(canvas, "Нейтральный 3D-прототип · демонстрация движения: " + pose + ". Это не портрет Владимира Борисовича.");
+        pose = Object.prototype.hasOwnProperty.call(POSE_LABELS, kind) ? kind : "idle";
+        setStatus(canvas, "Нейтральный 3D-прототип · демонстрация: " +
+          (POSE_LABELS[pose] || "исходное положение") + ". Это не портрет Владимира Борисовича.");
         syncRender();
       },
       setPaused: function (value) {
@@ -285,7 +300,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.m
         syncRender();
       },
       setVisible: function (value) {
-        visible = !!value;
+        requestedVisible = !!value;
         syncRender();
       },
       dispose: dispose
@@ -304,18 +319,9 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.m
     return canvas && mounted.get(canvas);
   }
   window.YZChampionAvatar = {
-    setPose: function (canvasOrId, kind) {
-      const api = getApi(canvasOrId);
-      if (api) api.setPose(kind);
-    },
-    setPaused: function (canvasOrId, value) {
-      const api = getApi(canvasOrId);
-      if (api) api.setPaused(value);
-    },
-    setVisible: function (canvasOrId, value) {
-      const api = getApi(canvasOrId);
-      if (api) api.setVisible(value);
-    },
+    setPose: function (canvasOrId, kind) { const api = getApi(canvasOrId); if (api) api.setPose(kind); },
+    setPaused: function (canvasOrId, value) { const api = getApi(canvasOrId); if (api) api.setPaused(value); },
+    setVisible: function (canvasOrId, value) { const api = getApi(canvasOrId); if (api) api.setVisible(value); },
     refresh: scan
   };
 
