@@ -508,9 +508,10 @@ function vChampion() {
   var sources = (c.sources || []).map(function (a) { return '<a href="' + esc(a.url) + '" target="_blank" rel="noopener noreferrer">' + esc(a.title) + '</a>'; }).join(' · ');
   return hdr('<button class="champion-back" data-act="champion-back">' + IC.back + '<span>Назад к программам</span></button><h1 class="hdr-t">Зарядка чемпионов</h1><p class="hdr-s">Один полный комплекс: Пико последовательно считает движения в одной тренировке.</p>') +
     '<div class="page champion-page">' +
-    '<div class="card champion-intro"><div class="champion-profile"><img class="champion-portrait" src="assets/champions/vladimir-gurny-sports.svg" alt="Владимир Борисович Гурный в спортивной форме" width="144" height="216" loading="lazy"><div class="champion-profile-copy"><span class="eyebrow">Первый участник коллекции</span><h2>' + esc(c.name) + '</h2><p>' + esc(c.description) + '</p><div class="chips"><span class="chip">' + esc(c.category) + '</span><span class="chip">' + esc(c.sport) + '</span></div></div></div></div>' +
+    '<div class="card champion-intro"><div class="champion-profile"><img class="champion-portrait" src="assets/champions/vladimir-gurny-sports.svg" alt="Иллюстрация для карточки Владимира Борисовича Гурного" width="144" height="216" loading="lazy"><div class="champion-profile-copy"><span class="eyebrow">Первый участник коллекции</span><h2>' + esc(c.name) + '</h2><p>' + esc(c.description) + '</p><div class="chips"><span class="chip">' + esc(c.category) + '</span><span class="chip">' + esc(c.sport) + '</span></div></div></div></div>' +
+    '<div class="card champion-avatar-card"><div class="row between"><h2 class="champion-heading">3D-аватар</h2><span class="chip">Прототип</span></div><canvas id="championAvatarPreview" class="champion-avatar-preview" data-champion-avatar data-status="championAvatarPreviewStatus" aria-label="Нейтральная анимированная 3D-модель человека, не портрет Владимира Гурного"></canvas><p class="hint" id="championAvatarPreviewStatus" role="status">Загружается нейтральная 3D-модель. Персональный образ ещё не реконструирован.</p><p class="hint">Это технический макет анимации движений, а не цифровая копия Владимира Борисовича. Для персонального двойника нужны проверенные исходники и разрешение на использование внешности.</p></div>' +
     '<div class="card"><h2 class="champion-heading">Спортивные достижения</h2><div class="champion-awards">' + honors + '</div></div>' +
-    '<div class="card champion-exercises"><span class="eyebrow">Полный комплекс</span><h2>«' + esc(c.exerciseLibrary.title) + '»</h2><p>Посмотри оригинальную запись Владимира Борисовича Гурного со звуком, затем выполни комплекс. Видео можно развернуть на весь экран; Пико пока продолжает отвечать только за подсчёт движений.</p>' +
+    '<div class="card champion-exercises"><span class="eyebrow">Полный комплекс</span><h2>«' + esc(c.exerciseLibrary.title) + '»</h2><p>В тренировке по умолчанию работает 3D-демонстратор движений. Переключатель позволяет открыть оригинальное видео и включить его исходный звук.</p>' +
      '<section class="champion-routine" id="championRoutinePanel" aria-labelledby="championRoutineTitle"><span class="eyebrow">Полный комплекс перед стартом</span><h3 id="championRoutineTitle">Сначала посмотри зарядку целиком</h3><p>Оригинальная видеозапись Гурного — первый этап видео-ведущего. Включи звук и разверни ролик на весь экран, чтобы повторять движения.</p><video id="championRoutineVideo" controls playsinline preload="metadata" aria-label="Оригинальная видеозапись комплекса с Владимиром Борисовичем Гурным"></video><button class="btn-soft wide champion-fullscreen" type="button" data-act="champion-fullscreen">Открыть тренера на весь экран со звуком</button><p id="championRoutineStatus" class="hint" role="status">Подключаю полный комплекс…</p><button class="btn-green wide champion-skip" type="button" data-act="champion-routine-skip">Пропустить просмотр</button></section>' +
      '<div class="champion-actions"><button class="btn-green wide" data-act="champion-start">Начать полный комплекс</button></div><p class="hint champion-limitation">Выполняй движения в показанной последовательности и оставайся в кадре — Пико будет вести счёт во время тренировки.</p></div>' +
     '<div class="card champion-sources"><h2 class="champion-heading">Источники биографии</h2><p>' + sources + '</p></div>' +
@@ -787,7 +788,7 @@ async function loadEngine() {
 }
 function vSession() {
   var p = S.prog;
-  var coach = S.championRoutine ? '<aside class="champion-coach-pip" id="championCoachPip" aria-label="Видеоведущий Владимир Борисович Гурный" hidden><div class="champion-coach-pip-head"><b>Владимир Гурный</b><button type="button" id="championCoachSound" data-act="champion-coach-sound" aria-pressed="false">Включить звук</button></div><video id="championCoachVideo" playsinline muted autoplay loop preload="metadata" aria-label="Оригинальная запись упражнения с Владимиром Борисовичем Гурным"></video><small id="championCoachStatus" role="status">Загружаю оригинальную запись…</small></aside>' : '';
+  var coach = S.championRoutine ? '<aside class="champion-coach-pip" id="championCoachPip" aria-label="3D-демонстратор и оригинальное видео" hidden><div class="champion-coach-pip-head"><b>Демонстрация движений</b><button type="button" id="championCoachMode" data-act="champion-coach-mode" aria-pressed="false">Оригинальное видео</button></div><canvas id="championAvatarCanvas" class="champion-avatar-pip-canvas" data-champion-avatar data-status="championCoachStatus" aria-label="Нейтральная 3D-модель человека, не портрет Гурного"></canvas><video id="championCoachVideo" hidden playsinline muted loop preload="metadata" aria-label="Оригинальная запись упражнения из архива"></video><button type="button" class="champion-coach-sound" id="championCoachSound" data-act="champion-coach-sound" aria-pressed="false" hidden>Включить оригинальный звук</button><small id="championCoachStatus" role="status">Нейтральный 3D-прототип. Персональный образ ещё не создан.</small></aside>' : '';
   return '<div class="sess"><div class="cam"><video id="v" playsinline muted autoplay></video><canvas id="c"></canvas>' + coach +
     '<div class="nocam" id="nocam" hidden></div>' +
     '<button class="round-back cam-back" data-act="s-stop" aria-label="Закончить">' + IC.back + '</button>' +
@@ -806,7 +807,7 @@ function vSession() {
 }
 async function startSession(pid) {
   var prog = C.PROGRAMS.find(function (p) { return p.id === pid; }); if (!prog) return;
-  S = { prog: prog, idx: -1, groups: [], cur: [], n: 0, det: null, ex: null, target: 0, phase: 'boot', status: 'init', cand: null, candAt: 0, lastT: -1, frame: 0, light: 128, asp: 0.75, smooth: YZ.smoother(0.5), lastHint: 0, lastFrameHint: 0, raf: 0, noCam: false, paused: false, pausedAt: 0, exStart: 0, stream: null, timers: [], referenceVideoUrl: ui.championVideoUrl || '', referenceVideoName: ui.championVideoName || '', championClipFilename: ui.championClipFilename || '', championRoutine: !!ui.championRoutine, championMovements: ui.championRoutineMovements || [], championCoachSound: false };
+  S = { prog: prog, idx: -1, groups: [], cur: [], n: 0, det: null, ex: null, target: 0, phase: 'boot', status: 'init', cand: null, candAt: 0, lastT: -1, frame: 0, light: 128, asp: 0.75, smooth: YZ.smoother(0.5), lastHint: 0, lastFrameHint: 0, raf: 0, noCam: false, paused: false, pausedAt: 0, exStart: 0, stream: null, timers: [], referenceVideoUrl: ui.championVideoUrl || '', referenceVideoName: ui.championVideoName || '', championClipFilename: ui.championClipFilename || '', championRoutine: !!ui.championRoutine, championMovements: ui.championRoutineMovements || [], championCoachSound: false, championCoachMode: 'avatar' };
   ui.championRoutine = false; ui.championRoutineMovements = []; ui.championVideoUrl = ''; ui.championVideoName = ''; ui.championClipFilename = '';
   ui.screen = 'session'; $('#tabs').hidden = true; $('#main').className = 'dark notabs';
   $('#main').innerHTML = vSession(); $('#main').scrollTop = 0;
@@ -840,17 +841,37 @@ function later(fn, ms) { var my = S; var id = setTimeout(function () { if (S ===
 function pauseChampionCoachVideo() {
   var video = $('#championCoachVideo');
   if (video && !video.paused) video.pause();
+  if (window.YZChampionAvatar) window.YZChampionAvatar.setPaused('championAvatarCanvas', !!(S && S.paused));
 }
 function setChampionCoachClip(clip) {
   if (!S || !S.championRoutine) return;
   var panel = $('#championCoachPip'), video = $('#championCoachVideo');
-  var status = $('#championCoachStatus');
-  if (!panel || !video) return;
+  var canvas = $('#championAvatarCanvas'), mode = $('#championCoachMode');
+  var sound = $('#championCoachSound'), status = $('#championCoachStatus');
+  if (!panel || !video || !canvas) return;
   if (!clip || !clip.video) {
     panel.hidden = true;
     return;
   }
   panel.hidden = false;
+  if (S.championCoachMode !== 'video') {
+    video.pause();
+    video.hidden = true;
+    canvas.hidden = false;
+    if (sound) sound.hidden = true;
+    if (mode) { mode.textContent = 'Оригинальное видео'; mode.setAttribute('aria-pressed', 'false'); }
+    if (window.YZChampionAvatar) {
+      window.YZChampionAvatar.setPose(canvas, clip.kind);
+      window.YZChampionAvatar.setPaused(canvas, !!S.paused);
+    } else if (status) {
+      status.textContent = '3D-модуль загружается. Можно переключиться на оригинальное видео.';
+    }
+    return;
+  }
+  canvas.hidden = true;
+  video.hidden = false;
+  if (sound) sound.hidden = false;
+  if (mode) { mode.textContent = '3D-аватар'; mode.setAttribute('aria-pressed', 'true'); }
   if (video.dataset.filename === clip.video) {
     if (video.paused && !S.paused) {
       var retry = video.play();
@@ -886,6 +907,17 @@ function setChampionCoachClip(clip) {
         : 'Не удалось запустить видео автоматически. Нажми ▶ в мини-видео.';
     });
   }
+}
+function toggleChampionCoachMode() {
+  if (!S || !S.championRoutine) return;
+  S.championCoachMode = S.championCoachMode === 'video' ? 'avatar' : 'video';
+  if (S.championCoachMode === 'avatar' && S.championCoachSound) {
+    S.championCoachSound = false;
+    if (state.settings.music && !S.paused) Music.start();
+    var sound = $('#championCoachSound');
+    if (sound) { sound.textContent = 'Включить оригинальный звук'; sound.setAttribute('aria-pressed', 'false'); }
+  }
+  setChampionCoachClip(S.championMovements[S.idx]);
 }
 function toggleChampionCoachSound() {
   if (!S || !S.championRoutine) return;
@@ -1043,6 +1075,7 @@ var ACT = {
   'champion-back': function () { ui.screen = null; ui.tab = ui.championReturnTab || 'workout'; render(); },
   'champion-fullscreen': function () { openChampionCoachFullscreen(); },
   'champion-coach-sound': function () { toggleChampionCoachSound(); },
+  'champion-coach-mode': function () { toggleChampionCoachMode(); },
   'champion-routine-skip': function () { var v = $('#championRoutineVideo'); if (v) { v.pause(); } startChampionWorkout(); },
   'champion-start': function () { startChampionWorkout(); },
   'champion-skip': function () { startChampionWorkout(); },
@@ -1069,7 +1102,7 @@ var ACT = {
     if (!S || S.phase !== 'go') return;
     S.paused = !S.paused; var t = performance.now();
     if (S.paused) { pauseChampionCoachVideo(); Music.pause(); S.pausedAt = t; $('#pauseBtn').innerHTML = IC.play; speak('Пауза. Отдохни немного.'); }
-    else { S.exStart += t - S.pausedAt; S.det.reset(t); $('#pauseBtn').innerHTML = IC.pause; Music.resume(); var cv = $('#championCoachVideo'); if (cv) { var cp = cv.play(); if (cp && typeof cp.catch === 'function') cp.catch(function () {}); } speak('Продолжаем!'); }
+    else { S.exStart += t - S.pausedAt; S.det.reset(t); $('#pauseBtn').innerHTML = IC.pause; Music.resume(); if (window.YZChampionAvatar) window.YZChampionAvatar.setPaused('championAvatarCanvas', false); var cv = $('#championCoachVideo'); if (cv && !cv.hidden) { var cp = cv.play(); if (cp && typeof cp.catch === 'function') cp.catch(function () {}); } speak('Продолжаем!'); }
   },
   's-music': function () { update(function (s) { return Object.assign({}, s, { settings: Object.assign({}, s.settings, { music: !s.settings.music }) }); }); var b = $('#musicBtn'); if (b) { b.innerHTML = state.settings.music ? IC.note : IC.noteOff; b.setAttribute('aria-pressed', String(!!state.settings.music)); } if (state.settings.music) { if (!S || !S.paused) Music.start(); } else Music.stop(0.3); },
   'sound-test': function () { var ok = Music.beep(); hush(); VQ.warned = false; say('Привет! Это Пико. Ты меня слышишь?', { prio: 3, mood: 'happy' }); var el = $('#soundInfo'); var pre = ok ? 'Музыка: работает. ' : 'Музыка: звук не поддерживается. '; if (NATIVE.tts) { if (el) el.textContent = pre + 'Проверяю голос…'; voiceInfoNative().then(function (t) { var e2 = $('#soundInfo'); if (e2) e2.textContent = pre + t; }); } else if (el) el.textContent = pre + voiceInfo(); },
