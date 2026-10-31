@@ -82,6 +82,9 @@ const endSessionAudio = appJs.match(/function endSession\(\)[\s\S]*?\n\}/);
 if (!endSessionAudio || !endSessionAudio[0].includes("championCoachSound") || !endSessionAudio[0].includes("fanfare")) {
   throw new Error("Workout completion must preserve the original coach audio priority");
 }
+if (!appJs.includes("coachVideo.removeAttribute('src')") || !appJs.includes("coachPanel.hidden = true")) {
+  throw new Error("workout teardown must hide the coach and release the source video");
+}
 if (!avatarModule.includes("Это не портрет Владимира Борисовича")) {
   throw new Error("neutral 3D demonstrator must not be misrepresented as a real-person replica");
 }
