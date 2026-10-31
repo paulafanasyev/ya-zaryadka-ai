@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
+import { readFileSync } from "node:fs";
 
 const require = createRequire(import.meta.url);
 const Core = require("../core.js");
@@ -8,6 +9,22 @@ const Detector = require("../detector.js");
 const catalogModule = require("../assets/champions/champions.js");
 const catalog = catalogModule.YZChampions;
 const gurny = catalog?.champions?.find((item) => item.id === "vladimir-gurny");
+
+// Static integration checks: the coach occupies the requested bottom-left quarter,
+// starts hidden until the first mapped clip, and takes audio priority when enabled.
+const appSource = readFileSync("app.js", "utf8");
+const styleSource = readFileSync("style.css", "utf8");
+const videoApiSource = readFileSync("../api/champion-video.js", "utf8");
+assert.ok(appSource.includes('aria-label="Видеоведущий Владимир Борисович Гурный" hidden'), "coach mini-player must start hidden");
+assert.ok(appSource.includes("setChampionCoachClip(routineMove)"), "current movement must select its source clip");
+assert.ok(appSource.includes("S.championRoutine && S.championCoachSound"), "original coach audio must suppress Pico TTS");
+assert.ok(appSource.includes("Music.stop(0.25)"), "background music must stop for the original coach voice");
+assert.ok(styleSource.includes("width:clamp(104px,25%,160px)"), "coach mini-player must use quarter-width sizing");
+assert.ok(styleSource.includes("left:10px"), "coach mini-player must stay in the bottom-left corner");
+for (const movement of gurny.exerciseLibrary.movements) {
+  assert.ok(videoApiSource.includes("'" + movement.video + "'"), "source clip is not allow-listed: " + movement.video);
+}
+
 
 function pose() {
   const p = Array.from({ length: 33 }, () => ({ x: 0.5, y: 0.5, z: 0, visibility: 1 }));
