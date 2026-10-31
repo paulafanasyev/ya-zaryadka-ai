@@ -28,12 +28,20 @@ jobs:
         with:
           node-version: 22
 
-      - name: Build bundled offline Piko voice
+      - name: Install app dependencies and vendor offline assets
         working-directory: web-app
         run: |
           set -euo pipefail
           npm install
           node scripts/build-piko-tts.mjs
+
+      - name: Run full release smoke
+        working-directory: web-app
+        env:
+          YZ_REQUIRE_TTS: "1"
+          YZ_REQUIRE_VENDOR: "1"
+          YZ_REQUIRE_THREE: "1"
+        run: npm test
 
       - name: Prepare static site
         run: |
@@ -52,6 +60,9 @@ jobs:
           test -f site/web-app/assets/tts/piko-tts.js
           test -f site/web-app/assets/tts/ru_RU-irina-medium.onnx
           test -f site/web-app/assets/tts/piper_phonemize.wasm
+          test -f site/web-app/assets/champions/avatar-stage.js
+          test -f site/web-app/vendor/three/three.module.js
+          test -f site/web-app/vendor/three/LICENSE
 
       - name: Upload static site archive
         uses: actions/upload-artifact@v4
