@@ -865,90 +865,30 @@ function pauseChampionCoachVideo() {
 function setChampionCoachClip(clip) {
   if (!S || !S.championRoutine) return;
   var panel = $('#championCoachPip'), video = $('#championCoachVideo');
-  var canvas = $('#championAvatarCanvas'), mode = $('#championCoachMode');
-  var sound = $('#championCoachSound'), status = $('#championCoachStatus');
-  if (!panel || !video || !canvas) return;
+  var canvas = $('#championAvatarCanvas'), sound = $('#championCoachSound');
+  var status = $('#championCoachStatus');
+  if (!panel || !canvas) return;
   if (!clip) {
     panel.hidden = true;
     return;
   }
-  // The workout coach is always the personalized 3D Gurny avatar.
-  // Archive demonstration videos must never replace the avatar during live exercise counting.
+  // Live workouts always show Gurny's personalized 3D avatar, never an archive performer video.
   S.championCoachMode = 'avatar';
   panel.hidden = false;
-  video.pause();
-  video.hidden = true;
+  if (video) {
+    video.pause();
+    video.hidden = true;
+    video.removeAttribute('src');
+    video.load();
+  }
   canvas.hidden = false;
-  if (window.YZChampionAvatar) window.YZChampionAvatar.setVisible(canvas, true);
   if (sound) sound.hidden = true;
   if (window.YZChampionAvatar) {
+    window.YZChampionAvatar.setVisible(canvas, true);
     window.YZChampionAvatar.setPose(canvas, clip.kind);
     window.YZChampionAvatar.setPaused(canvas, !!S.paused || S.phase === 'rest');
   } else if (status) {
     status.textContent = 'Загружается цифровой 3D-аватар Гурного.';
-  }
-  return;
-  if (S.championCoachMode !== 'video') {
-    video.pause();
-    video.hidden = true;
-    canvas.hidden = false;
-    if (window.YZChampionAvatar) window.YZChampionAvatar.setVisible(canvas, true);
-    if (sound) sound.hidden = true;
-    if (mode) { mode.textContent = 'Видео упражнения'; mode.setAttribute('aria-pressed', 'false'); }
-    if (window.YZChampionAvatar) {
-      window.YZChampionAvatar.setPose(canvas, clip.kind);
-      window.YZChampionAvatar.setPaused(canvas, !!S.paused || S.phase === 'rest');
-    } else if (status) {
-      status.textContent = '3D-модуль загружается. Можно переключиться на оригинальное видео.';
-    }
-    return;
-  }
-  canvas.hidden = true;
-  if (window.YZChampionAvatar) {
-    window.YZChampionAvatar.setVisible(canvas, false);
-    window.YZChampionAvatar.setPaused(canvas, true);
-  }
-  video.hidden = false;
-  if (sound) {
-    sound.hidden = false;
-    sound.textContent = S.championCoachSound ? 'Выключить звук видео' : 'Включить звук видео';
-    sound.setAttribute('aria-pressed', String(!!S.championCoachSound));
-  }
-  if (mode) { mode.textContent = '3D-аватар'; mode.setAttribute('aria-pressed', 'true'); }
-  if (video.dataset.filename === clip.video) {
-    if (video.paused && !S.paused && S.phase !== 'rest') {
-      var retry = video.play();
-      if (retry && typeof retry.catch === 'function') retry.catch(function () {
-        video.controls = true;
-        if (status) status.textContent = 'Автозапуск остановлен браузером. Нажми ▶ в мини-видео.';
-      });
-    }
-    return;
-  }
-  video.pause();
-  video.controls = false;
-  video.dataset.filename = clip.video;
-  video.muted = !S.championCoachSound;
-  video.loop = true;
-  var url = new URL('/api/champion-video', location.origin);
-  url.searchParams.set('file', clip.video);
-  video.onloadedmetadata = function () {
-    if (status) status.textContent = 'Видео упражнения из архива загружено.';
-  };
-  video.onerror = function () {
-    if (status) status.textContent = 'Не удалось загрузить ролик. Проверь соединение и продолжай по текстовой инструкции.';
-  };
-  video.src = url.href;
-  if (status) status.textContent = 'Видео упражнения из архива: ' + clip.title;
-  video.load();
-  if (!S.paused && S.phase !== 'rest') {
-    var play = video.play();
-    if (play && typeof play.catch === 'function') play.catch(function () {
-      video.controls = true;
-      if (status) status.textContent = S.championCoachSound
-        ? 'Автозапуск со звуком заблокирован. Нажми ▶ в мини-видео.'
-        : 'Не удалось запустить видео автоматически. Нажми ▶ в мини-видео.';
-    });
   }
 }
 function toggleChampionCoachMode() {
