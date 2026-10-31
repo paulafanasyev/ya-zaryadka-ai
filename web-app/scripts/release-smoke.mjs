@@ -89,6 +89,11 @@ if (!appJs.includes("coachVideo.removeAttribute('src')") || !appJs.includes("coa
 if (!appJs.includes("идентификация инструктора в этом длинном файле ещё проверяется") || !appJs.includes("Короткие ролики упражнений — архивные демонстрации движений")) {
   throw new Error("Archive exercise clips and long routine must not be misattributed to Gurny");
 }
+if (!avatarModule.includes("gurny-reference-prototype-v1") ||
+    !avatarModule.includes("mat.beardLight") || !avatarModule.includes("mat.jacket") ||
+    !avatarModule.includes("blinkPhase")) {
+  throw new Error("personalized Gurny prototype profile, clothing and facial detail are missing");
+}
 if (!avatarModule.includes("Это не портрет Владимира Борисовича")) {
   throw new Error("neutral 3D demonstrator must not be misrepresented as a real-person replica");
 }
