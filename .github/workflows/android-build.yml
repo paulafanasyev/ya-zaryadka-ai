@@ -67,8 +67,7 @@ jobs:
           cp manifest.webmanifest www/
           cp -R assets/. www/assets/
           cp -R fonts/. www/fonts/
-          cp -R vendor www/
-          cp -R vendor www/
+          cp -R vendor/. www/vendor/
 
       - name: Create Android project
         working-directory: web-app
