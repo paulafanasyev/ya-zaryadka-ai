@@ -271,6 +271,20 @@ import("https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js").then(
       geometries.forEach(function (geometry) { geometry.dispose(); });
       materials.forEach(function (material) { if (material.dispose) material.dispose(); });
     }
+    function onContextLost(event) {
+      event.preventDefault();
+      paused = true;
+      if (frame) cancelAnimationFrame(frame);
+      frame = 0;
+      setStatus(canvas, "3D-контекст потерян. Переключись на оригинальное видео.");
+    }
+    function onContextRestored() {
+      setStatus(canvas, "3D-контекст восстановлен. Чтобы продолжить, повторно включи 3D-режим.");
+      syncRender();
+    }
+    canvas.addEventListener("webglcontextlost", onContextLost, false);
+    canvas.addEventListener("webglcontextrestored", onContextRestored, false);
+
     function dispose() {
       if (disposed) return;
       disposed = true;
@@ -279,6 +293,10 @@ import("https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js").then(
       if (resizeObserver) resizeObserver.disconnect();
       if (intersectionObserver) intersectionObserver.disconnect();
       document.removeEventListener("visibilitychange", syncRender);
+      window.removeEventListener("scroll", syncRender, true);
+      window.removeEventListener("resize", syncRender);
+      canvas.removeEventListener("webglcontextlost", onContextLost, false);
+      canvas.removeEventListener("webglcontextrestored", onContextRestored, false);
       disposeObject(scene);
       renderer.dispose();
       try { renderer.forceContextLoss(); } catch (error) {}
@@ -288,6 +306,10 @@ import("https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js").then(
 
     if (resizeObserver) resizeObserver.observe(canvas);
     if (intersectionObserver) intersectionObserver.observe(canvas);
+    else {
+      window.addEventListener("scroll", syncRender, true);
+      window.addEventListener("resize", syncRender);
+    }
     document.addEventListener("visibilitychange", syncRender);
     const api = {
       setPose: function (kind) {
