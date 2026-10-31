@@ -26,6 +26,8 @@ assert.ok(avatarStageSource.includes("forceContextLoss"), "removed canvases must
 assert.ok(avatarStageSource.includes("setVisible: function"), "3D renderer must expose visibility controls");
 assert.ok(appSource.includes("setVisible(canvas, false)"), "video mode must suspend the hidden 3D canvas");
 assert.ok(appSource.includes("setPaused('championAvatarCanvas', true)"), "3D avatar must pause during workout rests");
+assert.ok(appSource.includes("S.phase !== 'rest'"), "original video must not start while the workout is resting");
+assert.ok(appSource.includes("S.phase === 'rest'"), "switching to 3D mode during rest must preserve the pause");
 assert.ok(avatarStageSource.includes("Это не портрет Владимира Борисовича"), "neutral mannequin must not be presented as Gurny's likeness");
 assert.ok(appSource.includes('id="championAvatarCanvas"'), "3D avatar canvas must be wired into the workout");
 assert.ok(appSource.includes("championCoachMode: 'avatar'"), "3D avatar must be the default workout coach mode");
