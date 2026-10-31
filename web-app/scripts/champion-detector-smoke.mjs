@@ -61,6 +61,9 @@ for (const movement of gurny.exerciseLibrary.movements) {
   assert.ok(videoApiSource.includes("'" + movement.video + "'"), "source clip is not allow-listed: " + movement.video);
 }
 
+assert.ok(catalog.champions.find((item) => item.id === "vladimir-gurny")?.exerciseLibrary?.coachReferenceVideo === "IMG_9844.MOV", "Gurny's coaching reference video must be explicit in the catalog");
+assert.ok(videoApiSource.includes("'IMG_9844.MOV'"), "Gurny's coaching reference video must be allowed by the streaming API");
+
 
 function pose() {
   const p = Array.from({ length: 33 }, () => ({ x: 0.5, y: 0.5, z: 0, visibility: 1 }));
