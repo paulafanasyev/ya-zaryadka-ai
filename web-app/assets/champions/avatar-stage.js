@@ -73,7 +73,7 @@ import("../../vendor/three/three.module.js").then(function (THREE) {
       });
       texture.colorSpace = THREE.SRGBColorSpace;
       texture.anisotropy = 4;
-      const geometry = new THREE.PlaneGeometry(0.4, 0.55, 28, 36);
+      const geometry = new THREE.PlaneGeometry(0.4, 0.55, 56, 72);
       const position = geometry.attributes.position;
       for (let i = 0; i < position.count; i++) {
         const x = position.getX(i);
@@ -81,7 +81,11 @@ import("../../vendor/three/three.module.js").then(function (THREE) {
         const nx = x / 0.2;
         const ny = y / 0.275;
         const radius = nx * nx + ny * ny;
-        position.setZ(i, 0.19 * Math.sqrt(Math.max(0.025, 1 - radius)) + 0.012);
+        const headSurface = 0.19 * Math.sqrt(Math.max(0.025, 1 - radius));
+        // Sculpt the bridge and tip from the visible profile at approximately 02:45.
+        const noseBridge = 0.036 * Math.exp(-Math.pow(x / 0.027, 2) - Math.pow((y + 0.005) / 0.09, 2));
+        const noseTip = 0.044 * Math.exp(-Math.pow(x / 0.033, 2) - Math.pow((y + 0.057) / 0.032, 2));
+        position.setZ(i, headSurface + noseBridge + noseTip + 0.012);
       }
       position.needsUpdate = true;
       geometry.computeVertexNormals();
