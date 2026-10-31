@@ -75,7 +75,7 @@ if (!appJs.includes('id="championAvatarCanvas"') || !appJs.includes("championCoa
 if (!avatarModule.includes("three@0.180.0/build/three.module.js") || !avatarModule.includes("setPose: function") || !avatarModule.includes("IntersectionObserver") || !avatarModule.includes("forceContextLoss")) {
   throw new Error("3D avatar renderer or exercise pose API is missing");
 }
-if (!appJs.includes("if (video) video.muted = true;") || !appJs.includes("if (S.championCoachSound) Music.stop(0.1); else Music.resume();") || !appJs.includes("setVisible(canvas, false)") || !appJs.includes("setPaused('championAvatarCanvas', true)")) {
+if (!appJs.includes("if (video) video.muted = true;") || !appJs.includes("if (S.championCoachSound) Music.stop(0.1); else Music.resume();") || !appJs.includes("setVisible(canvas, false)") || !appJs.includes("setPaused('championAvatarCanvas', true)") || !appJs.includes("S.phase !== 'rest'") || !appJs.includes("S.phase === 'rest'")) {
   throw new Error("original coach audio must not overlap with 3D mode or background music");
 }
 if (!avatarModule.includes("Это не портрет Владимира Борисовича")) {
