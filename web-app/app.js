@@ -918,6 +918,8 @@ function toggleChampionCoachMode() {
   S.championCoachMode = S.championCoachMode === 'video' ? 'avatar' : 'video';
   if (S.championCoachMode === 'avatar' && S.championCoachSound) {
     S.championCoachSound = false;
+    var video = $('#championCoachVideo');
+    if (video) video.muted = true;
     if (state.settings.music && !S.paused) Music.start();
     var sound = $('#championCoachSound');
     if (sound) { sound.textContent = 'Включить оригинальный звук'; sound.setAttribute('aria-pressed', 'false'); }
@@ -1107,7 +1109,7 @@ var ACT = {
     if (!S || S.phase !== 'go') return;
     S.paused = !S.paused; var t = performance.now();
     if (S.paused) { pauseChampionCoachVideo(); Music.pause(); S.pausedAt = t; $('#pauseBtn').innerHTML = IC.play; speak('Пауза. Отдохни немного.'); }
-    else { S.exStart += t - S.pausedAt; S.det.reset(t); $('#pauseBtn').innerHTML = IC.pause; Music.resume(); if (window.YZChampionAvatar) window.YZChampionAvatar.setPaused('championAvatarCanvas', false); var cv = $('#championCoachVideo'); if (cv && !cv.hidden) { var cp = cv.play(); if (cp && typeof cp.catch === 'function') cp.catch(function () {}); } speak('Продолжаем!'); }
+    else { S.exStart += t - S.pausedAt; S.det.reset(t); $('#pauseBtn').innerHTML = IC.pause; if (S.championCoachSound) Music.stop(0.1); else Music.resume(); if (window.YZChampionAvatar) window.YZChampionAvatar.setPaused('championAvatarCanvas', false); var cv = $('#championCoachVideo'); if (cv && !cv.hidden) { var cp = cv.play(); if (cp && typeof cp.catch === 'function') cp.catch(function () {}); } speak('Продолжаем!'); }
   },
   's-music': function () { update(function (s) { return Object.assign({}, s, { settings: Object.assign({}, s.settings, { music: !s.settings.music }) }); }); var b = $('#musicBtn'); if (b) { b.innerHTML = state.settings.music ? IC.note : IC.noteOff; b.setAttribute('aria-pressed', String(!!state.settings.music)); } if (state.settings.music) { if (!S || !S.paused) Music.start(); } else Music.stop(0.3); },
   'sound-test': function () { var ok = Music.beep(); hush(); VQ.warned = false; say('Привет! Это Пико. Ты меня слышишь?', { prio: 3, mood: 'happy' }); var el = $('#soundInfo'); var pre = ok ? 'Музыка: работает. ' : 'Музыка: звук не поддерживается. '; if (NATIVE.tts) { if (el) el.textContent = pre + 'Проверяю голос…'; voiceInfoNative().then(function (t) { var e2 = $('#soundInfo'); if (e2) e2.textContent = pre + t; }); } else if (el) el.textContent = pre + voiceInfo(); },
