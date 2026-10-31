@@ -509,10 +509,11 @@ function vChampion() {
   return hdr('<button class="champion-back" data-act="champion-back">' + IC.back + '<span>Назад к программам</span></button><h1 class="hdr-t">Зарядка чемпионов</h1><p class="hdr-s">Один полный комплекс: Пико последовательно считает движения в одной тренировке.</p>') +
     '<div class="page champion-page">' +
     '<div class="card champion-intro"><div class="champion-profile"><img class="champion-portrait" src="assets/champions/vladimir-gurny-sports.svg" alt="Иллюстрация для карточки Владимира Борисовича Гурного" width="144" height="216" loading="lazy"><div class="champion-profile-copy"><span class="eyebrow">Первый участник коллекции</span><h2>' + esc(c.name) + '</h2><p>' + esc(c.description) + '</p><div class="chips"><span class="chip">' + esc(c.category) + '</span><span class="chip">' + esc(c.sport) + '</span></div></div></div></div>' +
-    '<div class="card champion-avatar-card"><div class="row between"><h2 class="champion-heading">3D-аватар</h2><span class="chip">Прототип</span></div><canvas id="championAvatarPreview" class="champion-avatar-preview" data-champion-avatar data-status="championAvatarPreviewStatus" aria-label="Нейтральная анимированная 3D-модель человека, не портрет Владимира Гурного"></canvas><p class="hint" id="championAvatarPreviewStatus" role="status">Загружается нейтральная 3D-модель. Персональный образ ещё не реконструирован.</p><p class="hint">Это технический макет анимации движений, а не цифровая копия Владимира Борисовича. Для персонального двойника нужны проверенные исходники и разрешение на использование внешности.</p></div>' +
+    '<div class="card champion-avatar-card"><div class="row between"><h2 class="champion-heading">3D-аватар</h2><span class="chip">Прототип</span></div><canvas id="championAvatarPreview" class="champion-avatar-preview" data-champion-avatar data-status="championAvatarPreviewStatus" aria-label="Нейтральная анимированная 3D-модель человека, не портрет Владимира Гурного"></canvas><p class="hint" id="championAvatarPreviewStatus" role="status">Загружается нейтральная 3D-модель. Персональный образ ещё не реконструирован.</p><p class="hint">Это технический макет анимации, а не цифровая копия Владимира Борисовича. Разрешение на работу с образом подтверждено; современные видеоисточники проходят разбор для персональной модели.</p></div>' +
     '<div class="card"><h2 class="champion-heading">Спортивные достижения</h2><div class="champion-awards">' + honors + '</div></div>' +
     '<div class="card champion-exercises"><span class="eyebrow">Полный комплекс</span><h2>«' + esc(c.exerciseLibrary.title) + '»</h2><p>В тренировке по умолчанию работает 3D-демонстратор движений. Переключатель позволяет открыть оригинальное видео и включить его исходный звук.</p>' +
      '<section class="champion-routine" id="championRoutinePanel" aria-labelledby="championRoutineTitle"><span class="eyebrow">Полный комплекс перед стартом</span><h3 id="championRoutineTitle">Сначала посмотри зарядку целиком</h3><p>Оригинальная видеозапись Гурного — первый этап видео-ведущего. Включи звук и разверни ролик на весь экран, чтобы повторять движения.</p><video id="championRoutineVideo" controls playsinline preload="metadata" aria-label="Оригинальная видеозапись комплекса с Владимиром Борисовичем Гурным"></video><button class="btn-soft wide champion-fullscreen" type="button" data-act="champion-fullscreen">Открыть тренера на весь экран со звуком</button><p id="championRoutineStatus" class="hint" role="status">Подключаю полный комплекс…</p><button class="btn-green wide champion-skip" type="button" data-act="champion-routine-skip">Пропустить просмотр</button></section>' +
+    '<section class="champion-routine" aria-labelledby="championGurnyCoachingTitle"><span class="eyebrow">Современный видеореференс</span><h3 id="championGurnyCoachingTitle">Владимир Борисович помогает занимающейся девушке</h3><p>Отдельная архивная запись с Гурным. Она используется для изучения внешности, телосложения и естественной манеры работы с ученицей; это не клип другого демонстратора из списка упражнений.</p><video id="championGurnyCoachingVideo" controls playsinline preload="metadata" aria-label="Владимир Борисович Гурный помогает занимающейся девушке"></video><p id="championGurnyCoachingStatus" class="hint" role="status">Подключаю запись IMG_9844.MOV…</p></section>' +
      '<div class="champion-actions"><button class="btn-green wide" data-act="champion-start">Начать полный комплекс</button></div><p class="hint champion-limitation">Выполняй движения в показанной последовательности и оставайся в кадре — Пико будет вести счёт во время тренировки.</p></div>' +
     '<div class="card champion-sources"><h2 class="champion-heading">Источники биографии</h2><p>' + sources + '</p></div>' +
     '</div>';
@@ -550,6 +551,24 @@ function initChampionRoutinePreview() {
   video.onerror = function () { if (status) status.textContent = 'Общий ролик временно недоступен. Можно начать зарядку без видео; Пико будет считать движения по камере.'; };
   video.src = url.href;
   video.load();
+
+  // Modern source reference: Gurny coaching a female trainee in IMG_9844.MOV.
+  var reference = $('#championGurnyCoachingVideo');
+  var referenceStatus = $('#championGurnyCoachingStatus');
+  var referenceFilename = c && c.exerciseLibrary && c.exerciseLibrary.coachReferenceVideo;
+  if (reference && referenceFilename && reference.dataset.initialized !== 'true') {
+    reference.dataset.initialized = 'true';
+    var referenceUrl = new URL('/api/champion-video', location.origin);
+    referenceUrl.searchParams.set('file', referenceFilename);
+    reference.onloadedmetadata = function () {
+      if (referenceStatus) referenceStatus.textContent = 'Запись Гурного с занимающейся девушкой готова.';
+    };
+    reference.onerror = function () {
+      if (referenceStatus) referenceStatus.textContent = 'Видеореференс временно недоступен; полный комплекс остаётся доступен выше.';
+    };
+    reference.src = referenceUrl.href;
+    reference.load();
+  }
 }
 function startChampionWorkout() {
   var c = featuredChampion();
