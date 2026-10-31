@@ -1,0 +1,48 @@
+name: Champions video coach CI
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    branches: [main]
+    paths:
+      - "web-app/**"
+      - "api/champion-video.js"
+      - "docs/champions/**"
+      - ".github/workflows/champions-video-coach-ci.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: champions-video-coach-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  static-and-smoke:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web-app
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Check application and streaming API syntax
+        run: |
+          set -euo pipefail
+          node --check app.js
+          node --check assets/champions/avatar-stage.js
+          node --check scripts/vendor-three.mjs
+          node --check app.js
+          node --check ../api/champion-video.js
+
+      - name: Run Champions detector smoke
+        run: node scripts/champion-detector-smoke.mjs
+
+      - name: Run full web release smoke
+        run: node scripts/release-smoke.mjs

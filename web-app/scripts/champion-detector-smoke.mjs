@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
+import { readFileSync } from "node:fs";
 
 const require = createRequire(import.meta.url);
 const Core = require("../core.js");
@@ -8,6 +9,56 @@ const Detector = require("../detector.js");
 const catalogModule = require("../assets/champions/champions.js");
 const catalog = catalogModule.YZChampions;
 const gurny = catalog?.champions?.find((item) => item.id === "vladimir-gurny");
+
+// Static integration checks: the coach occupies the requested bottom-left quarter,
+// starts hidden until the first mapped clip, and takes audio priority when enabled.
+const appSource = readFileSync("app.js", "utf8");
+const styleSource = readFileSync("style.css", "utf8");
+const videoApiSource = readFileSync("../api/champion-video.js", "utf8");
+const avatarStageSource = readFileSync("assets/champions/avatar-stage.js", "utf8");
+const appIndexSource = readFileSync("index.html", "utf8");
+const swSource = readFileSync("sw.js", "utf8");
+assert.ok(appIndexSource.includes('type="module" src="assets/champions/avatar-stage.js"'), "3D avatar module must be loaded by the app");
+assert.ok(avatarStageSource.includes('../../vendor/three/three.module.js'), "3D renderer must use the locally vendored Three.js build");
+assert.ok(swSource.includes("return c.add(path).catch(function () { return null; });"), "missing optional Three.js asset must not block service worker installation");
+assert.ok(!avatarStageSource.includes('cdn.jsdelivr.net/npm/three@'), "runtime 3D rendering must not depend on a CDN");
+assert.ok(avatarStageSource.includes('import("../../vendor/three/three.module.js")'), "3D module must dynamically import the local vendored package");
+assert.ok(avatarStageSource.includes("setPose: function"), "3D prototype must expose exercise pose changes");
+assert.ok(avatarStageSource.includes("TARGET_FPS = 30"), "3D preview must cap its frame rate for mobile efficiency");
+assert.ok(avatarStageSource.includes("IntersectionObserver"), "off-screen 3D canvases must stop rendering");
+assert.ok(avatarStageSource.includes("forceContextLoss"), "removed canvases must release WebGL contexts");
+assert.ok(avatarStageSource.includes('addEventListener("webglcontextlost"'), "3D renderer must handle WebGL context loss");
+assert.ok(avatarStageSource.includes('removeEventListener("scroll", syncRender, true)'), "fallback viewport listeners must be cleaned up");
+assert.ok(appSource.includes("coachVideo.removeAttribute('src')"), "workout teardown must release the source video resource");
+assert.ok(appSource.includes("coachPanel.hidden = true"), "coach overlay must be hidden after workout teardown");
+assert.ok(avatarStageSource.includes("setVisible: function"), "3D renderer must expose visibility controls");
+assert.ok(avatarStageSource.includes("const active = new Map()"), "renderer must track and dispose canvases removed while idle");
+assert.ok(avatarStageSource.includes("rect.bottom <= 0"), "renderer must pause when the canvas is outside the viewport");
+assert.ok(appSource.includes("S.phase !== 'rest') {"), "original audio must remain paused during workout rests");
+assert.ok(appSource.includes("setVisible(canvas, false)"), "video mode must suspend the hidden 3D canvas");
+assert.ok(appSource.includes("setPaused('championAvatarCanvas', true)"), "3D avatar must pause during workout rests");
+assert.ok(appSource.includes("S.phase !== 'rest'"), "original video must not start while the workout is resting");
+assert.ok(appSource.includes("S.phase === 'rest'"), "switching to 3D mode during rest must preserve the pause");
+assert.ok(avatarStageSource.includes("Это не портрет Владимира Борисовича"), "neutral mannequin must not be presented as Gurny's likeness");
+assert.ok(appSource.includes('id="championAvatarCanvas"'), "3D avatar canvas must be wired into the workout");
+assert.ok(appSource.includes("championCoachMode: 'avatar'"), "3D avatar must be the default workout coach mode");
+assert.ok(appSource.includes("toggleChampionCoachMode"), "user must be able to switch to original video");
+assert.ok(appSource.includes("if (video) video.muted = true;"), "switching back to the 3D avatar must mute the original video");
+assert.ok(appSource.includes("if (S.championCoachSound) Music.stop(0.1); else Music.resume();"), "background music must remain off while original coach audio is active");
+assert.ok(appSource.includes("!(S && S.championRoutine && S.championCoachSound)"), "music toggle must not override original coach audio priority");
+assert.ok(appSource.includes("!last && !S.championCoachSound"), "inter-exercise fanfare must not overlap original coach audio");
+assert.ok(styleSource.includes(".champion-avatar-pip-canvas"), "3D avatar PiP must have dedicated sizing");
+assert.ok(appSource.includes('id="championCoachPip"'), "coach mini-player must start hidden");
+assert.ok(appSource.includes("setChampionCoachClip(routineMove)"), "current movement must select its source clip");
+assert.ok(appSource.includes("S.championRoutine && S.championCoachSound"), "original coach audio must suppress Pico TTS");
+assert.ok(appSource.includes("Music.stop(0.25)"), "background music must stop for the original coach voice");
+assert.ok(appSource.includes("video.controls = true;"), "native controls must appear when mobile autoplay is blocked");
+assert.ok(styleSource.includes("width:clamp(104px,25%,160px)"), "coach mini-player must use quarter-width sizing");
+assert.ok(styleSource.includes("left:10px"), "coach mini-player must stay in the bottom-left corner");
+for (const movement of gurny.exerciseLibrary.movements) {
+  assert.ok(videoApiSource.includes("'" + movement.video + "'"), "source clip is not allow-listed: " + movement.video);
+}
+
 
 function pose() {
   const p = Array.from({ length: 33 }, () => ({ x: 0.5, y: 0.5, z: 0, visibility: 1 }));
