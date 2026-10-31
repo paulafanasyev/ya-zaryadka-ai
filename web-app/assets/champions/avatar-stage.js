@@ -6,6 +6,7 @@ import("../../vendor/three/three.module.js").then(function (THREE) {
   const active = new Map();
   const failed = new WeakSet();
   const TARGET_FPS = 30;
+  const AVATAR_PROFILE = "gurny-reference-prototype-v1";
   const FRAME_MS = 1000 / TARGET_FPS;
   const POSE_LABELS = {
     neck: "наклоны головы",
@@ -24,128 +25,142 @@ import("../../vendor/three/three.module.js").then(function (THREE) {
   function buildMannequin(scene) {
     const rig = {};
     const mat = {
-      skin: new THREE.MeshStandardMaterial({ color: 0xc99573, roughness: 0.78 }),
-      shirt: new THREE.MeshStandardMaterial({ color: 0x2f8b4a, roughness: 0.72 }),
-      shirtLight: new THREE.MeshStandardMaterial({ color: 0x54b66a, roughness: 0.72 }),
-      trousers: new THREE.MeshStandardMaterial({ color: 0x283b33, roughness: 0.86 }),
-      shoes: new THREE.MeshStandardMaterial({ color: 0xd7ded4, roughness: 0.88 }),
-      hair: new THREE.MeshStandardMaterial({ color: 0x55483d, roughness: 0.9 }),
-      eyeWhite: new THREE.MeshStandardMaterial({ color: 0xf4f3ed, roughness: 0.45 }),
-      eyeDark: new THREE.MeshStandardMaterial({ color: 0x3c3028, roughness: 0.36 }),
-      accent: new THREE.MeshStandardMaterial({ color: 0xe8c35d, metalness: 0.18, roughness: 0.5 })
+      skin: new THREE.MeshStandardMaterial({ color: 0xc18d73, roughness: 0.82 }),
+      skinShade: new THREE.MeshStandardMaterial({ color: 0x9d6d5d, roughness: 0.9 }),
+      hair: new THREE.MeshStandardMaterial({ color: 0xaaa9a3, roughness: 0.94 }),
+      hairLight: new THREE.MeshStandardMaterial({ color: 0xd0cdc4, roughness: 0.92 }),
+      beard: new THREE.MeshStandardMaterial({ color: 0xb8b7b0, roughness: 0.96 }),
+      beardLight: new THREE.MeshStandardMaterial({ color: 0xd1cec5, roughness: 0.96 }),
+      eyeWhite: new THREE.MeshStandardMaterial({ color: 0xf2eee6, roughness: 0.5 }),
+      iris: new THREE.MeshStandardMaterial({ color: 0x59483b, roughness: 0.42 }),
+      pupil: new THREE.MeshStandardMaterial({ color: 0x211d19, roughness: 0.35 }),
+      brow: new THREE.MeshStandardMaterial({ color: 0x96948d, roughness: 0.95 }),
+      wrinkle: new THREE.MeshStandardMaterial({ color: 0x9d7869, roughness: 1 }),
+      jacket: new THREE.MeshStandardMaterial({ color: 0xe8e6df, roughness: 0.78 }),
+      jacketLight: new THREE.MeshStandardMaterial({ color: 0xf7f5ee, roughness: 0.76 }),
+      jacketShade: new THREE.MeshStandardMaterial({ color: 0xc9cbc7, roughness: 0.86 }),
+      red: new THREE.MeshStandardMaterial({ color: 0xc93432, roughness: 0.74 }),
+      blue: new THREE.MeshStandardMaterial({ color: 0x244a72, roughness: 0.86 }),
+      blueLight: new THREE.MeshStandardMaterial({ color: 0x42698d, roughness: 0.84 }),
+      shoe: new THREE.MeshStandardMaterial({ color: 0xd8d9d4, roughness: 0.9 }),
+      sole: new THREE.MeshStandardMaterial({ color: 0x777b78, roughness: 0.96 }),
+      zipper: new THREE.MeshStandardMaterial({ color: 0x989b98, metalness: 0.45, roughness: 0.5 }),
+      floor: new THREE.MeshBasicMaterial({ color: 0x77917d, transparent: true, opacity: 0.13 })
     };
-
-    function capsule(parent, radius, length, material, x, y, z) {
-      const mesh = new THREE.Mesh(new THREE.CapsuleGeometry(radius, length, 4, 12), material);
-      mesh.position.set(x || 0, y || 0, z || 0);
-      mesh.castShadow = true;
-      mesh.receiveShadow = true;
-      parent.add(mesh);
-      return mesh;
+    function mesh(parent, geometry, material, pos, scale, rot) {
+      const m = new THREE.Mesh(geometry, material);
+      if (pos) m.position.set(pos[0], pos[1], pos[2]);
+      if (scale) m.scale.set(scale[0], scale[1], scale[2]);
+      if (rot) m.rotation.set(rot[0], rot[1], rot[2]);
+      m.castShadow = true; m.receiveShadow = true; parent.add(m); return m;
     }
-    function sphere(parent, radius, material, x, y, z, sx, sy, sz) {
-      const mesh = new THREE.Mesh(new THREE.SphereGeometry(radius, 20, 16), material);
-      mesh.position.set(x || 0, y || 0, z || 0);
-      mesh.scale.set(sx || 1, sy || 1, sz || 1);
-      mesh.castShadow = true;
-      mesh.receiveShadow = true;
-      parent.add(mesh);
-      return mesh;
+    function ball(parent, material, pos, scale, rot) {
+      return mesh(parent, new THREE.SphereGeometry(1, 28, 20), material, pos, scale, rot);
+    }
+    function capsule(parent, material, pos, radius, length, rot) {
+      return mesh(parent, new THREE.CapsuleGeometry(radius, length, 5, 16), material, pos, null, rot);
+    }
+    function line(parent, points, radius, material) {
+      const curve = new THREE.CatmullRomCurve3(points.map(p => new THREE.Vector3(p[0], p[1], p[2])));
+      return mesh(parent, new THREE.TubeGeometry(curve, Math.max(8, points.length * 5), radius, 7, false), material);
     }
     function arm(side) {
       const shoulder = new THREE.Group();
-      shoulder.position.set(side * 0.37, 0.77, 0);
+      shoulder.position.set(side * 0.355, 0.73, 0);
       rig.body.add(shoulder);
-      capsule(shoulder, 0.105, 0.24, mat.shirt, 0, -0.18, 0);
-      sphere(shoulder, 0.105, mat.shirt, 0, -0.35, 0);
-      const elbow = new THREE.Group();
-      elbow.position.y = -0.37;
-      shoulder.add(elbow);
-      capsule(elbow, 0.078, 0.25, mat.skin, 0, -0.18, 0);
-      sphere(elbow, 0.068, mat.skin, 0, -0.35, 0);
-      const hand = sphere(elbow, 0.075, mat.skin, 0, -0.44, 0.015, 0.92, 1.08, 0.72);
+      capsule(shoulder, mat.jacket, [0, -0.18, 0], 0.105, 0.27);
+      ball(shoulder, mat.jacketLight, [0, -0.33, 0], [0.105, 0.12, 0.105]);
+      const elbow = new THREE.Group(); elbow.position.y = -0.36; shoulder.add(elbow);
+      capsule(elbow, mat.jacketLight, [0, -0.18, 0], 0.082, 0.27);
+      ball(elbow, mat.jacket, [0, -0.36, 0], [0.083, 0.1, 0.086]);
+      line(shoulder, [[side * 0.075, -0.035, 0.035], [side * 0.092, -0.17, 0.036], [side * 0.083, -0.31, 0.045]], 0.014, mat.red);
+      line(elbow, [[side * 0.055, -0.04, 0.043], [side * 0.065, -0.19, 0.043], [side * 0.055, -0.32, 0.045]], 0.011, mat.red);
+      const palm = new THREE.Group(); palm.position.set(0, -0.46, 0.012); elbow.add(palm);
+      ball(palm, mat.skin, [0, -0.015, 0.015], [0.068, 0.085, 0.045]);
+      for (let i = 0; i < 4; i++) capsule(palm, mat.skin, [(i - 1.5) * 0.027, -0.092, 0.017], 0.012, 0.047, [0, 0, (i - 1.5) * 0.045]);
+      capsule(palm, mat.skin, [side * 0.067, -0.035, 0.02], 0.013, 0.05, [0, 0, side * -0.72]);
       rig[side < 0 ? "leftArm" : "rightArm"] = shoulder;
       rig[side < 0 ? "leftElbow" : "rightElbow"] = elbow;
-      rig[side < 0 ? "leftHand" : "rightHand"] = hand;
+      rig[side < 0 ? "leftHand" : "rightHand"] = palm;
     }
     function leg(side) {
-      const hip = new THREE.Group();
-      hip.position.set(side * 0.15, 0.96, 0);
-      rig.root.add(hip);
-      capsule(hip, 0.12, 0.36, mat.trousers, 0, -0.20, 0);
-      sphere(hip, 0.11, mat.trousers, 0, -0.40, 0);
-      const knee = new THREE.Group();
-      knee.position.y = -0.40;
-      hip.add(knee);
-      capsule(knee, 0.09, 0.36, mat.trousers, 0, -0.19, 0);
-      const ankle = new THREE.Group();
-      ankle.position.y = -0.39;
-      knee.add(ankle);
-      const foot = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.12, 0.34), mat.shoes);
-      foot.position.set(0, -0.04, 0.09);
-      foot.castShadow = true;
-      foot.receiveShadow = true;
-      ankle.add(foot);
-      sphere(ankle, 0.075, mat.shoes, 0, -0.01, 0.15, 1.05, 0.72, 1.35);
+      const hip = new THREE.Group(); hip.position.set(side * 0.15, 0.96, 0); rig.root.add(hip);
+      capsule(hip, mat.blue, [0, -0.2, 0], 0.12, 0.36);
+      ball(hip, mat.blue, [0, -0.39, 0], [0.115, 0.1, 0.11]);
+      const knee = new THREE.Group(); knee.position.y = -0.4; hip.add(knee);
+      capsule(knee, mat.blue, [0, -0.19, 0], 0.091, 0.35);
+      line(knee, [[-0.066, -0.09, 0.064], [0, -0.1, 0.085], [0.066, -0.09, 0.064]], 0.006, mat.blueLight);
+      const ankle = new THREE.Group(); ankle.position.y = -0.39; knee.add(ankle);
+      ball(ankle, mat.shoe, [0, -0.04, 0.095], [0.105, 0.075, 0.19]);
+      ball(ankle, mat.sole, [0, -0.093, 0.105], [0.108, 0.025, 0.19]);
       rig[side < 0 ? "leftLeg" : "rightLeg"] = hip;
       rig[side < 0 ? "leftKnee" : "rightKnee"] = knee;
       rig[side < 0 ? "leftAnkle" : "rightAnkle"] = ankle;
     }
+    rig.root = new THREE.Group(); scene.add(rig.root);
+    rig.body = new THREE.Group(); rig.body.position.y = 0.96; rig.root.add(rig.body);
 
-    rig.root = new THREE.Group();
-    scene.add(rig.root);
-    rig.body = new THREE.Group();
-    rig.body.position.y = 0.96;
-    rig.root.add(rig.body);
+    // Lean elderly instructor proportions; outfit colors follow the confirmed IMG_9844.MOV scene.
+    capsule(rig.body, mat.blue, [0, 0.08, 0], 0.19, 0.13);
+    capsule(rig.body, mat.jacket, [0, 0.43, 0], 0.267, 0.53);
+    ball(rig.body, mat.jacketLight, [0, 0.67, -0.005], [0.34, 0.19, 0.235]);
+    ball(rig.body, mat.jacket, [-0.205, 0.43, 0.014], [0.095, 0.34, 0.22]);
+    ball(rig.body, mat.jacket, [0.205, 0.43, 0.014], [0.095, 0.34, 0.22]);
+    capsule(rig.body, mat.skin, [0, 0.91, 0], 0.075, 0.16);
+    line(rig.body, [[0, 0.08, 0.259], [0, 0.34, 0.272], [0, 0.62, 0.255], [0, 0.77, 0.18]], 0.008, mat.zipper);
+    line(rig.body, [[-0.27, 0.69, 0.13], [-0.19, 0.76, 0.18], [-0.11, 0.78, 0.2]], 0.018, mat.red);
+    line(rig.body, [[0.27, 0.69, 0.13], [0.19, 0.76, 0.18], [0.11, 0.78, 0.2]], 0.018, mat.red);
+    line(rig.body, [[-0.245, 0.62, 0.19], [-0.25, 0.38, 0.225], [-0.22, 0.16, 0.21]], 0.018, mat.red);
+    line(rig.body, [[0.245, 0.62, 0.19], [0.25, 0.38, 0.225], [0.22, 0.16, 0.21]], 0.018, mat.red);
+    line(rig.body, [[-0.105, 0.79, 0.196], [-0.075, 0.71, 0.251], [0, 0.65, 0.272]], 0.009, mat.jacketShade);
+    line(rig.body, [[0.105, 0.79, 0.196], [0.075, 0.71, 0.251], [0, 0.65, 0.272]], 0.009, mat.jacketShade);
 
-    // The torso pivots at the hips, so forward bends keep the legs and feet grounded.
-    capsule(rig.body, 0.275, 0.53, mat.shirt, 0, 0.42, 0);
-    sphere(rig.body, 0.335, mat.shirt, 0, 0.67, 0, 1.12, 0.58, 0.78);
-    capsule(rig.body, 0.19, 0.15, mat.trousers, 0, 0.04, 0);
-    capsule(rig.body, 0.085, 0.18, mat.skin, 0, 0.92, 0);
+    rig.head = new THREE.Group(); rig.head.position.set(0, 1.1, 0); rig.body.add(rig.head);
+    ball(rig.head, mat.skin, [0, 0.015, 0], [0.215, 0.27, 0.19]);
+    ball(rig.head, mat.skin, [0, -0.105, 0.045], [0.183, 0.155, 0.174]);
+    ball(rig.head, mat.skin, [-0.205, -0.005, 0], [0.046, 0.078, 0.055]);
+    ball(rig.head, mat.skin, [0.205, -0.005, 0], [0.046, 0.078, 0.055]);
+    // Receding grey hairline and silver temples are separated for later grooming detail.
+    ball(rig.head, mat.hair, [0, 0.195, -0.005], [0.205, 0.095, 0.178]);
+    ball(rig.head, mat.hairLight, [-0.162, 0.11, -0.005], [0.06, 0.13, 0.145]);
+    ball(rig.head, mat.hairLight, [0.162, 0.11, -0.005], [0.06, 0.13, 0.145]);
+    for (let i = 0; i < 5; i++) {
+      const x = -0.12 + i * 0.06;
+      line(rig.head, [[x, 0.245, -0.02], [x + 0.012, 0.27, 0.035], [x + 0.02, 0.255, 0.105]], 0.004, mat.hairLight);
+    }
+    rig.eyeLeft = ball(rig.head, mat.eyeWhite, [-0.077, 0.045, 0.174], [0.043, 0.023, 0.018]);
+    rig.eyeRight = ball(rig.head, mat.eyeWhite, [0.077, 0.045, 0.174], [0.043, 0.023, 0.018]);
+    ball(rig.head, mat.iris, [-0.077, 0.044, 0.192], [0.013, 0.015, 0.008]);
+    ball(rig.head, mat.iris, [0.077, 0.044, 0.192], [0.013, 0.015, 0.008]);
+    ball(rig.head, mat.pupil, [-0.077, 0.044, 0.199], [0.006, 0.009, 0.004]);
+    ball(rig.head, mat.pupil, [0.077, 0.044, 0.199], [0.006, 0.009, 0.004]);
+    line(rig.head, [[-0.125, 0.085, 0.175], [-0.08, 0.103, 0.184], [-0.035, 0.087, 0.176]], 0.009, mat.brow);
+    line(rig.head, [[0.035, 0.087, 0.176], [0.08, 0.103, 0.184], [0.125, 0.085, 0.175]], 0.009, mat.brow);
+    ball(rig.head, mat.skinShade, [0, -0.005, 0.184], [0.026, 0.061, 0.035]);
+    ball(rig.head, mat.skin, [0, -0.047, 0.21], [0.036, 0.025, 0.03]);
+    ball(rig.head, mat.skinShade, [-0.014, -0.067, 0.202], [0.007, 0.008, 0.01]);
+    ball(rig.head, mat.skinShade, [0.014, -0.067, 0.202], [0.007, 0.008, 0.01]);
+    // Grey moustache and short beard form an editable facial blockout, not a final likeness.
+    ball(rig.head, mat.beard, [0, -0.12, 0.16], [0.13, 0.105, 0.085]);
+    ball(rig.head, mat.beardLight, [0, -0.18, 0.12], [0.105, 0.105, 0.08]);
+    ball(rig.head, mat.beardLight, [-0.052, -0.099, 0.208], [0.064, 0.026, 0.032], [0, 0, -0.15]);
+    ball(rig.head, mat.beardLight, [0.052, -0.099, 0.208], [0.064, 0.026, 0.032], [0, 0, 0.15]);
+    for (let i = 0; i < 7; i++) {
+      const x = -0.075 + i * 0.025;
+      line(rig.head, [[x, -0.17, 0.195], [x * 0.8, -0.225, 0.17], [x * 0.45, -0.26, 0.12]], 0.0035, mat.beardLight);
+    }
+    for (let i = 0; i < 3; i++) {
+      const y = 0.133 - i * 0.018;
+      line(rig.head, [[-0.085, y, 0.15], [0, y - 0.006, 0.174], [0.085, y, 0.15]], 0.0028, mat.wrinkle);
+    }
+    line(rig.head, [[-0.12, 0.015, 0.151], [-0.14, -0.02, 0.144], [-0.13, -0.052, 0.14]], 0.003, mat.wrinkle);
+    line(rig.head, [[0.12, 0.015, 0.151], [0.14, -0.02, 0.144], [0.13, -0.052, 0.14]], 0.003, mat.wrinkle);
 
-    rig.head = new THREE.Group();
-    rig.head.position.set(0, 1.12, 0);
-    rig.body.add(rig.head);
-    sphere(rig.head, 0.245, mat.skin, 0, 0, 0, 0.92, 1.10, 0.94);
-    sphere(rig.head, 0.052, mat.skin, -0.228, -0.005, 0, 0.75, 1.1, 0.75);
-    sphere(rig.head, 0.052, mat.skin, 0.228, -0.005, 0, 0.75, 1.1, 0.75);
-    sphere(rig.head, 0.037, mat.eyeWhite, -0.087, 0.044, 0.207, 1, 0.72, 0.58);
-    sphere(rig.head, 0.037, mat.eyeWhite, 0.087, 0.044, 0.207, 1, 0.72, 0.58);
-    sphere(rig.head, 0.018, mat.eyeDark, -0.084, 0.043, 0.232);
-    sphere(rig.head, 0.018, mat.eyeDark, 0.09, 0.043, 0.232);
-    rig.leftBrow = capsule(rig.head, 0.014, 0.045, mat.hair, -0.087, 0.104, 0.198);
-    rig.rightBrow = capsule(rig.head, 0.014, 0.045, mat.hair, 0.087, 0.104, 0.198);
-    rig.leftBrow.rotation.z = Math.PI / 2;
-    rig.rightBrow.rotation.z = Math.PI / 2;
-    sphere(rig.head, 0.045, mat.skin, 0, -0.035, 0.215, 0.68, 1.12, 0.92);
-    rig.mouth = capsule(rig.head, 0.012, 0.055, mat.eyeDark, 0, -0.103, 0.208);
-    rig.mouth.rotation.z = Math.PI / 2;
-    sphere(rig.head, 0.25, mat.hair, 0, 0.13, -0.025, 0.98, 0.48, 0.96);
-    sphere(rig.head, 0.09, mat.hair, -0.19, 0.035, -0.015, 0.58, 1.35, 0.85);
-    sphere(rig.head, 0.09, mat.hair, 0.19, 0.035, -0.015, 0.58, 1.35, 0.85);
-
-    arm(-1);
-    arm(1);
-    leg(-1);
-    leg(1);
-
-    const shirtSeam = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.34, 0.012), mat.shirtLight);
-    shirtSeam.position.set(0, 0.43, 0.275);
-    rig.body.add(shirtSeam);
-    const badge = new THREE.Mesh(new THREE.CircleGeometry(0.047, 20), mat.accent);
-    badge.position.set(0.13, 0.57, 0.275);
-    rig.body.add(badge);
-    const floor = new THREE.Mesh(
-      new THREE.CircleGeometry(0.62, 40),
-      new THREE.MeshBasicMaterial({ color: 0x6f9479, transparent: true, opacity: 0.18 })
-    );
-    floor.rotation.x = -Math.PI / 2;
-    floor.position.y = 0.012;
-    rig.root.add(floor);
+    arm(-1); arm(1); leg(-1); leg(1);
+    const floor = new THREE.Mesh(new THREE.CircleGeometry(0.68, 48), mat.floor);
+    floor.rotation.x = -Math.PI / 2; floor.position.y = 0.012; rig.root.add(floor);
     return rig;
   }
-
   function create(canvas) {
     if (!canvas || mounted.has(canvas) || failed.has(canvas)) return mounted.get(canvas);
     let renderer;
@@ -234,6 +249,11 @@ import("../../vendor/three/three.module.js").then(function (THREE) {
         camera.updateProjectionMatrix();
       }
       const t = clock.getElapsedTime();
+      // Это не портрет Владимира Борисовича, а ранний 3D-прототип по референсам.
+      const blinkPhase = t % 4.8;
+      const blink = blinkPhase > 0.08 && blinkPhase < 0.18 ? 0.18 : 1;
+      rig.eyeLeft.scale.y = 0.023 * blink;
+      rig.eyeRight.scale.y = 0.023 * blink;
       if (!paused) {
         const wave = Math.sin(t * 1.55);
         const bend = 0.5 + 0.5 * Math.sin(t * 1.3);
@@ -314,8 +334,8 @@ import("../../vendor/three/three.module.js").then(function (THREE) {
     const api = {
       setPose: function (kind) {
         pose = Object.prototype.hasOwnProperty.call(POSE_LABELS, kind) ? kind : "idle";
-        setStatus(canvas, "Нейтральный 3D-прототип · демонстрация: " +
-          (POSE_LABELS[pose] || "исходное положение") + ". Это не портрет Владимира Борисовича.");
+        setStatus(canvas, "Персональный 3D-прототип по видеореференсам · " +
+          (POSE_LABELS[pose] || "исходное положение") + ". Требует дальнейшей визуальной приёмки.");
         syncRender();
       },
       setPaused: function (value) {
@@ -330,7 +350,7 @@ import("../../vendor/three/three.module.js").then(function (THREE) {
     };
     mounted.set(canvas, api);
     active.set(canvas, api);
-    setStatus(canvas, "Нейтральный 3D-прототип загружается. Это не портрет Гурного.");
+    setStatus(canvas, "Загружается персональный 3D-прототип по материалам Гурного.");
     syncRender();
     return api;
   }
@@ -346,6 +366,7 @@ import("../../vendor/three/three.module.js").then(function (THREE) {
     return canvas && mounted.get(canvas);
   }
   window.YZChampionAvatar = {
+    profile: AVATAR_PROFILE,
     setPose: function (canvasOrId, kind) { const api = getApi(canvasOrId); if (api) api.setPose(kind); },
     setPaused: function (canvasOrId, value) { const api = getApi(canvasOrId); if (api) api.setPaused(value); },
     setVisible: function (canvasOrId, value) { const api = getApi(canvasOrId); if (api) api.setVisible(value); },
