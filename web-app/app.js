@@ -841,7 +841,7 @@ function later(fn, ms) { var my = S; var id = setTimeout(function () { if (S ===
 function pauseChampionCoachVideo() {
   var video = $('#championCoachVideo');
   if (video && !video.paused) video.pause();
-  if (window.YZChampionAvatar) window.YZChampionAvatar.setPaused('championAvatarCanvas', !!(S && S.paused));
+  if (window.YZChampionAvatar) window.YZChampionAvatar.setPaused('championAvatarCanvas', !!(S && (S.paused || S.phase === 'rest' || S.phase === 'thanks')));
 }
 function setChampionCoachClip(clip) {
   if (!S || !S.championRoutine) return;
@@ -1046,6 +1046,18 @@ function loop() {
 function stopCamera() {
   if (!S) return;
   pauseChampionCoachVideo();
+  var coachPanel = $('#championCoachPip'), coachVideo = $('#championCoachVideo');
+  if (coachPanel) coachPanel.hidden = true;
+  if (window.YZChampionAvatar) {
+    window.YZChampionAvatar.setVisible('championAvatarCanvas', false);
+    window.YZChampionAvatar.setPaused('championAvatarCanvas', true);
+  }
+  if (coachVideo) {
+    coachVideo.pause();
+    coachVideo.muted = true;
+    coachVideo.removeAttribute('src');
+    coachVideo.load();
+  }
   cancelAnimationFrame(S.raf); S.timers.forEach(clearTimeout);
   if (S.stream) S.stream.getTracks().forEach(function (tr) { tr.stop(); });
   if (S.wake) { try { S.wake.release(); } catch (e) { } S.wake = null; }
