@@ -1,4 +1,4 @@
-import("../../vendor/three/three.module.js").then(function (THREE) {
+import("../../vendor/three/three.module.js").catch(function () {\n  // Vercel static previews may not run the npm postinstall asset-vendoring step.\n  // Fall back to the pinned CDN build; CSP already allows cdn.jsdelivr.net.\n  return import("https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js");\n}).then(function (THREE) {
 (function () {
   "use strict";
 
