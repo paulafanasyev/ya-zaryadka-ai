@@ -75,7 +75,7 @@ if (!appJs.includes('id="championAvatarCanvas"') || !appJs.includes("championCoa
 if (!avatarModule.includes("three@0.180.0/build/three.module.js") || !avatarModule.includes("setPose: function")) {
   throw new Error("3D avatar renderer or exercise pose API is missing");
 }
-if (!avatarModule.includes("это не портрет Владимира Борисовича")) {
+if (!avatarModule.includes("Это не портрет Владимира Борисовича")) {
   throw new Error("neutral 3D demonstrator must not be misrepresented as a real-person replica");
 }
 for (const clip of gurny.exerciseLibrary.movements) {
