@@ -382,3 +382,38 @@ h2.sec{font-size:1.35rem;font-weight:600}
 .champion-fullscreen{margin-top:10px;min-height:48px}
 .champion-routine video:fullscreen{width:100vw;height:100vh;max-height:100vh;aspect-ratio:auto;object-fit:contain;background:#000;border-radius:0}
 .champion-routine video::-webkit-media-controls{display:flex}
+
+
+/* Gurny video coach: persistent bottom-left picture-in-picture during Champions workouts */
+.cam .champion-coach-pip{
+  position:absolute;
+  z-index:8;
+  left:10px;
+  bottom:12px;
+  width:clamp(104px,25%,160px);
+  padding:6px;
+  border:1px solid rgba(255,255,255,.38);
+  border-radius:12px;
+  background:rgba(16,19,16,.94);
+  color:#fff;
+  box-shadow:0 8px 24px rgba(0,0,0,.48);
+  backdrop-filter:blur(6px);
+}
+.champion-coach-pip[hidden]{display:none!important}
+.champion-coach-pip-head{display:flex;flex-direction:column;gap:4px;margin-bottom:5px}
+.champion-coach-pip-head b{font-family:var(--head);font-size:.65rem;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.champion-coach-pip-head button{
+  display:block;width:100%;min-height:25px;padding:4px 6px;border:1px solid rgba(255,255,255,.3);
+  border-radius:7px;background:#ffffff18;color:#fff;font:600 .62rem var(--body);text-align:center
+}
+.cam .champion-coach-pip video{
+  position:relative!important;inset:auto!important;display:block;width:100%!important;height:auto!important;
+  aspect-ratio:3/4;object-fit:contain;transform:none!important;pointer-events:auto!important;
+  border-radius:7px;background:#050605;opacity:1
+}
+.champion-coach-pip small{display:block;margin-top:4px;color:#e8eee5;font-size:.58rem;line-height:1.2;overflow-wrap:anywhere}
+@media(max-width:380px){
+  .cam .champion-coach-pip{left:7px;bottom:8px;width:clamp(104px,25%,132px);padding:5px}
+  .champion-coach-pip-head b{font-size:.6rem}
+  .champion-coach-pip-head button{font-size:.58rem;min-height:23px}
+}
