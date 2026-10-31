@@ -100,6 +100,32 @@ import("../../vendor/three/three.module.js").then(function (THREE) {
       return photo;
     }
     function addProfileSilhouette(parent) {
+      // Retain a continuous skull under the frontal photo texture: the photo-load fallback
+      // hides only the procedural face blockout, not the head volume.
+      const skull = ball(parent, mat.skin, [0, 0.015, -0.006], [0.2, 0.275, 0.188]);
+      skull.castShadow = true; skull.receiveShadow = true;
+
+      // Short silver hair remains visible from the side and rear when the frontal texture is active.
+      const rearHairGeometry = new THREE.SphereGeometry(1, 32, 24, Math.PI, Math.PI, 0, 2.02);
+      const rearHair = new THREE.Mesh(rearHairGeometry, mat.hair);
+      rearHair.position.set(0, 0.005, -0.008);
+      rearHair.scale.set(0.204, 0.273, 0.187);
+      rearHair.castShadow = true; rearHair.receiveShadow = true;
+      parent.add(rearHair);
+
+      const upperHairGeometry = new THREE.SphereGeometry(1, 36, 22, 0, Math.PI * 2, 0, 1.52);
+      const upperHair = new THREE.Mesh(upperHairGeometry, mat.hair);
+      upperHair.position.set(0, 0.018, -0.006);
+      upperHair.scale.set(0.205, 0.23, 0.19);
+      upperHair.castShadow = true; upperHair.receiveShadow = true;
+      parent.add(upperHair);
+
+      // Subtle combed strands on the rear crown, matching the short swept silver hair in the reference.
+      for (let i = -2; i <= 2; i++) {
+        const x = i * 0.045;
+        line(parent, [[x * 0.7, 0.215, -0.045], [x, 0.247, -0.085], [x * 1.08, 0.226, -0.13]], 0.0026, mat.hairLight);
+      }
+
       // Depth cues from the confirmed near-profile view around 02:45 in IMG_9844.MOV.
       // Keep these forms behind the frontal photo surface so the face reads in 3D from oblique views.
       const beardShape = new THREE.Shape();
@@ -125,7 +151,7 @@ import("../../vendor/three/three.module.js").then(function (THREE) {
         temple.castShadow = true;
         profile.push(ear, temple);
       }
-      return { beard: beard, earsAndTemples: profile };
+      return { skull: skull, rearHair: rearHair, upperHair: upperHair, beard: beard, earsAndTemples: profile };
     }
     function addSovietChestMark(parent) {
       const canvas = document.createElement("canvas");
