@@ -858,10 +858,7 @@ function setChampionCoachClip(clip) {
     video.pause();
     video.hidden = true;
     canvas.hidden = false;
-    if (window.YZChampionAvatar) {
-      window.YZChampionAvatar.setVisible(canvas, true);
-      window.YZChampionAvatar.setPaused(canvas, !!S.paused || S.phase === 'rest');
-    }
+    if (window.YZChampionAvatar) window.YZChampionAvatar.setVisible(canvas, true);
     if (sound) sound.hidden = true;
     if (mode) { mode.textContent = 'Оригинальное видео'; mode.setAttribute('aria-pressed', 'false'); }
     if (window.YZChampionAvatar) {
