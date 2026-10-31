@@ -42,7 +42,11 @@ assert.ok(appSource.includes("S.phase === 'rest'"), "switching to 3D mode during
 assert.ok(avatarStageSource.includes("Это не портрет Владимира Борисовича"), "neutral mannequin must not be presented as Gurny's likeness");
 assert.ok(appSource.includes('id="championAvatarCanvas"'), "3D avatar canvas must be wired into the workout");
 assert.ok(appSource.includes("championCoachMode: 'avatar'"), "3D avatar must be the default workout coach mode");
-assert.ok(appSource.includes("нейтральный 3D-прототип, а не цифровой двойник Гурного"), "the current neutral 3D model must not be presented as Gurny's likeness");
+assert.ok(appSource.includes("персональный 3D-прототип v1 по кадрам IMG_9844.MOV"), "the workout should identify the individualized reference prototype");
+assert.ok(avatarStageSource.includes('gurny-reference-prototype-v1'), "the personalized Gurny avatar profile must be versioned");
+assert.ok(avatarStageSource.includes("mat.beardLight") && avatarStageSource.includes("mat.jacket") && avatarStageSource.includes("mat.blue"), "the prototype should contain distinct age, tracksuit and facial materials");
+assert.ok(avatarStageSource.includes("rig.eyeLeft") && avatarStageSource.includes("blinkPhase"), "the prototype should expose basic facial animation");
+assert.ok(appSource.includes("Персональный 3D-прототип v1"), "the workout must label this as an early prototype, not a finished digital twin");
 assert.ok(appSource.includes("идентификация инструктора в этом длинном файле ещё проверяется"), "the long archive routine must not be misattributed before full review");
 
 assert.ok(appSource.includes("toggleChampionCoachMode"), "user must be able to switch to original video");
