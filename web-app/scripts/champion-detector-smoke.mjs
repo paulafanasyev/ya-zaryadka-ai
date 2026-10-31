@@ -24,6 +24,9 @@ assert.ok(avatarStageSource.includes("TARGET_FPS = 30"), "3D preview must cap it
 assert.ok(avatarStageSource.includes("IntersectionObserver"), "off-screen 3D canvases must stop rendering");
 assert.ok(avatarStageSource.includes("forceContextLoss"), "removed canvases must release WebGL contexts");
 assert.ok(avatarStageSource.includes("setVisible: function"), "3D renderer must expose visibility controls");
+assert.ok(avatarStageSource.includes("const active = new Map()"), "renderer must track and dispose canvases removed while idle");
+assert.ok(avatarStageSource.includes("rect.bottom <= 0"), "renderer must pause when the canvas is outside the viewport");
+assert.ok(appSource.includes("S.phase !== 'rest') {"), "original audio must remain paused during workout rests");
 assert.ok(appSource.includes("setVisible(canvas, false)"), "video mode must suspend the hidden 3D canvas");
 assert.ok(appSource.includes("setPaused('championAvatarCanvas', true)"), "3D avatar must pause during workout rests");
 assert.ok(appSource.includes("S.phase !== 'rest'"), "original video must not start while the workout is resting");
