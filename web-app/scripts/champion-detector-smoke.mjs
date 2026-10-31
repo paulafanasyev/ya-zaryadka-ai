@@ -24,6 +24,10 @@ assert.ok(avatarStageSource.includes("setPose: function"), "3D prototype must ex
 assert.ok(avatarStageSource.includes("TARGET_FPS = 30"), "3D preview must cap its frame rate for mobile efficiency");
 assert.ok(avatarStageSource.includes("IntersectionObserver"), "off-screen 3D canvases must stop rendering");
 assert.ok(avatarStageSource.includes("forceContextLoss"), "removed canvases must release WebGL contexts");
+assert.ok(avatarStageSource.includes('addEventListener("webglcontextlost"'), "3D renderer must handle WebGL context loss");
+assert.ok(avatarStageSource.includes('removeEventListener("scroll", syncRender, true)'), "fallback viewport listeners must be cleaned up");
+assert.ok(appSource.includes("coachVideo.removeAttribute('src')"), "workout teardown must release the source video resource");
+assert.ok(appSource.includes("coachPanel.hidden = true"), "coach overlay must be hidden after workout teardown");
 assert.ok(avatarStageSource.includes("setVisible: function"), "3D renderer must expose visibility controls");
 assert.ok(avatarStageSource.includes("const active = new Map()"), "renderer must track and dispose canvases removed while idle");
 assert.ok(avatarStageSource.includes("rect.bottom <= 0"), "renderer must pause when the canvas is outside the viewport");
