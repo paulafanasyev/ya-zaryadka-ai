@@ -1,5 +1,5 @@
 // ЯЗарядка AI: офлайн-кэш. Оболочка приложения и модель распознавания позы кэшируются после первого запуска.
-var CACHE = 'yz-v24';
+var CACHE = 'yz-v25';
 var SHELL = ['./', 'index.html', 'style.css', 'detector.js', 'core.js', 'app.js', 'assets/pico/pico.css', 'assets/pico/pico-templates.js', 'assets/pico/tutor.js', 'assets/pico/economy.js', 'assets/pico/voice.js', 'assets/tts/piko-tts.js', 'assets/pico/pico-chat.js', 'assets/pico/docs.js', 'assets/pico/ui.js', 'assets/pico/art/green-idle.js', 'assets/pico/art/green-talk.js', 'assets/pico/art/green-think.js', 'assets/pico/art/green-happy.js', 'assets/pico/art/green-sad.js', 'assets/pico/art/blue-idle.js', 'assets/pico/art/blue-talk.js', 'assets/pico/art/blue-think.js', 'assets/pico/art/blue-happy.js', 'assets/pico/art/blue-sad.js', 'assets/pico/pico-live.js', 'assets/champions/champions.js', 'assets/pico/exercises.json', 'bg-green.jpg', 'bg-lines.png', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'fonts/Montserrat.woff2', 'fonts/Jost.woff2'];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) {
