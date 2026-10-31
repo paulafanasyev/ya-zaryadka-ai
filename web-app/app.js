@@ -155,7 +155,7 @@ function say(text, o) {
   // Keep captions/callbacks, but never layer Pico's generated TTS over Gurny's original recording.
   if (S && S.championRoutine && S.championCoachSound) {
     showSub(text);
-    if (o.mood) setPiko(o.mood);
+    setPiko(o.mood || 'idle');
     if (typeof o.onend === 'function') o.onend();
     return;
   }
