@@ -504,7 +504,7 @@ function vChampion() {
     '<div class="card champion-intro"><div class="champion-profile"><img class="champion-portrait" src="assets/champions/vladimir-gurny-sports.svg" alt="Владимир Борисович Гурный в спортивной форме" width="144" height="216" loading="lazy"><div class="champion-profile-copy"><span class="eyebrow">Первый участник коллекции</span><h2>' + esc(c.name) + '</h2><p>' + esc(c.description) + '</p><div class="chips"><span class="chip">' + esc(c.category) + '</span><span class="chip">' + esc(c.sport) + '</span></div></div></div></div>' +
     '<div class="card"><h2 class="champion-heading">Спортивные достижения</h2><div class="champion-awards">' + honors + '</div></div>' +
     '<div class="card champion-exercises"><span class="eyebrow">Полный комплекс</span><h2>«' + esc(c.exerciseLibrary.title) + '»</h2><p>Посмотри зарядку целиком с тренером и помощницей, затем выполни весь комплекс в одной тренировке. Пико ведёт занятие по последовательности движений и собирает повторения в общем результате.</p>' +
-     '<section class="champion-routine" id="championRoutinePanel" aria-labelledby="championRoutineTitle"><span class="eyebrow">Полный комплекс перед стартом</span><h3 id="championRoutineTitle">Сначала посмотри зарядку целиком</h3><p>Тренер показывает комплекс движений вместе с помощницей. Посмотри весь ролик или пропусти просмотр и сразу начни единую тренировку.</p><video id="championRoutineVideo" controls playsinline preload="metadata" aria-label="Полный комплекс упражнений с тренером и помощницей"></video><p id="championRoutineStatus" class="hint" role="status">Подключаю полный комплекс…</p><button class="btn-green wide champion-skip" type="button" data-act="champion-routine-skip">Пропустить просмотр</button></section>' +
+     '<section class="champion-routine" id="championRoutinePanel" aria-labelledby="championRoutineTitle"><span class="eyebrow">Полный комплекс перед стартом</span><h3 id="championRoutineTitle">Сначала посмотри зарядку целиком</h3><p>Тренер показывает комплекс движений вместе с помощницей. Посмотри весь ролик или пропусти просмотр и сразу начни единую тренировку.</p><video id="championRoutineVideo" controls playsinline preload="metadata" aria-label="Оригинальная видеозапись комплекса с Владимиром Борисовичем Гурным"></video><button class="btn-soft wide champion-fullscreen" type="button" data-act="champion-fullscreen">Открыть тренера на весь экран со звуком</button><p id="championRoutineStatus" class="hint" role="status">Подключаю полный комплекс…</p><button class="btn-green wide champion-skip" type="button" data-act="champion-routine-skip">Пропустить просмотр</button></section>' +
      '<div class="champion-actions"><button class="btn-green wide" data-act="champion-start">Начать полный комплекс</button></div><p class="hint champion-limitation">Выполняй движения в показанной последовательности и оставайся в кадре — Пико будет вести счёт во время тренировки.</p></div>' +
     '<div class="card champion-sources"><h2 class="champion-heading">Источники биографии</h2><p>' + sources + '</p></div>' +
     '</div>';
@@ -512,6 +512,24 @@ function vChampion() {
 
 
 // ---------- Champion reference video ----------
+function openChampionCoachFullscreen() {
+  var video = $('#championRoutineVideo');
+  if (!video) return;
+  // Use the original recording and its original audio; no voice cloning or generated speech.
+  video.muted = false;
+  video.volume = 1;
+  var play = video.play();
+  if (play && typeof play.catch === 'function') play.catch(function () {
+    var status = $('#championRoutineStatus');
+    if (status) status.textContent = 'Нажми ▶ на видео, чтобы включить оригинальную запись со звуком.';
+  });
+  if (video.requestFullscreen) {
+    var result = video.requestFullscreen();
+    if (result && typeof result.catch === 'function') result.catch(function () {});
+  } else if (video.webkitEnterFullscreen) {
+    video.webkitEnterFullscreen();
+  }
+}
 function initChampionRoutinePreview() {
   var video = $('#championRoutineVideo'), status = $('#championRoutineStatus');
   var c = featuredChampion();
@@ -943,6 +961,7 @@ var ACT = {
   'prep-back': function () { hush(); ui.screen = null; render(); },
   'champion-open': function () { hush(); ui.championReturnTab = ui.tab || 'workout'; ui.championVideoIndex = ui.championVideoIndex || 0; ui.screen = 'champion'; render(); },
   'champion-back': function () { ui.screen = null; ui.tab = ui.championReturnTab || 'workout'; render(); },
+  'champion-fullscreen': function () { openChampionCoachFullscreen(); },
   'champion-routine-skip': function () { var v = $('#championRoutineVideo'); if (v) { v.pause(); } startChampionWorkout(); },
   'champion-start': function () { startChampionWorkout(); },
   'champion-skip': function () { startChampionWorkout(); },
