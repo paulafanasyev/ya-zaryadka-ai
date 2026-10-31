@@ -376,3 +376,9 @@ h2.sec{font-size:1.35rem;font-weight:600}
 .champion-profile-copy h2{overflow-wrap:anywhere}
 .champion-profile-copy p{margin-top:8px}
 @media(max-width:370px){.champion-profile{grid-template-columns:92px minmax(0,1fr);gap:10px}.champion-profile-copy .eyebrow{font-size:.65rem}.champion-profile-copy h2{font-size:1.12rem}.champion-profile-copy p{font-size:.88rem}}
+
+
+/* Champions: original-recording coach playback */
+.champion-fullscreen{margin-top:10px;min-height:48px}
+.champion-routine video:fullscreen{width:100vw;height:100vh;max-height:100vh;aspect-ratio:auto;object-fit:contain;background:#000;border-radius:0}
+.champion-routine video::-webkit-media-controls{display:flex}
