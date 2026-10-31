@@ -15,7 +15,7 @@ The keystore itself must never be committed to this repository.
 
 For future releases, preserve the same keystore and passwords. Replacing the keystore creates a different Android signing identity and breaks in-place updates for apps signed with the previous identity.
 
-The current release line is 1.0.3. The workflow derives Android versionCode from the semantic version (for example, 1.0.3 -> 10003).
+The current release line is 1.1.3. The Gurny 3D coach release uses versionCode 10103; keep the same permanent signing identity for all future updates. The workflow derives Android versionCode from the semantic version (for example, 1.0.3 -> 10003).
 
 ## One-time setup
 
