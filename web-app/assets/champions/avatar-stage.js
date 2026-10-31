@@ -1,5 +1,4 @@
-import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js";
-
+import("https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js").then(function (THREE) {
 (function () {
   "use strict";
 
@@ -335,3 +334,10 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.m
   new MutationObserver(scan).observe(root, { childList: true, subtree: true });
   scan();
 })();
+}).catch(function () {
+  document.querySelectorAll("canvas[data-champion-avatar]").forEach(function (canvas) {
+    const id = canvas.dataset ? canvas.dataset.status : "";
+    const status = id ? document.getElementById(id) : null;
+    if (status) status.textContent = "Не удалось загрузить 3D-модуль. Переключись на оригинальное видео."; 
+  });
+});
