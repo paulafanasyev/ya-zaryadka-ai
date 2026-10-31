@@ -19,6 +19,7 @@ const avatarStageSource = readFileSync("assets/champions/avatar-stage.js", "utf8
 const appIndexSource = readFileSync("index.html", "utf8");
 assert.ok(appIndexSource.includes('type="module" src="assets/champions/avatar-stage.js"'), "3D avatar module must be loaded by the app");
 assert.ok(avatarStageSource.includes("three@0.180.0/build/three.module.js"), "3D renderer must use a pinned Three.js version");
+assert.ok(avatarStageSource.includes("import(\"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js\")"), "3D module must use a browser import compatible with Node syntax checks");
 assert.ok(avatarStageSource.includes("setPose: function"), "3D prototype must expose exercise pose changes");
 assert.ok(avatarStageSource.includes("TARGET_FPS = 30"), "3D preview must cap its frame rate for mobile efficiency");
 assert.ok(avatarStageSource.includes("IntersectionObserver"), "off-screen 3D canvases must stop rendering");
