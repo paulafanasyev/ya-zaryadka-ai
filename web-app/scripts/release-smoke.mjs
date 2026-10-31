@@ -72,7 +72,7 @@ const avatarModule = await readFile("assets/champions/avatar-stage.js", "utf8");
 if (!appJs.includes('id="championAvatarCanvas"') || !appJs.includes("championCoachMode: 'avatar'")) {
   throw new Error("3D avatar is not the default Champions coach stage");
 }
-if (!avatarModule.includes("three@0.180.0/build/three.module.js") || !avatarModule.includes("setPose: function") || !avatarModule.includes("IntersectionObserver") || !avatarModule.includes("forceContextLoss")) {
+if (!avatarModule.includes("three@0.180.0/build/three.module.js") || !avatarModule.includes("import(\"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js\")") || !avatarModule.includes("setPose: function") || !avatarModule.includes("IntersectionObserver") || !avatarModule.includes("forceContextLoss")) {
   throw new Error("3D avatar renderer or exercise pose API is missing");
 }
 if (!appJs.includes("if (video) video.muted = true;") || !appJs.includes("if (S.championCoachSound) Music.stop(0.1); else Music.resume();") || !appJs.includes("setVisible(canvas, false)") || !appJs.includes("setPaused('championAvatarCanvas', true)") || !appJs.includes("S.phase !== 'rest'") || !appJs.includes("S.phase === 'rest'") || !appJs.includes("S.phase !== 'rest')")) {
