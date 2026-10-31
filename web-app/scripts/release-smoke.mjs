@@ -92,6 +92,7 @@ if (!appJs.includes("идентификация инструктора в это
 if (!avatarModule.includes("gurny-photo-reference-v2") ||
     !avatarModule.includes("PHOTO_FACE_DATA_URI") || !avatarModule.includes("addPhotoFace") ||
     !avatarModule.includes("addSovietChestMark") || !avatarModule.includes("СССР") ||
+    !avatarModule.includes("addProfileSilhouette") || !avatarModule.includes("new THREE.ExtrudeGeometry(beardShape") ||
     !avatarModule.includes("mat.jacket") || !avatarModule.includes("mat.blue") ||
     !avatarModule.includes("blinkPhase")) {
   throw new Error("Gurny photo-reference v2, USSR tracksuit inscription or exercise animation is missing");
