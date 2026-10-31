@@ -24,6 +24,8 @@ assert.ok(avatarStageSource.includes("Это не портрет Владими�
 assert.ok(appSource.includes('id="championAvatarCanvas"'), "3D avatar canvas must be wired into the workout");
 assert.ok(appSource.includes("championCoachMode: 'avatar'"), "3D avatar must be the default workout coach mode");
 assert.ok(appSource.includes("toggleChampionCoachMode"), "user must be able to switch to original video");
+assert.ok(appSource.includes("if (video) video.muted = true;"), "switching back to the 3D avatar must mute the original video");
+assert.ok(appSource.includes("if (S.championCoachSound) Music.stop(0.1); else Music.resume();"), "background music must remain off while original coach audio is active");
 assert.ok(styleSource.includes(".champion-avatar-pip-canvas"), "3D avatar PiP must have dedicated sizing");
 assert.ok(appSource.includes('id="championCoachPip"'), "coach mini-player must start hidden");
 assert.ok(appSource.includes("setChampionCoachClip(routineMove)"), "current movement must select its source clip");
