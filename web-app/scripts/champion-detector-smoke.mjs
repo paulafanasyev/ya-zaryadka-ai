@@ -38,6 +38,8 @@ assert.ok(appSource.includes("championCoachMode: 'avatar'"), "3D avatar must be 
 assert.ok(appSource.includes("toggleChampionCoachMode"), "user must be able to switch to original video");
 assert.ok(appSource.includes("if (video) video.muted = true;"), "switching back to the 3D avatar must mute the original video");
 assert.ok(appSource.includes("if (S.championCoachSound) Music.stop(0.1); else Music.resume();"), "background music must remain off while original coach audio is active");
+assert.ok(appSource.includes("!(S && S.championRoutine && S.championCoachSound)"), "music toggle must not override original coach audio priority");
+assert.ok(appSource.includes("!last && !S.championCoachSound"), "inter-exercise fanfare must not overlap original coach audio");
 assert.ok(styleSource.includes(".champion-avatar-pip-canvas"), "3D avatar PiP must have dedicated sizing");
 assert.ok(appSource.includes('id="championCoachPip"'), "coach mini-player must start hidden");
 assert.ok(appSource.includes("setChampionCoachClip(routineMove)"), "current movement must select its source clip");
