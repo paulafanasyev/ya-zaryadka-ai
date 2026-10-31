@@ -788,7 +788,7 @@ async function loadEngine() {
 }
 function vSession() {
   var p = S.prog;
-  var coach = S.championRoutine ? '<aside class="champion-coach-pip" id="championCoachPip" aria-label="3D-демонстратор и оригинальное видео" hidden><div class="champion-coach-pip-head"><b>Демонстрация движений</b><button type="button" id="championCoachMode" data-act="champion-coach-mode" aria-pressed="false">Оригинальное видео</button></div><canvas id="championAvatarCanvas" class="champion-avatar-pip-canvas" data-champion-avatar data-status="championCoachStatus" aria-label="Нейтральная 3D-модель человека, не портрет Гурного"></canvas><video id="championCoachVideo" hidden playsinline muted loop preload="metadata" aria-label="Оригинальная запись упражнения из архива"></video><button type="button" class="champion-coach-sound" id="championCoachSound" data-act="champion-coach-sound" aria-pressed="false" hidden>Включить оригинальный звук</button><small id="championCoachStatus" role="status">Нейтральный 3D-прототип. Персональный образ ещё не создан.</small></aside>' : '';
+  var coach = S.championRoutine ? '<aside class="champion-coach-pip" id="championCoachPip" aria-label="3D-демонстратор и видео упражнения из архива" hidden><div class="champion-coach-pip-head"><b>Демонстрация движений</b><button type="button" id="championCoachMode" data-act="champion-coach-mode" aria-pressed="false">Видео упражнения</button></div><canvas id="championAvatarCanvas" class="champion-avatar-pip-canvas" data-champion-avatar data-status="championCoachStatus" aria-label="Нейтральная 3D-модель человека, не портрет Гурного"></canvas><video id="championCoachVideo" hidden playsinline muted loop preload="metadata" aria-label="Видеозапись упражнения из архива; демонстратор может отличаться от Владимира Гурного"></video><button type="button" class="champion-coach-sound" id="championCoachSound" data-act="champion-coach-sound" aria-pressed="false" hidden>Включить звук видео</button><small id="championCoachStatus" role="status">Нейтральный 3D-прототип. Персональный образ ещё не создан.</small></aside>' : '';
   return '<div class="sess"><div class="cam"><video id="v" playsinline muted autoplay></video><canvas id="c"></canvas>' + coach +
     '<div class="nocam" id="nocam" hidden></div>' +
     '<button class="round-back cam-back" data-act="s-stop" aria-label="Закончить">' + IC.back + '</button>' +
@@ -860,7 +860,7 @@ function setChampionCoachClip(clip) {
     canvas.hidden = false;
     if (window.YZChampionAvatar) window.YZChampionAvatar.setVisible(canvas, true);
     if (sound) sound.hidden = true;
-    if (mode) { mode.textContent = 'Оригинальное видео'; mode.setAttribute('aria-pressed', 'false'); }
+    if (mode) { mode.textContent = 'Видео упражнения'; mode.setAttribute('aria-pressed', 'false'); }
     if (window.YZChampionAvatar) {
       window.YZChampionAvatar.setPose(canvas, clip.kind);
       window.YZChampionAvatar.setPaused(canvas, !!S.paused || S.phase === 'rest');
@@ -877,7 +877,7 @@ function setChampionCoachClip(clip) {
   video.hidden = false;
   if (sound) {
     sound.hidden = false;
-    sound.textContent = S.championCoachSound ? 'Выключить оригинальный звук' : 'Включить оригинальный звук';
+    sound.textContent = S.championCoachSound ? 'Выключить звук видео' : 'Включить звук видео';
     sound.setAttribute('aria-pressed', String(!!S.championCoachSound));
   }
   if (mode) { mode.textContent = '3D-аватар'; mode.setAttribute('aria-pressed', 'true'); }
@@ -899,13 +899,13 @@ function setChampionCoachClip(clip) {
   var url = new URL('/api/champion-video', location.origin);
   url.searchParams.set('file', clip.video);
   video.onloadedmetadata = function () {
-    if (status) status.textContent = 'Оригинальная запись упражнения загружена.';
+    if (status) status.textContent = 'Видео упражнения из архива загружено.';
   };
   video.onerror = function () {
     if (status) status.textContent = 'Не удалось загрузить ролик. Проверь соединение и продолжай по текстовой инструкции.';
   };
   video.src = url.href;
-  if (status) status.textContent = 'Оригинальное видео: ' + clip.title;
+  if (status) status.textContent = 'Видео упражнения из архива: ' + clip.title;
   video.load();
   if (!S.paused && S.phase !== 'rest') {
     var play = video.play();
@@ -926,7 +926,7 @@ function toggleChampionCoachMode() {
     if (video) video.muted = true;
     if (state.settings.music && !S.paused) Music.start();
     var sound = $('#championCoachSound');
-    if (sound) { sound.textContent = 'Включить оригинальный звук'; sound.setAttribute('aria-pressed', 'false'); }
+    if (sound) { sound.textContent = 'Включить звук видео'; sound.setAttribute('aria-pressed', 'false'); }
   }
   setChampionCoachClip(S.championMovements[S.idx]);
 }
@@ -938,7 +938,7 @@ function toggleChampionCoachSound() {
   video.muted = !S.championCoachSound;
   if (S.championCoachSound) { hush(); setPiko('idle'); Music.stop(0.25); }
   else if (state.settings.music && !S.paused) Music.start();
-  button.textContent = S.championCoachSound ? 'Выключить звук' : 'Включить звук';
+  button.textContent = S.championCoachSound ? 'Выключить звук видео' : 'Включить звук видео';
   button.setAttribute('aria-pressed', String(!!S.championCoachSound));
   if (S.championCoachSound && !S.paused && S.phase !== 'rest') {
     video.volume = 1;
