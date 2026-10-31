@@ -253,7 +253,7 @@ jobs:
             web-app/build/artifacts/${{ steps.package.outputs.apk_name }}
             web-app/build/artifacts/${{ steps.package.outputs.apk_name }}.sha256
           draft: false
-          prerelease: true
+          prerelease: false
 
       - name: Upload short-retention CI copy
         if: success()
