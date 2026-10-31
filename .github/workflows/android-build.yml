@@ -50,6 +50,7 @@ jobs:
         env:
           YZ_REQUIRE_TTS: "1"
           YZ_REQUIRE_VENDOR: "1"
+          YZ_REQUIRE_THREE: "1"
         run: npm test
 
       - name: Prepare Capacitor web assets
