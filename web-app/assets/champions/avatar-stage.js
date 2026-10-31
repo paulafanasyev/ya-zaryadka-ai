@@ -95,6 +95,34 @@ import("../../vendor/three/three.module.js").then(function (THREE) {
       parent.add(photo);
       return photo;
     }
+    function addProfileSilhouette(parent) {
+      // Depth cues from the confirmed near-profile view around 02:45 in IMG_9844.MOV.
+      // Keep these forms behind the frontal photo surface so the face reads in 3D from oblique views.
+      const beardShape = new THREE.Shape();
+      beardShape.moveTo(-0.116, -0.092);
+      beardShape.bezierCurveTo(-0.15, -0.12, -0.142, -0.205, -0.102, -0.238);
+      beardShape.bezierCurveTo(-0.065, -0.27, -0.022, -0.286, 0, -0.292);
+      beardShape.bezierCurveTo(0.035, -0.286, 0.083, -0.263, 0.11, -0.232);
+      beardShape.bezierCurveTo(0.144, -0.192, 0.147, -0.123, 0.116, -0.092);
+      beardShape.bezierCurveTo(0.07, -0.112, -0.07, -0.112, -0.116, -0.092);
+      const beardGeometry = new THREE.ExtrudeGeometry(beardShape, {
+        depth: 0.075, bevelEnabled: true, bevelSegments: 3,
+        steps: 1, bevelSize: 0.018, bevelThickness: 0.018, curveSegments: 16
+      });
+      const beard = new THREE.Mesh(beardGeometry, mat.beard);
+      beard.position.set(0, 0.005, 0.025);
+      beard.castShadow = true; beard.receiveShadow = true;
+      parent.add(beard);
+      const profile = [];
+      for (const side of [-1, 1]) {
+        const ear = ball(parent, mat.skin, [side * 0.192, -0.004, 0.008], [0.032, 0.058, 0.044]);
+        ear.castShadow = true;
+        const temple = ball(parent, mat.hairLight, [side * 0.169, 0.075, -0.008], [0.038, 0.115, 0.12]);
+        temple.castShadow = true;
+        profile.push(ear, temple);
+      }
+      return { beard: beard, earsAndTemples: profile };
+    }
     function addSovietChestMark(parent) {
       const canvas = document.createElement("canvas");
       canvas.width = 512; canvas.height = 160;
@@ -223,6 +251,7 @@ import("../../vendor/three/three.module.js").then(function (THREE) {
     line(rig.faceDetails, [[0.12, 0.015, 0.151], [0.14, -0.02, 0.144], [0.13, -0.052, 0.14]], 0.003, mat.wrinkle);
     rig.facePhoto = addPhotoFace(rig.head, rig.faceDetails);
     rig.sovietInsignia = addSovietChestMark(rig.body);
+    rig.profileSilhouette = addProfileSilhouette(rig.head);
 
     arm(-1); arm(1); leg(-1); leg(1);
     const floor = new THREE.Mesh(new THREE.CircleGeometry(0.68, 48), mat.floor);
