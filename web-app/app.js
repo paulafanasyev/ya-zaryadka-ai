@@ -855,7 +855,8 @@ function setChampionCoachClip(clip) {
     if (video.paused && !S.paused) {
       var retry = video.play();
       if (retry && typeof retry.catch === 'function') retry.catch(function () {
-        if (status) status.textContent = 'Нажми «Включить звук», чтобы повторно запустить оригинальную запись.';
+        video.controls = true;
+        if (status) status.textContent = 'Автозапуск остановлен браузером. Нажми ▶ в мини-видео.';
       });
     }
     return;
@@ -879,7 +880,10 @@ function setChampionCoachClip(clip) {
   if (!S.paused) {
     var play = video.play();
     if (play && typeof play.catch === 'function') play.catch(function () {
-      if (status) status.textContent = 'Нажми «Включить звук», чтобы запустить оригинальную запись; затем звук можно выключить.';
+      video.controls = true;
+      if (status) status.textContent = S.championCoachSound
+        ? 'Автозапуск со звуком заблокирован. Нажми ▶ в мини-видео.'
+        : 'Не удалось запустить видео автоматически. Нажми ▶ в мини-видео.';
     });
   }
 }
