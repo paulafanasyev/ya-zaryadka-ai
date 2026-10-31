@@ -48,7 +48,7 @@ assert.ok(appSource.includes("персональная 3D-модель v2 с л�
 assert.ok(avatarStageSource.includes('gurny-photo-reference-v2'), "the personalized Gurny avatar profile must be versioned");
 assert.ok(avatarStageSource.includes("mat.beardLight") && avatarStageSource.includes("mat.jacket") && avatarStageSource.includes("mat.blue"), "the prototype should contain distinct age, tracksuit and facial materials");
 assert.ok(avatarStageSource.includes("rig.eyeLeft") && avatarStageSource.includes("blinkPhase"), "the prototype should expose basic facial animation");
-assert.ok(appSource.includes("Персональная 3D-модель v2"), "the workout must label this as an early prototype, not a finished digital twin");
+assert.ok(appSource.includes("Персональная модель v2 по IMG_9844.MOV"), "the workout must identify the photo-textured Gurny model v2");
 assert.ok(appSource.includes("идентификация инструктора в этом длинном файле ещё проверяется"), "the long archive routine must not be misattributed before full review");
 
 assert.ok(appSource.includes("toggleChampionCoachMode"), "user must be able to switch to original video");
