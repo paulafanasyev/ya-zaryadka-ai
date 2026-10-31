@@ -37,6 +37,7 @@ import("../../vendor/three/three.module.js").then(function (THREE) {
       pupil: new THREE.MeshStandardMaterial({ color: 0x211d19, roughness: 0.35 }),
       brow: new THREE.MeshStandardMaterial({ color: 0x96948d, roughness: 0.95 }),
       wrinkle: new THREE.MeshStandardMaterial({ color: 0x9d7869, roughness: 1 }),
+      blinkLid: new THREE.MeshStandardMaterial({ color: 0xc18d73, roughness: 0.82, transparent: true, opacity: 0.995, depthWrite: false }),
       jacket: new THREE.MeshStandardMaterial({ color: 0xe8e6df, roughness: 0.78 }),
       jacketLight: new THREE.MeshStandardMaterial({ color: 0xf7f5ee, roughness: 0.76 }),
       jacketShade: new THREE.MeshStandardMaterial({ color: 0xc9cbc7, roughness: 0.86 }),
@@ -280,6 +281,11 @@ import("../../vendor/three/three.module.js").then(function (THREE) {
     line(rig.faceDetails, [[-0.12, 0.015, 0.151], [-0.14, -0.02, 0.144], [-0.13, -0.052, 0.14]], 0.003, mat.wrinkle);
     line(rig.faceDetails, [[0.12, 0.015, 0.151], [0.14, -0.02, 0.144], [0.13, -0.052, 0.14]], 0.003, mat.wrinkle);
     rig.facePhoto = addPhotoFace(rig.head, rig.faceDetails);
+    // Small translucent skin lids sit just above the photo texture and animate real blinks.
+    rig.photoBlinkLeft = ball(rig.head, mat.blinkLid, [-0.077, 0.045, 0.194], [0.045, 0.001, 0.007]);
+    rig.photoBlinkRight = ball(rig.head, mat.blinkLid, [0.077, 0.045, 0.194], [0.045, 0.001, 0.007]);
+    rig.photoBlinkLeft.renderOrder = 5;
+    rig.photoBlinkRight.renderOrder = 5;
     rig.sovietInsignia = addSovietChestMark(rig.body);
     rig.profileSilhouette = addProfileSilhouette(rig.head);
 
@@ -381,6 +387,9 @@ import("../../vendor/three/three.module.js").then(function (THREE) {
       const blink = blinkPhase > 0.08 && blinkPhase < 0.18 ? 0.18 : 1;
       rig.eyeLeft.scale.y = 0.023 * blink;
       rig.eyeRight.scale.y = 0.023 * blink;
+      const photoBlink = blinkPhase > 0.08 && blinkPhase < 0.18;
+      rig.photoBlinkLeft.scale.y = photoBlink ? 0.023 : 0.001;
+      rig.photoBlinkRight.scale.y = photoBlink ? 0.023 : 0.001;
       if (!paused) {
         const wave = Math.sin(t * 1.55);
         const bend = 0.5 + 0.5 * Math.sin(t * 1.3);
