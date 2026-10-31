@@ -42,6 +42,7 @@ assert.ok(appSource.includes("S.phase === 'rest'"), "switching to 3D mode during
 assert.ok(avatarStageSource.includes("PHOTO_FACE_DATA_URI"), "the approved frontal face reference must be embedded in the 3D model");
 assert.ok(avatarStageSource.includes("addPhotoFace") && avatarStageSource.includes("CanvasTexture"), "the face reference must be mapped to curved 3D surfaces");
 assert.ok(avatarStageSource.includes("addSovietChestMark") && avatarStageSource.includes("СССР"), "the white tracksuit must carry the requested USSR inscription");
+assert.ok(avatarStageSource.includes("addProfileSilhouette") && avatarStageSource.includes("new THREE.ExtrudeGeometry(beardShape"), "the model must retain 3D beard and ear volume in profile view");
 assert.ok(appSource.includes('id="championAvatarCanvas"'), "3D avatar canvas must be wired into the workout");
 assert.ok(appSource.includes("championCoachMode: 'avatar'"), "3D avatar must be the default workout coach mode");
 assert.ok(appSource.includes("персональная 3D-модель v2 с лицевой фототекстурой из IMG_9844.MOV"), "the workout should identify the individualized reference prototype");
