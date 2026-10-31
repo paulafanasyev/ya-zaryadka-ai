@@ -384,7 +384,7 @@ h2.sec{font-size:1.35rem;font-weight:600}
 .champion-routine video::-webkit-media-controls{display:flex}
 
 
-/* Gurny video coach: persistent bottom-left picture-in-picture during Champions workouts */
+/* Gurny digital avatar: persistent bottom-left 3D coach during Champions workouts */
 .cam .champion-coach-pip{
   position:absolute;
   z-index:8;
@@ -402,20 +402,10 @@ h2.sec{font-size:1.35rem;font-weight:600}
 .champion-coach-pip[hidden]{display:none!important}
 .champion-coach-pip-head{display:flex;flex-direction:column;gap:4px;margin-bottom:5px}
 .champion-coach-pip-head b{font-family:var(--head);font-size:.65rem;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.champion-coach-pip-head button{
-  display:block;width:100%;min-height:25px;padding:4px 6px;border:1px solid rgba(255,255,255,.3);
-  border-radius:7px;background:#ffffff18;color:#fff;font:600 .62rem var(--body);text-align:center
-}
-.cam .champion-coach-pip video{
-  position:relative!important;inset:auto!important;display:block;width:100%!important;height:auto!important;
-  aspect-ratio:3/4;object-fit:contain;transform:none!important;pointer-events:auto!important;
-  border-radius:7px;background:#050605;opacity:1
-}
 .champion-coach-pip small{display:block;margin-top:4px;color:#e8eee5;font-size:.58rem;line-height:1.2;overflow-wrap:anywhere}
 @media(max-width:380px){
   .cam .champion-coach-pip{left:7px;bottom:8px;width:clamp(104px,25%,132px);padding:5px}
   .champion-coach-pip-head b{font-size:.6rem}
-  .champion-coach-pip-head button{font-size:.58rem;min-height:23px}
 }
 
 
@@ -428,18 +418,6 @@ h2.sec{font-size:1.35rem;font-weight:600}
 .champion-avatar-pip-canvas{
   display:block;width:100%!important;height:clamp(112px,25vw,168px)!important;
   aspect-ratio:3/4;border-radius:7px;background:radial-gradient(ellipse at 50% 30%,#eef1ea 0%,#c4d3c8 58%,#849b8a 100%);
-}
-.champion-avatar-pip-canvas[hidden],.champion-coach-pip video[hidden]{display:none!important}
-.champion-coach-sound{
-  display:block;width:100%;min-height:27px;margin-top:5px;padding:4px 6px;
-  border:1px solid rgba(255,255,255,.3);border-radius:7px;
-  background:#ffffff18;color:#fff;font:600 .62rem var(--body)
-}
-.champion-coach-sound[hidden]{display:none!important}
-.champion-coach-pip video{
-  position:relative!important;inset:auto!important;display:block;width:100%!important;height:auto!important;
-  aspect-ratio:3/4;object-fit:contain;transform:none!important;pointer-events:auto!important;
-  border-radius:7px;background:#050605;opacity:1
 }
 @media(max-width:380px){
   .champion-avatar-preview{height:200px}
