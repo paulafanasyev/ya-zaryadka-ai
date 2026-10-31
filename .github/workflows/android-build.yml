@@ -1,11 +1,15 @@
 name: Build Я-Зарядка AI for Android (permanent release APK)
 
-# Temporarily manual-only: avoid automatic APK builds while the Android build quota is unavailable.
+# Build only when the explicit release trigger file is committed to this feature branch.
 on:
   workflow_dispatch:
+  push:
+    branches: [feature/champions-gurny-video-coach]
+    paths:
+      - ".github/workflows/android-release.trigger"
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: android-build
@@ -63,6 +67,7 @@ jobs:
           cp manifest.webmanifest www/
           cp -R assets/. www/assets/
           cp -R fonts/. www/fonts/
+          cp -R vendor www/
           cp -R vendor www/
 
       - name: Create Android project
@@ -223,10 +228,40 @@ jobs:
           echo "apk_name=${APK_NAME}" >> "$GITHUB_OUTPUT"
           ls -lh "build/artifacts/${APK_NAME}"
 
-      - name: Upload signed release APK
+      - name: Generate release checksum
+        working-directory: web-app
+        run: |
+          set -euo pipefail
+          cd build/artifacts
+          sha256sum "${{ steps.package.outputs.apk_name }}" > "${{ steps.package.outputs.apk_name }}.sha256"
+          cat "${{ steps.package.outputs.apk_name }}.sha256"
+
+      - name: Publish permanent GitHub Release
+        if: success()
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ya-zaryadka-ai-1.1.3-gurny-3d-${{ github.run_id }}
+          name: ЯЗарядка AI 1.1.3 — цифровой 3D-аватар Гурного
+          body: |
+            Android release 1.1.3.
+            В тренировке «Зарядка чемпионов» используется персональный цифровой 3D-аватар Владимира Борисовича Гурного вместо видеоролика другого спортсмена. Обновлён Three.js runtime, включена локальная поставка Three.js и обновлён PWA cache.
+            APK подписан постоянным ключом приложения. SHA-256 приложен отдельным файлом.
+            Визуальная проверка сходства аватара на реальном Android-устройстве остаётся отдельным приёмочным этапом.
+            Исходный код: ${{ github.server_url }}/${{ github.repository }}/tree/feature/champions-gurny-video-coach
+            Workflow: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          files: |
+            web-app/build/artifacts/${{ steps.package.outputs.apk_name }}
+            web-app/build/artifacts/${{ steps.package.outputs.apk_name }}.sha256
+          draft: false
+          prerelease: true
+
+      - name: Upload short-retention CI copy
+        if: success()
         uses: actions/upload-artifact@v4
         with:
           name: ya-zaryadka-ai-android-${{ steps.package.outputs.apk_name }}
-          path: web-app/build/artifacts/${{ steps.package.outputs.apk_name }}
+          path: |
+            web-app/build/artifacts/${{ steps.package.outputs.apk_name }}
+            web-app/build/artifacts/${{ steps.package.outputs.apk_name }}.sha256
           if-no-files-found: error
           retention-days: 7
