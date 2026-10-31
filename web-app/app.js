@@ -858,6 +858,10 @@ function setChampionCoachClip(clip) {
     video.pause();
     video.hidden = true;
     canvas.hidden = false;
+    if (window.YZChampionAvatar) {
+      window.YZChampionAvatar.setVisible(canvas, true);
+      window.YZChampionAvatar.setPaused(canvas, !!S.paused || S.phase === 'rest');
+    }
     if (sound) sound.hidden = true;
     if (mode) { mode.textContent = 'Оригинальное видео'; mode.setAttribute('aria-pressed', 'false'); }
     if (window.YZChampionAvatar) {
@@ -869,7 +873,10 @@ function setChampionCoachClip(clip) {
     return;
   }
   canvas.hidden = true;
-  if (window.YZChampionAvatar) window.YZChampionAvatar.setPaused(canvas, true);
+  if (window.YZChampionAvatar) {
+    window.YZChampionAvatar.setVisible(canvas, false);
+    window.YZChampionAvatar.setPaused(canvas, true);
+  }
   video.hidden = false;
   if (sound) {
     sound.hidden = false;
@@ -950,8 +957,8 @@ function nextExercise() {
   if (S.idx >= S.prog.exercises.length) return endSession();
   var ex = C.EXERCISES[S.prog.exercises[S.idx]];
   var routineMove = S.championRoutine ? S.championMovements[S.idx] : null;
-  setChampionCoachClip(routineMove);
   S.ex = ex; S.target = C.targetFor(ex, state.profile.age); S.det = YZ.createDetector(ex.kind); S.cur = []; S.n = 0; S.phase = 'prep';
+  setChampionCoachClip(routineMove);
   $('#exStep').textContent = (S.championRoutine ? 'Движение ' : 'Упражнение ') + (S.idx + 1) + ' из ' + S.prog.exercises.length;
   $('#exName').textContent = routineMove ? routineMove.title : ex.name; $('#exDesc').textContent = routineMove ? (routineMove.note || ex.description) : ex.description;
   $('#cntN').textContent = '0'; $('#cntT').textContent = '/ ' + S.target + ' ' + ex.unit; $('#exBar').style.width = '0'; $('#tm').textContent = '00:00';
@@ -980,6 +987,7 @@ function finishExercise(timeout) {
   pauseChampionCoachVideo();
   S.groups.push(S.cur); S.phase = 'rest';
   var last = S.idx + 1 >= S.prog.exercises.length;
+  if (window.YZChampionAvatar) window.YZChampionAvatar.setPaused('championAvatarCanvas', true);
   coachDone(timeout, last); if (!last) Music.fanfare(false);
   var ov = $('#ov'); ov.hidden = false; $('#ovTop').textContent = timeout ? 'Время вышло' : 'Готово!'; $('#ovBig').textContent = '✓';
   $('#ovSub').textContent = last ? 'Последнее упражнение позади' : 'Дальше: ' + C.EXERCISES[S.prog.exercises[S.idx + 1]].name;
