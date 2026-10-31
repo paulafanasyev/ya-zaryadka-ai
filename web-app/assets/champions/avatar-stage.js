@@ -74,19 +74,18 @@ import("../../vendor/three/three.module.js").then(function (THREE) {
       });
       texture.colorSpace = THREE.SRGBColorSpace;
       texture.anisotropy = 4;
-      const geometry = new THREE.PlaneGeometry(0.4, 0.55, 56, 72);
+      // Wrap the photographic face around a true front hemisphere instead of a flat card.
+      // This preserves the source image from the front while avoiding a paper-mask profile.
+      const geometry = new THREE.SphereGeometry(1, 72, 88, 0, Math.PI, 0, Math.PI);
+      geometry.scale(0.2, 0.275, 0.19);
       const position = geometry.attributes.position;
       for (let i = 0; i < position.count; i++) {
         const x = position.getX(i);
         const y = position.getY(i);
-        const nx = x / 0.2;
-        const ny = y / 0.275;
-        const radius = nx * nx + ny * ny;
-        const headSurface = 0.19 * Math.sqrt(Math.max(0.025, 1 - radius));
-        // Sculpt the bridge and tip from the visible profile at approximately 02:45.
+        // The nose remains a shallow, continuous relief integrated into the photo surface.
         const noseBridge = 0.036 * Math.exp(-Math.pow(x / 0.027, 2) - Math.pow((y + 0.005) / 0.09, 2));
         const noseTip = 0.044 * Math.exp(-Math.pow(x / 0.033, 2) - Math.pow((y + 0.057) / 0.032, 2));
-        position.setZ(i, headSurface + noseBridge + noseTip + 0.012);
+        position.setZ(i, position.getZ(i) + noseBridge + noseTip + 0.006);
       }
       position.needsUpdate = true;
       geometry.computeVertexNormals();
