@@ -86,6 +86,9 @@ if (!endSessionAudio || !endSessionAudio[0].includes("championCoachSound") || !e
 if (!appJs.includes("coachVideo.removeAttribute('src')") || !appJs.includes("coachPanel.hidden = true")) {
   throw new Error("workout teardown must hide the coach and release the source video");
 }
+if (!appJs.includes("идентификация инструктора в этом длинном файле ещё проверяется") || !appJs.includes("Короткие ролики упражнений — архивные демонстрации движений")) {
+  throw new Error("Archive exercise clips and long routine must not be misattributed to Gurny");
+}
 if (!avatarModule.includes("Это не портрет Владимира Борисовича")) {
   throw new Error("neutral 3D demonstrator must not be misrepresented as a real-person replica");
 }
