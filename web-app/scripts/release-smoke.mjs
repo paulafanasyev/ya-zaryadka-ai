@@ -75,6 +75,9 @@ if (!appJs.includes('id="championAvatarCanvas"') || !appJs.includes("championCoa
 if (!avatarModule.includes("three@0.180.0/build/three.module.js") || !avatarModule.includes("setPose: function")) {
   throw new Error("3D avatar renderer or exercise pose API is missing");
 }
+if (!appJs.includes("if (video) video.muted = true;") || !appJs.includes("if (S.championCoachSound) Music.stop(0.1); else Music.resume();")) {
+  throw new Error("original coach audio must not overlap with 3D mode or background music");
+}
 if (!avatarModule.includes("Это не портрет Владимира Борисовича")) {
   throw new Error("neutral 3D demonstrator must not be misrepresented as a real-person replica");
 }
