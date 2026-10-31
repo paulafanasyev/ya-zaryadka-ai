@@ -94,6 +94,7 @@ if (!avatarModule.includes("gurny-photo-reference-v2") ||
     !avatarModule.includes("addSovietChestMark") || !avatarModule.includes("СССР") ||
     !avatarModule.includes("addProfileSilhouette") || !avatarModule.includes("new THREE.ExtrudeGeometry(beardShape") ||
     !avatarModule.includes("const skull = ball(parent, mat.skin") || !avatarModule.includes("rearHairGeometry") || !avatarModule.includes("upperHairGeometry") ||
+    !avatarModule.includes("photoBlinkLeft") || !avatarModule.includes("mat.blinkLid") ||
     !avatarModule.includes("const noseBridge = 0.036") || !avatarModule.includes("const noseTip = 0.044") ||
     !avatarModule.includes("mat.jacket") || !avatarModule.includes("mat.blue") ||
     !avatarModule.includes("blinkPhase")) {
