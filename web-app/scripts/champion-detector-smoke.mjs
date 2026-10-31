@@ -42,6 +42,9 @@ assert.ok(appSource.includes("S.phase === 'rest'"), "switching to 3D mode during
 assert.ok(avatarStageSource.includes("Это не портрет Владимира Борисовича"), "neutral mannequin must not be presented as Gurny's likeness");
 assert.ok(appSource.includes('id="championAvatarCanvas"'), "3D avatar canvas must be wired into the workout");
 assert.ok(appSource.includes("championCoachMode: 'avatar'"), "3D avatar must be the default workout coach mode");
+assert.ok(appSource.includes("нейтральный 3D-прототип, а не цифровой двойник Гурного"), "the current neutral 3D model must not be presented as Gurny's likeness");
+assert.ok(appSource.includes("идентификация инструктора в этом длинном файле ещё проверяется"), "the long archive routine must not be misattributed before full review");
+
 assert.ok(appSource.includes("toggleChampionCoachMode"), "user must be able to switch to original video");
 assert.ok(appSource.includes("if (video) video.muted = true;"), "switching back to the 3D avatar must mute the original video");
 assert.ok(appSource.includes("if (S.championCoachSound) Music.stop(0.1); else Music.resume();"), "background music must remain off while original coach audio is active");
