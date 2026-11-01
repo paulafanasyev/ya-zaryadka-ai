@@ -58,10 +58,11 @@ assert.ok(appSource.includes("setChampionCoachClip(routineMove)"), "current move
 assert.ok(appSource.includes("setPose(canvas, clip.kind)"), "each movement must update the avatar pose");
 assert.ok(appSource.includes("panel.hidden = false") && appSource.includes("canvas.hidden = false"), "the avatar must be revealed during the exercise");
 assert.ok(appSource.includes("Персональный 3D-аватар Гурного: лицо по IMG_9844.MOV"), "the workout must identify the personalized Gurny avatar");
-assert.ok(appSource.includes("персональная 3D-модель v10: более узкая форма головы, сглаженный край фототекстуры и ограниченный портретный поворот; профиль остаётся реконструкцией"), "the profile must explain the reference-based reconstruction");
-assert.ok(avatarStageSource.includes('gurny-photo-reference-v10'), "the personalized Gurny avatar profile must be versioned");
+assert.ok(appSource.includes("персональная 3D-модель v11: новое фотолицо из оригинального IMG_9844.MOV, точная маска волос и бороды, сохранённые пропорции без растяжения"), "the profile must explain the reference-based reconstruction");
+assert.ok(avatarStageSource.includes('gurny-photo-reference-v11'), "the personalized Gurny avatar profile must be versioned");
 assert.ok(avatarStageSource.includes("PHOTO_FACE_CROP") && avatarStageSource.includes("context.drawImage(image, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height)"), "the photographic face must be cropped to the head rather than stretched with the room and jacket background");
-assert.ok(avatarStageSource.includes("x: 0.02, y: 0.02, width: 0.96, height: 0.955") && avatarStageSource.includes('maskContext.filter = "blur(3px)"'), "the full hair and beard profile must be preserved with a softened edge");
+assert.ok(avatarStageSource.includes("x: 0, y: 0, width: 1, height: 1") && avatarStageSource.includes("traceFaceSilhouette") && avatarStageSource.includes('maskContext.filter = "blur(18px)"'), "the original undistorted face crop must use a hair-and-beard silhouette mask with a feathered edge");
+assert.ok(avatarStageSource.includes('const PHOTO_FACE_DATA_URI = "data:image/jpeg;base64,'), "the face texture must use the newly extracted original video crop");
 assert.ok(avatarStageSource.includes("rig.head.scale.setScalar(0.90)"), "the head must keep adult human proportions relative to the body");
 assert.ok(avatarStageSource.includes("new THREE.LatheGeometry(jacketProfile, 56)"), "the tracksuit torso must use a continuous tapered 3D shell");
 assert.ok(avatarStageSource.includes('easeRotation(rig.head, "y", twist ? -0.13 * wave'), "the head must counter-rotate during torso twists");
