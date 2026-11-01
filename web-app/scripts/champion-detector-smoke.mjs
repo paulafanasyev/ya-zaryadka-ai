@@ -48,8 +48,8 @@ assert.ok(appSource.includes("setChampionCoachClip(routineMove)"), "current move
 assert.ok(appSource.includes("setPose(canvas, clip.kind)"), "each movement must update the avatar pose");
 assert.ok(appSource.includes("panel.hidden = false") && appSource.includes("canvas.hidden = false"), "the avatar must be revealed during the exercise");
 assert.ok(appSource.includes("Персональный 3D-аватар Гурного: лицо по IMG_9844.MOV"), "the workout must identify the personalized Gurny avatar");
-assert.ok(appSource.includes("3D-модель v4: полная линия волос и бороды в фототекстуре лица из IMG_9844.MOV"), "the profile must explain the reference-based reconstruction");
-assert.ok(avatarStageSource.includes('gurny-photo-reference-v4'), "the personalized Gurny avatar profile must be versioned");
+assert.ok(appSource.includes("3D-модель v5: полная линия волос и бороды, естественнее пропорции головы"), "the profile must explain the reference-based reconstruction");
+assert.ok(avatarStageSource.includes('gurny-photo-reference-v5'), "the personalized Gurny avatar profile must be versioned");
 assert.ok(avatarStageSource.includes("PHOTO_FACE_CROP") && avatarStageSource.includes("context.drawImage(image, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height)"), "the photographic face must be cropped to the head rather than stretched with the room and jacket background");
 assert.ok(avatarStageSource.includes("x: 0.02, y: 0.11, width: 0.96, height: 0.885") && avatarStageSource.includes('maskContext.filter = "blur(3px)"'), "the full hair and beard profile must be preserved with a softened edge");
 assert.ok(avatarStageSource.includes("rig.head.scale.setScalar(0.68)"), "the head must keep adult human proportions relative to the body");
@@ -147,3 +147,4 @@ assert.equal(smooth(first)[11].z, 0.1);
 assert.equal(smooth(second)[11].z, 0.2);
 
 console.log("Champion detector smoke: PASS (9 mapped clips, 3 new movement counters)");
+\nassert.ok(avatarStageSource.includes("easeRotation") && avatarStageSource.includes("poseEase = 1 - Math.exp"), "exercise poses must transition smoothly without snapping");
