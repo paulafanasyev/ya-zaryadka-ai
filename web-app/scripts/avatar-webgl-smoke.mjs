@@ -109,19 +109,31 @@ try {
   await page.locator('button[data-act="champion-open"]').click();
 
   const canvas = page.locator("#championAvatarPreview");
+  const portraitCanvas = page.locator("#championAvatarPortraitPreview");
   await canvas.waitFor({ state: "visible" });
+  await portraitCanvas.waitFor({ state: "visible" });
   await page.waitForFunction(() => {
     const el = document.querySelector("#championAvatarPreview");
-    return !!el && el.dataset.avatarReady === "true";
+    const portrait = document.querySelector("#championAvatarPortraitPreview");
+    return !!el && el.dataset.avatarReady === "true" &&
+      !!portrait && portrait.dataset.avatarReady === "true";
   }, { timeout: 20000 });
 
   const result = await page.evaluate(() => {
     const canvas = document.querySelector("#championAvatarPreview");
     const status = document.querySelector("#championAvatarPreviewStatus");
+    const portrait = document.querySelector("#championAvatarPortraitPreview");
+    const portraitStatus = document.querySelector("#championAvatarPortraitPreviewStatus");
     const gl = canvas && (canvas.getContext("webgl2") || canvas.getContext("webgl"));
     return {
       profile: window.YZChampionAvatar && window.YZChampionAvatar.profile,
       avatarReady: !!canvas && canvas.dataset.avatarReady === "true",
+      portraitReady: !!portrait && portrait.dataset.avatarReady === "true",
+      portraitWidth: portrait && portrait.width,
+      portraitHeight: portrait && portrait.height,
+      portraitCssWidth: portrait && Math.round(portrait.getBoundingClientRect().width),
+      portraitCssHeight: portrait && Math.round(portrait.getBoundingClientRect().height),
+      portraitStatus: portraitStatus && portraitStatus.textContent,
       canvasWidth: canvas && canvas.width,
       canvasHeight: canvas && canvas.height,
       cssWidth: canvas && Math.round(canvas.getBoundingClientRect().width),
@@ -133,15 +145,17 @@ try {
     };
   });
 
-  if (!result.avatarReady) throw new Error("Avatar did not render its first WebGL frame");
-  if (result.profile !== "gurny-photo-reference-v6") throw new Error("Unexpected avatar profile: " + result.profile);
+  if (!result.avatarReady || !result.portraitReady) throw new Error("Full-body or portrait avatar did not render its first WebGL frame");
+  if (result.profile !== "gurny-photo-reference-v7") throw new Error("Unexpected avatar profile: " + result.profile);
   if (!result.webglVersion) throw new Error("No WebGL context after first avatar frame");
-  if (result.canvasWidth < 200 || result.canvasHeight < 150) throw new Error("Avatar canvas dimensions are unexpectedly small");
+  if (result.canvasWidth < 120 || result.canvasHeight < 180 || result.portraitWidth < 120 || result.portraitHeight < 180) throw new Error("Full-body or portrait canvas dimensions are unexpectedly small");
   if (pageErrors.length) throw new Error("Browser JavaScript errors: " + pageErrors.join(" | "));
 
   const screenshot = path.join(process.env.RUNNER_TEMP || "/tmp", "gurny-avatar-webgl.png");
+  const portraitScreenshot = path.join(process.env.RUNNER_TEMP || "/tmp", "gurny-avatar-portrait-webgl.png");
   await canvas.screenshot({ path: screenshot });
-  console.log(JSON.stringify({ result, pageErrors, screenshot, browser: "Chromium + SwiftShader", acceptance: "PASS" }, null, 2));
+  await portraitCanvas.screenshot({ path: portraitScreenshot });
+  console.log(JSON.stringify({ result, pageErrors, screenshot, portraitScreenshot, browser: "Chromium + SwiftShader", acceptance: "PASS" }, null, 2));
 } finally {
   if (browser) await browser.close();
   await new Promise(resolve => server.close(resolve));
