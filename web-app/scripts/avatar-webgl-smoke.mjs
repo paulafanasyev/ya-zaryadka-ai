@@ -170,7 +170,7 @@ try {
   }, fullView);
 
   if (!result.portraitReady) throw new Error("Portrait avatar did not render its first WebGL frame");
-  if (result.profile !== "gurny-photo-reference-v9") throw new Error("Unexpected avatar profile: " + result.profile);
+  if (result.profile !== "gurny-photo-reference-v10") throw new Error("Unexpected avatar profile: " + result.profile);
   if (!result.webglVersion) throw new Error("No WebGL context after portrait avatar frame");
   if (result.canvasWidth < 120 || result.canvasHeight < 180 || result.portraitCssWidth < 280 || result.portraitCssHeight < 220) throw new Error("Full-body or portrait canvas dimensions are unexpectedly small");
   if (pageErrors.length) throw new Error("Browser JavaScript errors: " + pageErrors.join(" | "));
@@ -186,7 +186,7 @@ try {
   await page.mouse.up();
   await page.waitForFunction(() => {
     const el = document.querySelector("#championAvatarPortraitPreview");
-    return !!el && Math.abs(Number(el.dataset.avatarYaw || "0")) > 0.5;
+    return !!el && Math.abs(Number(el.dataset.avatarYaw || "0")) > 0.5 && Math.abs(Number(el.dataset.avatarYaw || "0")) <= 0.62;
   }, { timeout: 5000 });
   const profileScreenshot = path.join(process.env.RUNNER_TEMP || "/tmp", "gurny-avatar-three-quarter-webgl.png");
   await portraitCanvas.screenshot({ path: profileScreenshot });
