@@ -427,10 +427,12 @@ h2.sec{font-size:1.35rem;font-weight:600}
 }
 @media(max-width:600px){
   .champion-avatar-views{grid-template-columns:minmax(0,1fr)}
-  .champion-avatar-preview,.champion-avatar-portrait-preview{height:260px;min-height:230px}
+  .champion-avatar-preview{height:260px;min-height:230px}
+  .champion-avatar-portrait-preview{height:360px;min-height:320px}
 }
 @media(max-width:380px){
-  .champion-avatar-preview,.champion-avatar-portrait-preview{height:240px;min-height:220px}
+  .champion-avatar-preview{height:240px;min-height:220px}
+  .champion-avatar-portrait-preview{height:340px;min-height:300px}
   .champion-avatar-view-label{font-size:.7rem}
   .champion-avatar-pip-canvas{height:clamp(108px,25vw,142px)!important}
 }
