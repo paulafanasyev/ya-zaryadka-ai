@@ -110,7 +110,7 @@ if (!avatarModule.includes("gurny-photo-reference-v6") ||
     !avatarModule.includes("rig.head.scale.setScalar(0.68)") ||
     !avatarModule.includes("easeRotation") || !avatarModule.includes("poseEase = 1 - Math.exp") ||
     !avatarModule.includes('maskContext.filter = "blur(3px)"') ||
-    !avatarModule.includes('rig.head.rotation.y = pose === "twist"') ||
+    !avatarModule.includes('easeRotation(rig.head, "y", twist ? -0.13 * wave') ||
     !avatarModule.includes("PHOTO_FACE_DATA_URI") || !avatarModule.includes("addPhotoFace") ||
     !avatarModule.includes("addSovietChestMark") || !avatarModule.includes("СССР") ||
     !avatarModule.includes("addProfileSilhouette") || !avatarModule.includes("new THREE.ExtrudeGeometry(beardShape") ||
