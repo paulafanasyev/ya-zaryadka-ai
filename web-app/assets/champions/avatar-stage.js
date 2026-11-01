@@ -402,11 +402,11 @@ import("../../vendor/three/three.module.js").catch(function () {
     const scene = new THREE.Scene();
     const avatarView = canvas.dataset.avatarView === "portrait" ? "portrait" : "full";
     const portraitView = avatarView === "portrait";
-    const camera = new THREE.PerspectiveCamera(portraitView ? 22 : 34, 0.75, 0.1, 30);
+    const camera = new THREE.PerspectiveCamera(portraitView ? 24 : 34, 0.75, 0.1, 30);
     if (portraitView) {
       // A dedicated close-up lets the face be judged at useful mobile pixel size.
       // The full-body view remains unchanged for exercise form and joint inspection.
-      camera.position.set(0, 2.06, 1.35);
+      camera.position.set(0, 2.06, 1.70);
       camera.lookAt(0, 2.06, 0);
     } else {
       camera.position.set(0, 1.45, 4.85);
