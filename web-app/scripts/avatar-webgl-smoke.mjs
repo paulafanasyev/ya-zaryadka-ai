@@ -170,13 +170,27 @@ try {
   }, fullView);
 
   if (!result.portraitReady) throw new Error("Portrait avatar did not render its first WebGL frame");
-  if (result.profile !== "gurny-photo-reference-v7") throw new Error("Unexpected avatar profile: " + result.profile);
+  if (result.profile !== "gurny-photo-reference-v9") throw new Error("Unexpected avatar profile: " + result.profile);
   if (!result.webglVersion) throw new Error("No WebGL context after portrait avatar frame");
   if (result.canvasWidth < 120 || result.canvasHeight < 180 || result.portraitCssWidth < 280 || result.portraitCssHeight < 220) throw new Error("Full-body or portrait canvas dimensions are unexpectedly small");
   if (pageErrors.length) throw new Error("Browser JavaScript errors: " + pageErrors.join(" | "));
 
   await portraitCanvas.screenshot({ path: portraitScreenshot });
-  console.log(JSON.stringify({ result, pageErrors, screenshot, portraitScreenshot, browser: "Chromium + SwiftShader", acceptance: "PASS" }, null, 2));
+
+  // Exercise the drag-to-orbit control and retain a real three-quarter face render.
+  const bounds = await portraitCanvas.boundingBox();
+  if (!bounds) throw new Error("Portrait canvas bounding box is unavailable");
+  await page.mouse.move(bounds.x + bounds.width * 0.48, bounds.y + bounds.height * 0.48);
+  await page.mouse.down();
+  await page.mouse.move(bounds.x + bounds.width * 0.78, bounds.y + bounds.height * 0.48, { steps: 8 });
+  await page.mouse.up();
+  await page.waitForFunction(() => {
+    const el = document.querySelector("#championAvatarPortraitPreview");
+    return !!el && Math.abs(Number(el.dataset.avatarYaw || "0")) > 0.5;
+  }, { timeout: 5000 });
+  const profileScreenshot = path.join(process.env.RUNNER_TEMP || "/tmp", "gurny-avatar-three-quarter-webgl.png");
+  await portraitCanvas.screenshot({ path: profileScreenshot });
+  console.log(JSON.stringify({ result, pageErrors, screenshot, portraitScreenshot, profileScreenshot, profileYaw: await portraitCanvas.getAttribute("data-avatar-yaw"), browser: "Chromium + SwiftShader", acceptance: "PASS" }, null, 2));
 } finally {
   if (browser) await browser.close();
   await new Promise(resolve => server.close(resolve));
