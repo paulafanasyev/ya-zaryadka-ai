@@ -48,13 +48,16 @@ assert.ok(avatarStageSource.includes("cheekRelief") && avatarStageSource.include
 assert.ok(appSource.includes('data-avatar-view="full"') && appSource.includes('data-avatar-view="portrait"'), "the Gurny preview must provide separate full-body and face close-up views");
 assert.ok(avatarStageSource.includes('canvas.dataset.avatarView === "portrait"') && avatarStageSource.includes('camera.position.set(0, 2.06, 1.70)'), "the portrait canvas must use a dedicated close-up camera");
 assert.ok(avatarStageSource.includes('canvas.dataset.avatarInteractive === "true"') && avatarStageSource.includes("pointerdown") && avatarStageSource.includes("rig.root.rotation.y = orbitYaw"), "the user must be able to rotate the avatar to inspect facial and body profiles");
+assert.ok(avatarStageSource.includes("details.beard.visible = showSideDetails") && avatarStageSource.includes("part.visible = showSideDetails"), "procedural beard, ears and temples must be revealed only for side inspection");
+assert.ok(avatarStageSource.includes("rig.photoBlinkLeft.visible = false") && avatarStageSource.includes("rig.photoBlinkRight.visible = false"), "static photo eyelids must not be covered by misaligned synthetic blink overlays");
+assert.ok(avatarStageSource.includes("canvas.dataset.avatarYaw = orbitYaw.toFixed(3)"), "avatar yaw must be observable for three-quarter preview validation");
 assert.ok(appSource.includes('id="championAvatarCanvas"'), "3D avatar canvas must be wired into the workout");
 assert.ok(appSource.includes("setChampionCoachClip(routineMove)"), "current movement must select the matching avatar pose");
 assert.ok(appSource.includes("setPose(canvas, clip.kind)"), "each movement must update the avatar pose");
 assert.ok(appSource.includes("panel.hidden = false") && appSource.includes("canvas.hidden = false"), "the avatar must be revealed during the exercise");
 assert.ok(appSource.includes("Персональный 3D-аватар Гурного: лицо по IMG_9844.MOV"), "the workout must identify the personalized Gurny avatar");
 assert.ok(appSource.includes("персональная 3D-модель v8: увеличенная голова, крупный портретный ракурс и два режима осмотра"), "the profile must explain the reference-based reconstruction");
-assert.ok(avatarStageSource.includes('gurny-photo-reference-v7'), "the personalized Gurny avatar profile must be versioned");
+assert.ok(avatarStageSource.includes('gurny-photo-reference-v9'), "the personalized Gurny avatar profile must be versioned");
 assert.ok(avatarStageSource.includes("PHOTO_FACE_CROP") && avatarStageSource.includes("context.drawImage(image, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height)"), "the photographic face must be cropped to the head rather than stretched with the room and jacket background");
 assert.ok(avatarStageSource.includes("x: 0.02, y: 0.02, width: 0.96, height: 0.955") && avatarStageSource.includes('maskContext.filter = "blur(3px)"'), "the full hair and beard profile must be preserved with a softened edge");
 assert.ok(avatarStageSource.includes("rig.head.scale.setScalar(0.90)"), "the head must keep adult human proportions relative to the body");
