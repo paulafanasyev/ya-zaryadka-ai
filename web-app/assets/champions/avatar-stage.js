@@ -382,6 +382,7 @@ import("../../vendor/three/three.module.js").catch(function () {
   }
   function create(canvas) {
     if (!canvas || mounted.has(canvas) || failed.has(canvas)) return mounted.get(canvas);
+    canvas.dataset.avatarReady = "false";
     let renderer;
     try {
       renderer = new THREE.WebGLRenderer({
@@ -390,7 +391,8 @@ import("../../vendor/three/three.module.js").catch(function () {
       });
     } catch (error) {
       failed.add(canvas);
-      setStatus(canvas, "3D-графика недоступна. Проверь поддержку WebGL и обнови страницу.");
+      canvas.dataset.avatarReady = "false";
+      setStatus(canvas, "3D-графика недоступна в этом браузере или устройстве. Нужен включённый WebGL 2.");
       return null;
     }
 
@@ -416,6 +418,7 @@ import("../../vendor/three/three.module.js").catch(function () {
     let inViewport = typeof IntersectionObserver === "undefined";
     let frame = 0;
     let lastFrameAt = 0;
+    let renderedOnce = false;
     let disposed = false;
     const clock = new THREE.Clock();
     function easeRotation(object, axis, target, factor) {
@@ -527,6 +530,11 @@ import("../../vendor/three/three.module.js").catch(function () {
         easeRotation(rig.rightElbow, "x", elbowX, poseEase);
       }
             renderer.render(scene, camera);
+      if (!renderedOnce) {
+        renderedOnce = true;
+        canvas.dataset.avatarReady = "true";
+        setStatus(canvas, "3D-модель v6 отрисована; анимация запущена.");
+      }
       frame = requestAnimationFrame(animate);
     }
 
@@ -554,11 +562,15 @@ import("../../vendor/three/three.module.js").catch(function () {
     function onContextLost(event) {
       event.preventDefault();
       paused = true;
+      renderedOnce = false;
+      canvas.dataset.avatarReady = "false";
       if (frame) cancelAnimationFrame(frame);
       frame = 0;
       setStatus(canvas, "3D-контекст потерян. Обнови страницу, чтобы восстановить аватар.");
     }
     function onContextRestored() {
+      renderedOnce = false;
+      canvas.dataset.avatarReady = "false";
       setStatus(canvas, "3D-контекст восстановлен. Аватар снова готов к отображению.");
       syncRender();
     }
@@ -568,6 +580,7 @@ import("../../vendor/three/three.module.js").catch(function () {
     function dispose() {
       if (disposed) return;
       disposed = true;
+      canvas.dataset.avatarReady = "false";
       if (frame) cancelAnimationFrame(frame);
       frame = 0;
       if (resizeObserver) resizeObserver.disconnect();
