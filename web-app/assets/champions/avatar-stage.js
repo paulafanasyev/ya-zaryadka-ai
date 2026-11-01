@@ -396,6 +396,12 @@ import("../../vendor/three/three.module.js").catch(function () {\n  // Vercel st
     let lastFrameAt = 0;
     let disposed = false;
     const clock = new THREE.Clock();
+    function easeRotation(object, axis, target, factor) {
+      object.rotation[axis] += (target - object.rotation[axis]) * factor;
+    }
+    function easePositionY(object, target, factor) {
+      object.position.y += (target - object.position.y) * factor;
+    }
     const resizeObserver = typeof ResizeObserver !== "undefined" ? new ResizeObserver(syncRender) : null;
     const intersectionObserver = typeof IntersectionObserver !== "undefined" ? new IntersectionObserver(function (entries) {
       inViewport = !!(entries[0] && entries[0].isIntersecting);
@@ -445,7 +451,9 @@ import("../../vendor/three/three.module.js").catch(function () {\n  // Vercel st
         camera.aspect = width / height;
         camera.updateProjectionMatrix();
       }
-      const t = clock.getElapsedTime();
+      const delta = Math.min(clock.getDelta(), 0.05);
+      const t = clock.elapsedTime;
+      const poseEase = 1 - Math.exp(-delta * 10);
       // Лицевая фототекстура взята из подтверждённого исходного видео IMG_9844.MOV.
       const blinkPhase = t % 4.8;
       const blink = 1 - 0.96 * Math.exp(-Math.pow((blinkPhase - 0.13) / 0.045, 2));
@@ -457,27 +465,46 @@ import("../../vendor/three/three.module.js").catch(function () {\n  // Vercel st
       if (!paused) {
         const wave = Math.sin(t * 1.55);
         const bend = 0.5 + 0.5 * Math.sin(t * 1.3);
-        rig.root.position.y = pose === "squat" ? -0.13 * bend : 0.008 * Math.sin(t * 1.8);
-        rig.body.position.y = 0.96 + 0.006 * Math.sin(t * 1.05);
-        rig.body.rotation.x = pose === "trunk" ? 0.20 * wave : pose === "toes" ? 0.43 + 0.045 * wave : 0.012 * wave;
-        rig.body.rotation.y = pose === "twist" ? 0.30 * wave : 0.015 * wave;
-        rig.head.rotation.z = pose === "neck" ? 0.22 * wave : 0.012 * Math.sin(t);
-        rig.head.rotation.x = pose === "neck" ? 0.035 * Math.sin(t * 1.55) : 0;
-        rig.head.rotation.y = pose === "twist" ? -0.13 * wave : 0.014 * Math.sin(t * 0.62);
-        rig.leftLeg.rotation.x = pose === "squat" ? -0.20 * bend : 0.008 * wave;
-        rig.rightLeg.rotation.x = rig.leftLeg.rotation.x;
-        rig.leftKnee.rotation.x = pose === "squat" ? 0.82 * bend : 0.008;
-        rig.rightKnee.rotation.x = rig.leftKnee.rotation.x;
-        rig.leftAnkle.rotation.x = pose === "squat" ? -0.15 * bend : 0;
-        rig.rightAnkle.rotation.x = rig.leftAnkle.rotation.x;
-        rig.leftArm.rotation.x = pose === "toes" ? -0.48 : pose === "squat" ? -0.32 * bend : 0.025 * wave;
-        rig.rightArm.rotation.x = pose === "toes" ? -0.48 : pose === "squat" ? -0.32 * bend : -0.025 * wave;
-        rig.leftArm.rotation.z = pose === "neck" ? -0.12 : pose === "squat" ? -0.2 * bend : 0.018 * wave;
-        rig.rightArm.rotation.z = pose === "neck" ? 0.12 : pose === "squat" ? 0.2 * bend : -0.018 * wave;
-        rig.leftElbow.rotation.x = pose === "toes" ? -0.36 : pose === "squat" ? -0.20 : 0;
-        rig.rightElbow.rotation.x = rig.leftElbow.rotation.x;
+        const squat = pose === "squat";
+        const twist = pose === "twist";
+        const trunk = pose === "trunk";
+        const toes = pose === "toes";
+        const neck = pose === "neck";
+
+        easePositionY(rig.root, squat ? -0.13 * bend : 0.008 * Math.sin(t * 1.8), poseEase);
+        easePositionY(rig.body, 0.96 + 0.006 * Math.sin(t * 1.05), poseEase);
+
+        // Each exercise has a distinct target pose; damped joint interpolation prevents
+        // abrupt snapping when the coach switches to the next movement.
+        easeRotation(rig.body, "x", trunk ? 0.20 * wave : toes ? 0.43 + 0.045 * wave : squat ? -0.025 * bend : 0.012 * wave, poseEase);
+        easeRotation(rig.body, "y", twist ? 0.30 * wave : 0.015 * wave, poseEase);
+        easeRotation(rig.body, "z", trunk ? 0.12 * Math.sin(t * 1.1) : 0.006 * wave, poseEase);
+
+        easeRotation(rig.head, "z", neck ? 0.22 * wave : 0.012 * Math.sin(t), poseEase);
+        easeRotation(rig.head, "x", neck ? 0.035 * Math.sin(t * 1.55) : -0.006 * Math.sin(t * 0.55), poseEase);
+        easeRotation(rig.head, "y", twist ? -0.13 * wave : 0.014 * Math.sin(t * 0.62), poseEase);
+
+        const legX = squat ? -0.20 * bend : 0.008 * wave;
+        const kneeX = squat ? 0.82 * bend : 0.008;
+        const ankleX = squat ? -0.15 * bend : 0;
+        easeRotation(rig.leftLeg, "x", legX, poseEase);
+        easeRotation(rig.rightLeg, "x", legX, poseEase);
+        easeRotation(rig.leftKnee, "x", kneeX, poseEase);
+        easeRotation(rig.rightKnee, "x", kneeX, poseEase);
+        easeRotation(rig.leftAnkle, "x", ankleX, poseEase);
+        easeRotation(rig.rightAnkle, "x", ankleX, poseEase);
+
+        const armX = twist ? -0.68 : toes ? -0.48 : squat ? -0.32 * bend : 0.025 * wave;
+        const armZ = twist ? 0.52 : neck ? 0.12 : squat ? 0.20 * bend : 0.018 * wave;
+        const elbowX = twist ? -0.92 : toes ? -0.36 : squat ? -0.20 : neck ? -0.08 : 0;
+        easeRotation(rig.leftArm, "x", armX, poseEase);
+        easeRotation(rig.rightArm, "x", twist || toes || squat ? armX : -0.025 * wave, poseEase);
+        easeRotation(rig.leftArm, "z", -armZ, poseEase);
+        easeRotation(rig.rightArm, "z", armZ, poseEase);
+        easeRotation(rig.leftElbow, "x", elbowX, poseEase);
+        easeRotation(rig.rightElbow, "x", elbowX, poseEase);
       }
-      renderer.render(scene, camera);
+            renderer.render(scene, camera);
       frame = requestAnimationFrame(animate);
     }
 
