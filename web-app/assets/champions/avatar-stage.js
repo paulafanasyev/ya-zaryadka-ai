@@ -406,8 +406,8 @@ import("../../vendor/three/three.module.js").catch(function () {
     if (portraitView) {
       // A dedicated close-up lets the face be judged at useful mobile pixel size.
       // The full-body view remains unchanged for exercise form and joint inspection.
-      camera.position.set(0, 2.06, 2.4);
-      camera.lookAt(0, 2.02, 0);
+      camera.position.set(0, 2.07, 2.25);
+      camera.lookAt(0, 2.05, 0);
     } else {
       camera.position.set(0, 1.45, 4.85);
       camera.lookAt(0, 1.18, 0);
