@@ -50,13 +50,13 @@ assert.ok(appSource.includes("setChampionCoachClip(routineMove)"), "current move
 assert.ok(appSource.includes("setPose(canvas, clip.kind)"), "each movement must update the avatar pose");
 assert.ok(appSource.includes("panel.hidden = false") && appSource.includes("canvas.hidden = false"), "the avatar must be revealed during the exercise");
 assert.ok(appSource.includes("Персональный 3D-аватар Гурного: лицо по IMG_9844.MOV"), "the workout must identify the personalized Gurny avatar");
-assert.ok(appSource.includes("3D-модель v6: объёмные щёки, переносица, подбородок и светотеневая поверхность"), "the profile must explain the reference-based reconstruction");
+assert.ok(appSource.includes("3D-модель v6: освещаемая фототекстура лица, объёмные щёки и подбородок, уточнённая линия челюсти"), "the profile must explain the reference-based reconstruction");
 assert.ok(avatarStageSource.includes('gurny-photo-reference-v6'), "the personalized Gurny avatar profile must be versioned");
 assert.ok(avatarStageSource.includes("PHOTO_FACE_CROP") && avatarStageSource.includes("context.drawImage(image, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height)"), "the photographic face must be cropped to the head rather than stretched with the room and jacket background");
 assert.ok(avatarStageSource.includes("x: 0.02, y: 0.02, width: 0.96, height: 0.955") && avatarStageSource.includes('maskContext.filter = "blur(3px)"'), "the full hair and beard profile must be preserved with a softened edge");
 assert.ok(avatarStageSource.includes("rig.head.scale.setScalar(0.68)"), "the head must keep adult human proportions relative to the body");
 assert.ok(avatarStageSource.includes("new THREE.LatheGeometry(jacketProfile, 56)"), "the tracksuit torso must use a continuous tapered 3D shell");
-assert.ok(avatarStageSource.includes('rig.head.rotation.y = pose === "twist"'), "the head must counter-rotate during torso twists");
+assert.ok(avatarStageSource.includes('easeRotation(rig.head, "y", twist ? -0.13 * wave'), "the head must counter-rotate during torso twists");
 assert.ok(avatarStageSource.includes("mat.beardLight") && avatarStageSource.includes("mat.jacket") && avatarStageSource.includes("mat.blue"), "the prototype should contain distinct age, tracksuit and facial materials");
 assert.ok(avatarStageSource.includes("rig.eyeLeft") && avatarStageSource.includes("blinkPhase"), "the prototype should expose basic facial animation");
 assert.ok(avatarStageSource.includes("3D-контекст потерян. Обнови страницу"), "WebGL failures must explain how to recover the avatar, not switch to a video");
