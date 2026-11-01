@@ -148,7 +148,7 @@ try {
   if (!result.avatarReady || !result.portraitReady) throw new Error("Full-body or portrait avatar did not render its first WebGL frame");
   if (result.profile !== "gurny-photo-reference-v7") throw new Error("Unexpected avatar profile: " + result.profile);
   if (!result.webglVersion) throw new Error("No WebGL context after first avatar frame");
-  if (result.canvasWidth < 120 || result.canvasHeight < 180 || result.portraitWidth < 120 || result.portraitHeight < 180) throw new Error("Full-body or portrait canvas dimensions are unexpectedly small");
+  if (result.canvasWidth < 120 || result.canvasHeight < 180 || result.portraitWidth < 280 || result.portraitHeight < 220) throw new Error("Full-body or portrait canvas dimensions are unexpectedly small");
   if (pageErrors.length) throw new Error("Browser JavaScript errors: " + pageErrors.join(" | "));
 
   const screenshot = path.join(process.env.RUNNER_TEMP || "/tmp", "gurny-avatar-webgl.png");
