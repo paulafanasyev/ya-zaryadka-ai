@@ -409,17 +409,24 @@ h2.sec{font-size:1.35rem;font-weight:600}
 }
 
 
-/* Personalized 3D coach: curved facial reference texture and Soviet tracksuit mark. */
+/* Personalized 3D coach v7: independent full-body and close-up portrait views. */
 .champion-avatar-card{overflow:hidden}
-.champion-avatar-preview{
-  display:block;width:100%;height:230px;min-height:190px;border-radius:14px;
+.champion-avatar-views{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:start}
+.champion-avatar-view{min-width:0}
+.champion-avatar-view-label{margin:0 0 7px;font-size:.78rem;font-weight:800;color:#36523e}
+.champion-avatar-preview,.champion-avatar-portrait-preview{
+  display:block;width:100%;height:260px;min-height:220px;border-radius:14px;
   background:radial-gradient(ellipse at 50% 30%,#eef1ea 0%,#c4d3c8 58%,#849b8a 100%);
+  cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none;
 }
+.champion-avatar-preview.is-dragging,.champion-avatar-portrait-preview.is-dragging{cursor:grabbing}
+.avatar-view-status{min-height:2.2em;margin:6px 0 0;font-size:.72rem}
 .champion-avatar-pip-canvas{
   display:block;width:100%!important;height:clamp(112px,25vw,168px)!important;
   aspect-ratio:3/4;border-radius:7px;background:radial-gradient(ellipse at 50% 30%,#eef1ea 0%,#c4d3c8 58%,#849b8a 100%);
 }
 @media(max-width:380px){
-  .champion-avatar-preview{height:200px}
+  .champion-avatar-preview,.champion-avatar-portrait-preview{height:220px;min-height:200px}
+  .champion-avatar-view-label{font-size:.7rem}
   .champion-avatar-pip-canvas{height:clamp(108px,25vw,142px)!important}
 }
