@@ -90,7 +90,7 @@ try {
   page.on("pageerror", error => pageErrors.push(error.message));
   await page.goto(origin + "/", { waitUntil: "networkidle" });
 
-  await page.locator('button[data-act="splash-go"]').click();
+  await page.locator('button[data-act="ob-next"]').click();
   await page.locator("#obName").fill("Avatar CI");
   await page.locator('button[data-act="ob-age"][data-arg="12"]').click();
   await page.locator('button[data-act="ob-skin"][data-arg="green"]').click();
