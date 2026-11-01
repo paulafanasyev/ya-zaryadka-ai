@@ -325,7 +325,7 @@ import("../../vendor/three/three.module.js").catch(function () {
     line(rig.body, [[-0.105, 0.84, 0.15], [-0.075, 0.76, 0.195], [0, 0.69, 0.21]], 0.009, mat.jacketShade);
     line(rig.body, [[0.105, 0.84, 0.15], [0.075, 0.76, 0.195], [0, 0.69, 0.21]], 0.009, mat.jacketShade);
 
-    rig.head = new THREE.Group(); rig.head.position.set(0, 1.1, 0); rig.head.scale.setScalar(0.82); rig.body.add(rig.head);
+    rig.head = new THREE.Group(); rig.head.position.set(0, 1.1, 0); rig.head.scale.setScalar(0.90); rig.body.add(rig.head);
     rig.faceDetails = new THREE.Group(); rig.head.add(rig.faceDetails);
     ball(rig.faceDetails, mat.skin, [0, 0.015, 0], [0.2, 0.275, 0.19]);
     ball(rig.faceDetails, mat.skin, [0, -0.105, 0.045], [0.16, 0.155, 0.15]);
@@ -402,12 +402,12 @@ import("../../vendor/three/three.module.js").catch(function () {
     const scene = new THREE.Scene();
     const avatarView = canvas.dataset.avatarView === "portrait" ? "portrait" : "full";
     const portraitView = avatarView === "portrait";
-    const camera = new THREE.PerspectiveCamera(portraitView ? 25 : 34, 0.75, 0.1, 30);
+    const camera = new THREE.PerspectiveCamera(portraitView ? 22 : 34, 0.75, 0.1, 30);
     if (portraitView) {
       // A dedicated close-up lets the face be judged at useful mobile pixel size.
       // The full-body view remains unchanged for exercise form and joint inspection.
-      camera.position.set(0, 2.07, 2.25);
-      camera.lookAt(0, 2.05, 0);
+      camera.position.set(0, 2.06, 1.35);
+      camera.lookAt(0, 2.06, 0);
     } else {
       camera.position.set(0, 1.45, 4.85);
       camera.lookAt(0, 1.18, 0);
