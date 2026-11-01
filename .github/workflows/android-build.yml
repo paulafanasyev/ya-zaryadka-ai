@@ -1,12 +1,18 @@
 name: Build Я-Зарядка AI for Android (permanent release APK)
 
-# Build only when the explicit release trigger file is committed to this feature branch.
+# APK publishing is locked until the digital avatar passes visual acceptance.
+# No branch push can start an Android build. A manual dispatch requires an explicit
+# visual-acceptance choice, which must only be selected after user review.
 on:
   workflow_dispatch:
-  push:
-    branches: [feature/champions-gurny-video-coach]
-    paths:
-      - ".github/workflows/android-release.trigger"
+    inputs:
+      avatar_visual_acceptance:
+        description: "Only choose approved after the Gurny 3D avatar has passed visual acceptance."
+        required: true
+        type: choice
+        options:
+          - not-approved
+          - approved
 
 permissions:
   contents: write
@@ -17,6 +23,7 @@ concurrency:
 
 jobs:
   android:
+    if: github.event_name == 'workflow_dispatch' && inputs.avatar_visual_acceptance == 'approved'
     runs-on: ubuntu-24.04
 
     steps:
