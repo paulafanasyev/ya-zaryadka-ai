@@ -103,11 +103,12 @@ if (!appJs.includes("coachPanel.hidden = true")) {
 if (!appJs.includes("идентификация инструктора в этом длинном файле ещё проверяется") || !appJs.includes("Короткие ролики упражнений — архивные демонстрации движений")) {
   throw new Error("Archive exercise clips and long routine must not be misattributed to Gurny");
 }
-if (!avatarModule.includes("gurny-photo-reference-v4") ||
+if (!avatarModule.includes("gurny-photo-reference-v5") ||
     !avatarModule.includes("PHOTO_FACE_CROP") ||
     !avatarModule.includes("context.drawImage(image, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height)") ||
     !avatarModule.includes("new THREE.LatheGeometry(jacketProfile, 56)") ||
     !avatarModule.includes("rig.head.scale.setScalar(0.68)") ||
+    !avatarModule.includes("easeRotation") || !avatarModule.includes("poseEase = 1 - Math.exp") ||
     !avatarModule.includes('maskContext.filter = "blur(3px)"') ||
     !avatarModule.includes('rig.head.rotation.y = pose === "twist"') ||
     !avatarModule.includes("PHOTO_FACE_DATA_URI") || !avatarModule.includes("addPhotoFace") ||
@@ -118,7 +119,7 @@ if (!avatarModule.includes("gurny-photo-reference-v4") ||
     !avatarModule.includes("mat.blinkLid") || !avatarModule.includes("const noseBridge = 0.036") ||
     !avatarModule.includes("const noseTip = 0.044") || !avatarModule.includes("mat.jacket") ||
     !avatarModule.includes("mat.blue") || !avatarModule.includes("blinkPhase")) {
-  throw new Error("Gurny photo-reference v4, full face crop, natural head proportions, tapered tracksuit or exercise animation is missing");
+  throw new Error("Gurny photo-reference v5, full face crop, natural head proportions, smooth exercise transitions or tapered tracksuit is missing");
 }
 for (const clip of gurny.exerciseLibrary.movements) {
   if (!videoApi.includes("'" + clip.video + "'")) {
