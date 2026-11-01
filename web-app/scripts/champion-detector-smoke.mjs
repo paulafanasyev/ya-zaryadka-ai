@@ -146,5 +146,6 @@ const second = pose(); second[11].z = 0.3;
 assert.equal(smooth(first)[11].z, 0.1);
 assert.equal(smooth(second)[11].z, 0.2);
 
+assert.ok(avatarStageSource.includes("easeRotation") && avatarStageSource.includes("poseEase = 1 - Math.exp"), "exercise poses must transition smoothly without snapping");
+
 console.log("Champion detector smoke: PASS (9 mapped clips, 3 new movement counters)");
-\nassert.ok(avatarStageSource.includes("easeRotation") && avatarStageSource.includes("poseEase = 1 - Math.exp"), "exercise poses must transition smoothly without snapping");
