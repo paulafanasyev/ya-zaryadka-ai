@@ -240,6 +240,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ya-zaryadka-ai-1.1.3-gurny-3d-${{ github.run_id }}
+          target_commitish: ${{ github.sha }}
           name: ЯЗарядка AI 1.1.3 — цифровой 3D-аватар Гурного
           body: |
             Android release 1.1.3.
