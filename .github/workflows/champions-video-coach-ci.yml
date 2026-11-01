@@ -67,8 +67,10 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: gurny-v6-webgl-preview
-          path: ${{ runner.temp }}/gurny-avatar-webgl.png
+          name: gurny-v7-webgl-preview
+          path: |
+            ${{ runner.temp }}/gurny-avatar-webgl.png
+            ${{ runner.temp }}/gurny-avatar-portrait-webgl.png
           if-no-files-found: ignore
           retention-days: 7
 
