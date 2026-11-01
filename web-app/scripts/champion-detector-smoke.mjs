@@ -46,7 +46,7 @@ assert.ok(avatarStageSource.includes("const noseBridge = 0.036") && avatarStageS
 assert.ok(avatarStageSource.includes("new THREE.MeshStandardMaterial") && avatarStageSource.includes("roughness: 0.86"), "the photographic face must respond to 3D scene lighting");
 assert.ok(avatarStageSource.includes("cheekRelief") && avatarStageSource.includes("browRelief") && avatarStageSource.includes("jawTaper"), "the face mesh must include low-amplitude cheek, brow and jaw relief");
 assert.ok(appSource.includes('data-avatar-view="full"') && appSource.includes('data-avatar-view="portrait"'), "the Gurny preview must provide separate full-body and face close-up views");
-assert.ok(avatarStageSource.includes('canvas.dataset.avatarView === "portrait"') && avatarStageSource.includes('camera.position.set(0, 2.06, 2.4)'), "the portrait canvas must use a dedicated close-up camera");
+assert.ok(avatarStageSource.includes('canvas.dataset.avatarView === "portrait"') && avatarStageSource.includes('camera.position.set(0, 2.06, 1.35)'), "the portrait canvas must use a dedicated close-up camera");
 assert.ok(avatarStageSource.includes('canvas.dataset.avatarInteractive === "true"') && avatarStageSource.includes("pointerdown") && avatarStageSource.includes("rig.root.rotation.y = orbitYaw"), "the user must be able to rotate the avatar to inspect facial and body profiles");
 assert.ok(appSource.includes('id="championAvatarCanvas"'), "3D avatar canvas must be wired into the workout");
 assert.ok(appSource.includes("setChampionCoachClip(routineMove)"), "current movement must select the matching avatar pose");
@@ -57,7 +57,7 @@ assert.ok(appSource.includes("3D-модель v7: два ракурса для �
 assert.ok(avatarStageSource.includes('gurny-photo-reference-v7'), "the personalized Gurny avatar profile must be versioned");
 assert.ok(avatarStageSource.includes("PHOTO_FACE_CROP") && avatarStageSource.includes("context.drawImage(image, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height)"), "the photographic face must be cropped to the head rather than stretched with the room and jacket background");
 assert.ok(avatarStageSource.includes("x: 0.02, y: 0.02, width: 0.96, height: 0.955") && avatarStageSource.includes('maskContext.filter = "blur(3px)"'), "the full hair and beard profile must be preserved with a softened edge");
-assert.ok(avatarStageSource.includes("rig.head.scale.setScalar(0.82)"), "the head must keep adult human proportions relative to the body");
+assert.ok(avatarStageSource.includes("rig.head.scale.setScalar(0.90)"), "the head must keep adult human proportions relative to the body");
 assert.ok(avatarStageSource.includes("new THREE.LatheGeometry(jacketProfile, 56)"), "the tracksuit torso must use a continuous tapered 3D shell");
 assert.ok(avatarStageSource.includes('easeRotation(rig.head, "y", twist ? -0.13 * wave'), "the head must counter-rotate during torso twists");
 assert.ok(avatarStageSource.includes("mat.beardLight") && avatarStageSource.includes("mat.jacket") && avatarStageSource.includes("mat.blue"), "the prototype should contain distinct age, tracksuit and facial materials");
