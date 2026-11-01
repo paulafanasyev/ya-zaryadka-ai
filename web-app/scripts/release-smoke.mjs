@@ -122,9 +122,9 @@ if (!avatarModule.includes("gurny-photo-reference-v7") ||
   throw new Error("Gurny photo-reference v7, full face crop, natural head proportions, smooth exercise transitions or tapered tracksuit is missing");
 }
 if (!avatarModule.includes("new THREE.MeshStandardMaterial") || !avatarModule.includes("cheekRelief") || !avatarModule.includes("browRelief") || !avatarModule.includes("jawTaper")) {
-  throw new Error("Gurny v6 face relief and physically lit skin material are missing");
+  throw new Error("Gurny v7 face relief and physically lit skin material are missing");
 }
-if (!app.includes('data-avatar-view="full"') || !app.includes('data-avatar-view="portrait"') ||
+if (!appJs.includes('data-avatar-view="full"') || !appJs.includes('data-avatar-view="portrait"') ||
     !avatarModule.includes('canvas.dataset.avatarView === "portrait"') ||
     !avatarModule.includes('canvas.dataset.avatarInteractive === "true"') ||
     !avatarModule.includes("rig.root.rotation.y = orbitYaw")) {
