@@ -56,7 +56,7 @@ assert.ok(appSource.includes("setChampionCoachClip(routineMove)"), "current move
 assert.ok(appSource.includes("setPose(canvas, clip.kind)"), "each movement must update the avatar pose");
 assert.ok(appSource.includes("panel.hidden = false") && appSource.includes("canvas.hidden = false"), "the avatar must be revealed during the exercise");
 assert.ok(appSource.includes("Персональный 3D-аватар Гурного: лицо по IMG_9844.MOV"), "the workout must identify the personalized Gurny avatar");
-assert.ok(appSource.includes("персональная 3D-модель v8: увеличенная голова, крупный портретный ракурс и два режима осмотра"), "the profile must explain the reference-based reconstruction");
+assert.ok(appSource.includes("персональная 3D-модель v9: фотолицо без процедурных наложений анфас, объёмные уши и борода при повороте"), "the profile must explain the reference-based reconstruction");
 assert.ok(avatarStageSource.includes('gurny-photo-reference-v9'), "the personalized Gurny avatar profile must be versioned");
 assert.ok(avatarStageSource.includes("PHOTO_FACE_CROP") && avatarStageSource.includes("context.drawImage(image, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height)"), "the photographic face must be cropped to the head rather than stretched with the room and jacket background");
 assert.ok(avatarStageSource.includes("x: 0.02, y: 0.02, width: 0.96, height: 0.955") && avatarStageSource.includes('maskContext.filter = "blur(3px)"'), "the full hair and beard profile must be preserved with a softened edge");
