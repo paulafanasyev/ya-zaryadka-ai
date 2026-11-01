@@ -571,7 +571,7 @@ import("../../vendor/three/three.module.js").catch(function () {
       if (!renderedOnce) {
         renderedOnce = true;
         canvas.dataset.avatarReady = "true";
-        setStatus(canvas, "3D-модель v6 отрисована; анимация запущена.");
+        setStatus(canvas, "3D-модель v7 отрисована; анимация запущена.");
       }
       frame = requestAnimationFrame(animate);
     }
