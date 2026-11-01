@@ -107,7 +107,7 @@ if (!avatarModule.includes("gurny-photo-reference-v7") ||
     !avatarModule.includes("PHOTO_FACE_CROP") ||
     !avatarModule.includes("context.drawImage(image, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height)") ||
     !avatarModule.includes("new THREE.LatheGeometry(jacketProfile, 56)") ||
-    !avatarModule.includes("rig.head.scale.setScalar(0.82)") ||
+    !avatarModule.includes("rig.head.scale.setScalar(0.90)") ||
     !avatarModule.includes("easeRotation") || !avatarModule.includes("poseEase = 1 - Math.exp") ||
     !avatarModule.includes('maskContext.filter = "blur(3px)"') ||
     !avatarModule.includes('easeRotation(rig.head, "y", twist ? -0.13 * wave') ||
