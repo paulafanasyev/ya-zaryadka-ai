@@ -1,1 +1,1 @@
-Retry Android 1.1.3 release build after correcting asset staging. Include Gurny 3D avatar and permanent signed APK.
+Build Android 1.1.3 with Gurny avatar v6. Verify signed APK, checksum, local Three.js and release smoke.
