@@ -114,46 +114,67 @@ try {
   await portraitCanvas.waitFor({ state: "visible" });
   await page.waitForFunction(() => {
     const el = document.querySelector("#championAvatarPreview");
-    const portrait = document.querySelector("#championAvatarPortraitPreview");
-    return !!el && el.dataset.avatarReady === "true" &&
-      !!portrait && portrait.dataset.avatarReady === "true";
+    return !!el && el.dataset.avatarReady === "true";
   }, { timeout: 20000 });
 
-  const result = await page.evaluate(() => {
+  const fullView = await page.evaluate(() => {
     const canvas = document.querySelector("#championAvatarPreview");
     const status = document.querySelector("#championAvatarPreviewStatus");
-    const portrait = document.querySelector("#championAvatarPortraitPreview");
-    const portraitStatus = document.querySelector("#championAvatarPortraitPreviewStatus");
     const gl = canvas && (canvas.getContext("webgl2") || canvas.getContext("webgl"));
     return {
-      profile: window.YZChampionAvatar && window.YZChampionAvatar.profile,
       avatarReady: !!canvas && canvas.dataset.avatarReady === "true",
+      canvasWidth: canvas && canvas.width,
+      canvasHeight: canvas && canvas.height,
+      cssWidth: canvas && Math.round(canvas.getBoundingClientRect().width),
+      cssHeight: canvas && Math.round(canvas.getBoundingClientRect().height),
+      webglVersion: gl && gl.getParameter(gl.VERSION),
+      status: status && status.textContent
+    };
+  });
+  if (!fullView.avatarReady) throw new Error("Full-body avatar did not render its first WebGL frame");
+
+  const screenshot = path.join(process.env.RUNNER_TEMP || "/tmp", "gurny-avatar-webgl.png");
+  const portraitScreenshot = path.join(process.env.RUNNER_TEMP || "/tmp", "gurny-avatar-portrait-webgl.png");
+  await canvas.screenshot({ path: screenshot });
+
+  // Portrait is below the fold in the mobile single-column layout.
+  // Bring it into view so IntersectionObserver allows its own renderer to start.
+  await portraitCanvas.scrollIntoViewIfNeeded();
+  await page.waitForFunction(() => {
+    const portrait = document.querySelector("#championAvatarPortraitPreview");
+    return !!portrait && portrait.dataset.avatarReady === "true";
+  }, { timeout: 20000 });
+
+  const result = await page.evaluate((full) => {
+    const portrait = document.querySelector("#championAvatarPortraitPreview");
+    const portraitStatus = document.querySelector("#championAvatarPortraitPreviewStatus");
+    const gl = portrait && (portrait.getContext("webgl2") || portrait.getContext("webgl"));
+    return {
+      profile: window.YZChampionAvatar && window.YZChampionAvatar.profile,
+      avatarReady: full.avatarReady,
       portraitReady: !!portrait && portrait.dataset.avatarReady === "true",
       portraitWidth: portrait && portrait.width,
       portraitHeight: portrait && portrait.height,
       portraitCssWidth: portrait && Math.round(portrait.getBoundingClientRect().width),
       portraitCssHeight: portrait && Math.round(portrait.getBoundingClientRect().height),
       portraitStatus: portraitStatus && portraitStatus.textContent,
-      canvasWidth: canvas && canvas.width,
-      canvasHeight: canvas && canvas.height,
-      cssWidth: canvas && Math.round(canvas.getBoundingClientRect().width),
-      cssHeight: canvas && Math.round(canvas.getBoundingClientRect().height),
+      canvasWidth: full.canvasWidth,
+      canvasHeight: full.canvasHeight,
+      cssWidth: full.cssWidth,
+      cssHeight: full.cssHeight,
       webglVersion: gl && gl.getParameter(gl.VERSION),
       glVendor: gl && gl.getParameter(gl.VENDOR),
       glRenderer: gl && gl.getParameter(gl.RENDERER),
-      status: status && status.textContent
+      status: full.status
     };
-  });
+  }, fullView);
 
-  if (!result.avatarReady || !result.portraitReady) throw new Error("Full-body or portrait avatar did not render its first WebGL frame");
+  if (!result.portraitReady) throw new Error("Portrait avatar did not render its first WebGL frame");
   if (result.profile !== "gurny-photo-reference-v7") throw new Error("Unexpected avatar profile: " + result.profile);
-  if (!result.webglVersion) throw new Error("No WebGL context after first avatar frame");
-  if (result.canvasWidth < 120 || result.canvasHeight < 180 || result.portraitWidth < 280 || result.portraitHeight < 220) throw new Error("Full-body or portrait canvas dimensions are unexpectedly small");
+  if (!result.webglVersion) throw new Error("No WebGL context after portrait avatar frame");
+  if (result.canvasWidth < 120 || result.canvasHeight < 180 || result.portraitCssWidth < 280 || result.portraitCssHeight < 220) throw new Error("Full-body or portrait canvas dimensions are unexpectedly small");
   if (pageErrors.length) throw new Error("Browser JavaScript errors: " + pageErrors.join(" | "));
 
-  const screenshot = path.join(process.env.RUNNER_TEMP || "/tmp", "gurny-avatar-webgl.png");
-  const portraitScreenshot = path.join(process.env.RUNNER_TEMP || "/tmp", "gurny-avatar-portrait-webgl.png");
-  await canvas.screenshot({ path: screenshot });
   await portraitCanvas.screenshot({ path: portraitScreenshot });
   console.log(JSON.stringify({ result, pageErrors, screenshot, portraitScreenshot, browser: "Chromium + SwiftShader", acceptance: "PASS" }, null, 2));
 } finally {
