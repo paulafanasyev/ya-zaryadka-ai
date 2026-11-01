@@ -57,13 +57,13 @@ jobs:
           node --check scripts/vendor-three.mjs
           node --check ../api/champion-video.js
 
-      - name: Render Gurny v6 in Chromium with software WebGL
+      - name: Render Gurny v7 in Chromium with software WebGL
         env:
           PLAYWRIGHT_ROOT: ${{ runner.temp }}/avatar-webgl-test/node_modules/playwright
           PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/ms-playwright
         run: node scripts/avatar-webgl-smoke.mjs
 
-      - name: Upload Gurny v6 WebGL preview
+      - name: Upload Gurny v7 WebGL preview
         if: always()
         uses: actions/upload-artifact@v4
         with:
