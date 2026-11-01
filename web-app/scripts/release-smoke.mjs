@@ -103,7 +103,7 @@ if (!appJs.includes("coachPanel.hidden = true")) {
 if (!appJs.includes("идентификация инструктора в этом длинном файле ещё проверяется") || !appJs.includes("Короткие ролики упражнений — архивные демонстрации движений")) {
   throw new Error("Archive exercise clips and long routine must not be misattributed to Gurny");
 }
-if (!avatarModule.includes("gurny-photo-reference-v6") ||
+if (!avatarModule.includes("gurny-photo-reference-v7") ||
     !avatarModule.includes("PHOTO_FACE_CROP") ||
     !avatarModule.includes("context.drawImage(image, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height)") ||
     !avatarModule.includes("new THREE.LatheGeometry(jacketProfile, 56)") ||
@@ -119,10 +119,16 @@ if (!avatarModule.includes("gurny-photo-reference-v6") ||
     !avatarModule.includes("mat.blinkLid") || !avatarModule.includes("const noseBridge = 0.036") ||
     !avatarModule.includes("const noseTip = 0.044") || !avatarModule.includes("mat.jacket") ||
     !avatarModule.includes("mat.blue") || !avatarModule.includes("blinkPhase")) {
-  throw new Error("Gurny photo-reference v6, full face crop, natural head proportions, smooth exercise transitions or tapered tracksuit is missing");
+  throw new Error("Gurny photo-reference v7, full face crop, natural head proportions, smooth exercise transitions or tapered tracksuit is missing");
 }
 if (!avatarModule.includes("new THREE.MeshStandardMaterial") || !avatarModule.includes("cheekRelief") || !avatarModule.includes("browRelief") || !avatarModule.includes("jawTaper")) {
   throw new Error("Gurny v6 face relief and physically lit skin material are missing");
+}
+if (!app.includes('data-avatar-view="full"') || !app.includes('data-avatar-view="portrait"') ||
+    !avatarModule.includes('canvas.dataset.avatarView === "portrait"') ||
+    !avatarModule.includes('canvas.dataset.avatarInteractive === "true"') ||
+    !avatarModule.includes("rig.root.rotation.y = orbitYaw")) {
+  throw new Error("Gurny v7 full-body/portrait camera views or touch orbit inspection are missing");
 }
 for (const clip of gurny.exerciseLibrary.movements) {
   if (!videoApi.includes("'" + clip.video + "'")) {
@@ -135,7 +141,7 @@ const pkg = JSON.parse(await readFile("package.json", "utf8"));
 const cap = JSON.parse(await readFile("capacitor.config.json", "utf8"));
 const threeVendorScript = await readFile("scripts/vendor-three.mjs", "utf8");
 const serviceWorker = await readFile("sw.js", "utf8");
-if (!serviceWorker.includes("var CACHE = 'yz-v27';")) throw new Error("Gurny prototype requires service worker cache yz-v26");
+if (!serviceWorker.includes("var CACHE = 'yz-v28';")) throw new Error("Gurny v7 preview requires service worker cache yz-v28");
 if (pkg.dependencies.three !== "0.187.0" || !threeVendorScript.includes("three.module.js") || !threeVendorScript.includes("LICENSE")) {
   throw new Error("Pinned local Three.js dependency or MIT license vendor step is missing");
 }
