@@ -39,13 +39,38 @@ jobs:
         with:
           node-version: 22
 
+      - name: Install Chromium WebGL smoke dependencies
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/avatar-webgl-test"
+          npm install --prefix "$RUNNER_TEMP/avatar-webgl-test" --no-save --no-package-lock --no-audit --no-fund playwright@1.64.1 three@0.187.0
+          mkdir -p vendor/three
+          cp "$RUNNER_TEMP/avatar-webgl-test/node_modules/three/build/three.module.js" vendor/three/three.module.js
+          PLAYWRIGHT_BROWSERS_PATH="$RUNNER_TEMP/ms-playwright" "$RUNNER_TEMP/avatar-webgl-test/node_modules/.bin/playwright" install chromium
+
       - name: Check application and streaming API syntax
         run: |
           set -euo pipefail
           node --check app.js
           node --check assets/champions/avatar-stage.js
+          node --check scripts/avatar-webgl-smoke.mjs
           node --check scripts/vendor-three.mjs
           node --check ../api/champion-video.js
+
+      - name: Render Gurny v6 in Chromium with software WebGL
+        env:
+          PLAYWRIGHT_ROOT: ${{ runner.temp }}/avatar-webgl-test/node_modules/playwright
+          PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/ms-playwright
+        run: node scripts/avatar-webgl-smoke.mjs
+
+      - name: Upload Gurny v6 WebGL preview
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gurny-v6-webgl-preview
+          path: ${{ runner.temp }}/gurny-avatar-webgl.png
+          if-no-files-found: ignore
+          retention-days: 7
 
       - name: Run Champions detector smoke
         run: node scripts/champion-detector-smoke.mjs
