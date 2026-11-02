@@ -9,6 +9,7 @@ const required = [
   "index.html",
   "assets/champions/champions.js",
   "assets/champions/avatar-stage.js",
+  "scripts/vendor-three.mjs",
   "app.js",
   "core.js",
   "detector.js",
@@ -79,7 +80,7 @@ for (const m of html.matchAll(/(?:src|href)="([^"]+\.(?:js|css))"/g)) {
   if (!/^assets\/tts\//.test(m[1])) await access(m[1], constants.R_OK);
 }
 
-for (const file of ["app.js", "core.js", "detector.js", "etalon.js", "assets/champions/champions.js", ...PICO]) {
+for (const file of ["app.js", "core.js", "detector.js", "etalon.js", "assets/champions/champions.js", "assets/champions/avatar-stage.js", "scripts/vendor-three.mjs", ...PICO]) {
   const r = spawnSync(process.execPath, ["--check", file], { encoding: "utf8" });
   if (r.status !== 0) {
     process.stderr.write(r.stderr || "");
