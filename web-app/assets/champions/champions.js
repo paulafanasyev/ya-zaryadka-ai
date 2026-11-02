@@ -81,11 +81,19 @@
           title: 'Зарядка Гурного 2.0',
           routineVideo: '2_5276136515888507513 (1).mp4',
           sourceUrl: 'https://disk.yandex.ru/d/aMRqnRdfC2boVA',
-          photoReference: {
+          multiAngleReference: {
             url: 'https://disk.yandex.ru/d/M5zjAlBoND3PRA',
             archive: 'IMG_0073.rar',
+            containedFile: 'IMG_0073.MOV',
             sizeBytes: 2044170991,
-            status: 'metadata_verified_download_blocked'
+            durationSeconds: 186.025,
+            width: 3840,
+            height: 2160,
+            displayOrientation: 'portrait',
+            frameRate: 60,
+            videoCodec: 'hevc',
+            audioCodec: 'aac',
+            status: 'downloaded_and_crc_verified'
           },
           status: 'pending_video_review',
           statusText: 'Исходный видеоархив доступен. Названия, порядок движений и правила распознавания Пико нужно сверить с каждым роликом до публикации как готовых упражнений.',
