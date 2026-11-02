@@ -105,7 +105,7 @@
 - `scripts/vendor-three.mjs` копирует `build/three.module.js`, MIT LICENSE и SOURCE.txt в `vendor/three/` при postinstall.
 - `sw.js` кэширует локальную библиотеку и лицензию, cache version повышена до `yz-v24`.
 - Android release smoke требует наличия `vendor/three/three.module.js` перед сборкой; Gradle workflow копирует каталог `vendor` в Capacitor `www`.
-- CDN в runtime больше не используется. Если локальный пакет отсутствует, показывается резервный оригинальный видеорежим.
+- Локальная библиотека Three.js используется по умолчанию; CDN остаётся только аварийным fallback для браузерного preview при отсутствии локального файла. APK/PWA должен поставляться с локальным модулем. Если не доступны ни локальный модуль, ни fallback, сцена выводит ошибку загрузки.
 
 - Статический release workflow дополнительно проверяет наличие локального Three.js и MIT LICENSE в архиве сайта после `npm install`.
 
