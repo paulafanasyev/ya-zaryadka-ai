@@ -762,7 +762,13 @@ async function loadEngine() {
 }
 function vSession() {
   var p = S.prog;
-  return '<div class="sess"><div class="cam"><video id="v" playsinline muted autoplay></video><canvas id="c"></canvas>' +
+  var championAvatar = S.championRoutine
+    ? '<aside class="champion-avatar-stage" aria-label="3D-прототип тренера">'+
+      '<span class="champion-avatar-caption">Гурный · 3D-прототип</span>'+
+      '<canvas id="championCoachAvatar" data-champion-avatar data-avatar-view="full" data-avatar-pose="idle" data-status="championAvatarStatus" aria-label="3D-прототип Владимира Борисовича Гурного"></canvas>'+
+      '<p class="champion-avatar-status" id="championAvatarStatus" role="status" aria-live="polite">Загружаю 3D-модель…</p></aside>'
+    : '';
+  return '<div class="sess"><div class="cam"><video id="v" playsinline muted autoplay></video><canvas id="c"></canvas>' + championAvatar +
     '<div class="nocam" id="nocam" hidden></div>' +
     '<button class="round-back cam-back" data-act="s-stop" aria-label="Закончить">' + IC.back + '</button>' +
     '<button class="round-back cam-music" data-act="s-music" id="musicBtn" aria-label="Музыка" aria-pressed="' + !!state.settings.music + '">' + (state.settings.music ? IC.note : IC.noteOff) + '</button>' +
@@ -817,6 +823,14 @@ function nextExercise() {
   var ex = C.EXERCISES[S.prog.exercises[S.idx]];
   var routineMove = S.championRoutine ? S.championMovements[S.idx] : null;
   S.ex = ex; S.target = C.targetFor(ex, state.profile.age); S.det = YZ.createDetector(ex.kind); S.cur = []; S.n = 0; S.phase = 'prep';
+  if (S.championRoutine) {
+    var avatarCanvas = $('#championCoachAvatar');
+    if (avatarCanvas) { avatarCanvas.dataset.avatarPose = ex.kind; avatarCanvas.dataset.avatarPaused = 'false'; }
+    if (window.YZChampionAvatar) {
+      window.YZChampionAvatar.setPose('championCoachAvatar', ex.kind);
+      window.YZChampionAvatar.setPaused('championCoachAvatar', false);
+    }
+  }
   $('#exStep').textContent = (S.championRoutine ? 'Движение ' : 'Упражнение ') + (S.idx + 1) + ' из ' + S.prog.exercises.length;
   $('#exName').textContent = routineMove ? routineMove.title : ex.name; $('#exDesc').textContent = routineMove ? (routineMove.note || ex.description) : ex.description;
   $('#cntN').textContent = '0'; $('#cntT').textContent = '/ ' + S.target + ' ' + ex.unit; $('#exBar').style.width = '0'; $('#tm').textContent = '00:00';
@@ -843,6 +857,11 @@ function onRep(ev) {
 function finishExercise(timeout) {
   if (S.phase !== 'go' && S.phase !== 'prep') return;
   S.groups.push(S.cur); S.phase = 'rest';
+  if (S.championRoutine) {
+    var avatarCanvas = $('#championCoachAvatar');
+    if (avatarCanvas) avatarCanvas.dataset.avatarPaused = 'true';
+    if (window.YZChampionAvatar) window.YZChampionAvatar.setPaused('championCoachAvatar', true);
+  }
   var last = S.idx + 1 >= S.prog.exercises.length;
   coachDone(timeout, last); if (!last) Music.fanfare(false);
   var ov = $('#ov'); ov.hidden = false; $('#ovTop').textContent = timeout ? 'Время вышло' : 'Готово!'; $('#ovBig').textContent = '✓';
@@ -968,6 +987,11 @@ var ACT = {
   's-pause': function () {
     if (!S || S.phase !== 'go') return;
     S.paused = !S.paused; var t = performance.now();
+    if (S.championRoutine) {
+      var avatarCanvas = $('#championCoachAvatar');
+      if (avatarCanvas) avatarCanvas.dataset.avatarPaused = S.paused ? 'true' : 'false';
+      if (window.YZChampionAvatar) window.YZChampionAvatar.setPaused('championCoachAvatar', S.paused);
+    }
     if (S.paused) { Music.pause(); S.pausedAt = t; $('#pauseBtn').innerHTML = IC.play; speak('Пауза. Отдохни немного.'); }
     else { S.exStart += t - S.pausedAt; S.det.reset(t); $('#pauseBtn').innerHTML = IC.pause; Music.resume(); speak('Продолжаем!'); }
   },
