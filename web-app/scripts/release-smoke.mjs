@@ -38,6 +38,7 @@ const championCatalog = championWindow.YZChampions;
 if (!championCatalog || !Array.isArray(championCatalog.champions)) throw new Error("YZChampions catalog missing or invalid");
 const gurny = championCatalog.champions.find((item) => item && item.id === "vladimir-gurny");
 if (!gurny || !gurny.exerciseLibrary || !/^https:\/\//.test(gurny.exerciseLibrary.sourceUrl || "")) throw new Error("Gurny entry or public video archive URL missing");
+if (!gurny.exerciseLibrary.photoReference || gurny.exerciseLibrary.photoReference.url !== "https://disk.yandex.ru/d/M5zjAlBoND3PRA" || gurny.exerciseLibrary.photoReference.archive !== "IMG_0073.rar" || gurny.exerciseLibrary.photoReference.sizeBytes !== 2044170991) throw new Error("New Gurny all-angle photo archive reference is missing or incorrect");
 const clips = gurny.exerciseLibrary.sourceVideos;
 if (!Array.isArray(clips) || clips.length !== 15 || clips.some((name) => typeof name !== "string" || !name.trim()) || new Set(clips).size !== clips.length) throw new Error(`Expected 15 unique Gurny source videos; got ${Array.isArray(clips) ? clips.length : "invalid list"}`);
 if (!Array.isArray(gurny.exerciseLibrary.movements)) throw new Error("Gurny movement review status must be represented by a movements array");
