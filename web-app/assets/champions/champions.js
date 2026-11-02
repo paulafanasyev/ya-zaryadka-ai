@@ -91,6 +91,8 @@
             height: 2160,
             displayOrientation: 'portrait',
             frameRate: 60,
+            frontalReferenceSeconds: 174,
+            profileReferenceSeconds: 108,
             videoCodec: 'hevc',
             audioCodec: 'aac',
             status: 'downloaded_and_crc_verified'
