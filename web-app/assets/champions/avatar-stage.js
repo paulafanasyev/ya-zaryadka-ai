@@ -438,7 +438,7 @@ import("../../vendor/three/three.module.js").catch(function () {
     scene.add(fill);
 
     const rig = buildMannequin(scene);
-    let pose = "idle";
+    let pose = Object.prototype.hasOwnProperty.call(POSE_LABELS, canvas.dataset.avatarPose) ? canvas.dataset.avatarPose : "idle";
     let orbitPointer = null;
     let lastPointerX = 0;
     let orbitYaw = 0;
@@ -483,7 +483,7 @@ import("../../vendor/three/three.module.js").catch(function () {
       rig.root.rotation.y = 0;
       updateProfileView();
     }
-    let paused = false;
+    let paused = canvas.dataset.avatarPaused === "true";
     let requestedVisible = !canvas.hidden;
     let inViewport = typeof IntersectionObserver === "undefined";
     let frame = 0;
