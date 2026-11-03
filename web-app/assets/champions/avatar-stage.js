@@ -74,26 +74,33 @@ const FRAME_MS = 1000 / TARGET_FPS;
       const curve = new THREE.CatmullRomCurve3(points.map(p => new THREE.Vector3(p[0], p[1], p[2])));
       return mesh(parent, new THREE.TubeGeometry(curve, Math.max(8, points.length * 5), radius, 7, false), material);
     }
-    function addPhotoFace(parent, fallbackDetails) {
-      // 4K source: IMG_0073.MOV, 00:02:54. The image was cropped from the portrait-rotated
-      // frame to preserve Gurny's hairline, facial proportions and goatee. The silhouette
-      // mask below removes the surrounding gym/background before mapping onto the face.
-      const canvas = document.createElement("canvas");
-      canvas.width = 512;
-      canvas.height = 676;
-      const context = canvas.getContext("2d");
-      const material = new THREE.MeshStandardMaterial({
-        color: 0xffffff,
-        transparent: true, alphaTest: 0.001,
-        depthWrite: false, side: THREE.DoubleSide,
-        roughness: 0.86, metalness: 0.0
+    function loadMaskedTexture(dataUri, buildCanvas) {
+      return new Promise(function (resolve, reject) {
+        new THREE.TextureLoader().load(dataUri, function (loaded) {
+          try {
+            const canvas = document.createElement("canvas");
+            const textureContext = canvas.getContext("2d");
+            if (!textureContext || !loaded.image) throw new Error("Photo texture canvas unavailable");
+            buildCanvas(canvas, textureContext, loaded.image);
+            const texture = new THREE.CanvasTexture(canvas);
+            texture.colorSpace = THREE.SRGBColorSpace;
+            texture.anisotropy = 4;
+            texture.generateMipmaps = true;
+            texture.minFilter = THREE.LinearMipmapLinearFilter;
+            loaded.dispose();
+            resolve(texture);
+          } catch (error) {
+            loaded.dispose();
+            reject(error);
+          }
+        }, undefined, reject);
       });
-      const sourceTexture = new THREE.TextureLoader().load(PHOTO_FACE_DATA_URI, function (loaded) {
-        const image = loaded.image;
-        if (!image || !image.width || !image.height || !context) {
-          if (fallbackDetails) fallbackDetails.visible = true;
-          return;
-        }
+    }
+
+    function buildFrontFaceTexture() {
+      return loadMaskedTexture(PHOTO_FACE_DATA_URI, function (canvas, context, image) {
+        canvas.width = 512;
+        canvas.height = 676;
         const sx = Math.round(image.width * PHOTO_FACE_CROP.x);
         const sy = Math.round(image.height * PHOTO_FACE_CROP.y);
         const sw = Math.round(image.width * PHOTO_FACE_CROP.width);
@@ -101,7 +108,6 @@ const FRAME_MS = 1000 / TARGET_FPS;
         context.clearRect(0, 0, canvas.width, canvas.height);
         context.imageSmoothingEnabled = true;
         context.imageSmoothingQuality = "high";
-        context.save();
         const kx = canvas.width / 190;
         const ky = canvas.height / 250;
         function traceFaceSilhouette(target) {
@@ -117,165 +123,194 @@ const FRAME_MS = 1000 / TARGET_FPS;
           target.bezierCurveTo(127 * kx, 12 * ky, 109 * kx, 9 * ky, 94 * kx, 13 * ky);
           target.closePath();
         }
+        context.save();
         traceFaceSilhouette(context);
         context.clip();
         context.drawImage(image, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
         context.restore();
-        // Feather the silhouette edge by a few pixels so it blends into the 3D skull
-        // at oblique angles instead of ending as a hard sticker boundary.
-        const maskCanvas = document.createElement("canvas");
-        maskCanvas.width = canvas.width;
-        maskCanvas.height = canvas.height;
-        const maskContext = maskCanvas.getContext("2d");
-        if (maskContext) {
-          maskContext.filter = "blur(18px)";
-          maskContext.fillStyle = "#fff";
-          traceFaceSilhouette(maskContext);
-          maskContext.fill();
+        const feather = document.createElement("canvas");
+        feather.width = canvas.width;
+        feather.height = canvas.height;
+        const featherContext = feather.getContext("2d");
+        if (featherContext) {
+          featherContext.filter = "blur(7px)";
+          featherContext.fillStyle = "#fff";
+          traceFaceSilhouette(featherContext);
+          featherContext.fill();
           context.globalCompositeOperation = "destination-in";
-          context.drawImage(maskCanvas, 0, 0);
+          context.drawImage(feather, 0, 0);
           context.globalCompositeOperation = "source-over";
         }
-        const croppedTexture = new THREE.CanvasTexture(canvas);
-        croppedTexture.colorSpace = THREE.SRGBColorSpace;
-        croppedTexture.anisotropy = 4;
-        croppedTexture.generateMipmaps = true;
-        croppedTexture.minFilter = THREE.LinearMipmapLinearFilter;
-        material.map = croppedTexture;
-        material.needsUpdate = true;
-        loaded.dispose();
-        if (fallbackDetails) fallbackDetails.visible = false;
-      }, undefined, function () {
-        if (fallbackDetails) fallbackDetails.visible = true;
       });
-      sourceTexture.colorSpace = THREE.SRGBColorSpace;
-      sourceTexture.anisotropy = 4;
-
-      // A smoothly subdivided front hemisphere follows the real skull silhouette;
-      // subtle vertex relief keeps the bridge and tip of the nose from reading flat.
-      const geometry = new THREE.SphereGeometry(1, 96, 112, 0, Math.PI, 0, Math.PI);
-      geometry.scale(0.19, 0.275, 0.19);
-      const position = geometry.attributes.position;
-      for (let i = 0; i < position.count; i++) {
-        const x = position.getX(i);
-        const y = position.getY(i);
-        const gaussian = (cx, cy, sx, sy) =>
-          Math.exp(-Math.pow((x - cx) / sx, 2) - Math.pow((y - cy) / sy, 2));
-        const noseBridge = 0.036 * gaussian(0, -0.03, 0.027, 0.09);
-        const noseTip = 0.044 * gaussian(0, -0.082, 0.033, 0.032);
-        // Low-amplitude facial relief makes the photographed face follow a lit 3D surface:
-        // cheek planes, brow ridges, eye sockets and chin are shaped independently of texture.
-        const cheekRelief =
-          0.018 * gaussian(-0.105, -0.035, 0.064, 0.055) +
-          0.018 * gaussian(0.105, -0.035, 0.064, 0.055);
-        const browRelief =
-          0.008 * gaussian(-0.077, 0.088, 0.045, 0.022) +
-          0.008 * gaussian(0.077, 0.088, 0.045, 0.022);
-        const eyeSocket =
-          0.005 * gaussian(-0.077, 0.045, 0.042, 0.024) +
-          0.005 * gaussian(0.077, 0.045, 0.042, 0.024);
-        const chinRelief = 0.010 * gaussian(0, -0.185, 0.082, 0.035);
-        const jawTaper = 1 - 0.11 * Math.pow(Math.max(0, (-y - 0.055) / 0.22), 1.25);
-        position.setX(i, x * jawTaper);
-        position.setZ(i, position.getZ(i) + noseBridge + noseTip + cheekRelief + browRelief + chinRelief - eyeSocket + 0.006);
-      }
-      position.needsUpdate = true;
-      geometry.computeVertexNormals();
-      const photo = new THREE.Mesh(geometry, material);
-      photo.position.set(0, 0.015, 0);
-      photo.renderOrder = 4;
-      parent.add(photo);
-      return photo;
     }
 
-    function addProfilePhoto(parent, side, imageData, mirror, facingRight) {
+    function buildProfileFaceTexture(dataUri, isRightProfile) {
+      return loadMaskedTexture(dataUri, function (canvas, context, image) {
+        canvas.width = 256;
+        canvas.height = 311;
+        context.clearRect(0, 0, canvas.width, canvas.height);
+        context.imageSmoothingEnabled = true;
+        context.imageSmoothingQuality = "high";
+        context.save();
+        // Both profile references are mirrored together with their masks so
+        // the nose always points toward the frontal direction of the head.
+        context.translate(canvas.width, 0);
+        context.scale(-1, 1);
+        context.beginPath();
+        if (!isRightProfile) {
+          context.moveTo(76, 10);
+          context.bezierCurveTo(145, -2, 216, 24, 240, 77);
+          context.bezierCurveTo(260, 119, 240, 165, 214, 207);
+          context.bezierCurveTo(195, 249, 169, 286, 130, 306);
+          context.bezierCurveTo(96, 309, 77, 281, 61, 255);
+          context.bezierCurveTo(38, 226, 23, 198, 17, 174);
+          context.lineTo(0, 145);
+          context.lineTo(24, 124);
+          context.bezierCurveTo(22, 87, 43, 29, 76, 10);
+        } else {
+          context.moveTo(10, 0);
+          context.bezierCurveTo(92, -5, 187, 20, 222, 74);
+          context.bezierCurveTo(242, 103, 240, 128, 256, 150);
+          context.lineTo(231, 168);
+          context.bezierCurveTo(220, 216, 186, 260, 145, 280);
+          context.lineTo(80, 292);
+          context.bezierCurveTo(38, 281, 9, 246, 1, 194);
+          context.bezierCurveTo(-5, 124, -3, 43, 10, 0);
+        }
+        context.closePath();
+        context.clip();
+        if (!isRightProfile) {
+          context.drawImage(image, 95, 72, 132, 180, 0, 0, canvas.width, canvas.height);
+        } else {
+          context.drawImage(image, 0, 0, 175, 245, 0, 0, canvas.width, canvas.height);
+        }
+        context.restore();
+        const feather = document.createElement("canvas");
+        feather.width = canvas.width;
+        feather.height = canvas.height;
+        const featherContext = feather.getContext("2d");
+        if (featherContext) {
+          featherContext.filter = "blur(2px)";
+          featherContext.fillStyle = "#fff";
+          featherContext.fillRect(0, 0, canvas.width, canvas.height);
+          // Keep the feather subtle; the silhouette itself remains sharply cut.
+          featherContext.globalCompositeOperation = "destination-in";
+          context.globalCompositeOperation = "destination-in";
+          context.drawImage(feather, 0, 0);
+          context.globalCompositeOperation = "source-over";
+        }
+      });
+    }
+
+    function addPhotoFace(parent, fallbackDetails, skull) {
+      const transparentPixel = new THREE.DataTexture(
+        new Uint8Array([0, 0, 0, 0]), 1, 1, THREE.RGBAFormat
+      );
+      transparentPixel.colorSpace = THREE.SRGBColorSpace;
+      transparentPixel.needsUpdate = true;
+      const uniforms = {
+        avatarFrontMap: { value: transparentPixel },
+        avatarLeftMap: { value: transparentPixel },
+        avatarRightMap: { value: transparentPixel }
+      };
       const material = new THREE.MeshStandardMaterial({
-        color: 0xffffff, transparent: true, alphaTest: 0.035,
-        depthWrite: false, side: THREE.DoubleSide, roughness: 0.9
+        color: 0xc18d73, roughness: 0.86, metalness: 0
       });
-      const geometry = new THREE.PlaneGeometry(0.315, 0.515, 36, 48);
-      const pos = geometry.attributes.position;
-      // This curved patch follows the side of the skull. Its depth is calculated
-      // from the ellipsoid radius, so it sits just outside the skin instead of
-      // being hidden inside the head when the camera reaches a profile angle.
-      for (let i = 0; i < pos.count; i++) {
-        const x = pos.getX(i);
-        pos.setZ(i, Math.sqrt(Math.max(0.001, 0.204 * 0.204 - x * x)));
+      material.onBeforeCompile = function (shader) {
+        Object.assign(shader.uniforms, uniforms);
+        shader.vertexShader = shader.vertexShader.replace(
+          "#include <common>",
+          "#include <common>\nvarying vec3 vAvatarLocalPosition;\nvarying vec3 vAvatarLocalNormal;"
+        );
+        shader.vertexShader = shader.vertexShader.replace(
+          "#include <begin_vertex>",
+          "#include <begin_vertex>\nvAvatarLocalPosition = position;\nvAvatarLocalNormal = normalize(normal);"
+        );
+        shader.fragmentShader = shader.fragmentShader.replace(
+          "#include <common>",
+          "#include <common>\nuniform sampler2D avatarFrontMap;\nuniform sampler2D avatarLeftMap;\nuniform sampler2D avatarRightMap;\nvarying vec3 vAvatarLocalPosition;\nvarying vec3 vAvatarLocalNormal;"
+        );
+        shader.fragmentShader = shader.fragmentShader.replace(
+          "#include <color_fragment>",
+          `#include <color_fragment>
+          vec3 avatarN = normalize(vAvatarLocalNormal);
+          vec2 avatarVerticalUv = vec2(0.5 + vAvatarLocalPosition.y * 0.5, 0.5 + vAvatarLocalPosition.y * 0.5);
+          vec2 avatarFrontUv = vec2(0.5 + vAvatarLocalPosition.x * 0.5, 0.5 + vAvatarLocalPosition.y * 0.5);
+          vec2 avatarLeftUv = vec2(0.5 + vAvatarLocalPosition.z * 0.5, 0.5 + vAvatarLocalPosition.y * 0.5);
+          vec2 avatarRightUv = vec2(0.5 - vAvatarLocalPosition.z * 0.5, 0.5 + vAvatarLocalPosition.y * 0.5);
+          vec4 avatarFrontSample = texture2D(avatarFrontMap, avatarFrontUv);
+          vec4 avatarLeftSample = texture2D(avatarLeftMap, avatarLeftUv);
+          vec4 avatarRightSample = texture2D(avatarRightMap, avatarRightUv);
+          float avatarFrontWeight = pow(max(avatarN.z, 0.0), 3.0) * avatarFrontSample.a;
+          float avatarLeftWeight = pow(max(-avatarN.x, 0.0), 3.0) * avatarLeftSample.a;
+          float avatarRightWeight = pow(max(avatarN.x, 0.0), 3.0) * avatarRightSample.a;
+          float avatarWeight = avatarFrontWeight + avatarLeftWeight + avatarRightWeight;
+          vec3 avatarPhotoColor = (
+            avatarFrontSample.rgb * avatarFrontWeight +
+            avatarLeftSample.rgb * avatarLeftWeight +
+            avatarRightSample.rgb * avatarRightWeight
+          ) / max(avatarWeight, 0.0001);
+          diffuseColor.rgb = mix(diffuseColor.rgb, avatarPhotoColor, clamp(avatarWeight, 0.0, 1.0));`
+        );
+      };
+      material.customProgramCacheKey = function () { return "gurny-multiview-head-projection-v1"; };
+      skull.material = material;
+      skull.userData.avatarPhotoUniforms = uniforms;
+      skull.userData.avatarPhotoTextures = [transparentPixel];
+
+      function assignTexture(key, texture) {
+        uniforms[key].value = texture;
+        texture.needsUpdate = true;
+        skull.userData.avatarPhotoTextures.push(texture);
       }
-      pos.needsUpdate = true;
-      geometry.computeVertexNormals();
-      const photo = new THREE.Mesh(geometry, material);
-      photo.position.set(0, 0.002, 0);
-      photo.rotation.y = side * Math.PI / 2;
-      photo.visible = false;
-      photo.renderOrder = 5;
-      parent.add(photo);
-      new THREE.TextureLoader().load(imageData, function (loaded) {
-        const canvas = document.createElement("canvas");
-        canvas.width = 256; canvas.height = 311;
-        const ctx = canvas.getContext("2d");
-        if (!ctx || !loaded.image) return;
-        ctx.save();
-        // Mirror the silhouette and the image together. Mirroring only the
-        // bitmap left the alpha contour on the opposite side of the face.
-        if (mirror) {
-          ctx.translate(canvas.width, 0);
-          ctx.scale(-1, 1);
-        }
-        ctx.beginPath();
-        if (!facingRight) {
-          // Left-facing profile, cropped tightly around the silver hair,
-          // nose bridge, mouth, goatee and rear skull (source frame 00:00:30).
-          ctx.moveTo(76, 10);
-          ctx.bezierCurveTo(145, -2, 216, 24, 240, 77);
-          ctx.bezierCurveTo(260, 119, 240, 165, 214, 207);
-          ctx.bezierCurveTo(195, 249, 169, 286, 130, 306);
-          ctx.bezierCurveTo(96, 309, 77, 281, 61, 255);
-          ctx.bezierCurveTo(38, 226, 23, 198, 17, 174);
-          ctx.lineTo(0, 145);
-          ctx.lineTo(24, 124);
-          ctx.bezierCurveTo(22, 87, 43, 29, 76, 10);
-        } else {
-          // Right-facing profile, retaining the crown, forehead, nose and beard
-          // while excluding the brick wall and bright doorway (source frame 00:01:48).
-          ctx.moveTo(10, 0);
-          ctx.bezierCurveTo(92, -5, 187, 20, 222, 74);
-          ctx.bezierCurveTo(242, 103, 240, 128, 256, 150);
-          ctx.lineTo(231, 168);
-          ctx.bezierCurveTo(220, 216, 186, 260, 145, 280);
-          ctx.lineTo(80, 292);
-          ctx.bezierCurveTo(38, 281, 9, 246, 1, 194);
-          ctx.bezierCurveTo(-5, 124, -3, 43, 10, 0);
-        }
-        ctx.closePath();
-        ctx.clip();
-        if (!facingRight) {
-          // The t=30 crop contains the head in x=95..225, y=72..252.
-          ctx.drawImage(loaded.image, 95, 72, 132, 180, 0, 0, canvas.width, canvas.height);
-        } else {
-          // The t=108 crop contains the head in x=0..175, y=0..245.
-          ctx.drawImage(loaded.image, 0, 0, 175, 245, 0, 0, canvas.width, canvas.height);
-        }
-        ctx.restore();
-        const texture = new THREE.CanvasTexture(canvas);
-        texture.colorSpace = THREE.SRGBColorSpace;
-        texture.anisotropy = 4;
-        material.map = texture;
-        material.needsUpdate = true;
-        loaded.dispose();
-        photo.userData.profileLoaded = true;
-        const notify = parent.userData && parent.userData.onProfileTextureReady;
+
+      buildFrontFaceTexture().then(function (texture) {
+        assignTexture("avatarFrontMap", texture);
+        if (fallbackDetails) fallbackDetails.visible = false;
+        parent.userData.frontTextureReady = true;
+        const notify = parent.userData.onProfileTextureReady;
         if (typeof notify === "function") notify();
-      }, undefined, function () {
-        photo.userData.profileLoaded = false;
+      }).catch(function () {
+        if (fallbackDetails) fallbackDetails.visible = true;
       });
-      return photo;
+
+      Promise.all([
+        buildProfileFaceTexture(PHOTO_PROFILE_LEFT_DATA_URI, false),
+        buildProfileFaceTexture(PHOTO_PROFILE_RIGHT_DATA_URI, true)
+      ]).then(function (textures) {
+        assignTexture("avatarLeftMap", textures[0]);
+        assignTexture("avatarRightMap", textures[1]);
+        parent.userData.sideTexturesReady = true;
+        const notify = parent.userData.onProfileTextureReady;
+        if (typeof notify === "function") notify();
+      }).catch(function () {
+        parent.userData.sideTexturesReady = false;
+        const notify = parent.userData.onProfileTextureReady;
+        if (typeof notify === "function") notify();
+      });
+      return skull;
     }
 
     function addProfileSilhouette(parent) {
       // Retain a continuous skull under the frontal photo texture: the photo-load fallback
       // hides only the procedural face blockout, not the head volume.
-      const skull = ball(parent, mat.skin, [0, 0.015, -0.006], [0.19, 0.275, 0.188]);
+      const skullGeometry = new THREE.SphereGeometry(1, 96, 80);
+      const skullPosition = skullGeometry.attributes.position;
+      for (let i = 0; i < skullPosition.count; i++) {
+        const x = skullPosition.getX(i);
+        const y = skullPosition.getY(i);
+        const z = skullPosition.getZ(i);
+        const frontFactor = Math.pow(Math.max(0, z), 5);
+        const gaussian = (cx, cy, sx, sy) =>
+          Math.exp(-Math.pow((x - cx) / sx, 2) - Math.pow((y - cy) / sy, 2));
+        const bridge = 0.075 * gaussian(0, -0.015, 0.10, 0.20);
+        const tip = 0.052 * gaussian(0, -0.19, 0.10, 0.085);
+        const cheek = 0.018 * (gaussian(-0.48, -0.10, 0.28, 0.22) + gaussian(0.48, -0.10, 0.28, 0.22));
+        skullPosition.setZ(i, z + frontFactor * (bridge + tip + cheek));
+      }
+      skullPosition.needsUpdate = true;
+      skullGeometry.computeVertexNormals();
+      const skull = mesh(parent, skullGeometry, mat.skin, [0, 0.015, -0.006], [0.19, 0.275, 0.188]);
       skull.castShadow = true; skull.receiveShadow = true;
 
       // Short silver hair remains visible from the side and rear when the frontal texture is active.
@@ -506,8 +541,7 @@ const FRAME_MS = 1000 / TARGET_FPS;
     rig.sovietInsignia = addSovietChestMark(rig.body);
     rig.sovietBackMark = addSovietBackMark(rig.body);
     rig.profileSilhouette = addProfileSilhouette(rig.head);
-    rig.profilePhotoLeft = addProfilePhoto(rig.head, -1, PHOTO_PROFILE_LEFT_DATA_URI, true, false);
-    rig.profilePhotoRight = addProfilePhoto(rig.head, 1, PHOTO_PROFILE_RIGHT_DATA_URI, true, true);
+    rig.facePhoto = addPhotoFace(rig.head, rig.faceDetails, rig.profileSilhouette.skull);
 
     arm(-1); arm(1); leg(-1); leg(1);
     const floor = new THREE.Mesh(new THREE.CircleGeometry(0.68, 48), mat.floor);
@@ -564,10 +598,7 @@ const FRAME_MS = 1000 / TARGET_FPS;
       const details = rig.profileSilhouette;
       const sideAngle = Math.sin(orbitYaw);
       const showSideDetails = Math.abs(sideAngle) > 0.75;
-      if (rig.profilePhotoLeft) rig.profilePhotoLeft.visible = sideAngle > 0.75 && !!rig.profilePhotoLeft.userData.profileLoaded;
-      if (rig.profilePhotoRight) rig.profilePhotoRight.visible = sideAngle < -0.75 && !!rig.profilePhotoRight.userData.profileLoaded;
-      const realProfileVisible = !!((rig.profilePhotoLeft && rig.profilePhotoLeft.visible) ||
-        (rig.profilePhotoRight && rig.profilePhotoRight.visible));
+      const realProfileVisible = !!rig.head.userData.sideTexturesReady;
       if (details && details.beard) details.beard.visible = showSideDetails && !realProfileVisible;
       if (details && details.earsAndTemples) {
         details.earsAndTemples.forEach(function (part) { part.visible = showSideDetails && !realProfileVisible; });
