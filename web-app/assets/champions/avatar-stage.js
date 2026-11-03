@@ -566,6 +566,7 @@ const FRAME_MS = 1000 / TARGET_FPS;
       }
       canvas.dataset.avatarYaw = orbitYaw.toFixed(3);
     }
+    rig.head.userData.onProfileTextureReady = updateProfileView;
     updateProfileView();
     function onPointerDown(event) {
       if (!canInspect || (typeof event.button === "number" && event.button !== 0)) return;
