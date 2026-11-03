@@ -152,21 +152,20 @@ const FRAME_MS = 1000 / TARGET_FPS;
         context.imageSmoothingEnabled = true;
         context.imageSmoothingQuality = "high";
         context.save();
-        // Both profile references are mirrored together with their masks so
-        // the nose always points toward the frontal direction of the head.
-        context.translate(canvas.width, 0);
-        context.scale(-1, 1);
+        // Both source recordings show Gurny facing to the right in the image.
+        // Keep the pixels unmirrored; the right-side UV runs in the opposite
+        // direction so the nose still points toward the front of the model.
         context.beginPath();
         if (!isRightProfile) {
-          context.moveTo(76, 10);
-          context.bezierCurveTo(145, -2, 216, 24, 240, 77);
-          context.bezierCurveTo(260, 119, 240, 165, 214, 207);
-          context.bezierCurveTo(195, 249, 169, 286, 130, 306);
-          context.bezierCurveTo(96, 309, 77, 281, 61, 255);
-          context.bezierCurveTo(38, 226, 23, 198, 17, 174);
-          context.lineTo(0, 145);
-          context.lineTo(24, 124);
-          context.bezierCurveTo(22, 87, 43, 29, 76, 10);
+          context.moveTo(180, 10);
+          context.bezierCurveTo(111, -2, 40, 24, 16, 77);
+          context.bezierCurveTo(-4, 119, 16, 165, 42, 207);
+          context.bezierCurveTo(61, 249, 87, 286, 126, 306);
+          context.bezierCurveTo(160, 309, 179, 281, 195, 255);
+          context.bezierCurveTo(218, 226, 233, 198, 239, 174);
+          context.lineTo(256, 145);
+          context.lineTo(232, 124);
+          context.bezierCurveTo(234, 87, 213, 29, 180, 10);
         } else {
           context.moveTo(10, 0);
           context.bezierCurveTo(92, -5, 187, 20, 222, 74);
@@ -253,7 +252,7 @@ const FRAME_MS = 1000 / TARGET_FPS;
           diffuseColor.rgb = mix(diffuseColor.rgb, avatarPhotoColor, clamp(avatarWeight, 0.0, 1.0));`
         );
       };
-      material.customProgramCacheKey = function () { return "gurny-multiview-head-projection-v2"; };
+      material.customProgramCacheKey = function () { return "gurny-multiview-head-projection-v3"; };
       skull.material = material;
       skull.userData.avatarPhotoUniforms = uniforms;
       skull.userData.avatarPhotoTextures = [transparentPixel];
