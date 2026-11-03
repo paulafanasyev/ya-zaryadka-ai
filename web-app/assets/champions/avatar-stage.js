@@ -565,6 +565,7 @@ const FRAME_MS = 1000 / TARGET_FPS;
         details.earsAndTemples.forEach(function (part) { part.visible = showSideDetails && !realProfileVisible; });
       }
       canvas.dataset.avatarYaw = orbitYaw.toFixed(3);
+      canvas.dataset.avatarProfileView = sideAngle > 0.75 ? "left-profile" : sideAngle < -0.75 ? "right-profile" : "front";
     }
     rig.head.userData.onProfileTextureReady = updateProfileView;
     updateProfileView();
@@ -582,7 +583,7 @@ const FRAME_MS = 1000 / TARGET_FPS;
       lastPointerX = event.clientX;
       const nextYaw = orbitYaw + deltaX * 0.009;
       orbitYaw = portraitView
-        ? Math.max(-0.62, Math.min(0.62, nextYaw))
+        ? Math.max(-1.30, Math.min(1.30, nextYaw))
         : ((nextYaw % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
       rig.root.rotation.y = orbitYaw;
       updateProfileView();
