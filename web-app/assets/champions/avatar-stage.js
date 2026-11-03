@@ -215,15 +215,15 @@ const FRAME_MS = 1000 / TARGET_FPS;
         Object.assign(shader.uniforms, uniforms);
         shader.vertexShader = shader.vertexShader.replace(
           "#include <common>",
-          "#include <common>\\nvarying vec3 vAvatarLocalPosition;\\nvarying vec3 vAvatarLocalNormal;"
+          "#include <common>\nvarying vec3 vAvatarLocalPosition;\nvarying vec3 vAvatarLocalNormal;"
         );
         shader.vertexShader = shader.vertexShader.replace(
           "#include <begin_vertex>",
-          "#include <begin_vertex>\\nvAvatarLocalPosition = position;\\nvAvatarLocalNormal = normalize(normal);"
+          "#include <begin_vertex>\nvAvatarLocalPosition = position;\nvAvatarLocalNormal = normalize(normal);"
         );
         shader.fragmentShader = shader.fragmentShader.replace(
           "#include <common>",
-          "#include <common>\\nuniform sampler2D avatarFrontMap;\\nvarying vec3 vAvatarLocalPosition;\\nvarying vec3 vAvatarLocalNormal;"
+          "#include <common>\nuniform sampler2D avatarFrontMap;\nvarying vec3 vAvatarLocalPosition;\nvarying vec3 vAvatarLocalNormal;"
         );
         shader.fragmentShader = shader.fragmentShader.replace(
           "#include <color_fragment>",
