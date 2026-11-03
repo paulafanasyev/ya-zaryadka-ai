@@ -280,3 +280,13 @@
 - V8 parser check текущего `avatar-stage.js`: PASS. Само точное сочетание v30 после последнего commit ещё не прошло повторный браузерный кадр за кадром; оно сочетает по отдельности проверенные изменения. VISUAL LIKENESS остаётся NOT ACCEPTED.
 - Коммиты: `5fb69630f8004e36f3125b9a2dd4eaea9b3a841b` (рельеф носа v29), `3afe9c796e900465d9bad3510bce62bb6a25282c` (возврат проверенной UV-проекции и v30).
 - Последующая задача высокого приоритета: согласовать рельеф носа, лоб, скулы, подбородок и уши на цельной сетке по исходным кадрам, затем оценить лицо на крупном фронтальном/3⁄4/профильном рендере. Текущая оболочка с фотоальфой не является готовым реалистичным цифровым двойником.
+
+
+## Миграция Three.Clock → Three.Timer v31 — 3 ноября 2026
+
+- Предупреждение браузера `THREE.Clock is deprecated` подтверждено на Three.js 0.187.0; официальный API помечает `Clock` deprecated с r183 и описывает `Timer` как замену. Timer обновляется через `update(timestamp)`, затем предоставляет `getDelta()` и `getElapsed()`; подключение к `document` сбрасывает временной скачок после скрытия вкладки.
+- В `avatar-stage.js` заменён `new THREE.Clock()` на `new THREE.Timer()`, добавлены `timer.connect(document)`, `timer.update(now)`, `getDelta()`, `getElapsed()`, а при dispose — `disconnect()` и `dispose()`.
+- Удалён устаревший текст статуса с жёстко заданной версией v13; теперь он нейтрально сообщает, что 3D-сцена по видеореференсам отрисована.
+- Browser runtime на pinned Three.js 0.187.0: `avatarReady=true`, front texture и обе side textures загружены; console logs пусты; page errors и failed requests пусты. Это локальный headless WebGL smoke, не Android и не визуальная приёмка сходства.
+- Node/V8 parse: PASS. Визуальный профиль/геометрия по-прежнему не приняты.
+- Коммит v31: `3856a2c8c5f9d472bf05d8829ca5999969c5b4e9`.
