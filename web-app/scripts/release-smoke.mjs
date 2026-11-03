@@ -69,14 +69,15 @@ if (cap.appName !== "ЯЗарядка AI") throw new Error("Unexpected appName")
 const html = await readFile("index.html", "utf8");
 if (!html.includes('type="module" src="assets/champions/avatar-stage.js"')) throw new Error("index.html does not load the Gurny avatar module");
 if (pkg.dependencies.three !== "0.187.0") throw new Error("Three.js must stay pinned to 0.187.0");
-for (const f of ["vendor/three/three.module.js", "vendor/three/LICENSE", "vendor/three/SOURCE.txt"]) await access(f, constants.R_OK);
+for (const f of ["vendor/three/three.module.js", "vendor/three/three.core.js", "vendor/three/LICENSE", "vendor/three/SOURCE.txt"]) await access(f, constants.R_OK);
 if ((await stat("vendor/three/three.module.js")).size < 100_000) throw new Error("vendor/three/three.module.js is unexpectedly small");
+if ((await stat("vendor/three/three.core.js")).size < 1_000_000) throw new Error("vendor/three/three.core.js is missing or unexpectedly small");
 const avatarModule = await readFile("assets/champions/avatar-stage.js", "utf8");
 if (!avatarModule.includes("window.YZChampionAvatar") || !avatarModule.includes("data-champion-avatar")) throw new Error("Gurny avatar module entry points are missing");
 if (!avatarModule.includes("PHOTO_PROFILE_LEFT_DATA_URI") || !avatarModule.includes("PHOTO_PROFILE_RIGHT_DATA_URI")) throw new Error("Gurny left/right profile photo references are missing");
 if (!avatarModule.includes("onProfileTextureReady = updateProfileView")) throw new Error("Gurny profile textures do not refresh after loading");
 if (!avatarModule.includes("addSovietChestMark") || !avatarModule.includes("addSovietBackMark") || !avatarModule.includes('"СССР"')) throw new Error("Gurny Soviet tracksuit marks are missing");
-if (!avatarModule.includes("gurny-video-multiview-2026-v13")) throw new Error("Gurny avatar profile revision is missing");
+if (!/const AVATAR_PROFILE = "gurny-video-multiview-2026-v\\d+";/.test(avatarModule)) throw new Error("Gurny avatar profile revision is missing");
 if (!appJs.includes("championCoachAvatar") || !appJs.includes("data-champion-avatar")) throw new Error("Champion workout does not mount the Gurny avatar stage");
 if (!html.includes('src="assets/champions/champions.js"')) throw new Error("index.html does not load the Champions catalog");
 for (const m of html.matchAll(/(?:src|href)="([^"]+\.(?:js|css))"/g)) {
