@@ -235,7 +235,7 @@ const FRAME_MS = 1000 / TARGET_FPS;
           diffuseColor.rgb = mix(diffuseColor.rgb, avatarFrontSample.rgb, clamp(avatarFrontWeight, 0.0, 1.0));`
         );
       };
-      material.customProgramCacheKey = function () { return "gurny-front-head-projection-v5"; };
+      material.customProgramCacheKey = function () { return "gurny-front-head-projection-v6"; };
       skull.material = material;
       skull.userData.avatarPhotoUniforms = uniforms;
       skull.userData.avatarPhotoTextures = [transparentPixel];
@@ -257,7 +257,7 @@ const FRAME_MS = 1000 / TARGET_FPS;
         for (let i = 0; i < position.count; i++) {
           const x = position.getX(i);
           const normalized = x / 0.175;
-          position.setZ(i, side * 0.024 * Math.max(0, 1 - normalized * normalized));
+          position.setZ(i, 0.024 * Math.max(0, 1 - normalized * normalized));
         }
         position.needsUpdate = true;
         geometry.computeVertexNormals();
