@@ -179,9 +179,9 @@ const FRAME_MS = 1000 / TARGET_FPS;
         context.closePath();
         context.clip();
         if (!isRightProfile) {
-          context.drawImage(image, 55, 25, 150, 245, 0, 0, canvas.width, canvas.height);
+          context.drawImage(image, 100, 50, 130, 220, 0, 0, canvas.width, canvas.height);
         } else {
-          context.drawImage(image, 0, 0, 175, 245, 0, 0, canvas.width, canvas.height);
+          context.drawImage(image, 0, 0, 150, 245, 0, 0, canvas.width, canvas.height);
         }
         context.restore();
         const feather = document.createElement("canvas");
@@ -235,7 +235,7 @@ const FRAME_MS = 1000 / TARGET_FPS;
           diffuseColor.rgb = mix(diffuseColor.rgb, avatarFrontSample.rgb, clamp(avatarFrontWeight, 0.0, 1.0));`
         );
       };
-      material.customProgramCacheKey = function () { return "gurny-front-head-projection-v6"; };
+      material.customProgramCacheKey = function () { return "gurny-front-head-projection-v7"; };
       skull.material = material;
       skull.userData.avatarPhotoUniforms = uniforms;
       skull.userData.avatarPhotoTextures = [transparentPixel];
