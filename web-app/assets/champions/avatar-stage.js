@@ -292,22 +292,22 @@ const FRAME_MS = 1000 / TARGET_FPS;
       }
       skullPosition.needsUpdate = true;
       skullGeometry.computeVertexNormals();
-      // Match the captured frontal crop ratio (512:676 ≈ 0.757) instead of the narrower generic mannequin head.
-      const skull = mesh(parent, skullGeometry, mat.skin, [0, 0.015, -0.006], [0.208, 0.275, 0.188]);
+      // Match the measured face-mask silhouette ratio (153:236 ≈ 0.648), not the full rectangular texture canvas.
+      const skull = mesh(parent, skullGeometry, mat.skin, [0, 0.015, -0.006], [0.178, 0.275, 0.188]);
       skull.castShadow = true; skull.receiveShadow = true;
 
       // Short silver hair remains visible from the side and rear when the frontal texture is active.
       const rearHairGeometry = new THREE.SphereGeometry(1, 32, 24, Math.PI, Math.PI, 0, 2.02);
       const rearHair = new THREE.Mesh(rearHairGeometry, mat.hair);
       rearHair.position.set(0, 0.005, -0.008);
-      rearHair.scale.set(0.208, 0.273, 0.187);
+      rearHair.scale.set(0.178, 0.273, 0.187);
       rearHair.castShadow = true; rearHair.receiveShadow = true;
       parent.add(rearHair);
 
       const upperHairGeometry = new THREE.SphereGeometry(1, 36, 22, 0, Math.PI * 2, 0, 1.52);
       const upperHair = new THREE.Mesh(upperHairGeometry, mat.hair);
       upperHair.position.set(0, 0.018, -0.006);
-      upperHair.scale.set(0.208, 0.23, 0.19);
+      upperHair.scale.set(0.178, 0.23, 0.19);
       upperHair.castShadow = true; upperHair.receiveShadow = true;
       parent.add(upperHair);
 
