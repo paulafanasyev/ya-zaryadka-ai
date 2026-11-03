@@ -207,11 +207,7 @@ const FRAME_MS = 1000 / TARGET_FPS;
       );
       transparentPixel.colorSpace = THREE.SRGBColorSpace;
       transparentPixel.needsUpdate = true;
-      const uniforms = {
-        avatarFrontMap: { value: transparentPixel },
-        avatarLeftMap: { value: transparentPixel },
-        avatarRightMap: { value: transparentPixel }
-      };
+      const uniforms = { avatarFrontMap: { value: transparentPixel } };
       const material = new THREE.MeshStandardMaterial({
         color: 0xc18d73, roughness: 0.86, metalness: 0
       });
@@ -219,57 +215,77 @@ const FRAME_MS = 1000 / TARGET_FPS;
         Object.assign(shader.uniforms, uniforms);
         shader.vertexShader = shader.vertexShader.replace(
           "#include <common>",
-          "#include <common>\nvarying vec3 vAvatarLocalPosition;\nvarying vec3 vAvatarLocalNormal;"
+          "#include <common>\\nvarying vec3 vAvatarLocalPosition;\\nvarying vec3 vAvatarLocalNormal;"
         );
         shader.vertexShader = shader.vertexShader.replace(
           "#include <begin_vertex>",
-          "#include <begin_vertex>\nvAvatarLocalPosition = position;\nvAvatarLocalNormal = normalize(normal);"
+          "#include <begin_vertex>\\nvAvatarLocalPosition = position;\\nvAvatarLocalNormal = normalize(normal);"
         );
         shader.fragmentShader = shader.fragmentShader.replace(
           "#include <common>",
-          "#include <common>\nuniform sampler2D avatarFrontMap;\nuniform sampler2D avatarLeftMap;\nuniform sampler2D avatarRightMap;\nvarying vec3 vAvatarLocalPosition;\nvarying vec3 vAvatarLocalNormal;"
+          "#include <common>\\nuniform sampler2D avatarFrontMap;\\nvarying vec3 vAvatarLocalPosition;\\nvarying vec3 vAvatarLocalNormal;"
         );
         shader.fragmentShader = shader.fragmentShader.replace(
           "#include <color_fragment>",
           `#include <color_fragment>
           vec3 avatarN = normalize(vAvatarLocalNormal);
-          vec2 avatarVerticalUv = vec2(0.5 + vAvatarLocalPosition.y * 0.5, 0.5 + vAvatarLocalPosition.y * 0.5);
           vec2 avatarFrontUv = vec2(0.5 + vAvatarLocalPosition.x * 0.5, 0.5 + vAvatarLocalPosition.y * 0.5);
-          vec2 avatarLeftUv = vec2(0.5 + vAvatarLocalPosition.z * 0.5, 0.5 + vAvatarLocalPosition.y * 0.5);
-          vec2 avatarRightUv = vec2(0.5 - vAvatarLocalPosition.z * 0.5, 0.5 + vAvatarLocalPosition.y * 0.5);
           vec4 avatarFrontSample = texture2D(avatarFrontMap, avatarFrontUv);
-          vec4 avatarLeftSample = texture2D(avatarLeftMap, avatarLeftUv);
-          vec4 avatarRightSample = texture2D(avatarRightMap, avatarRightUv);
-          float avatarFrontWeight = smoothstep(0.22, 0.78, max(avatarN.z, 0.0)) * avatarFrontSample.a;
-          float avatarLeftWeight = smoothstep(0.86, 0.99, max(-avatarN.x, 0.0)) * avatarLeftSample.a;
-          float avatarRightWeight = smoothstep(0.86, 0.99, max(avatarN.x, 0.0)) * avatarRightSample.a;
-          float avatarWeight = avatarFrontWeight + avatarLeftWeight + avatarRightWeight;
-          vec3 avatarPhotoColor = (
-            avatarFrontSample.rgb * avatarFrontWeight +
-            avatarLeftSample.rgb * avatarLeftWeight +
-            avatarRightSample.rgb * avatarRightWeight
-          ) / max(avatarWeight, 0.0001);
-          diffuseColor.rgb = mix(diffuseColor.rgb, avatarPhotoColor, clamp(avatarWeight, 0.0, 1.0));`
+          float avatarFrontWeight = smoothstep(0.08, 0.92, max(avatarN.z, 0.0)) * avatarFrontSample.a;
+          diffuseColor.rgb = mix(diffuseColor.rgb, avatarFrontSample.rgb, clamp(avatarFrontWeight, 0.0, 1.0));`
         );
       };
-      material.customProgramCacheKey = function () { return "gurny-multiview-head-projection-v4"; };
+      material.customProgramCacheKey = function () { return "gurny-front-head-projection-v5"; };
       skull.material = material;
       skull.userData.avatarPhotoUniforms = uniforms;
       skull.userData.avatarPhotoTextures = [transparentPixel];
+      parent.userData.profilePlanes = [];
 
-      function assignTexture(key, texture) {
-        uniforms[key].value = texture;
+      function assignFrontTexture(texture) {
+        uniforms.avatarFrontMap.value = texture;
         texture.needsUpdate = true;
         skull.userData.avatarPhotoTextures.push(texture);
-      }
-
-      buildFrontFaceTexture().then(function (texture) {
-        assignTexture("avatarFrontMap", texture);
-        if (fallbackDetails) fallbackDetails.visible = false;
         parent.userData.frontTextureReady = true;
+        if (fallbackDetails) fallbackDetails.visible = false;
         const notify = parent.userData.onProfileTextureReady;
         if (typeof notify === "function") notify();
-      }).catch(function () {
+      }
+
+      function makeProfilePlane(side, texture) {
+        const geometry = new THREE.PlaneGeometry(0.35, 0.515, 36, 48);
+        const position = geometry.attributes.position;
+        for (let i = 0; i < position.count; i++) {
+          const x = position.getX(i);
+          const normalized = x / 0.175;
+          position.setZ(i, side * 0.024 * Math.max(0, 1 - normalized * normalized));
+        }
+        position.needsUpdate = true;
+        geometry.computeVertexNormals();
+        const photoMaterial = new THREE.MeshStandardMaterial({
+          map: texture,
+          color: 0xffffff,
+          transparent: true,
+          alphaTest: 0.025,
+          depthWrite: false,
+          side: THREE.DoubleSide,
+          roughness: 0.9
+        });
+        const photo = new THREE.Mesh(geometry, photoMaterial);
+        photo.position.set(side * 0.184, 0.015, 0);
+        photo.rotation.y = side * Math.PI / 2;
+        // The image sources both face right; the right-side plane must reverse
+        // its horizontal axis because its local camera-right direction is -Z.
+        if (side > 0) photo.scale.x = -1;
+        photo.renderOrder = 6;
+        photo.visible = false;
+        photo.castShadow = false;
+        photo.receiveShadow = false;
+        parent.add(photo);
+        skull.userData.avatarPhotoTextures.push(texture);
+        return photo;
+      }
+
+      buildFrontFaceTexture().then(assignFrontTexture).catch(function () {
         if (fallbackDetails) fallbackDetails.visible = true;
       });
 
@@ -277,8 +293,9 @@ const FRAME_MS = 1000 / TARGET_FPS;
         buildProfileFaceTexture(PHOTO_PROFILE_LEFT_DATA_URI, false),
         buildProfileFaceTexture(PHOTO_PROFILE_RIGHT_DATA_URI, true)
       ]).then(function (textures) {
-        assignTexture("avatarLeftMap", textures[0]);
-        assignTexture("avatarRightMap", textures[1]);
+        const leftPlane = makeProfilePlane(-1, textures[0]);
+        const rightPlane = makeProfilePlane(1, textures[1]);
+        parent.userData.profilePlanes = [leftPlane, rightPlane];
         parent.userData.sideTexturesReady = true;
         const notify = parent.userData.onProfileTextureReady;
         if (typeof notify === "function") notify();
@@ -599,8 +616,9 @@ const FRAME_MS = 1000 / TARGET_FPS;
       const sideReady = !!rig.head.userData.sideTexturesReady;
       const photographedHeadReady = frontReady && sideReady;
       const backView = Math.cos(orbitYaw) < -0.55;
-      // The maps already include hair, ears and goatee. Keep the rear shell
-      // only when the viewer rotates behind the head.
+      const profilePlanes = rig.head.userData.profilePlanes || [];
+      if (profilePlanes[0]) profilePlanes[0].visible = sideReady && sideAngle > 0.62;
+      if (profilePlanes[1]) profilePlanes[1].visible = sideReady && sideAngle < -0.62;
       if (details && details.upperHair) details.upperHair.visible = !photographedHeadReady;
       if (details && details.rearHair) details.rearHair.visible = !photographedHeadReady || backView;
       if (details && details.beard) details.beard.visible = !photographedHeadReady;
@@ -608,8 +626,7 @@ const FRAME_MS = 1000 / TARGET_FPS;
         details.earsAndTemples.forEach(function (part) { part.visible = !photographedHeadReady; });
       }
       canvas.dataset.avatarYaw = orbitYaw.toFixed(3);
-      canvas.dataset.avatarProfileView = sideAngle > 0.75 ? "left-profile" : sideAngle < -0.75 ? "right-profile" : "front";
-      canvas.dataset.avatarProfileView = sideAngle > 0.75 ? "left-profile" : sideAngle < -0.75 ? "right-profile" : "front";
+      canvas.dataset.avatarProfileView = sideAngle > 0.62 ? "left-profile" : sideAngle < -0.62 ? "right-profile" : "front";
     }
     rig.head.userData.onProfileTextureReady = updateProfileView;
     updateProfileView();
