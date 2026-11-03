@@ -157,15 +157,15 @@ const FRAME_MS = 1000 / TARGET_FPS;
         // direction so the nose still points toward the front of the model.
         context.beginPath();
         if (!isRightProfile) {
-          context.moveTo(180, 10);
-          context.bezierCurveTo(111, -2, 40, 24, 16, 77);
-          context.bezierCurveTo(-4, 119, 16, 165, 42, 207);
-          context.bezierCurveTo(61, 249, 87, 286, 126, 306);
-          context.bezierCurveTo(160, 309, 179, 281, 195, 255);
-          context.bezierCurveTo(218, 226, 233, 198, 239, 174);
-          context.lineTo(256, 145);
-          context.lineTo(232, 124);
-          context.bezierCurveTo(234, 87, 213, 29, 180, 10);
+          context.moveTo(76, 10);
+          context.bezierCurveTo(145, -2, 216, 24, 240, 77);
+          context.bezierCurveTo(260, 119, 240, 165, 214, 207);
+          context.bezierCurveTo(195, 249, 169, 286, 130, 306);
+          context.bezierCurveTo(96, 309, 77, 281, 61, 255);
+          context.bezierCurveTo(38, 226, 23, 198, 17, 174);
+          context.lineTo(0, 145);
+          context.lineTo(24, 124);
+          context.bezierCurveTo(22, 87, 43, 29, 76, 10);
         } else {
           context.moveTo(10, 0);
           context.bezierCurveTo(92, -5, 187, 20, 222, 74);
@@ -179,7 +179,7 @@ const FRAME_MS = 1000 / TARGET_FPS;
         context.closePath();
         context.clip();
         if (!isRightProfile) {
-          context.drawImage(image, 100, 50, 130, 220, 0, 0, canvas.width, canvas.height);
+          context.drawImage(image, 110, 35, 145, 245, 0, 0, canvas.width, canvas.height);
         } else {
           context.drawImage(image, 0, 0, 150, 245, 0, 0, canvas.width, canvas.height);
         }
@@ -235,7 +235,7 @@ const FRAME_MS = 1000 / TARGET_FPS;
           diffuseColor.rgb = mix(diffuseColor.rgb, avatarFrontSample.rgb, clamp(avatarFrontWeight, 0.0, 1.0));`
         );
       };
-      material.customProgramCacheKey = function () { return "gurny-front-head-projection-v8"; };
+      material.customProgramCacheKey = function () { return "gurny-front-head-projection-v9"; };
       skull.material = material;
       skull.userData.avatarPhotoUniforms = uniforms;
       skull.userData.avatarPhotoTextures = [transparentPixel];
@@ -279,7 +279,7 @@ const FRAME_MS = 1000 / TARGET_FPS;
         photo.rotation.y = side * Math.PI / 2;
         // The image sources both face right; the right-side plane must reverse
         // its horizontal axis because its local camera-right direction is -Z.
-        if (side > 0) photo.scale.x = -1;
+        photo.scale.x = -1;
         photo.renderOrder = 6;
         photo.visible = false;
         photo.castShadow = false;
