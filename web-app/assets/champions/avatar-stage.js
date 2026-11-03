@@ -528,7 +528,6 @@ const FRAME_MS = 1000 / TARGET_FPS;
     }
     line(rig.faceDetails, [[-0.12, 0.015, 0.151], [-0.14, -0.02, 0.144], [-0.13, -0.052, 0.14]], 0.003, mat.wrinkle);
     line(rig.faceDetails, [[0.12, 0.015, 0.151], [0.14, -0.02, 0.144], [0.13, -0.052, 0.14]], 0.003, mat.wrinkle);
-    rig.facePhoto = addPhotoFace(rig.head, rig.faceDetails);
     // Small translucent skin lids sit just above the photo texture and animate real blinks.
     rig.photoBlinkLeft = ball(rig.head, mat.blinkLid, [-0.069, 0.02, 0.188], [0.043, 0.001, 0.007]);
     rig.photoBlinkRight = ball(rig.head, mat.blinkLid, [0.069, 0.02, 0.188], [0.043, 0.001, 0.007]);
