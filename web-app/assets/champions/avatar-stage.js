@@ -179,7 +179,7 @@ const FRAME_MS = 1000 / TARGET_FPS;
         context.closePath();
         context.clip();
         if (!isRightProfile) {
-          context.drawImage(image, 95, 72, 132, 180, 0, 0, canvas.width, canvas.height);
+          context.drawImage(image, 55, 25, 150, 245, 0, 0, canvas.width, canvas.height);
         } else {
           context.drawImage(image, 0, 0, 175, 245, 0, 0, canvas.width, canvas.height);
         }
@@ -241,8 +241,8 @@ const FRAME_MS = 1000 / TARGET_FPS;
           vec4 avatarLeftSample = texture2D(avatarLeftMap, avatarLeftUv);
           vec4 avatarRightSample = texture2D(avatarRightMap, avatarRightUv);
           float avatarFrontWeight = smoothstep(0.22, 0.78, max(avatarN.z, 0.0)) * avatarFrontSample.a;
-          float avatarLeftWeight = smoothstep(0.72, 0.97, max(-avatarN.x, 0.0)) * avatarLeftSample.a;
-          float avatarRightWeight = smoothstep(0.72, 0.97, max(avatarN.x, 0.0)) * avatarRightSample.a;
+          float avatarLeftWeight = smoothstep(0.86, 0.99, max(-avatarN.x, 0.0)) * avatarLeftSample.a;
+          float avatarRightWeight = smoothstep(0.86, 0.99, max(avatarN.x, 0.0)) * avatarRightSample.a;
           float avatarWeight = avatarFrontWeight + avatarLeftWeight + avatarRightWeight;
           vec3 avatarPhotoColor = (
             avatarFrontSample.rgb * avatarFrontWeight +
@@ -252,7 +252,7 @@ const FRAME_MS = 1000 / TARGET_FPS;
           diffuseColor.rgb = mix(diffuseColor.rgb, avatarPhotoColor, clamp(avatarWeight, 0.0, 1.0));`
         );
       };
-      material.customProgramCacheKey = function () { return "gurny-multiview-head-projection-v3"; };
+      material.customProgramCacheKey = function () { return "gurny-multiview-head-projection-v4"; };
       skull.material = material;
       skull.userData.avatarPhotoUniforms = uniforms;
       skull.userData.avatarPhotoTextures = [transparentPixel];
