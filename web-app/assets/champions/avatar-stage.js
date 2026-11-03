@@ -193,16 +193,20 @@ const FRAME_MS = 1000 / TARGET_FPS;
         color: 0xffffff, transparent: true, alphaTest: 0.035,
         depthWrite: false, side: THREE.DoubleSide, roughness: 0.88
       });
-      const geometry = new THREE.PlaneGeometry(0.315, 0.515, 24, 36);
+      const geometry = new THREE.PlaneGeometry(0.315, 0.515, 36, 48);
       const pos = geometry.attributes.position;
+      // Wrap the side reference around the head ellipsoid instead of burying
+      // a flat plane inside the skull (the former caused most of the image
+      // to be occluded when the avatar turned to profile).
       for (let i = 0; i < pos.count; i++) {
         const x = pos.getX(i);
-        pos.setZ(i, 0.016 * (1 - Math.pow(x / 0.1575, 2)));
+        const sideDepth = Math.sqrt(Math.max(0.001, 0.204 * 0.204 - x * x));
+        pos.setZ(i, sideDepth);
       }
       pos.needsUpdate = true;
       geometry.computeVertexNormals();
       const photo = new THREE.Mesh(geometry, material);
-      photo.position.set(side * 0.158, 0.002, 0);
+      photo.position.set(0, 0.002, 0);
       photo.rotation.y = side * Math.PI / 2;
       photo.visible = false;
       photo.renderOrder = 5;
