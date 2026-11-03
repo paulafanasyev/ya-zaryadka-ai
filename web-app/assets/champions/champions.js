@@ -95,7 +95,11 @@
             profileReferenceSeconds: 108,
             videoCodec: 'hevc',
             audioCodec: 'aac',
-            status: 'downloaded_and_crc_verified'
+            archiveMd5: '90bd8d0c47ef65d6f711b47f4e1ce506',
+            archiveSha256: '9646515a2408720d2fb1308c89829555a46ca9366619b918426961342e4bbeab',
+            sampleDecodedTimestampsSeconds: [30, 108, 174],
+            fullStreamDecodeVerified: false,
+            status: 'archive_checksums_verified_video_probe_and_sample_frames_decoded'
           },
           status: 'pending_video_review',
           statusText: 'Исходный видеоархив доступен. Названия, порядок движений и правила распознавания Пико нужно сверить с каждым роликом до публикации как готовых упражнений.',
