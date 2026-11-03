@@ -241,9 +241,9 @@ const FRAME_MS = 1000 / TARGET_FPS;
           vec4 avatarFrontSample = texture2D(avatarFrontMap, avatarFrontUv);
           vec4 avatarLeftSample = texture2D(avatarLeftMap, avatarLeftUv);
           vec4 avatarRightSample = texture2D(avatarRightMap, avatarRightUv);
-          float avatarFrontWeight = pow(max(avatarN.z, 0.0), 3.0) * avatarFrontSample.a;
-          float avatarLeftWeight = pow(max(-avatarN.x, 0.0), 3.0) * avatarLeftSample.a;
-          float avatarRightWeight = pow(max(avatarN.x, 0.0), 3.0) * avatarRightSample.a;
+          float avatarFrontWeight = smoothstep(0.22, 0.78, max(avatarN.z, 0.0)) * avatarFrontSample.a;
+          float avatarLeftWeight = smoothstep(0.72, 0.97, max(-avatarN.x, 0.0)) * avatarLeftSample.a;
+          float avatarRightWeight = smoothstep(0.72, 0.97, max(avatarN.x, 0.0)) * avatarRightSample.a;
           float avatarWeight = avatarFrontWeight + avatarLeftWeight + avatarRightWeight;
           vec3 avatarPhotoColor = (
             avatarFrontSample.rgb * avatarFrontWeight +
@@ -253,7 +253,7 @@ const FRAME_MS = 1000 / TARGET_FPS;
           diffuseColor.rgb = mix(diffuseColor.rgb, avatarPhotoColor, clamp(avatarWeight, 0.0, 1.0));`
         );
       };
-      material.customProgramCacheKey = function () { return "gurny-multiview-head-projection-v1"; };
+      material.customProgramCacheKey = function () { return "gurny-multiview-head-projection-v2"; };
       skull.material = material;
       skull.userData.avatarPhotoUniforms = uniforms;
       skull.userData.avatarPhotoTextures = [transparentPixel];
@@ -599,10 +599,11 @@ const FRAME_MS = 1000 / TARGET_FPS;
       const frontReady = !!rig.head.userData.frontTextureReady;
       const sideReady = !!rig.head.userData.sideTexturesReady;
       const photographedHeadReady = frontReady && sideReady;
-      // The photographic maps already contain hair, ears and the goatee.
-      // Leaving the old procedural overlays visible caused the jagged silver
-      // hairline and duplicate beard/ear shapes seen in the first WebGL review.
+      const backView = Math.cos(orbitYaw) < -0.55;
+      // The maps already include hair, ears and goatee. Keep the rear shell
+      // only when the viewer rotates behind the head.
       if (details && details.upperHair) details.upperHair.visible = !photographedHeadReady;
+      if (details && details.rearHair) details.rearHair.visible = !photographedHeadReady || backView;
       if (details && details.beard) details.beard.visible = !photographedHeadReady;
       if (details && details.earsAndTemples) {
         details.earsAndTemples.forEach(function (part) { part.visible = !photographedHeadReady; });
