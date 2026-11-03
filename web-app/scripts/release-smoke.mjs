@@ -82,6 +82,7 @@ if (!avatarModule.includes("PHOTO_PROFILE_LEFT_DATA_URI") || !avatarModule.inclu
 if (!avatarModule.includes("onProfileTextureReady = updateProfileView")) throw new Error("Gurny profile textures do not refresh after loading");
 if (!avatarModule.includes("addSovietChestMark") || !avatarModule.includes("addSovietBackMark") || !avatarModule.includes('"СССР"')) throw new Error("Gurny Soviet tracksuit marks are missing");
 if (!/const AVATAR_PROFILE = "gurny-video-multiview-2026-v[0-9]+";/.test(avatarModule)) throw new Error("Gurny avatar profile revision is missing");
+if (!avatarModule.includes('backView ? "back"')) throw new Error("Gurny avatar 360-degree back-view diagnostic is missing");
 if (!appJs.includes("championCoachAvatar") || !appJs.includes("data-champion-avatar")) throw new Error("Champion workout does not mount the Gurny avatar stage");
 if (!html.includes('src="assets/champions/champions.js"')) throw new Error("index.html does not load the Champions catalog");
 for (const m of html.matchAll(/(?:src|href)="([^"]+\.(?:js|css))"/g)) {
