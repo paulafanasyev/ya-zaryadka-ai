@@ -51,6 +51,9 @@ jobs:
           test -f site/web-app/core.js
           test -f site/web-app/detector.js
           test -f site/web-app/style.css
+          test -f site/web-app/vendor/three/three.module.js
+          test -f site/web-app/vendor/three/three.core.js
+          test -f site/web-app/vendor/three/LICENSE
           test -f site/web-app/assets/tts/piko-tts.js
           test -f site/web-app/assets/tts/ru_RU-irina-medium.onnx
           test -f site/web-app/assets/tts/piper_phonemize.wasm
