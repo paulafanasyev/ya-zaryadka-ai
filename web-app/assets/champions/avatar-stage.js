@@ -292,7 +292,8 @@ const FRAME_MS = 1000 / TARGET_FPS;
       }
       skullPosition.needsUpdate = true;
       skullGeometry.computeVertexNormals();
-      // Match the captured frontal crop ratio (512:676 ≈ 0.757) instead of the narrower generic mannequin head.\n      const skull = mesh(parent, skullGeometry, mat.skin, [0, 0.015, -0.006], [0.208, 0.275, 0.188]);
+      // Match the captured frontal crop ratio (512:676 ≈ 0.757) instead of the narrower generic mannequin head.
+      const skull = mesh(parent, skullGeometry, mat.skin, [0, 0.015, -0.006], [0.208, 0.275, 0.188]);
       skull.castShadow = true; skull.receiveShadow = true;
 
       // Short silver hair remains visible from the side and rear when the frontal texture is active.
