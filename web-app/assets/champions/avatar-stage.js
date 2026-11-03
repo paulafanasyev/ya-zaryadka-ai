@@ -235,7 +235,7 @@ const FRAME_MS = 1000 / TARGET_FPS;
           diffuseColor.rgb = mix(diffuseColor.rgb, avatarFrontSample.rgb, clamp(avatarFrontWeight, 0.0, 1.0));`
         );
       };
-      material.customProgramCacheKey = function () { return "gurny-front-head-projection-v7"; };
+      material.customProgramCacheKey = function () { return "gurny-front-head-projection-v8"; };
       skull.material = material;
       skull.userData.avatarPhotoUniforms = uniforms;
       skull.userData.avatarPhotoTextures = [transparentPixel];
@@ -255,9 +255,13 @@ const FRAME_MS = 1000 / TARGET_FPS;
         const geometry = new THREE.PlaneGeometry(0.35, 0.515, 36, 48);
         const position = geometry.attributes.position;
         for (let i = 0; i < position.count; i++) {
-          const x = position.getX(i);
-          const normalized = x / 0.175;
-          position.setZ(i, 0.024 * Math.max(0, 1 - normalized * normalized));
+          const z = (position.getX(i) - 0.006) / 0.188;
+          const y = position.getY(i) / 0.275;
+          const crossSection = Math.sqrt(Math.max(0.001, 1 - z * z - y * y));
+          const skullSurfaceX = 0.19 * crossSection;
+          // Match the side ellipsoid surface point-by-point, with a 4 mm
+          // outward offset so the photo follows the skull without z-fighting.
+          position.setZ(i, skullSurfaceX + 0.004 - 0.184);
         }
         position.needsUpdate = true;
         geometry.computeVertexNormals();
