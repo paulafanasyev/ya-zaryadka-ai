@@ -299,7 +299,8 @@ const FRAME_MS = 1000 / TARGET_FPS;
         parent.userData.sideTexturesReady = true;
         const notify = parent.userData.onProfileTextureReady;
         if (typeof notify === "function") notify();
-      }).catch(function () {
+      }).catch(function (error) {
+        console.error("Gurny side-profile texture setup failed:", error);
         parent.userData.sideTexturesReady = false;
         const notify = parent.userData.onProfileTextureReady;
         if (typeof notify === "function") notify();
@@ -627,6 +628,10 @@ const FRAME_MS = 1000 / TARGET_FPS;
       }
       canvas.dataset.avatarYaw = orbitYaw.toFixed(3);
       canvas.dataset.avatarProfileView = sideAngle > 0.62 ? "left-profile" : sideAngle < -0.62 ? "right-profile" : "front";
+      canvas.dataset.avatarFrontTextureReady = String(frontReady);
+      canvas.dataset.avatarSideTexturesReady = String(sideReady);
+      canvas.dataset.avatarLeftProfileVisible = String(!!profilePlanes[0] && profilePlanes[0].visible);
+      canvas.dataset.avatarRightProfileVisible = String(!!profilePlanes[1] && profilePlanes[1].visible);
     }
     rig.head.userData.onProfileTextureReady = updateProfileView;
     updateProfileView();
