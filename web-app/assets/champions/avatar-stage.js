@@ -191,17 +191,16 @@ const FRAME_MS = 1000 / TARGET_FPS;
     function addProfilePhoto(parent, side, imageData, mirror, facingRight) {
       const material = new THREE.MeshStandardMaterial({
         color: 0xffffff, transparent: true, alphaTest: 0.035,
-        depthWrite: false, side: THREE.DoubleSide, roughness: 0.88
+        depthWrite: false, side: THREE.DoubleSide, roughness: 0.9
       });
       const geometry = new THREE.PlaneGeometry(0.315, 0.515, 36, 48);
       const pos = geometry.attributes.position;
-      // Wrap the side reference around the head ellipsoid instead of burying
-      // a flat plane inside the skull (the former caused most of the image
-      // to be occluded when the avatar turned to profile).
+      // This curved patch follows the side of the skull. Its depth is calculated
+      // from the ellipsoid radius, so it sits just outside the skin instead of
+      // being hidden inside the head when the camera reaches a profile angle.
       for (let i = 0; i < pos.count; i++) {
         const x = pos.getX(i);
-        const sideDepth = Math.sqrt(Math.max(0.001, 0.204 * 0.204 - x * x));
-        pos.setZ(i, sideDepth);
+        pos.setZ(i, Math.sqrt(Math.max(0.001, 0.204 * 0.204 - x * x)));
       }
       pos.needsUpdate = true;
       geometry.computeVertexNormals();
@@ -217,41 +216,46 @@ const FRAME_MS = 1000 / TARGET_FPS;
         const ctx = canvas.getContext("2d");
         if (!ctx || !loaded.image) return;
         ctx.save();
-        ctx.beginPath();
-        if (!facingRight) {
-          // Profile from the first side angle: silver crown, forehead, nose,
-          // moustache/goatee and the rear curve of the skull.
-          ctx.moveTo(140, 78);
-          ctx.bezierCurveTo(171, 63, 222, 77, 236, 119);
-          ctx.bezierCurveTo(249, 151, 227, 184, 211, 204);
-          ctx.lineTo(195, 226);
-          ctx.lineTo(158, 238);
-          ctx.bezierCurveTo(143, 226, 139, 209, 136, 193);
-          ctx.lineTo(126, 177);
-          ctx.lineTo(126, 160);
-          ctx.lineTo(114, 146);
-          ctx.lineTo(130, 139);
-          ctx.bezierCurveTo(126, 119, 132, 96, 140, 78);
-        } else {
-          // Opposite-side reference, including the nose bridge and beard profile.
-          ctx.moveTo(15, 35);
-          ctx.bezierCurveTo(51, 0, 112, 4, 139, 48);
-          ctx.bezierCurveTo(155, 82, 151, 118, 164, 143);
-          ctx.lineTo(152, 155);
-          ctx.lineTo(150, 174);
-          ctx.bezierCurveTo(143, 201, 118, 225, 89, 228);
-          ctx.lineTo(48, 219);
-          ctx.lineTo(22, 239);
-          ctx.lineTo(9, 211);
-          ctx.bezierCurveTo(-5, 168, 0, 80, 15, 35);
-        }
-        ctx.closePath();
-        ctx.clip();
+        // Mirror the silhouette and the image together. Mirroring only the
+        // bitmap left the alpha contour on the opposite side of the face.
         if (mirror) {
           ctx.translate(canvas.width, 0);
           ctx.scale(-1, 1);
         }
-        ctx.drawImage(loaded.image, 0, 0, canvas.width, canvas.height);
+        ctx.beginPath();
+        if (!facingRight) {
+          // Left-facing profile, cropped tightly around the silver hair,
+          // nose bridge, mouth, goatee and rear skull (source frame 00:00:30).
+          ctx.moveTo(76, 10);
+          ctx.bezierCurveTo(145, -2, 216, 24, 240, 77);
+          ctx.bezierCurveTo(260, 119, 240, 165, 214, 207);
+          ctx.bezierCurveTo(195, 249, 169, 286, 130, 306);
+          ctx.bezierCurveTo(96, 309, 77, 281, 61, 255);
+          ctx.bezierCurveTo(38, 226, 23, 198, 17, 174);
+          ctx.lineTo(0, 145);
+          ctx.lineTo(24, 124);
+          ctx.bezierCurveTo(22, 87, 43, 29, 76, 10);
+        } else {
+          // Right-facing profile, retaining the crown, forehead, nose and beard
+          // while excluding the brick wall and bright doorway (source frame 00:01:48).
+          ctx.moveTo(10, 0);
+          ctx.bezierCurveTo(92, -5, 187, 20, 222, 74);
+          ctx.bezierCurveTo(242, 103, 240, 128, 256, 150);
+          ctx.lineTo(231, 168);
+          ctx.bezierCurveTo(220, 216, 186, 260, 145, 280);
+          ctx.lineTo(80, 292);
+          ctx.bezierCurveTo(38, 281, 9, 246, 1, 194);
+          ctx.bezierCurveTo(-5, 124, -3, 43, 10, 0);
+        }
+        ctx.closePath();
+        ctx.clip();
+        if (!facingRight) {
+          // The t=30 crop contains the head in x=95..225, y=72..252.
+          ctx.drawImage(loaded.image, 95, 72, 132, 180, 0, 0, canvas.width, canvas.height);
+        } else {
+          // The t=108 crop contains the head in x=0..175, y=0..245.
+          ctx.drawImage(loaded.image, 0, 0, 175, 245, 0, 0, canvas.width, canvas.height);
+        }
         ctx.restore();
         const texture = new THREE.CanvasTexture(canvas);
         texture.colorSpace = THREE.SRGBColorSpace;
