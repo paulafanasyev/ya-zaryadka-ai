@@ -596,13 +596,19 @@ const FRAME_MS = 1000 / TARGET_FPS;
     function updateProfileView() {
       const details = rig.profileSilhouette;
       const sideAngle = Math.sin(orbitYaw);
-      const showSideDetails = Math.abs(sideAngle) > 0.75;
-      const realProfileVisible = !!rig.head.userData.sideTexturesReady;
-      if (details && details.beard) details.beard.visible = showSideDetails && !realProfileVisible;
+      const frontReady = !!rig.head.userData.frontTextureReady;
+      const sideReady = !!rig.head.userData.sideTexturesReady;
+      const photographedHeadReady = frontReady && sideReady;
+      // The photographic maps already contain hair, ears and the goatee.
+      // Leaving the old procedural overlays visible caused the jagged silver
+      // hairline and duplicate beard/ear shapes seen in the first WebGL review.
+      if (details && details.upperHair) details.upperHair.visible = !photographedHeadReady;
+      if (details && details.beard) details.beard.visible = !photographedHeadReady;
       if (details && details.earsAndTemples) {
-        details.earsAndTemples.forEach(function (part) { part.visible = showSideDetails && !realProfileVisible; });
+        details.earsAndTemples.forEach(function (part) { part.visible = !photographedHeadReady; });
       }
       canvas.dataset.avatarYaw = orbitYaw.toFixed(3);
+      canvas.dataset.avatarProfileView = sideAngle > 0.75 ? "left-profile" : sideAngle < -0.75 ? "right-profile" : "front";
       canvas.dataset.avatarProfileView = sideAngle > 0.75 ? "left-profile" : sideAngle < -0.75 ? "right-profile" : "front";
     }
     rig.head.userData.onProfileTextureReady = updateProfileView;
