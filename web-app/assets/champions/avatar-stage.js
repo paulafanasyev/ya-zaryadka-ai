@@ -627,8 +627,9 @@ const FRAME_MS = 1000 / TARGET_FPS;
       camera.position.set(0, 2.06, 1.70);
       camera.lookAt(0, 2.06, 0);
     } else {
-      camera.position.set(0, 1.45, 4.85);
-      camera.lookAt(0, 1.18, 0);
+      camera.position.set(0, 1.48, 4.85);
+      // Lift the framing centre so the head clears the top edge of the mobile inset.
+      camera.lookAt(0, 1.36, 0);
     }
     scene.add(new THREE.HemisphereLight(0xffffff, 0x52685b, 2.15));
     const key = new THREE.DirectionalLight(0xffffff, 2.1);
@@ -643,6 +644,7 @@ const FRAME_MS = 1000 / TARGET_FPS;
     let orbitPointer = null;
     let lastPointerX = 0;
     let orbitYaw = 0;
+    rig.root.rotation.y = orbitYaw;
     const canInspect = canvas.dataset.avatarInteractive === "true";
     function updateProfileView() {
       const details = rig.profileSilhouette;
@@ -650,6 +652,7 @@ const FRAME_MS = 1000 / TARGET_FPS;
       const frontReady = !!rig.head.userData.frontTextureReady;
       const sideReady = !!rig.head.userData.sideTexturesReady;
       const photographedHeadReady = frontReady && sideReady;
+      canvas.dataset.avatarPhotoReady = String(photographedHeadReady);
       const backView = Math.cos(orbitYaw) < -0.55;
       if (details && details.upperHair) details.upperHair.visible = !photographedHeadReady;
       if (details && details.rearHair) details.rearHair.visible = !photographedHeadReady || backView;
