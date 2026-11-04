@@ -415,3 +415,15 @@ h2.sec{font-size:1.35rem;font-weight:600}
  .cam .champion-avatar-stage{left:8px;bottom:8px;width:31%;min-width:116px;border-radius:11px}
  .champion-avatar-view-toggle{font-size:9px}
 }
+
+/* Champion session: actual coach portrait is shown until the 3D likeness is accepted. */
+.cam .champion-avatar-photo-stage{display:block}
+.cam .champion-avatar-photo{
+ position:absolute;inset:0;width:100%;height:100%;display:block;
+ object-fit:cover;object-position:50% 24%;
+}
+.champion-coach-caption{min-height:58px}
+.champion-coach-caption .say-b{
+ background:#17251b;color:#f2f5ef;border:1px solid rgba(255,255,255,.16);
+ border-radius:14px;min-height:48px;font-size:.94rem;
+}
