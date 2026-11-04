@@ -377,11 +377,11 @@ h2.sec{font-size:1.35rem;font-weight:600}
 .champion-profile-copy p{margin-top:8px}
 @media(max-width:370px){.champion-profile{grid-template-columns:92px minmax(0,1fr);gap:10px}.champion-profile-copy .eyebrow{font-size:.65rem}.champion-profile-copy h2{font-size:1.12rem}.champion-profile-copy p{font-size:.88rem}}
 
-/* Gurny digital-coach prototype: fixed lower-left inset during the champion routine only. */
+/* Gurny digital-coach: keep the face unobstructed; allow touch rotation in the inset. */
 .cam .champion-avatar-stage{
  position:absolute;left:12px;bottom:12px;z-index:4;
  width:clamp(104px,27%,190px);aspect-ratio:3/4;max-height:calc(100% - 24px);
- overflow:hidden;isolation:isolate;pointer-events:none;
+ overflow:hidden;isolation:isolate;pointer-events:auto;
  border:1px solid rgba(255,255,255,.42);border-radius:14px;
  background:linear-gradient(160deg,rgba(31,48,39,.96),rgba(13,19,16,.94));
  box-shadow:0 5px 18px rgba(0,0,0,.35);
@@ -389,7 +389,7 @@ h2.sec{font-size:1.35rem;font-weight:600}
 .cam .champion-avatar-stage canvas[data-champion-avatar]{
  position:absolute;inset:0;width:100%;height:100%;display:block;
  object-fit:contain;transform:none!important;background:transparent!important;
- mix-blend-mode:normal;opacity:1;pointer-events:none;
+ mix-blend-mode:normal;opacity:1;pointer-events:auto;touch-action:none;cursor:grab;
 }
 .champion-avatar-caption{
  position:absolute;z-index:2;left:6px;top:6px;padding:3px 6px;
@@ -401,7 +401,8 @@ h2.sec{font-size:1.35rem;font-weight:600}
  padding:4px 5px;border-radius:6px;background:rgba(8,13,10,.76);
  color:#f2f5ef;font-size:9px;line-height:1.25;text-align:center;
 }
-.champion-avatar-stage canvas[data-avatar-ready="true"]~.champion-avatar-status{display:none}
+.champion-avatar-stage canvas[data-avatar-photo-ready="true"]~.champion-avatar-status{display:none}
+.champion-avatar-stage canvas.is-dragging{cursor:grabbing}
 @media(max-width:420px){
  .cam .champion-avatar-stage{left:8px;bottom:8px;width:29%;min-width:100px;border-radius:11px}
  .champion-avatar-caption{font-size:9px}
