@@ -301,3 +301,13 @@
 - Следующий обязательный этап: привязать UV фронтального портрета к его фактическому центру и ширине маски, отдельно согласовать профильные карты с передним и задним краями головы, затем повторить крупные рендеры фронт/¾/профиль и сравнить ориентиры глаз, носа, ушей и подбородка.
 - Статусы: SOURCE ARCHIVE VERIFIED; FRONT LANDMARKS 478; RIGHT PROFILE LANDMARKS 478; LEFT PROFILE LANDMARKS NOT DETECTED; V32 WEBGL RENDER PASS; VISUAL LIKENESS NOT ACCEPTED; APK/ANDROID/PRODUCTION NOT RUN.
 - Коммит v32: 00cdc5087b3009f20d0045f93646ca6ec4e1f680.
+
+
+## Прицельная правка мобильного окна аватара v33 — 4 ноября 2026
+
+- Для персонализации используются уже извлечённые кадры из проверенного архива `IMG_0073.rar`: левый профиль — 00:00:30, правый/трёхчетвертной — 00:01:48, фронтальный — 00:02:54. В текущей ветке эти три кадра сохранены как встроенные JPEG data URI в `web-app/assets/champions/avatar-stage.js`; отдельные JPG/PNG/GLB-файлы в Git-дереве не обнаружены.
+- По скриншоту мобильной тренировки обнаружено наложение подписи «Гурный · 3D-прототип» поверх верхней части головы. Подпись удалена из окна, кадрирование полного роста смещено вверх по точке прицеливания, чтобы лицо не попадало под край/оверлей.
+- Включено взаимодействие с аватаром касанием: перетаскивание вращает модель на полный оборот; canvas получил `data-avatar-interactive=true`, `touch-action:none` и корректный курсор.
+- Индикатор загрузки теперь скрывается только после готовности фронтальной и обеих профильных фототекстур (`data-avatar-photo-ready=true`), а не после одного лишь запуска WebGL. При ошибке загрузки в окне показывается явное сообщение.
+- Vercel Preview commit `cd21609cd6c7da627173a8a5c925abe572aa190c`: READY; GitHub combined status Vercel: success. Это подтверждает сборку, но не Android/runtime и не визуальную приёмку сходства.
+- Статусы: ARCHIVE SOURCE VERIFIED; THREE ARCHIVE FRAMES EMBEDDED; MOBILE CAPTION OVERLAP FIXED IN CODE; TOUCH ROTATION ENABLED IN CODE; PREVIEW BUILD PASS; VISUAL LIKENESS NOT ACCEPTED; APK/ANDROID/PRODUCTION NOT RUN.
