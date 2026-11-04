@@ -763,10 +763,9 @@ async function loadEngine() {
 function vSession() {
   var p = S.prog;
   var championAvatar = S.championRoutine
-    ? '<aside class="champion-avatar-stage" aria-label="3D-прототип тренера">'+
-      '<span class="champion-avatar-caption">Гурный · 3D-прототип</span>'+
-      '<canvas id="championCoachAvatar" data-champion-avatar data-avatar-view="full" data-avatar-pose="idle" data-status="championAvatarStatus" aria-label="3D-прототип Владимира Борисовича Гурного"></canvas>'+
-      '<p class="champion-avatar-status" id="championAvatarStatus" role="status" aria-live="polite">Загружаю 3D-модель…</p></aside>'
+    ? '<aside class="champion-avatar-stage" aria-label="Цифровой образ Владимира Борисовича Гурного">'+
+      '<canvas id="championCoachAvatar" data-champion-avatar data-avatar-view="full" data-avatar-pose="idle" data-avatar-interactive="true" data-status="championAvatarStatus" aria-label="Вращаемый 3D-образ Владимира Борисовича Гурного"></canvas>'+
+      '<p class="champion-avatar-status" id="championAvatarStatus" role="status" aria-live="polite">Загружаю фотографии Гурного…</p></aside>'
     : '';
   return '<div class="sess"><div class="cam"><video id="v" playsinline muted autoplay></video><canvas id="c"></canvas>' + championAvatar +
     '<div class="nocam" id="nocam" hidden></div>' +
