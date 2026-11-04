@@ -333,12 +333,19 @@ function coachName() { return state.profile ? state.profile.name : ''; }
 function coachIntro(ex, target, isFirst, onReady) {
   var co = COACH[ex.kind] || { steps: [ex.cue] };
   var my = S;
+  if (S.championRoutine) {
+    var move = S.championMovements[S.idx];
+    showSub((move && move.note) || co.steps.join(' ') || ex.cue || 'Повторяйте движение по видеореференсу тренера.');
+    later(function () { if (S === my) onReady(); }, 1800);
+    return;
+  }
   if (isFirst) say('Привет, ' + coachName() + '! Я Пико, твой тренер. Сегодня ' + S.prog.exercises.length + ' ' + plural(S.prog.exercises.length, 'упражнение', 'упражнения', 'упражнений') + '. Поехали!', { prio: 3 });
   say('Упражнение ' + ex.name + '.', { prio: 3 });
   co.steps.forEach(function (st) { say(st, { prio: 3 }); });
   say(ex.unit === 'сек' ? 'Держим ' + target + ' ' + plural(target, 'секунду', 'секунды', 'секунд') + '.' : 'Сделаем ' + target + ' ' + plural(target, 'раз', 'раза', 'раз') + '.', { prio: 3, onend: function () { if (S === my) onReady(); } });
 }
 function coachRep() {
+  if (S.championRoutine) return;
   var ex = S.ex, n = S.n, left = S.target - n, name = coachName();
   if (ex.unit === 'сек') {
     var hold = (COACH[ex.kind] || {}).hold || ['Держим!'];
@@ -355,6 +362,7 @@ function coachRep() {
   else say(String(n), { prio: 1 });
 }
 function coachNudge(t) {
+  if (S.championRoutine) return;
   // если повторов давно нет, подсказываем, что делать
   if (S.phase !== 'go' || S.paused || (S.status !== 'ok' && !S.noCam)) return;
   var last = S.lastRepAt || S.exStart;
@@ -365,6 +373,10 @@ function coachNudge(t) {
   say(pool[S.nudgeK % pool.length], { prio: 2 });
 }
 function coachDone(timeout, isLast) {
+  if (S.championRoutine) {
+    showSub(timeout ? 'Время движения завершено. Переходим к следующему этапу комплекса.' : 'Движение выполнено. Следуйте следующему этапу комплекса.');
+    return;
+  }
   if (timeout) say('Время вышло, но ты старался! Идём дальше.', { prio: 3, mood: 'happy' });
   else say(pick(['Упражнение выполнено!', 'Готово! Ты справился!', 'Есть! Отлично!'], S.idx) + ' ' + (isLast ? '' : pick(RESTS, S.idx)), { prio: 3, mood: 'happy' });
 }
@@ -477,7 +489,7 @@ function vWorkout() {
   var age = state.profile.age, rec = recProgram();
   var progs = C.PROGRAMS.slice().sort(function (a, b) { return (b.id === rec) - (a.id === rec); });
   var champion = featuredChampion();
-  var championCard = champion ? '<button class="card prog champion-prog" data-act="champion-open"><span class="pnum champion-star" aria-hidden="true">★</span><div class="pbody"><b class="ptitle">Зарядка чемпионов</b><span class="hint">Первый участник — ' + esc(champion.name) + '</span><span class="hint">' + esc(champion.description) + '</span><div class="chips"><span class="chip">Полный комплекс</span><span class="chip">Тренировка с Пико</span></div></div><span class="pgo">' + IC.play + '</span></button>' : '';
+  var championCard = champion ? '<button class="card prog champion-prog" data-act="champion-open"><span class="pnum champion-star" aria-hidden="true">★</span><div class="pbody"><b class="ptitle">Зарядка чемпионов</b><span class="hint">Первый участник — ' + esc(champion.name) + '</span><span class="hint">' + esc(champion.description) + '</span><div class="chips"><span class="chip">Полный комплекс</span><span class="chip">Тренер — Владимир Гурный</span></div></div><span class="pgo">' + IC.play + '</span></button>' : '';
   return hdr('<h1 class="hdr-t">Зарядка</h1><p class="hdr-s">Выбери программу. Пико посчитает повторы и подскажет технику.</p>') + '<div class="page">' + championCard +
     progs.map(function (p, i) {
       var secs = p.exercises.reduce(function (a, k) { var e = C.EXERCISES[k]; return a + (e.unit === 'сек' ? C.targetFor(e, age) : C.targetFor(e, age) * 2.2) + 8; }, 0);
@@ -499,13 +511,13 @@ function vChampion() {
     return '<div class="item champion-award"><span class="ico-g" aria-hidden="true">★</span><div class="grow"><b>' + esc(a.title) + '</b><div class="hint">' + esc(a.detail) + '</div><a class="champion-source" href="' + esc(a.sourceUrl) + '" target="_blank" rel="noopener noreferrer">Источник: ' + esc(a.sourceTitle) + '</a></div></div>';
   }).join('');
   var sources = (c.sources || []).map(function (a) { return '<a href="' + esc(a.url) + '" target="_blank" rel="noopener noreferrer">' + esc(a.title) + '</a>'; }).join(' · ');
-  return hdr('<button class="champion-back" data-act="champion-back">' + IC.back + '<span>Назад к программам</span></button><h1 class="hdr-t">Зарядка чемпионов</h1><p class="hdr-s">Один полный комплекс: Пико последовательно считает движения в одной тренировке.</p>') +
+  return hdr('<button class="champion-back" data-act="champion-back">' + IC.back + '<span>Назад к программам</span></button><h1 class="hdr-t">Зарядка чемпионов</h1><p class="hdr-s">Полный комплекс с Владимиром Борисовичем Гурным. Повторы фиксируются автоматически.</p>') +
     '<div class="page champion-page">' +
     '<div class="card champion-intro"><div class="champion-profile"><img class="champion-portrait" src="assets/champions/vladimir-gurny-sports.svg" alt="Владимир Борисович Гурный в спортивной форме" width="144" height="216" loading="lazy"><div class="champion-profile-copy"><span class="eyebrow">Первый участник коллекции</span><h2>' + esc(c.name) + '</h2><p>' + esc(c.description) + '</p><div class="chips"><span class="chip">' + esc(c.category) + '</span><span class="chip">' + esc(c.sport) + '</span></div></div></div></div>' +
     '<div class="card"><h2 class="champion-heading">Спортивные достижения</h2><div class="champion-awards">' + honors + '</div></div>' +
-    '<div class="card champion-exercises"><span class="eyebrow">Полный комплекс</span><h2>«' + esc(c.exerciseLibrary.title) + '»</h2><p>Посмотри зарядку целиком с тренером и помощницей, затем выполни весь комплекс в одной тренировке. Пико ведёт занятие по последовательности движений и собирает повторения в общем результате.</p>' +
+    '<div class="card champion-exercises"><span class="eyebrow">Полный комплекс</span><h2>«' + esc(c.exerciseLibrary.title) + '»</h2><p>Посмотри зарядку целиком с тренером и помощницей, затем выполни весь комплекс в одной тренировке. Последовательность движений и оригинальный видеореференс принадлежат Владимиру Борисовичу Гурному.</p>' +
      '<section class="champion-routine" id="championRoutinePanel" aria-labelledby="championRoutineTitle"><span class="eyebrow">Полный комплекс перед стартом</span><h3 id="championRoutineTitle">Сначала посмотри зарядку целиком</h3><p>Тренер показывает комплекс движений вместе с помощницей. Посмотри весь ролик или пропусти просмотр и сразу начни единую тренировку.</p><video id="championRoutineVideo" controls playsinline preload="metadata" aria-label="Полный комплекс упражнений с тренером и помощницей"></video><p id="championRoutineStatus" class="hint" role="status">Подключаю полный комплекс…</p><button class="btn-green wide champion-skip" type="button" data-act="champion-routine-skip">Пропустить просмотр</button></section>' +
-     '<div class="champion-actions"><button class="btn-green wide" data-act="champion-start">Начать полный комплекс</button></div><p class="hint champion-limitation">Выполняй движения в показанной последовательности и оставайся в кадре — Пико будет вести счёт во время тренировки.</p></div>' +
+     '<div class="champion-actions"><button class="btn-green wide" data-act="champion-start">Начать полный комплекс</button></div><p class="hint champion-limitation">Выполняй движения в показанной последовательности и оставайся в кадре — система автоматически зафиксирует повторения.</p></div>' +
     '<div class="card champion-sources"><h2 class="champion-heading">Источники биографии</h2><p>' + sources + '</p></div>' +
     '</div>';
 }
@@ -521,7 +533,7 @@ function initChampionRoutinePreview() {
   var url = new URL('/api/champion-video', location.origin);
   url.searchParams.set('file', filename);
   video.onloadedmetadata = function () { if (status) status.textContent = 'Полный комплекс готов к просмотру.'; };
-  video.onerror = function () { if (status) status.textContent = 'Общий ролик временно недоступен. Можно начать зарядку без видео; Пико будет считать движения по камере.'; };
+  video.onerror = function () { if (status) status.textContent = 'Общий ролик временно недоступен. Можно начать тренировку без предварительного просмотра.'; };
   video.src = url.href;
   video.load();
 }
@@ -536,7 +548,7 @@ function startChampionWorkout() {
     var clip = routine[i], ex = clip && C.EXERCISES[clip.kind];
     var detector = clip && clip.kind ? YZ.createDetector(clip.kind) : null;
     if (!ex || !detector || !detector.supported) {
-      toast('Полный комплекс пока не готов: для движения «' + (clip && clip.title || 'без названия') + '» нет поддерживаемого счётчика Пико.');
+      toast('Полный комплекс пока не готов: для движения «' + (clip && clip.title || 'без названия') + '» не настроено распознавание повторений.');
       return;
     }
   }
@@ -763,23 +775,22 @@ async function loadEngine() {
 function vSession() {
   var p = S.prog;
   var championAvatar = S.championRoutine
-    ? '<aside class="champion-avatar-stage" aria-label="Цифровой образ Владимира Борисовича Гурного">'+
-      '<canvas id="championCoachAvatar" data-champion-avatar data-avatar-view="coach" data-avatar-pose="idle" data-avatar-interactive="true" data-status="championAvatarStatus" aria-label="Вращаемый цифровой образ Владимира Борисовича Гурного"></canvas>'+
-      '<button type="button" class="champion-avatar-view-toggle" data-avatar-view-toggle aria-label="Показать Гурного в полный рост">Весь рост</button>'+
-      '<p class="champion-avatar-status" id="championAvatarStatus" role="status" aria-live="polite">Загружаю фотографии Гурного…</p></aside>'
+    ? '<aside class="champion-avatar-stage champion-avatar-photo-stage" aria-label="Фотопортрет Владимира Борисовича Гурного">'+
+      '<img class="champion-avatar-photo" src="assets/champions/vladimir-gurny-sports.svg" alt="Владимир Борисович Гурный — тренер комплекса" width="144" height="216">'+
+      '<span class="champion-avatar-caption">Владимир Гурный</span></aside>'
     : '';
   return '<div class="sess"><div class="cam"><video id="v" playsinline muted autoplay></video><canvas id="c"></canvas>' + championAvatar +
     '<div class="nocam" id="nocam" hidden></div>' +
     '<button class="round-back cam-back" data-act="s-stop" aria-label="Закончить">' + IC.back + '</button>' +
     '<button class="round-back cam-music" data-act="s-music" id="musicBtn" aria-label="Музыка" aria-pressed="' + !!state.settings.music + '">' + (state.settings.music ? IC.note : IC.noteOff) + '</button>' +
-    '<button class="round-back cam-voice" data-act="s-voice" id="voiceBtn" aria-label="Голос Пико" aria-pressed="' + !!state.settings.voice + '">' + (state.settings.voice ? IC.speak : IC.mute) + '</button>' +
+    (S.championRoutine ? '' : '<button class="round-back cam-voice" data-act="s-voice" id="voiceBtn" aria-label="Голос Пико" aria-pressed="' + !!state.settings.voice + '">' + (state.settings.voice ? IC.speak : IC.mute) + '</button>') +
     '<div class="st" id="st" role="status" aria-live="polite">Готовлюсь</div>' +
     '<div class="cnt" id="cnt" aria-live="polite" aria-atomic="true"><b id="cntN">0</b><span id="cntT">/ 0</span></div>' +
     '<div class="overlay" id="ov" aria-live="assertive"><div class="stack g12" style="align-items:center"><span class="ov-top" id="ovTop">Включаю камеру</span><div class="big" id="ovBig">…</div><b id="ovSub" class="ov-sub"></b></div></div></div>' +
     '<div class="sheet-d" id="sheetD"><div class="ex-dots" id="exDots">' + p.exercises.map(function () { return '<i></i>'; }).join('') + '</div>' +
     '<div class="stack g4"><span class="ex-step" id="exStep"></span><h2 class="ex-name" id="exName"></h2><p class="ex-desc" id="exDesc"></p></div>' +
     '<div class="pbar dark"><i id="exBar" style="width:0"></i></div>' +
-    '<div class="say-d"><span class="say-pk">' + piko('thinking', 76, true) + '</span><p class="say-b" data-sub aria-live="polite">Готовлюсь…</p></div>' +
+    (S.championRoutine ? '<div class="say-d champion-coach-caption"><p class="say-b" data-sub aria-live="polite">Следуйте видеореференсу Владимира Борисовича Гурного.</p></div>' : '<div class="say-d"><span class="say-pk">' + piko('thinking', 76, true) + '</span><p class="say-b" data-sub aria-live="polite">Готовлюсь…</p></div>') +
     '<div class="ctrls"><button class="ctl" data-act="s-stop">Стоп</button><button class="pause-btn" data-act="s-pause" id="pauseBtn" aria-label="Пауза">' + IC.pause + '</button><button class="ctl" data-act="s-skip">Дальше</button></div>' +
     '<div class="timer num" id="tm">00:00</div>' +
     '<button class="btn-green wide" data-act="s-manual" id="manualBtn" hidden>Засчитать повтор</button></div></div>';
@@ -812,9 +823,10 @@ async function startSession(pid) {
 }
 function noCam(msg) {
   S.noCam = true;
-  var n = $('#nocam'); n.hidden = false; n.innerHTML = '<div class="stack g12" style="align-items:center">' + piko('error', 80, false) + '<p>' + esc(msg) + '</p></div>';
+  var n = $('#nocam'); n.hidden = false;
+  n.innerHTML = '<div class="stack g12" style="align-items:center">' + (S.championRoutine ? '' : piko('error', 80, false)) + '<p>' + esc(msg) + '</p></div>';
   $('#manualBtn').hidden = false; $('#st').hidden = true;
-  speak(msg, 'error');
+  if (!S.championRoutine) speak(msg, 'error');
 }
 function later(fn, ms) { var my = S; var id = setTimeout(function () { if (S === my) fn(); }, ms); S.timers.push(id); }
 function nextExercise() {
@@ -836,13 +848,16 @@ function nextExercise() {
   $('#cntN').textContent = '0'; $('#cntT').textContent = '/ ' + S.target + ' ' + ex.unit; $('#exBar').style.width = '0'; $('#tm').textContent = '00:00';
   document.querySelectorAll('#exDots i').forEach(function (el, i) { el.className = i < S.idx ? 'done' : i === S.idx ? 'cur' : ''; });
   var ov = $('#ov'); ov.hidden = false; $('#ovTop').textContent = 'Приготовься'; $('#ovSub').textContent = ex.name;
-  $('#ovBig').textContent = '👀';
+  $('#ovBig').textContent = S.championRoutine ? '3' : '👀';
   var c = 3, started = false;
   var go = function () { ov.hidden = true; S.phase = 'go'; S.exStart = performance.now(); S.lastRepAt = S.exStart; S.det.reset(S.exStart); S.smooth = YZ.smoother(0.5); };
-  var tick = function () { if (c > 0) { $('#ovBig').textContent = c; say(String(c), { prio: 3 }); c--; later(tick, 1000); } else { $('#ovBig').textContent = '!'; say('Начали!', { prio: 3 }); go(); } };
+  var tick = function () {
+    if (c > 0) { $('#ovBig').textContent = c; if (!S.championRoutine) say(String(c), { prio: 3 }); c--; later(tick, 1000); }
+    else { $('#ovBig').textContent = '!'; if (!S.championRoutine) say('Начали!', { prio: 3 }); go(); }
+  };
   var ready = function () { if (started || !S || S.phase !== 'prep') return; started = true; tick(); };
   coachIntro(ex, S.target, S.idx === 0, ready);
-  later(ready, S.idx === 0 ? 16000 : 11000);
+  later(ready, S.championRoutine ? 2400 : (S.idx === 0 ? 16000 : 11000));
 }
 function onRep(ev) {
   if (S.phase !== 'go') return;
@@ -933,8 +948,11 @@ function endSession() {
   stopCamera(); S.timers = []; S.phase = 'thanks';
   var sh = $('#sheetD'), ov = $('#ov');
   if (ov) ov.hidden = true;
-  if (sh) sh.innerHTML = '<div class="thanks"><h2>Спасибо!<br>Зарядка сделана!</h2><p>Пико считает твои баллы: Точность, Меткость и Кучность. Ещё пара секунд, и на экране появятся результаты.</p><div class="row" style="justify-content:center;gap:14px"><span class="spin"></span><b class="num big-t" id="thT">00:03</b></div></div>';
-  hush(); Music.stop(0.4); Music.fanfare(true); say('Ура! Спасибо! Зарядка сделана! Сейчас посчитаю твои баллы.', { prio: 3, mood: 'thinking' });
+  if (sh) sh.innerHTML = S.championRoutine
+    ? '<div class="thanks"><h2>Комплекс завершён</h2><p>Тренировка по программе Владимира Борисовича Гурного завершена. Подготавливаем результаты распознавания движений.</p><div class="row" style="justify-content:center;gap:14px"><span class="spin"></span><b class="num big-t" id="thT">00:03</b></div></div>'
+    : '<div class="thanks"><h2>Спасибо!<br>Зарядка сделана!</h2><p>Пико считает твои баллы: Точность, Меткость и Кучность. Ещё пара секунд, и на экране появятся результаты.</p><div class="row" style="justify-content:center;gap:14px"><span class="spin"></span><b class="num big-t" id="thT">00:03</b></div></div>';
+  hush(); Music.stop(0.4); Music.fanfare(true);
+  if (!S.championRoutine) say('Ура! Спасибо! Зарядка сделана! Сейчас посчитаю твои баллы.', { prio: 3, mood: 'thinking' });
   var my = S, left = 3;
   var tick = function () { if (S !== my) return; left--; var el = $('#thT'); if (el) el.textContent = '00:0' + Math.max(0, left); if (left > 0) setTimeout(tick, 1000); else { S = null; finishSession(groups, prog, manual); } };
   setTimeout(tick, 1000);
