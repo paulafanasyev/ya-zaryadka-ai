@@ -801,7 +801,8 @@ async function startSession(pid) {
   ui.championRoutine = false; ui.championRoutineMovements = []; ui.championVideoUrl = ''; ui.championVideoName = ''; ui.championClipFilename = '';
   ui.screen = 'session'; $('#tabs').hidden = true; $('#main').className = 'dark notabs';
   $('#main').innerHTML = vSession(); $('#main').scrollTop = 0;
-  hush(); Music.start(); if (NATIVE.awake) { try { NATIVE.awake.keepAwake().catch(function () { }); S.nativeAwake = true; } catch (e) { } } say('Включаю камеру. Встань так, чтобы я видел тебя целиком, от головы до ног.', { prio: 3, mood: 'thinking' });
+  hush(); Music.start(); if (NATIVE.awake) { try { NATIVE.awake.keepAwake().catch(function () { }); S.nativeAwake = true; } catch (e) { } }
+  if (!S.championRoutine) say('Включаю камеру. Встань так, чтобы я видел тебя целиком, от головы до ног.', { prio: 3, mood: 'thinking' });
   var my = S;
   try {
     my.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } }, audio: false });
@@ -889,7 +890,7 @@ function setStatus(q, t) {
   if (t - S.candAt > 600) {
     S.status = q; S.cand = null;
     var st = $('#st'); st.textContent = C.STATUS_LABEL[q] || q; st.className = 'st' + (q === 'ok' ? ' ok' : '');
-    if (q !== 'ok' && S.phase === 'go' && t - S.lastFrameHint > 3000) { S.lastFrameHint = t; say(C.FRAME_HINTS[q], { prio: 3 }); }
+    if (!S.championRoutine && q !== 'ok' && S.phase === 'go' && t - S.lastFrameHint > 3000) { S.lastFrameHint = t; say(C.FRAME_HINTS[q], { prio: 3 }); }
   }
 }
 function brightness(V) {
@@ -933,7 +934,7 @@ function loop() {
   for (var k = 0; k < evs.length && S && S.phase === 'go'; k++) {
     var ev = evs[k];
     if (ev.type === 'rep') onRep(ev);
-    else if (ev.type === 'form' && t - S.lastHint > state.settings.hintIntervalSec * 1000) { S.lastHint = t; say(C.FORM_HINTS[ev.id] || '', { prio: 3 }); }
+    else if (!S.championRoutine && ev.type === 'form' && t - S.lastHint > state.settings.hintIntervalSec * 1000) { S.lastHint = t; say(C.FORM_HINTS[ev.id] || '', { prio: 3 }); }
   }
 }
 function stopCamera() {
