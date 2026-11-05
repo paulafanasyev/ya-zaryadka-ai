@@ -776,9 +776,10 @@ async function loadEngine() {
 function vSession() {
   var p = S.prog;
   var championAvatar = S.championRoutine
-    ? '<aside class="champion-avatar-stage champion-avatar-photo-stage" aria-label="Фотопортрет Владимира Борисовича Гурного">'+
-      '<img class="champion-avatar-photo" src="assets/champions/vladimir-gurny-sports.svg" alt="Владимир Борисович Гурный — тренер комплекса" width="144" height="216">'+
-      '<span class="champion-avatar-caption">Владимир Гурный</span></aside>'
+    ? '<aside class="champion-avatar-stage" aria-label="Персональный трёхмерный образ Владимира Борисовича Гурного">'+
+      '<canvas id="championCoachAvatar" data-champion-avatar data-avatar-view="coach" data-avatar-pose="idle" data-avatar-interactive="true" data-status="championAvatarStatus" aria-label="Вращаемая трёхмерная модель Владимира Борисовича Гурного"></canvas>'+
+      '<button type="button" class="champion-avatar-view-toggle" data-avatar-view-toggle aria-label="Показать полный рост">Весь рост</button>'+
+      '<p class="champion-avatar-status" id="championAvatarStatus" role="status" aria-live="polite">Загружаю 3D-модель Гурного…</p></aside>'
     : '';
   return '<div class="sess"><div class="cam"><video id="v" playsinline muted autoplay></video><canvas id="c"></canvas>' + championAvatar +
     '<div class="nocam" id="nocam" hidden></div>' +
