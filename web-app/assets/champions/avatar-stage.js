@@ -146,6 +146,9 @@ import("../../vendor/three/three.module.js").catch(function () {
     const buckets = new Map();
     function walk(node, owner) {
       for (const child of node.children) {
+        // Поддерево, у которого visible управляет режимом отрисовки
+        // (процедурный блок-аут лица), слиянию не подлежит.
+        if (child.userData && child.userData.noMergeSubtree) continue;
         if (child.isMesh) {
           // Меши с собственной анимацией (фото-лицо, моргание, значок, надпись)
           // не сливаются: они меняют видимость/material.opacity поштучно.
@@ -313,21 +316,24 @@ import("../../vendor/three/three.module.js").catch(function () {
         transparent: true, alphaTest: 0.02, depthWrite: false,
         side: THREE.DoubleSide, toneMapped: false
       });
+      // Блок-аут скрываем сразу, ещё до загрузки фото: если деколь доедет
+      // позже, пользователь увидит фотографическое лицо, а не процедурные глаза.
+      if (fallbackDetails) fallbackDetails.visible = false;
       const texture = trackTexture(new THREE.TextureLoader().load(
         ASSET_BASE + (small ? "face-decal-320.png" : "face-decal.png"),
         function (loaded) {
-          // Асинхронная загрузка может завершиться уже после dispose(): тогда
-          // нельзя ни настраивать, ни оставлять её на GPU.
-          if (owned && owned.cancelled) return;
           loaded.colorSpace = THREE.SRGBColorSpace;
           loaded.anisotropy = anisotropy();
           loaded.generateMipmaps = true;
           loaded.minFilter = THREE.LinearMipmapLinearFilter;
+          // Скрытие не должно зависеть от dispose(): раньше гонка с
+          // owned.cancelled оставляла процедурное лицо поверх декали.
           if (fallbackDetails) fallbackDetails.visible = false;
+          if (owned && owned.cancelled) loaded.dispose();
         },
         undefined,
         function () {
-          if (owned && owned.cancelled) return;
+          // Ошибка загрузки — единственный случай, когда нужен блок-аут.
           if (fallbackDetails) fallbackDetails.visible = true;
         }
       ));
@@ -584,6 +590,9 @@ import("../../vendor/three/three.module.js").catch(function () {
 
     rig.head = new THREE.Group(); rig.head.position.set(0, 1.19, 0); rig.head.scale.setScalar(0.85); rig.body.add(rig.head);
     rig.faceDetails = new THREE.Group(); rig.head.add(rig.faceDetails);
+    // Видимость этого узла переключает «фото-декаль / процедурный блок-аут»,
+    // поэтому его поддерево никогда не сливается в общий меш.
+    rig.faceDetails.userData.noMergeSubtree = true;
     ball(rig.faceDetails, mat.skin, [0, 0.015, 0], [0.2, 0.275, 0.19]);
     ball(rig.faceDetails, mat.skin, [0, -0.105, 0.045], [0.16, 0.155, 0.15]);
     ball(rig.faceDetails, mat.skin, [-0.205, -0.005, 0], [0.046, 0.078, 0.055]);
@@ -685,16 +694,22 @@ import("../../vendor/three/three.module.js").catch(function () {
     const rig = buildMannequin(scene, owned);
     // Слияние статики режет draw call втрое; анимируемые узлы остаются
     // отдельными группами, поэтому позы и моргание не затрагиваются.
-    // rig.faceDetails — точка переключения «фото-декаль / процедурный блок-аут»:
-    // его меши сливаются внутри него, иначе выключить блок-аут стало бы нельзя.
+    // Блок-аут лица (rig.faceDetails) исключён из слияния: это единственный узел,
+    // который переключается между фото-декалью и процедурным fallback, и после
+    // merge его visible переставал скрывать слитые меши.
+    rig.faceDetails.userData.noMergeSubtree = true;
     collectOwned(scene, owned);
     const mergeRoots = new Set([
-      rig.root, rig.body, rig.head, rig.faceDetails,
+      rig.root, rig.body, rig.head,
       rig.leftArm, rig.rightArm, rig.leftElbow, rig.rightElbow,
       rig.leftLeg, rig.rightLeg, rig.leftKnee, rig.rightKnee,
       rig.leftAnkle, rig.rightAnkle
     ]);
     mergeStaticMeshes(scene, mergeRoots, owned);
+    // Явно приводим видимость блок-аута к состоянию декали: onLoad мог сработать
+    // до merge (быстрая загрузка из кэша), а при повторном create — до этого места.
+    const decalMap = rig.facePhoto && rig.facePhoto.material ? rig.facePhoto.material.map : null;
+    rig.faceDetails.visible = !(decalMap && decalMap.image);
     let pose = "idle";
     let orbitPointer = null;
     let lastPointerX = 0;

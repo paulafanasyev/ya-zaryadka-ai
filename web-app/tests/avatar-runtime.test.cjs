@@ -274,8 +274,15 @@ test("слияние статики: draw call ≤ 40, вершины не ра�
     "слияние изменило число вершин — должен сохраняться индексный буфер");
   assert.equal(after.fallback.vertices, before.fallback.vertices,
     "слияние изменило число вершин в режиме фолбэка");
-  assert.ok(after.normal.meshes < before.normal.meshes / 1.5,
+  assert.ok(after.normal.meshes < before.normal.meshes,
     `мешей стало ${after.normal.meshes} из ${before.normal.meshes}`);
+  // Регрессия likeness-seam: блок-аут лица сливался в общий меш, и скрытие по
+  // факту загрузки фото-декали переставало снимать процедурное лицо с экрана.
+  const hiddenByDecalBefore = before.fallback.calls - before.normal.calls;
+  const hiddenByDecalAfter = after.fallback.calls - after.normal.calls;
+  assert.ok(hiddenByDecalBefore >= 30, `блок-аут слишком мал: ${hiddenByDecalBefore} мешей`);
+  assert.ok(hiddenByDecalAfter >= hiddenByDecalBefore * 0.9,
+    `после merge скрытие блок-аута снимает ${hiddenByDecalAfter} draw из ${hiddenByDecalBefore}: поддерево нельзя сливать`);
 });
 
 // ================================================================= 2. runtime
