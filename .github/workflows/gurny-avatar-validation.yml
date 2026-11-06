@@ -1,0 +1,40 @@
+name: Gurny avatar validation
+
+on:
+  pull_request:
+    paths:
+      - "web-app/assets/champions/**"
+      - "web-app/scripts/gurny-multiview-smoke.mjs"
+      - ".github/workflows/gurny-avatar-validation.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gurny-avatar-validation-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  avatar-validation:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Check avatar module syntax
+        working-directory: web-app
+        run: node --check assets/champions/avatar-stage.js
+
+      - name: Check multiview validator syntax
+        working-directory: web-app
+        run: node --check scripts/gurny-multiview-smoke.mjs
+
+      - name: Validate head topology and photographic profiles
+        working-directory: web-app
+        run: node scripts/gurny-multiview-smoke.mjs
