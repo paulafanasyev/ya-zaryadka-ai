@@ -342,19 +342,13 @@ const FRAME_MS = 1000 / TARGET_FPS;
       faceGeometry.computeVertexNormals();
       const skull = mesh(parent, faceGeometry, mat.skin, [0, 0, 0]);
 
-      // The captured face mesh has small open regions over the sclera. Add
-      // low-profile anatomical eye forms at the measured eye-corner positions.
+      // Do not add synthetic eyeballs over the photographic face.
+      // The source portrait already contains the subject's eyelids, iris,
+      // pupils and catchlights; extra spheres caused a doubled/offset-eye
+      // appearance and weakened identity likeness in close-up views.
       const photoEyes = new THREE.Group();
+      photoEyes.visible = false;
       parent.add(photoEyes);
-      function addPhotographedEye(cx, cy, cz, side) {
-        ball(photoEyes, mat.eyeWhite, [cx, cy, cz], [0.027, 0.0125, 0.009]);
-        ball(photoEyes, mat.iris, [cx + side * 0.001, cy, cz + 0.008], [0.0082, 0.0092, 0.0028]);
-        ball(photoEyes, mat.pupil, [cx + side * 0.001, cy, cz + 0.0102], [0.0037, 0.0052, 0.0016]);
-        ball(photoEyes, mat.eyeWhite, [cx + side * 0.004, cy + 0.004, cz + 0.0114], [0.0017, 0.0021, 0.001]);
-        line(photoEyes, [[cx - 0.027, cy + 0.004, cz + 0.005], [cx, cy + 0.0105, cz + 0.006], [cx + 0.027, cy + 0.004, cz + 0.005]], 0.0028, mat.skinShade);
-      }
-      addPhotographedEye(-0.0810, 0.0906, 0.048, -1);
-      addPhotographedEye(0.0794, 0.0899, 0.046, 1);
 
       // Rear cranial volume sits behind the reconstructed face plane; it never
       // covers the eyes, nose, cheeks or beard surface.
