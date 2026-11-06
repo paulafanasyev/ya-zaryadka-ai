@@ -1,0 +1,31 @@
+#!/usr/bin/env node
+import { readFile } from "node:fs/promises";
+
+const head = await readFile("assets/champions/gurny-head-model.js", "utf8");
+const views = await readFile("assets/champions/gurny-multiview-reference.js", "utf8");
+const stage = await readFile("assets/champions/avatar-stage.js", "utf8");
+
+const vertexCount = Number(head.match(/const VERTEX_COUNT = (\d+);/)?.[1]);
+const triangleCount = Number(head.match(/const TRIANGLE_COUNT = (\d+);/)?.[1]);
+const packed = head.match(/const PACKED = "([^"]+)";/)?.[1];
+if (!packed || vertexCount !== 468 || triangleCount !== 854) throw new Error("Gurny reconstructed head topology is missing or unexpected");
+const bytes = Buffer.from(packed, "base64");
+const expectedBytes = vertexCount * 3 * 2 + triangleCount * 3 * 2;
+if (bytes.length !== expectedBytes) throw new Error(`Head mesh payload length mismatch: ${bytes.length} != ${expectedBytes}`);
+const indexOffset = vertexCount * 3 * 2;
+let maxIndex = 0;
+for (let i = 0; i < triangleCount * 3; i++) {
+  const index = bytes.readUInt16LE(indexOffset + i * 2);
+  if (index >= vertexCount) throw new Error(`Head mesh index ${index} exceeds vertex count`);
+  if (index > maxIndex) maxIndex = index;
+}
+if (maxIndex !== vertexCount - 1) throw new Error("Head mesh does not use the complete landmark topology");
+
+const atlas = views.match(/atlas: "data:image\/webp;base64,([^"]+)"/)?.[1];
+if (!atlas || !/views: Object\.freeze\(\[/.test(views)) throw new Error("Unified multi-view face/beard atlas or view definitions are missing");
+const viewIds = [...views.matchAll(/id: "(front|threequarter_left|threequarter_right)"/g)].map((m) => m[1]);
+for (const id of ["front", "threequarter_left", "threequarter_right"]) if (!viewIds.includes(id)) throw new Error(`Missing calibrated photographic view: ${id}`);
+if (!stage.includes("GURNY_HEAD_MODEL") || !stage.includes("GURNY_MULTI_VIEW")) throw new Error("Avatar stage is not wired to the reconstructed head and unified atlas");
+if (!stage.includes("gurny-delaunay-photo-projection-2026-v41")) throw new Error("Avatar stage revision does not match the current multi-view projection");
+if (/PHOTO_PROFILE_(LEFT|RIGHT)_DATA_URI/.test(stage)) throw new Error("Legacy independent profile texture layers conflict with the unified atlas");
+console.log(`Gurny multiview validation: PASS (468 vertices, 854 triangles, ${new Set(viewIds).size} calibrated views, one atlas)`);
