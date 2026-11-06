@@ -54,4 +54,16 @@ if (profilePayloads.length !== 2 || profilePayloads.some((match) => match[2].len
 for (const token of ["wrappedYaw <= -1.40", "wrappedYaw >= 1.40", "canvas.dataset.avatarTrueProfilesReady"]) {
   if (!stage.includes(token)) throw new Error(`True profile angle/readiness contract is missing: ${token}`);
 }
+for (const token of [
+  "canvas.dataset.avatarSideTexturesReady = String(trueProfilesReady)",
+  "canvas.dataset.avatarLeftProfileVisible = String(leftProfileVisible)",
+  "canvas.dataset.avatarRightProfileVisible = String(rightProfileVisible)",
+  "multiView.left_profile.visible",
+  "multiView.right_profile.visible"
+]) {
+  if (!stage.includes(token)) throw new Error(`True profile telemetry is inaccurate or incomplete: missing ${token}`);
+}
+if (/avatarSideTexturesReady = String\(photoReady\)/.test(stage)) {
+  throw new Error("Side-profile readiness must not be inferred from the frontal atlas readiness");
+}
 console.log(`Gurny multiview validation: PASS (468 vertices, 854 triangles, ${new Set(viewIds).size} calibrated views, one atlas)`);
