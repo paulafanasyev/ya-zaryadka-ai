@@ -333,8 +333,8 @@ const FRAME_MS = 1000 / TARGET_FPS;
         if (typeof notify === "function") notify();
       }
 
-      // The single multi-view atlas is the only photographic face/beard layer.
-      // Do not load the older independent front/profile maps on top of it.
+      // The atlas supplies the front and three-quarter face/beard views.
+      // The two separately masked profile photos above supply true side views.
       skull.visible = false;
       return skull;
     }
