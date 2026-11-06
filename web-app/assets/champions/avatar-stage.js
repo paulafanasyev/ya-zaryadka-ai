@@ -264,10 +264,10 @@ const FRAME_MS = 1000 / TARGET_FPS;
         notifyReady();
       });
 
-      // The canonical reference set includes true left and right profiles.
-      // Reuse the original profile photographs already embedded in this stage,
-      // mask their capture background, and project each onto the 3D head from
-      // the side axis. These are separate views, never renamed three-quarter maps.
+      // Separate left/right profile-photo sources are already embedded in this
+      // stage. Mask their capture background and project each onto the 3D head
+      // from the side axis. Source-to-primary-18-photo-set identity still needs
+      // visual confirmation; these are separate overlays, not renamed 3/4 maps.
       function addTrueProfileOverlay(texture, viewId) {
         const geometry = skull.geometry.clone();
         const position = geometry.getAttribute("position");
