@@ -29,10 +29,10 @@ import("../../vendor/three/three.module.js").catch(function () {
   // попадают на уровень глаз модели (±0.078, 0.045).
   const FACE_UV = Object.freeze({ u0: 0.16, u1: 0.84, v0: 0.22, v1: 0.84 });
   const PALETTE = Object.freeze({
-    skin: 0xe2b6a1, skinShadow: 0xc08a7c,
+    skin: 0xebbea7, skinShadow: 0xb79482,
     hair: 0xb6aea3, hairLight: 0xded9d0, beard: 0xd3cfc8, beardLight: 0xefebe4,
     brow: 0xa9a29a, wrinkle: 0xa47b6c,
-    jacket: 0x2c4ca2, jacketLight: 0x3358bb, jacketShade: 0x162d72,
+    jacket: 0x2e4da1, jacketLight: 0x365abd, jacketShade: 0x2a4795,
     trouser: 0x1b2740, trouserLight: 0x26365a,
     trim: 0xf4f6fa, zipper: 0x8c9096, emblem: 0xb3322f, emblemGold: 0xd8a63a,
     shoe: 0xe9e9e4, sole: 0x7a7d7a, floor: 0x77917d
@@ -55,7 +55,7 @@ import("../../vendor/three/three.module.js").catch(function () {
   function buildMannequin(scene) {
     const rig = {};
     const mat = {
-      skin: new THREE.MeshStandardMaterial({ color: PALETTE.skin, roughness: 0.72 }),
+      skin: new THREE.MeshStandardMaterial({ color: 0xd7a58f, roughness: 0.78 }),
       skinShade: new THREE.MeshStandardMaterial({ color: PALETTE.skinShadow, roughness: 0.9 }),
       hair: new THREE.MeshStandardMaterial({ color: PALETTE.hair, roughness: 0.94 }),
       hairLight: new THREE.MeshStandardMaterial({ color: PALETTE.hairLight, roughness: 0.92 }),
@@ -97,17 +97,10 @@ import("../../vendor/three/three.module.js").catch(function () {
       return mesh(parent, new THREE.TubeGeometry(curve, Math.max(8, points.length * 5), radius, 7, false), material);
     }
     function addPhotoFace(parent, fallbackDetails) {
-      // Полусфера-лицо с фото-декаллью: UV сжимаются до лицевой части сферы,
-      // поэтому фото не растягивается на всю голову и не «плывёт» на висках.
-      const geometry = new THREE.SphereGeometry(1, 56, 64, 0, Math.PI, 0, Math.PI);
-      geometry.scale(0.186, 0.270, 0.184);
-      const uv = geometry.attributes.uv;
-      for (let i = 0; i < uv.count; i++) {
-        uv.setXY(i,
-          FACE_UV.u0 + uv.getX(i) * (FACE_UV.u1 - FACE_UV.u0),
-          FACE_UV.v0 + uv.getY(i) * (FACE_UV.v1 - FACE_UV.v0));
-      }
-      uv.needsUpdate = true;
+      // Лицо — фото-декаль на выгнутой «маске» перед черепом. Пропорции маски
+      // повторяют кроп 450×690 из скрипта gurny-avatar.py (0.652), чтобы
+      // глаза/нос/рот легли на свои места, а не «взрывались» у полюса сферы.
+      const geometry = new THREE.PlaneGeometry(0.29, 0.445, 28, 40);
       // Фото уже содержит светотень, поэтому рельеф только намечает объём:
       // амплитуды в 2.5 раза ниже, чем у «слепой» головы, иначе получается
       // двойной нос и двойные скулы.
@@ -115,6 +108,8 @@ import("../../vendor/three/three.module.js").catch(function () {
       for (let i = 0; i < position.count; i++) {
         const x = position.getX(i);
         const y = position.getY(i);
+        // Плоскость выгибается по черепу и получает лёгкий рельеф носа/скул.
+        position.setZ(i, 0.201 - 2.2 * x * x - 0.55 * y * y);
         const gaussian = (cx, cy, sx, sy) =>
           Math.exp(-Math.pow((x - cx) / sx, 2) - Math.pow((y - cy) / sy, 2));
         const noseBridge = 0.012 * gaussian(0, -0.03, 0.027, 0.09);
@@ -133,11 +128,13 @@ import("../../vendor/three/three.module.js").catch(function () {
       }
       position.needsUpdate = true;
       geometry.computeVertexNormals();
-      const material = new THREE.MeshStandardMaterial({
-        transparent: true, alphaTest: 0.02, depthWrite: false,
-        side: THREE.DoubleSide, roughness: 0.92, metalness: 0.0
-      });
       const small = (window.innerWidth || 1024) * (window.innerHeight || 768) < 480 * 900;
+      // Фото-декаль не освещаем: в кадре уже есть свет, иначе лицо темнеет и
+      // расходится по тону с кожей черепа.
+      const material = new THREE.MeshBasicMaterial({
+        transparent: true, alphaTest: 0.02, depthWrite: false,
+        side: THREE.DoubleSide, toneMapped: false
+      });
       const texture = new THREE.TextureLoader().load(
         ASSET_BASE + (small ? "face-decal-320.png" : "face-decal.png"),
         function (loaded) {
@@ -156,62 +153,105 @@ import("../../vendor/three/three.module.js").catch(function () {
       texture.anisotropy = 4;
       material.map = texture;
       const photo = new THREE.Mesh(geometry, material);
-      photo.position.set(0, 0.015, 0);
+      photo.position.set(0, -0.048, 0);
       photo.renderOrder = 4;
       parent.add(photo);
+
+      // Слой «глаза закрыты» лежит на той же геометрии: моргание получается
+      // без 3D-век, которые на фото-лице выглядят наклейкой.
+      const blinkMaterial = new THREE.MeshBasicMaterial({
+        transparent: true, alphaTest: 0.02, opacity: 0, depthWrite: false,
+        side: THREE.DoubleSide, toneMapped: false
+      });
+      const blinkTexture = new THREE.TextureLoader().load(
+        ASSET_BASE + (small ? "face-decal-blink-320.png" : "face-decal-blink.png")
+      );
+      blinkTexture.colorSpace = THREE.SRGBColorSpace;
+      blinkTexture.anisotropy = 4;
+      blinkMaterial.map = blinkTexture;
+      const blinkMesh = new THREE.Mesh(geometry, blinkMaterial);
+      blinkMesh.position.set(0, -0.048, 0.002);
+      blinkMesh.renderOrder = 5;
+      blinkMesh.visible = false;
+      parent.add(blinkMesh);
+      photo.__blinkMesh = blinkMesh;
       return photo;
     }
     function addProfileSilhouette(parent) {
-      // Retain a continuous skull under the frontal photo texture: the photo-load fallback
-      // hides only the procedural face blockout, not the head volume.
-      const skull = ball(parent, mat.skin, [0, 0.015, -0.006], [0.19, 0.275, 0.188]);
+      // Череп меньше маски: фото-лицо лежит поверх него, а волосы/уши/борода
+      // выступают за край маски и прячут стык на косых ракурсах.
+      // Череп виден только узкой полосой между краем фото-маски и волосами:
+      // держим его в цвете седины, чтобы полоса читалась как висок/бакенбарда,
+      // а не как светлая пластиковая окантовка лица.
+      const skull = ball(parent, mat.skin, [0, 0.015, -0.006], [0.186, 0.271, 0.185]);
       skull.castShadow = true; skull.receiveShadow = true;
 
-      // Short silver hair remains visible from the side and rear when the frontal texture is active.
-      const rearHairGeometry = new THREE.SphereGeometry(1, 32, 24, Math.PI, Math.PI, 0, 2.02);
+      // Затылок и виски: седые волосы видны сбоку и сзади, когда лицо повёрнуто.
+      const rearHairGeometry = new THREE.SphereGeometry(1, 32, 24, Math.PI, Math.PI, 0, 2.0);
       const rearHair = new THREE.Mesh(rearHairGeometry, mat.hair);
-      rearHair.position.set(0, 0.005, -0.008);
-      rearHair.scale.set(0.19, 0.273, 0.187);
+      rearHair.position.set(0, 0.012, -0.008);
+      rearHair.scale.set(0.197, 0.282, 0.194);
       rearHair.castShadow = true; rearHair.receiveShadow = true;
       parent.add(rearHair);
 
-      const upperHairGeometry = new THREE.SphereGeometry(1, 36, 22, 0, Math.PI * 2, 0, 1.52);
+      // Шапка волос закрывает макушку до линии лба и виски — иначе на маске
+      // видна лысая кожа черепа над кромкой фото.
+      const upperHairGeometry = new THREE.SphereGeometry(1, 40, 24, 0, Math.PI * 2, 0, 1.58);
       const upperHair = new THREE.Mesh(upperHairGeometry, mat.hair);
-      upperHair.position.set(0, 0.018, -0.006);
-      upperHair.scale.set(0.19, 0.23, 0.19);
+      upperHair.position.set(0, 0.012, -0.006);
+      upperHair.scale.set(0.194, 0.277, 0.192);
       upperHair.castShadow = true; upperHair.receiveShadow = true;
       parent.add(upperHair);
 
-      // Subtle combed strands on the rear crown, matching the short swept silver hair in the reference.
-      for (let i = -2; i <= 2; i++) {
-        const x = i * 0.045;
-        line(parent, [[x * 0.7, 0.215, -0.045], [x, 0.247, -0.085], [x * 1.08, 0.226, -0.13]], 0.0026, mat.hairLight);
+      // Пряди у висков (из референса 48-3): короткие седые волосы перед ушами.
+      for (const side of [-1, 1]) {
+        line(parent, [
+          [side * 0.170, 0.075, 0.070],
+          [side * 0.178, 0.020, 0.085],
+          [side * 0.170, -0.030, 0.075]
+        ], 0.006, mat.hairLight);
+        line(parent, [
+          [side * 0.168, 0.060, 0.078],
+          [side * 0.176, 0.005, 0.090],
+          [side * 0.166, -0.045, 0.078]
+        ], 0.005, mat.hair);
       }
 
-      // Depth cues from the confirmed near-profile view around 02:45 in IMG_9844.MOV.
-      // Keep these forms behind the frontal photo surface so the face reads in 3D from oblique views.
+      // Седые пряди на макушке: чуть светлее основного объёма.
+      for (let i = -2; i <= 2; i++) {
+        const x = i * 0.045;
+        line(parent, [[x * 0.7, 0.225, -0.045], [x, 0.257, -0.085], [x * 1.08, 0.236, -0.13]], 0.0026, mat.hairLight);
+      }
+      // Пряди на макушке (мягкие, без «молнии» на линии лба).
+
+      // Борода и усы остаются 3D-объёмом за фото-декалью: спереди их рисует
+      // фото, а с профиля они дают силуэт.
       const beardShape = new THREE.Shape();
-      beardShape.moveTo(-0.116, -0.092);
-      beardShape.bezierCurveTo(-0.15, -0.12, -0.142, -0.205, -0.102, -0.238);
-      beardShape.bezierCurveTo(-0.065, -0.27, -0.022, -0.286, 0, -0.292);
-      beardShape.bezierCurveTo(0.035, -0.286, 0.083, -0.263, 0.11, -0.232);
-      beardShape.bezierCurveTo(0.144, -0.192, 0.147, -0.123, 0.116, -0.092);
-      beardShape.bezierCurveTo(0.07, -0.112, -0.07, -0.112, -0.116, -0.092);
+      beardShape.moveTo(-0.150, -0.080);
+      beardShape.bezierCurveTo(-0.180, -0.115, -0.172, -0.205, -0.118, -0.245);
+      beardShape.bezierCurveTo(-0.073, -0.275, -0.025, -0.295, 0, -0.298);
+      beardShape.bezierCurveTo(0.035, -0.292, 0.093, -0.270, 0.128, -0.238);
+      beardShape.bezierCurveTo(0.170, -0.195, 0.176, -0.118, 0.146, -0.080);
+      beardShape.bezierCurveTo(0.080, -0.108, -0.080, -0.108, -0.150, -0.080);
       const beardGeometry = new THREE.ExtrudeGeometry(beardShape, {
         depth: 0.075, bevelEnabled: true, bevelSegments: 3,
         steps: 1, bevelSize: 0.018, bevelThickness: 0.018, curveSegments: 16
       });
       const beard = new THREE.Mesh(beardGeometry, mat.beard);
-      beard.position.set(0, 0.005, 0.025);
+      beard.position.set(0, 0.005, 0.010);
       beard.castShadow = true; beard.receiveShadow = true;
       parent.add(beard);
       const profile = [];
       for (const side of [-1, 1]) {
-        const ear = ball(parent, mat.skin, [side * 0.181, -0.004, 0.008], [0.024, 0.046, 0.032]);
+        // Ухо небольшое и приглушённое: на портрете оно уходит под волосы,
+        // иначе крупный светлый эллипс читается как «наушники».
+        const ear = ball(parent, mat.skinShade, [side * 0.176, -0.045, -0.002], [0.019, 0.037, 0.025]);
         ear.castShadow = true;
-        const temple = ball(parent, mat.hairLight, [side * 0.166, 0.075, -0.008], [0.025, 0.095, 0.09]);
-        temple.castShadow = true;
-        profile.push(ear, temple);
+        profile.push(ear);
+        // Бакенбарда перед ухом.
+        const sideburn = ball(parent, mat.hair, [side * 0.174, -0.010, 0.040], [0.021, 0.058, 0.024]);
+        sideburn.castShadow = true;
+        profile.push(sideburn);
       }
       return { skull: skull, rearHair: rearHair, upperHair: upperHair, beard: beard, earsAndTemples: profile };
     }
@@ -235,7 +275,8 @@ import("../../vendor/three/three.module.js").catch(function () {
       const position = geometry.attributes.position;
       for (let i = 0; i < position.count; i++) {
         const x = position.getX(i);
-        position.setZ(i, Math.sqrt(Math.max(0.012, 0.218 * 0.218 - x * x)) + 0.006);
+        // Надпись повторяет эллипс спинки куртки (радиус ~0.262, сжатие 0.84).
+        position.setZ(i, 0.84 * Math.sqrt(Math.max(0.012, 0.262 * 0.262 - x * x)) + 0.004);
       }
       position.needsUpdate = true;
       geometry.computeVertexNormals();
@@ -244,7 +285,7 @@ import("../../vendor/three/three.module.js").catch(function () {
         side: THREE.DoubleSide, toneMapped: false
       });
       const mark = new THREE.Mesh(geometry, material);
-      mark.position.set(0, y, z);
+      mark.position.set(0, y, 0);
       mark.rotation.y = rotationY;
       mark.renderOrder = 3;
       parent.add(mark);
@@ -262,35 +303,36 @@ import("../../vendor/three/three.module.js").catch(function () {
       texture.colorSpace = THREE.SRGBColorSpace;
       texture.anisotropy = 4;
       material.map = texture;
-      const geometry = new THREE.PlaneGeometry(0.13, 0.13, 8, 8);
+      const geometry = new THREE.PlaneGeometry(0.11, 0.11, 8, 8);
       const position = geometry.attributes.position;
       for (let i = 0; i < position.count; i++) {
         const x = position.getX(i);
-        position.setZ(i, 0.84 * Math.sqrt(Math.max(0.012, 0.265 * 0.265 - Math.pow(x + 0.14, 2))) + 0.006);
+        // Выгиб по эллипсу груди: плоскость, вырезанная под x=+0.14, иначе
+        // отрывается от куртки на 3/4-ракурсе.
+        position.setZ(i, 0.84 * Math.sqrt(Math.max(0.012, 0.281 * 0.281 - Math.pow(x + 0.14, 2))) + 0.004);
       }
       position.needsUpdate = true;
       geometry.computeVertexNormals();
       const mesh = new THREE.Mesh(geometry, material);
-      mesh.position.set(0.14, 0.68, -0.02);
+      mesh.position.set(0.14, 0.72, 0);
       mesh.renderOrder = 3;
       parent.add(mesh);
       return mesh;
     }
     function arm(side) {
       const shoulder = new THREE.Group();
-      shoulder.position.set(side * 0.355, 0.73, 0);
+      shoulder.position.set(side * 0.335, 0.73, 0);
       rig.body.add(shoulder);
-      capsule(shoulder, mat.jacket, [0, -0.18, 0], 0.105, 0.27);
-      ball(shoulder, mat.jacketLight, [0, -0.33, 0], [0.105, 0.12, 0.105]);
+      capsule(shoulder, mat.jacket, [0, -0.18, 0], 0.098, 0.27);
+      ball(shoulder, mat.jacketLight, [0, -0.33, 0], [0.098, 0.115, 0.098]);
       const elbow = new THREE.Group(); elbow.position.y = -0.36; shoulder.add(elbow);
-      capsule(elbow, mat.jacketLight, [0, -0.18, 0], 0.082, 0.27);
-      ball(elbow, mat.jacket, [0, -0.36, 0], [0.083, 0.1, 0.086]);
-      line(shoulder, [[side * 0.075, -0.035, 0.035], [side * 0.092, -0.17, 0.036], [side * 0.083, -0.31, 0.045]], 0.018, mat.trim);
-      line(elbow, [[side * 0.055, -0.04, 0.043], [side * 0.065, -0.19, 0.043], [side * 0.055, -0.32, 0.045]], 0.014, mat.red);
+      capsule(elbow, mat.jacketLight, [0, -0.18, 0], 0.078, 0.27);
+      ball(elbow, mat.jacket, [0, -0.36, 0], [0.079, 0.095, 0.082]);
+      // Белая окантовка по внешнему шву рукава — тонкая, как на куртке «СССР».
       const palm = new THREE.Group(); palm.position.set(0, -0.46, 0.012); elbow.add(palm);
-      ball(palm, mat.skin, [0, -0.015, 0.015], [0.068, 0.085, 0.045]);
-      for (let i = 0; i < 4; i++) capsule(palm, mat.skin, [(i - 1.5) * 0.027, -0.092, 0.017], 0.012, 0.047, [0, 0, (i - 1.5) * 0.045]);
-      capsule(palm, mat.skin, [side * 0.067, -0.035, 0.02], 0.013, 0.05, [0, 0, side * -0.72]);
+      ball(palm, mat.skin, [0, -0.015, 0.015], [0.062, 0.080, 0.042]);
+      for (let i = 0; i < 4; i++) capsule(palm, mat.skin, [(i - 1.5) * 0.025, -0.088, 0.016], 0.011, 0.045, [0, 0, (i - 1.5) * 0.045]);
+      capsule(palm, mat.skin, [side * 0.062, -0.033, 0.019], 0.012, 0.048, [0, 0, side * -0.72]);
       rig[side < 0 ? "leftArm" : "rightArm"] = shoulder;
       rig[side < 0 ? "leftElbow" : "rightElbow"] = elbow;
       rig[side < 0 ? "leftHand" : "rightHand"] = palm;
@@ -320,37 +362,38 @@ import("../../vendor/three/three.module.js").catch(function () {
       new THREE.Vector2(0.185, 0.13),
       new THREE.Vector2(0.215, 0.23),
       new THREE.Vector2(0.245, 0.43),
-      new THREE.Vector2(0.27, 0.62),
-      new THREE.Vector2(0.305, 0.77),
-      new THREE.Vector2(0.302, 0.84),
-      new THREE.Vector2(0.255, 0.91),
+      new THREE.Vector2(0.268, 0.62),
+      new THREE.Vector2(0.29, 0.77),
+      new THREE.Vector2(0.288, 0.84),
+      new THREE.Vector2(0.25, 0.91),
       new THREE.Vector2(0.13, 0.95)
     ];
     const jacketGeometry = new THREE.LatheGeometry(jacketProfile, 56);
     jacketGeometry.scale(1, 1, 0.84);
     mesh(rig.body, jacketGeometry, mat.jacketLight, [0, 0, 0]);
-    ball(rig.body, mat.jacket, [-0.25, 0.75, 0], [0.105, 0.15, 0.2]);
-    ball(rig.body, mat.jacket, [0.25, 0.75, 0], [0.105, 0.15, 0.2]);
-    capsule(rig.body, mat.skin, [0, 0.90, 0], 0.062, 0.20);
-    const collar = new THREE.Mesh(new THREE.TorusGeometry(0.112, 0.017, 10, 36), mat.jacket);
-    collar.rotation.x = Math.PI / 2; collar.position.set(0, 0.885, 0); collar.castShadow = true;
+    ball(rig.body, mat.jacket, [-0.24, 0.75, 0], [0.075, 0.115, 0.15]);
+    ball(rig.body, mat.jacket, [0.24, 0.75, 0], [0.075, 0.115, 0.15]);
+    // Стойка воротника (усечённый конус) с двойной белой окантовкой, как на
+    // куртке «СССР»: без неё голова «вклеена» в плечи.
+    capsule(rig.body, mat.skin, [0, 0.93, 0.01], 0.058, 0.15);
+    const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.104, 0.132, 0.062, 40, 1, true), mat.jacket);
+    collar.position.set(0, 0.955, 0.012);
+    collar.castShadow = true;
     rig.body.add(collar);
-    [-0.012, 0.014].forEach(function (dy) {
-      const trim = new THREE.Mesh(new THREE.TorusGeometry(0.118, 0.005, 8, 36), mat.trim);
-      trim.rotation.x = Math.PI / 2; trim.position.set(0, 0.885 + dy, 0);
+    [0.982, 0.968].forEach(function (cy) {
+      const trim = new THREE.Mesh(new THREE.TorusGeometry(0.107, 0.0042, 8, 40), mat.trim);
+      trim.rotation.x = Math.PI / 2; trim.position.set(0, cy, 0.012);
       rig.body.add(trim);
     });
 
     // Zipper, collar folds and side piping follow the new torso's curved surface.
-    line(rig.body, [[0, 0.12, 0.145], [0, 0.31, 0.195], [0, 0.54, 0.21], [0, 0.76, 0.195], [0, 0.86, 0.15]], 0.008, mat.zipper);
-    line(rig.body, [[-0.27, 0.75, 0.13], [-0.19, 0.83, 0.16], [-0.11, 0.82, 0.19]], 0.018, mat.trim);
-    line(rig.body, [[0.27, 0.75, 0.13], [0.19, 0.83, 0.16], [0.11, 0.82, 0.19]], 0.018, mat.trim);
-    line(rig.body, [[-0.26, 0.7, 0.12], [-0.245, 0.48, 0.085], [-0.18, 0.18, 0.06]], 0.018, mat.trim);
-    line(rig.body, [[0.26, 0.7, 0.12], [0.245, 0.48, 0.085], [0.18, 0.18, 0.06]], 0.018, mat.trim);
-    line(rig.body, [[-0.105, 0.84, 0.15], [-0.075, 0.76, 0.195], [0, 0.69, 0.21]], 0.009, mat.jacketShade);
-    line(rig.body, [[0.105, 0.84, 0.15], [0.075, 0.76, 0.195], [0, 0.69, 0.21]], 0.009, mat.jacketShade);
+    line(rig.body, [[0, 0.12, 0.145], [0, 0.31, 0.195], [0, 0.54, 0.205], [0, 0.76, 0.19], [0, 0.86, 0.15]], 0.007, mat.zipper);
+    // Боковой шов уходит на бок, а не по груди: иначе в портретном кропе
+    // белые полосы читаются как подтяжки.
+    line(rig.body, [[-0.105, 0.84, 0.15], [-0.075, 0.76, 0.195], [0, 0.69, 0.205]], 0.008, mat.jacketShade);
+    line(rig.body, [[0.105, 0.84, 0.15], [0.075, 0.76, 0.195], [0, 0.69, 0.205]], 0.008, mat.jacketShade);
 
-    rig.head = new THREE.Group(); rig.head.position.set(0, 1.1, 0); rig.head.scale.setScalar(0.85); rig.body.add(rig.head);
+    rig.head = new THREE.Group(); rig.head.position.set(0, 1.19, 0); rig.head.scale.setScalar(0.85); rig.body.add(rig.head);
     rig.faceDetails = new THREE.Group(); rig.head.add(rig.faceDetails);
     ball(rig.faceDetails, mat.skin, [0, 0.015, 0], [0.2, 0.275, 0.19]);
     ball(rig.faceDetails, mat.skin, [0, -0.105, 0.045], [0.16, 0.155, 0.15]);
@@ -392,16 +435,11 @@ import("../../vendor/three/three.module.js").catch(function () {
     line(rig.faceDetails, [[-0.12, 0.015, 0.151], [-0.14, -0.02, 0.144], [-0.13, -0.052, 0.14]], 0.003, mat.wrinkle);
     line(rig.faceDetails, [[0.12, 0.015, 0.151], [0.14, -0.02, 0.144], [0.13, -0.052, 0.14]], 0.003, mat.wrinkle);
     rig.facePhoto = addPhotoFace(rig.head, rig.faceDetails);
-    // Small translucent skin lids sit just above the photo texture and animate real blinks.
-    rig.photoBlinkLeft = ball(rig.head, mat.blinkLid, [-0.076, 0.089, 0.176], [0.041, 0.001, 0.015]);
-    rig.photoBlinkRight = ball(rig.head, mat.blinkLid, [0.076, 0.089, 0.176], [0.041, 0.001, 0.015]);
-    rig.photoBlinkLeft.renderOrder = 5;
-    rig.photoBlinkRight.renderOrder = 5;
-    // Веки анимируются поверх фото-декали: закрывают глаза на время моргания,
-    // но не перекрывают текстуру постоянно.
-    rig.photoBlinkLeft.visible = false;
-    rig.photoBlinkRight.visible = false;
-    rig.sovietInsignia = addSovietChestMark(rig.body, 0.56, -0.02, Math.PI);
+    rig.faceBlink = rig.facePhoto.__blinkMesh;
+    rig.avatarHair = new THREE.Group(); rig.head.add(rig.avatarHair);
+    // Пара седых прядей у висков поверх стыка маски и волос.
+
+    rig.sovietInsignia = addSovietChestMark(rig.body, 0.56, 0, Math.PI);
     rig.chestEmblem = addChestEmblem(rig.body);
     rig.profileSilhouette = addProfileSilhouette(rig.head);
 
@@ -433,15 +471,14 @@ import("../../vendor/three/three.module.js").catch(function () {
     const scene = new THREE.Scene();
     const avatarView = canvas.dataset.avatarView === "portrait" ? "portrait" : "full";
     const portraitView = avatarView === "portrait";
-    const camera = new THREE.PerspectiveCamera(portraitView ? 24 : 34, 0.75, 0.1, 30);
+    const camera = new THREE.PerspectiveCamera(portraitView ? 26 : 34, 0.75, 0.1, 30);
     if (portraitView) {
-      // A dedicated close-up lets the face be judged at useful mobile pixel size.
-      // The full-body view remains unchanged for exercise form and joint inspection.
-      camera.position.set(0, 2.06, 1.70);
-      camera.lookAt(0, 2.06, 0);
+      // Крупный портрет: голова и плечи, лицо занимает ~2/3 ширины кадра.
+      camera.position.set(0, 2.135, 2.22);
+      camera.lookAt(0, 2.085, 0);
     } else {
-      camera.position.set(0, 1.45, 4.85);
-      camera.lookAt(0, 1.18, 0);
+      camera.position.set(0, 1.48, 4.90);
+      camera.lookAt(0, 1.22, 0);
     }
     scene.add(new THREE.HemisphereLight(0xffffff, 0x52685b, 2.15));
     const key = new THREE.DirectionalLight(0xffffff, 2.1);
@@ -458,11 +495,12 @@ import("../../vendor/three/three.module.js").catch(function () {
     let orbitYaw = 0;
     const canInspect = canvas.dataset.avatarInteractive === "true";
     function updateProfileView() {
+      // Уши и 3D-борода теперь всегда на месте: маска лица не должна скрывать
+      // их появление при повороте (раньше они «прыгали» на 43°).
       const details = rig.profileSilhouette;
-      const showSideDetails = Math.abs(Math.sin(orbitYaw)) > 0.75;
-      if (details && details.beard) details.beard.visible = showSideDetails;
+      if (details && details.beard) details.beard.visible = true;
       if (details && details.earsAndTemples) {
-        details.earsAndTemples.forEach(function (part) { part.visible = showSideDetails; });
+        details.earsAndTemples.forEach(function (part) { part.visible = true; });
       }
       canvas.dataset.avatarYaw = orbitYaw.toFixed(3);
     }
@@ -481,7 +519,7 @@ import("../../vendor/three/three.module.js").catch(function () {
       lastPointerX = event.clientX;
       const nextYaw = orbitYaw + deltaX * 0.009;
       orbitYaw = portraitView
-        ? Math.max(-0.62, Math.min(0.62, nextYaw))
+        ? Math.max(-0.34, Math.min(0.34, nextYaw))
         : ((nextYaw % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
       rig.root.rotation.y = orbitYaw;
       updateProfileView();
@@ -498,6 +536,8 @@ import("../../vendor/three/three.module.js").catch(function () {
       updateProfileView();
     }
     const reduceMotion = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    let blinkStart = -1;
+    let nextBlinkAt = 1.2 + Math.random() * 2.5;
     let paused = false;
     let talking = false;
     let requestedVisible = !canvas.hidden;
@@ -565,14 +605,22 @@ import("../../vendor/three/three.module.js").catch(function () {
       const delta = Math.min(clock.getDelta(), 0.05);
       const t = clock.elapsedTime;
       const poseEase = 1 - Math.exp(-delta * 10);
-      // Лицевая фототекстура взята из подтверждённого исходного видео IMG_9844.MOV.
-      const blinkPhase = reduceMotion ? 0.5 : t % 4.8;
-      const blink = 1 - 0.96 * Math.exp(-Math.pow((blinkPhase - 0.13) / 0.045, 2));
-      rig.eyeLeft.scale.y = 0.023 * blink;
-      rig.eyeRight.scale.y = 0.023 * blink;
-      const photoBlink = 0.001 + 0.026 * (1 - blink);
-      rig.photoBlinkLeft.scale.y = photoBlink;
-      rig.photoBlinkRight.scale.y = photoBlink;
+      // Моргание — слой «глаза закрыты» поверх фото-декали (см. gurny-avatar.py):
+      // веки на фото уже нарисованы, 3D-накладки на фото-лице смотрелись наклейкой.
+      if (!reduceMotion && t > nextBlinkAt) {
+        blinkStart = t;
+        nextBlinkAt = t + 2.2 + Math.random() * 3.6;
+      }
+      let blinkAmount = 0;
+      if (blinkStart >= 0) {
+        const bp = (t - blinkStart) / 0.16;
+        if (bp >= 1) blinkStart = -1;
+        else blinkAmount = bp < 0.45 ? bp / 0.45 : (1 - bp) / 0.55;
+      }
+      if (rig.faceBlink) {
+        rig.faceBlink.material.opacity = blinkAmount;
+        rig.faceBlink.visible = blinkAmount > 0.02;
+      }
       if (!paused && !reduceMotion) {
         const wave = Math.sin(t * 1.55);
         const bend = 0.5 + 0.5 * Math.sin(t * 1.3);
