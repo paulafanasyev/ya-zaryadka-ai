@@ -24,6 +24,8 @@ const FRAME_MS = 1000 / TARGET_FPS;
     neck: "наклоны головы",
     twist: "повороты корпуса",
     trunk: "наклоны корпуса",
+    trunkSide: "боковые наклоны корпуса",
+    trunkForwardBack: "наклоны корпуса вперёд-назад",
     squat: "приседания",
     toes: "наклоны к носкам"
   };
@@ -842,7 +844,9 @@ const FRAME_MS = 1000 / TARGET_FPS;
         const bend = 0.5 + 0.5 * Math.sin(t * 1.3);
         const squat = pose === "squat";
         const twist = pose === "twist";
-        const trunk = pose === "trunk";
+        const trunkSide = pose === "trunkSide";
+        const trunkForwardBack = pose === "trunkForwardBack";
+        const trunk = pose === "trunk" || trunkSide || trunkForwardBack;
         const toes = pose === "toes";
         const neck = pose === "neck";
 
@@ -851,9 +855,9 @@ const FRAME_MS = 1000 / TARGET_FPS;
 
         // Each exercise has a distinct target pose; damped joint interpolation prevents
         // abrupt snapping when the coach switches to the next movement.
-        easeRotation(rig.body, "x", trunk ? 0.20 * wave : toes ? 0.43 + 0.045 * wave : squat ? -0.025 * bend : 0.012 * wave, poseEase);
+        easeRotation(rig.body, "x", trunkForwardBack ? 0.26 * wave : trunkSide ? 0.035 * wave : trunk ? 0.20 * wave : toes ? 0.43 + 0.045 * wave : squat ? -0.025 * bend : 0.012 * wave, poseEase);
         easeRotation(rig.body, "y", twist ? 0.30 * wave : 0.015 * wave, poseEase);
-        easeRotation(rig.body, "z", trunk ? 0.12 * Math.sin(t * 1.1) : 0.006 * wave, poseEase);
+        easeRotation(rig.body, "z", trunkSide ? 0.17 * Math.sin(t * 1.1) : trunk ? 0.12 * Math.sin(t * 1.1) : 0.006 * wave, poseEase);
 
         easeRotation(rig.head, "z", neck ? 0.22 * wave : 0.012 * Math.sin(t), poseEase);
         easeRotation(rig.head, "x", neck ? 0.035 * Math.sin(t * 1.55) : -0.006 * Math.sin(t * 0.55), poseEase);
@@ -869,9 +873,9 @@ const FRAME_MS = 1000 / TARGET_FPS;
         easeRotation(rig.leftAnkle, "x", ankleX, poseEase);
         easeRotation(rig.rightAnkle, "x", ankleX, poseEase);
 
-        const armX = twist ? -0.68 : toes ? -0.48 : squat ? -0.32 * bend : 0.025 * wave;
-        const armZ = twist ? 0.52 : neck ? 0.12 : squat ? 0.20 * bend : 0.018 * wave;
-        const elbowX = twist ? -0.92 : toes ? -0.36 : squat ? -0.20 : neck ? -0.08 : 0;
+        const armX = twist ? -0.68 : toes ? -0.48 : trunkForwardBack ? -0.28 : squat ? -0.32 * bend : 0.025 * wave;
+        const armZ = twist ? 0.52 : neck ? 0.12 : trunkSide ? 0.08 : squat ? 0.20 * bend : 0.018 * wave;
+        const elbowX = twist ? -0.92 : toes ? -0.36 : trunkForwardBack ? -0.18 : squat ? -0.20 : neck ? -0.08 : 0;
         easeRotation(rig.leftArm, "x", armX, poseEase);
         easeRotation(rig.rightArm, "x", twist || toes || squat ? armX : -0.025 * wave, poseEase);
         easeRotation(rig.leftArm, "z", -armZ, poseEase);
