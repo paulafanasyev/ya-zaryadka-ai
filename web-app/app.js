@@ -840,9 +840,10 @@ function nextExercise() {
   S.ex = ex; S.target = C.targetFor(ex, state.profile.age); S.det = YZ.createDetector(ex.kind); S.cur = []; S.n = 0; S.phase = 'prep';
   if (S.championRoutine) {
     var avatarCanvas = $('#championCoachAvatar');
-    if (avatarCanvas) { avatarCanvas.dataset.avatarPose = ex.kind; avatarCanvas.dataset.avatarPaused = 'false'; }
+    var avatarPose = routineMove && routineMove.avatarPose ? routineMove.avatarPose : ex.kind;
+    if (avatarCanvas) { avatarCanvas.dataset.avatarPose = avatarPose; avatarCanvas.dataset.avatarPaused = 'false'; }
     if (window.YZChampionAvatar) {
-      window.YZChampionAvatar.setPose('championCoachAvatar', ex.kind);
+      window.YZChampionAvatar.setPose('championCoachAvatar', avatarPose);
       window.YZChampionAvatar.setPaused('championCoachAvatar', false);
     }
   }
