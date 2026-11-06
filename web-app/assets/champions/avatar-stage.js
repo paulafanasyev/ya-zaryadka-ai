@@ -15,7 +15,6 @@ import("../../vendor/three/three.module.js").catch(function () {
   const mounted = new WeakMap();
   const active = new Map();
   const failed = new WeakSet();
-  const TARGET_FPS = 30;
   const AVATAR_PROFILE = "gurny-photo-reference-v12";
   // Фото-декаль и палитра собраны скриптом web-app/scripts/gurny-avatar.py
   // из набора референсных фото (см. docs/CHAMPION_AVATAR.md).
@@ -37,7 +36,6 @@ import("../../vendor/three/three.module.js").catch(function () {
     trim: 0xf4f6fa, zipper: 0x8c9096, emblem: 0xb3322f, emblemGold: 0xd8a63a,
     shoe: 0xe9e9e4, sole: 0x7a7d7a, floor: 0x77917d
   });
-  const FRAME_MS = 1000 / TARGET_FPS;
   const POSE_LABELS = {
     neck: "наклоны головы",
     twist: "повороты корпуса",
@@ -46,14 +44,194 @@ import("../../vendor/three/three.module.js").catch(function () {
     toes: "наклоны к носкам"
   };
 
-  function setStatus(canvas, message) {
+  // role="status" не должен озвучивать каждую смену позы: обычные обновления
+  // троттлим, а «готово / ошибка / потерян контекст» передаём принудительно.
+  const statusAt = new WeakMap();
+  const STATUS_THROTTLE_MS = 2500;
+  function setStatus(canvas, message, options) {
     const id = canvas && canvas.dataset ? canvas.dataset.status : "";
     const target = id ? document.getElementById(id) : null;
-    if (target) target.textContent = message;
+    if (!target) return;
+    const force = !!(options && options.force);
+    if (!force) {
+      if (target.textContent === message) return;
+      const last = statusAt.get(canvas) || 0;
+      if (Date.now() - last < STATUS_THROTTLE_MS) return;
+    }
+    statusAt.set(canvas, Date.now());
+    target.textContent = message;
   }
 
-  function buildMannequin(scene) {
+  // Бюджет пикселей кадра: DPR ограничиваем не только константой, но и площадью
+  // (≤1.2 Мп), иначе на планшетах и в десктопном окне аватар стоит вдвое дороже.
+  const MAX_RENDER_PIXELS = 1.2e6;
+  const MAX_PIXEL_RATIO = 1.5;
+  function pixelRatioFor(width, height, dpr) {
+    const w = Math.max(1, width || 1);
+    const h = Math.max(1, height || 1);
+    const byArea = Math.sqrt(MAX_RENDER_PIXELS / (w * h));
+    return Math.max(1, Math.min(dpr || 1, MAX_PIXEL_RATIO, byArea));
+  }
+
+  // Статика одного материала внутри одного анимируемого узла сливается в одну
+  // геометрию: было 106 draw call, становится около сорока (см. probe в CI).
+  // BufferGeometryUtils — аддон three, а проект без сборки, поэтому слияние
+  // написано здесь на core-API: toNonIndexed() + applyMatrix4() + setAttribute().
+  const MERGE_ATTRIBUTES = ["position", "normal", "uv"];
+  function matrixToAncestor(mesh, ancestor) {
+    const matrix = new THREE.Matrix4();
+    let node = mesh;
+    while (node && node !== ancestor) {
+      node.updateMatrix();
+      matrix.premultiply(node.matrix);
+      node = node.parent;
+    }
+    return matrix;
+  }
+  function mergeMeshGroup(meshes, owner) {
+    // Слияние сохраняет индексы: иначе toNonIndexed() раздувает буфер вершин
+    // втрое (38.9k → 163k) и память GPU растёт вместо того, чтобы падать.
+    const prepared = [];
+    let totalVertices = 0;
+    let totalIndex = 0;
+    for (const mesh of meshes) {
+      const base = mesh.geometry.clone();
+      base.applyMatrix4(matrixToAncestor(mesh, owner));
+      const count = base.attributes.position.count;
+      const index = base.index ? base.index.array : null;
+      prepared.push({ geometry: base, index: index, offset: totalVertices, count: count });
+      totalVertices += count;
+      totalIndex += index ? index.length : count;
+    }
+    const names = Object.keys(prepared[0].geometry.attributes).filter(function (name) {
+      return MERGE_ATTRIBUTES.indexOf(name) >= 0;
+    });
+    const merged = new THREE.BufferGeometry();
+    for (const name of names) {
+      const itemSize = prepared[0].geometry.attributes[name].itemSize;
+      for (const item of prepared) {
+        const attribute = item.geometry.attributes[name];
+        if (!attribute || attribute.itemSize !== itemSize) {
+          prepared.forEach(function (entry) { entry.geometry.dispose(); });
+          merged.dispose();
+          return null;
+        }
+      }
+      const array = new Float32Array(totalVertices * itemSize);
+      let offset = 0;
+      for (const item of prepared) {
+        const attribute = item.geometry.attributes[name];
+        array.set(attribute.array, offset);
+        offset += item.count * itemSize;
+      }
+      merged.setAttribute(name, new THREE.BufferAttribute(array, itemSize));
+    }
+    const mergedIndex = totalVertices > 65535 ? new Uint32Array(totalIndex) : new Uint16Array(totalIndex);
+    let cursor = 0;
+    for (const item of prepared) {
+      if (item.index) {
+        for (let i = 0; i < item.index.length; i++) mergedIndex[cursor + i] = item.index[i] + item.offset;
+        cursor += item.index.length;
+      } else {
+        for (let i = 0; i < item.count; i++) mergedIndex[cursor + i] = item.offset + i;
+        cursor += item.count;
+      }
+    }
+    merged.setIndex(new THREE.BufferAttribute(mergedIndex, 1));
+    merged.computeBoundingSphere();
+    prepared.forEach(function (entry) { entry.geometry.dispose(); });
+    return merged;
+  }
+  function mergeStaticMeshes(root, animated, owned) {
+    const buckets = new Map();
+    function walk(node, owner) {
+      for (const child of node.children) {
+        if (child.isMesh) {
+          // Меши с собственной анимацией (фото-лицо, моргание, значок, надпись)
+          // не сливаются: они меняют видимость/material.opacity поштучно.
+          if (!owner || (child.userData && child.userData.noMerge)) continue;
+          let byMaterial = buckets.get(owner);
+          if (!byMaterial) { byMaterial = new Map(); buckets.set(owner, byMaterial); }
+          let list = byMaterial.get(child.material);
+          if (!list) { list = []; byMaterial.set(child.material, list); }
+          list.push(child);
+        } else if (child.children && child.children.length) {
+          walk(child, animated.has(child) ? child : owner);
+        }
+      }
+    }
+    walk(root, animated.has(root) ? root : null);
+    let mergedGroups = 0;
+    buckets.forEach(function (byMaterial, owner) {
+      byMaterial.forEach(function (meshes, material) {
+        if (meshes.length < 2) return;
+        const geometry = mergeMeshGroup(meshes, owner);
+        if (!geometry) return;
+        const mesh = new THREE.Mesh(geometry, material);
+        mesh.castShadow = true; mesh.receiveShadow = true;
+        mesh.userData.mergedFrom = meshes.length;
+        owner.add(mesh);
+        for (const old of meshes) {
+          const oldGeometry = old.geometry;
+          const shared = !!(oldGeometry.userData && oldGeometry.userData.shared);
+          if (old.parent) old.parent.remove(old);
+          // Общие геометрии (пул шаров/капсул) живут до teardown, уникальные
+          // освобождаем сразу — иначе они висят до dispose() всей сцены.
+          if (shared) continue;
+          if (owned) owned.geometries.delete(oldGeometry);
+          oldGeometry.dispose();
+        }
+        if (owned) owned.geometries.add(geometry);
+        mergedGroups++;
+      });
+    });
+    return mergedGroups;
+  }
+  function collectOwned(object, owned) {
+    object.traverse(function (child) {
+      if (!child.isMesh) return;
+      if (child.geometry) owned.geometries.add(child.geometry);
+      const list = Array.isArray(child.material) ? child.material : [child.material];
+      list.forEach(function (material) {
+        if (!material) return;
+        Object.keys(material).forEach(function (key) {
+          const value = material[key];
+          if (value && value.isTexture) owned.textures.add(value);
+        });
+      });
+    });
+  }
+
+  function buildMannequin(scene, owned) {
     const rig = {};
+    // Геометрии-примитивы разделяются между мешами: раньше каждая ball()
+    // создавала собственную SphereGeometry, из-за чего в сцене висело 106
+    // отдельных буферов, а слияние статики не могло переиспользовать буферы.
+    const sharedGeometry = { ball: null, capsules: new Map() };
+    function ballGeometry() {
+      if (!sharedGeometry.ball) {
+        sharedGeometry.ball = new THREE.SphereGeometry(1, 28, 20);
+        sharedGeometry.ball.userData.shared = true;
+      }
+      return sharedGeometry.ball;
+    }
+    function capsuleGeometry(radius, length) {
+      const key = radius + ":" + length;
+      let geometry = sharedGeometry.capsules.get(key);
+      if (!geometry) {
+        geometry = new THREE.CapsuleGeometry(radius, length, 5, 16);
+        geometry.userData.shared = true;
+        sharedGeometry.capsules.set(key, geometry);
+      }
+      return geometry;
+    }
+    function anisotropy() {
+      return (owned && owned.maxAnisotropy) || 4;
+    }
+    function trackTexture(texture) {
+      if (owned && texture) owned.textures.add(texture);
+      return texture;
+    }
     const mat = {
       skin: new THREE.MeshStandardMaterial({ color: 0xd7a58f, roughness: 0.78 }),
       skinShade: new THREE.MeshStandardMaterial({ color: PALETTE.skinShadow, roughness: 0.9 }),
@@ -87,10 +265,10 @@ import("../../vendor/three/three.module.js").catch(function () {
       m.castShadow = true; m.receiveShadow = true; parent.add(m); return m;
     }
     function ball(parent, material, pos, scale, rot) {
-      return mesh(parent, new THREE.SphereGeometry(1, 28, 20), material, pos, scale, rot);
+      return mesh(parent, ballGeometry(), material, pos, scale, rot);
     }
     function capsule(parent, material, pos, radius, length, rot) {
-      return mesh(parent, new THREE.CapsuleGeometry(radius, length, 5, 16), material, pos, null, rot);
+      return mesh(parent, capsuleGeometry(radius, length), material, pos, null, rot);
     }
     function line(parent, points, radius, material) {
       const curve = new THREE.CatmullRomCurve3(points.map(p => new THREE.Vector3(p[0], p[1], p[2])));
@@ -135,26 +313,31 @@ import("../../vendor/three/three.module.js").catch(function () {
         transparent: true, alphaTest: 0.02, depthWrite: false,
         side: THREE.DoubleSide, toneMapped: false
       });
-      const texture = new THREE.TextureLoader().load(
+      const texture = trackTexture(new THREE.TextureLoader().load(
         ASSET_BASE + (small ? "face-decal-320.png" : "face-decal.png"),
         function (loaded) {
+          // Асинхронная загрузка может завершиться уже после dispose(): тогда
+          // нельзя ни настраивать, ни оставлять её на GPU.
+          if (owned && owned.cancelled) return;
           loaded.colorSpace = THREE.SRGBColorSpace;
-          loaded.anisotropy = 4;
+          loaded.anisotropy = anisotropy();
           loaded.generateMipmaps = true;
           loaded.minFilter = THREE.LinearMipmapLinearFilter;
           if (fallbackDetails) fallbackDetails.visible = false;
         },
         undefined,
         function () {
+          if (owned && owned.cancelled) return;
           if (fallbackDetails) fallbackDetails.visible = true;
         }
-      );
+      ));
       texture.colorSpace = THREE.SRGBColorSpace;
-      texture.anisotropy = 4;
+      texture.anisotropy = anisotropy();
       material.map = texture;
       const photo = new THREE.Mesh(geometry, material);
       photo.position.set(0, 0.005, 0);
       photo.renderOrder = 4;
+      photo.userData.noMerge = true;
       parent.add(photo);
 
       // Слой «глаза закрыты» лежит на той же геометрии: моргание получается
@@ -163,16 +346,17 @@ import("../../vendor/three/three.module.js").catch(function () {
         transparent: true, alphaTest: 0.02, opacity: 0, depthWrite: false,
         side: THREE.DoubleSide, toneMapped: false
       });
-      const blinkTexture = new THREE.TextureLoader().load(
+      const blinkTexture = trackTexture(new THREE.TextureLoader().load(
         ASSET_BASE + (small ? "face-decal-blink-320.png" : "face-decal-blink.png")
-      );
+      ));
       blinkTexture.colorSpace = THREE.SRGBColorSpace;
-      blinkTexture.anisotropy = 4;
+      blinkTexture.anisotropy = anisotropy();
       blinkMaterial.map = blinkTexture;
       const blinkMesh = new THREE.Mesh(geometry, blinkMaterial);
       blinkMesh.position.set(0, 0.005, 0.002);
       blinkMesh.renderOrder = 5;
       blinkMesh.visible = false;
+      blinkMesh.userData.noMerge = true;
       parent.add(blinkMesh);
       photo.__blinkMesh = blinkMesh;
       return photo;
@@ -288,6 +472,7 @@ import("../../vendor/three/three.module.js").catch(function () {
       mark.position.set(0, y, 0);
       mark.rotation.y = rotationY;
       mark.renderOrder = 3;
+      mark.userData.noMerge = true;
       parent.add(mark);
       return mark;
     }
@@ -298,10 +483,13 @@ import("../../vendor/three/three.module.js").catch(function () {
         transparent: true, alphaTest: 0.02, depthWrite: false,
         roughness: 0.72, metalness: 0.04
       });
-      const texture = new THREE.TextureLoader().load(ASSET_BASE + "emblem.png", undefined, undefined,
-        function () { material.visible = false; });
+      const texture = trackTexture(new THREE.TextureLoader().load(ASSET_BASE + "emblem.png", undefined, undefined,
+        function () {
+          if (owned && owned.cancelled) return;
+          material.visible = false;
+        }));
       texture.colorSpace = THREE.SRGBColorSpace;
-      texture.anisotropy = 4;
+      texture.anisotropy = anisotropy();
       material.map = texture;
       const geometry = new THREE.PlaneGeometry(0.10, 0.10, 8, 8);
       const position = geometry.attributes.position;
@@ -316,6 +504,7 @@ import("../../vendor/three/three.module.js").catch(function () {
       const mesh = new THREE.Mesh(geometry, material);
       mesh.position.set(0.12, 0.80, 0);
       mesh.renderOrder = 3;
+      mesh.userData.noMerge = true;
       parent.add(mesh);
       return mesh;
     }
@@ -451,6 +640,7 @@ import("../../vendor/three/three.module.js").catch(function () {
   function create(canvas) {
     if (!canvas || mounted.has(canvas) || failed.has(canvas)) return mounted.get(canvas);
     canvas.dataset.avatarReady = "false";
+    const owned = { textures: new Set(), geometries: new Set(), cancelled: false, maxAnisotropy: 4 };
     let renderer;
     try {
       renderer = new THREE.WebGLRenderer({
@@ -465,7 +655,11 @@ import("../../vendor/three/three.module.js").catch(function () {
       return null;
     }
 
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+    owned.maxAnisotropy = renderer.capabilities && renderer.capabilities.getMaxAnisotropy
+      ? Math.min(4, Math.max(1, renderer.capabilities.getMaxAnisotropy()))
+      : 4;
+    renderer.setPixelRatio(pixelRatioFor(canvas.clientWidth || 300, canvas.clientHeight || 300,
+      window.devicePixelRatio || 1));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.setClearColor(0x000000, 0);
     const scene = new THREE.Scene();
@@ -488,12 +682,25 @@ import("../../vendor/three/three.module.js").catch(function () {
     fill.position.set(3, 2, -2);
     scene.add(fill);
 
-    const rig = buildMannequin(scene);
+    const rig = buildMannequin(scene, owned);
+    // Слияние статики режет draw call втрое; анимируемые узлы остаются
+    // отдельными группами, поэтому позы и моргание не затрагиваются.
+    // rig.faceDetails — точка переключения «фото-декаль / процедурный блок-аут»:
+    // его меши сливаются внутри него, иначе выключить блок-аут стало бы нельзя.
+    collectOwned(scene, owned);
+    const mergeRoots = new Set([
+      rig.root, rig.body, rig.head, rig.faceDetails,
+      rig.leftArm, rig.rightArm, rig.leftElbow, rig.rightElbow,
+      rig.leftLeg, rig.rightLeg, rig.leftKnee, rig.rightKnee,
+      rig.leftAnkle, rig.rightAnkle
+    ]);
+    mergeStaticMeshes(scene, mergeRoots, owned);
     let pose = "idle";
     let orbitPointer = null;
     let lastPointerX = 0;
     let orbitYaw = 0;
     const canInspect = canvas.dataset.avatarInteractive === "true";
+    let addedTabIndex = false;
     function updateProfileView() {
       // Уши и 3D-борода теперь всегда на месте: маска лица не должна скрывать
       // их появление при повороте (раньше они «прыгали» на 43°).
@@ -517,12 +724,8 @@ import("../../vendor/three/three.module.js").catch(function () {
       if (orbitPointer === null || event.pointerId !== orbitPointer) return;
       const deltaX = event.clientX - lastPointerX;
       lastPointerX = event.clientX;
-      const nextYaw = orbitYaw + deltaX * 0.009;
-      orbitYaw = portraitView
-        ? Math.max(-0.34, Math.min(0.34, nextYaw))
-        : ((nextYaw % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
-      rig.root.rotation.y = orbitYaw;
-      updateProfileView();
+      setYaw(orbitYaw + deltaX * 0.009);
+      markActive();
     }
     function onPointerUp(event) {
       if (orbitPointer === null || event.pointerId !== orbitPointer) return;
@@ -530,10 +733,33 @@ import("../../vendor/three/three.module.js").catch(function () {
       canvas.classList.remove("is-dragging");
       try { canvas.releasePointerCapture(event.pointerId); } catch (error) {}
     }
-    function onDoubleClick() {
-      orbitYaw = 0;
-      rig.root.rotation.y = 0;
+    function clampYaw(value) {
+      return portraitView
+        ? Math.max(-0.34, Math.min(0.34, value))
+        : ((value % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+    }
+    function setYaw(value) {
+      orbitYaw = clampYaw(value);
+      rig.root.rotation.y = orbitYaw;
       updateProfileView();
+    }
+    function onDoubleClick() {
+      setYaw(0);
+      markActive();
+    }
+    // Клавиатурный эквивалент перетаскивания: стрелки вращают модель, 0/Home
+    // возвращают исходный ракурс. Фокус-стиль даёт .champion-avatar-canvas:focus-visible.
+    function onKeyDown(event) {
+      if (!canInspect || event.altKey || event.ctrlKey || event.metaKey) return;
+      if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+        event.preventDefault();
+        setYaw(orbitYaw + (event.key === "ArrowLeft" ? -0.09 : 0.09));
+        markActive();
+      } else if (event.key === "0" || event.key === "Home") {
+        event.preventDefault();
+        setYaw(0);
+        markActive();
+      }
     }
     const reduceMotion = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
     let blinkStart = -1;
@@ -542,11 +768,29 @@ import("../../vendor/three/three.module.js").catch(function () {
     let talking = false;
     let requestedVisible = !canvas.hidden;
     let inViewport = typeof IntersectionObserver === "undefined";
-    let frame = 0;
+    let timer = 0;
+    let fallbackTimer = 0;
     let lastFrameAt = 0;
     let renderedOnce = false;
     let disposed = false;
+    const ACTIVE_FPS = 30;
+    const IDLE_FPS = 24;
+    const ACTIVE_WINDOW_MS = 1600;
+    const IDLE_STOP_MS = 8000;
     const clock = new THREE.Clock();
+    let activeUntil = 0;
+    let lastUserAt = 0;
+    function nowMs() {
+      return (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now();
+    }
+    lastUserAt = nowMs();
+    activeUntil = lastUserAt + ACTIVE_WINDOW_MS;
+    function markActive() {
+      const at = nowMs();
+      activeUntil = at + ACTIVE_WINDOW_MS;
+      lastUserAt = at;
+      if (!disposed && shouldRender()) scheduleFrame(0);
+    }
     function easeRotation(object, axis, target, factor) {
       object.rotation[axis] += (target - object.rotation[axis]) * factor;
     }
@@ -569,42 +813,79 @@ import("../../vendor/three/three.module.js").catch(function () {
       }
       return canvas.clientWidth > 2 && canvas.clientHeight > 2;
     }
+    let appliedRatio = 0;
+    let appliedWidth = 0;
+    let appliedHeight = 0;
+    function applySize() {
+      const width = Math.max(1, canvas.clientWidth);
+      const height = Math.max(1, canvas.clientHeight);
+      // DPR пересчитывается на каждом кадре: при resize/повороте/смене монитора
+      // бюджет пикселей меняется, а зум и поворот не дают события dpr.
+      const ratio = pixelRatioFor(width, height, window.devicePixelRatio || 1);
+      if (Math.abs(ratio - appliedRatio) > 0.001) {
+        renderer.setPixelRatio(ratio);
+        appliedRatio = ratio;
+        appliedWidth = 0;
+      }
+      if (width !== appliedWidth || height !== appliedHeight) {
+        renderer.setSize(width, height, false);
+        appliedWidth = width;
+        appliedHeight = height;
+        camera.aspect = width / height;
+        camera.updateProjectionMatrix();
+      }
+    }
+    function cancelFrame() {
+      if (timer) { clearTimeout(timer); timer = 0; }
+    }
+    function scheduleFrame(delay) {
+      if (timer || disposed) return;
+      timer = setTimeout(tick, delay > 0 ? delay : 0);
+    }
     function syncRender() {
       if (disposed) return;
       if (!canvas.isConnected) {
         dispose();
         return;
       }
-      if (shouldRender()) {
-        if (!frame) frame = requestAnimationFrame(animate);
-      } else if (frame) {
-        cancelAnimationFrame(frame);
-        frame = 0;
-      }
+      if (shouldRender()) scheduleFrame(0);
+      else cancelFrame();
     }
-    function animate(now) {
-      frame = 0;
+    // Цикл на setTimeout, а не на rAF: rAF просыпается на каждый vsync (60–120 Гц)
+    // даже когда кадр пропущен по лимиту fps. 30 fps — только во время
+    // взаимодействия, 24 fps в покое, после 8 с без событий — полная остановка.
+    function tick() {
+      timer = 0;
       if (disposed || !canvas.isConnected) {
         dispose();
         return;
       }
       if (!shouldRender()) return;
-      if (now - lastFrameAt < FRAME_MS - 1) {
-        frame = requestAnimationFrame(animate);
+      const startedAt = nowMs();
+      const interval = 1000 / (startedAt < activeUntil ? ACTIVE_FPS : IDLE_FPS);
+      if (lastFrameAt && startedAt - lastFrameAt < interval - 1) {
+        scheduleFrame(interval - (startedAt - lastFrameAt));
         return;
       }
-      lastFrameAt = now;
-      const width = Math.max(1, canvas.clientWidth);
-      const height = Math.max(1, canvas.clientHeight);
-      if (canvas.width !== Math.round(width * renderer.getPixelRatio()) ||
-          canvas.height !== Math.round(height * renderer.getPixelRatio())) {
-        renderer.setSize(width, height, false);
-        camera.aspect = width / height;
-        camera.updateProjectionMatrix();
+      const idleFor = startedAt - lastUserAt;
+      if (!reduceMotion && renderedOnce && idleFor > IDLE_STOP_MS) {
+        // Останавливаемся на «чистом» кадре: иначе на экране замирает
+        // недомигавший глаз (слой моргания остаётся полупрозрачным).
+        if (blinkStart >= 0 || (rig.faceBlink && rig.faceBlink.visible)) {
+          blinkStart = -1;
+          renderFrame(startedAt);
+        }
+        return;
       }
-      const delta = Math.min(clock.getDelta(), 0.05);
-      const t = clock.elapsedTime;
-      const poseEase = 1 - Math.exp(-delta * 10);
+      renderFrame(startedAt);
+      if (!reduceMotion) scheduleFrame(interval);
+    }
+    function renderFrame(startedAt) {
+      const delta = lastFrameAt ? Math.min((startedAt - lastFrameAt) / 1000, 0.05) : 0.042;
+      lastFrameAt = startedAt;
+      applySize();
+      const t = clock.getElapsedTime();
+      const poseEase = reduceMotion ? 1 : 1 - Math.exp(-delta * 10);
       // Моргание — слой «глаза закрыты» поверх фото-декали (см. gurny-avatar.py):
       // веки на фото уже нарисованы, 3D-накладки на фото-лице смотрелись наклейкой.
       if (!reduceMotion && t > nextBlinkAt) {
@@ -674,9 +955,14 @@ import("../../vendor/three/three.module.js").catch(function () {
       if (!renderedOnce) {
         renderedOnce = true;
         canvas.dataset.avatarReady = "true";
-        setStatus(canvas, "Цифровой аватар готов: стилизованная 3D-модель по фотографиям.");
+        // Первый успешный кадр снимает 15-секундный таймер фото-фолбэка: иначе
+        // он остаётся висеть и срабатывает уже после idle-остановки.
+        if (fallbackTimer) {
+          clearTimeout(fallbackTimer);
+          fallbackTimer = 0;
+        }
+        setStatus(canvas, "Цифровой аватар готов: стилизованная 3D-модель по фотографиям.", { force: true });
       }
-      frame = requestAnimationFrame(animate);
     }
 
     function disposeObject(object) {
@@ -705,16 +991,15 @@ import("../../vendor/three/three.module.js").catch(function () {
       paused = true;
       renderedOnce = false;
       canvas.dataset.avatarReady = "false";
-      if (frame) cancelAnimationFrame(frame);
-      frame = 0;
-      setStatus(canvas, "3D-контекст потерян. Обнови страницу, чтобы восстановить аватар.");
+      cancelFrame();
+      setStatus(canvas, "3D-контекст потерян. Обнови страницу, чтобы восстановить аватар.", { force: true });
     }
     function onContextRestored() {
       paused = false;
       renderedOnce = false;
       canvas.dataset.avatarReady = "false";
-      setStatus(canvas, "3D-контекст восстановлен. Аватар снова готов к отображению.");
-      syncRender();
+      setStatus(canvas, "3D-контекст восстановлен. Аватар снова готов к отображению.", { force: true });
+      markActive();
     }
     canvas.addEventListener("webglcontextlost", onContextLost, false);
     canvas.addEventListener("webglcontextrestored", onContextRestored, false);
@@ -724,14 +1009,22 @@ import("../../vendor/three/three.module.js").catch(function () {
       canvas.addEventListener("pointerup", onPointerUp);
       canvas.addEventListener("pointercancel", onPointerUp);
       canvas.addEventListener("dblclick", onDoubleClick);
+      // Канвас должен быть достижим с клавиатуры: иначе осмотр модели доступен
+      // только перетаскиванием мышью/пальцем (WCAG 2.1.1).
+      addedTabIndex = !canvas.hasAttribute("tabindex");
+      if (addedTabIndex) canvas.tabIndex = 0;
+      canvas.addEventListener("keydown", onKeyDown);
     }
 
     function dispose() {
       if (disposed) return;
       disposed = true;
       canvas.dataset.avatarReady = "false";
-      if (frame) cancelAnimationFrame(frame);
-      frame = 0;
+      cancelFrame();
+      if (fallbackTimer) {
+        clearTimeout(fallbackTimer);
+        fallbackTimer = 0;
+      }
       if (resizeObserver) resizeObserver.disconnect();
       if (intersectionObserver) intersectionObserver.disconnect();
       document.removeEventListener("visibilitychange", syncRender);
@@ -745,9 +1038,18 @@ import("../../vendor/three/three.module.js").catch(function () {
         canvas.removeEventListener("pointerup", onPointerUp);
         canvas.removeEventListener("pointercancel", onPointerUp);
         canvas.removeEventListener("dblclick", onDoubleClick);
+        canvas.removeEventListener("keydown", onKeyDown);
+        if (addedTabIndex && canvas.hasAttribute("tabindex")) canvas.removeAttribute("tabindex");
       }
       canvas.classList.remove("is-dragging");
+      // Асинхронные загрузки текстур не должны «дорисовывать» уже уничтоженную
+      // сцену: помечаем отмену до освобождения материалов.
+      owned.cancelled = true;
       disposeObject(scene);
+      owned.textures.forEach(function (texture) { if (texture && texture.dispose) texture.dispose(); });
+      owned.geometries.forEach(function (geometry) { if (geometry && geometry.dispose) geometry.dispose(); });
+      owned.textures.clear();
+      owned.geometries.clear();
       renderer.dispose();
       try { renderer.forceContextLoss(); } catch (error) {}
       mounted.delete(canvas);
@@ -764,31 +1066,36 @@ import("../../vendor/three/three.module.js").catch(function () {
     const api = {
       setPose: function (kind) {
         pose = Object.prototype.hasOwnProperty.call(POSE_LABELS, kind) ? kind : "idle";
+        // Поза меняется на каждом движении комплекса: текст обновляем, но
+        // объявление в role="status" троттлится, чтобы скринридер не спамил.
         setStatus(canvas, "Цифровой аватар · " + (POSE_LABELS[pose] || "исходное положение") +
         ". Стилизованная 3D-модель по фотографиям.");
-        syncRender();
+        markActive();
       },
       setPaused: function (value) {
         paused = !!value;
-        syncRender();
+        if (paused) cancelFrame();
+        else markActive();
       },
       setTalking: function (value) {
         talking = !!value;
-        syncRender();
+        markActive();
       },
       setVisible: function (value) {
         requestedVisible = !!value;
-        syncRender();
+        if (requestedVisible) markActive();
+        else cancelFrame();
       },
       dispose: dispose
     };
     mounted.set(canvas, api);
     active.set(canvas, api);
-    setStatus(canvas, "Загружаем цифровой аватар по фотографиям Владимира Гурного.");
-    setTimeout(function () {
+    setStatus(canvas, "Загружаем цифровой аватар по фотографиям Владимира Гурного.", { force: true });
+    fallbackTimer = setTimeout(function () {
+      fallbackTimer = 0;
       if (!renderedOnce && !disposed && canvas.isConnected) {
         canvas.dataset.avatarFailed = "true";
-        setStatus(canvas, "3D-аватар не загрузился. Показываем фотографию чемпиона.");
+        setStatus(canvas, "3D-аватар не загрузился. Показываем фотографию чемпиона.", { force: true });
       }
     }, 15000);
     syncRender();
@@ -815,14 +1122,31 @@ import("../../vendor/three/three.module.js").catch(function () {
     refresh: scan
   };
 
+  // render() перезаписывает #main целиком, поэтому MutationObserver срабатывает
+  // на каждый рендер и тост: без склейки scan() обходил бы документ десятки раз
+  // за кадр. Дебаунс даёт ровно один проход на кадр.
+  let scanQueued = false;
+  function scheduleScan() {
+    if (scanQueued) return;
+    scanQueued = true;
+    const run = function () {
+      scanQueued = false;
+      scan();
+    };
+    if (typeof requestAnimationFrame === "function") requestAnimationFrame(run);
+    else setTimeout(run, 16);
+  }
   const root = document.getElementById("main") || document.body;
-  new MutationObserver(scan).observe(root, { childList: true, subtree: true });
+  if (root && typeof MutationObserver !== "undefined") {
+    new MutationObserver(scheduleScan).observe(root, { childList: true, subtree: true });
+  }
   scan();
 })();
 }).catch(function () {
   document.querySelectorAll("canvas[data-champion-avatar]").forEach(function (canvas) {
     const id = canvas.dataset ? canvas.dataset.status : "";
     const status = id ? document.getElementById(id) : null;
-    if (status) status.textContent = "Не удалось загрузить 3D-модуль. Проверь соединение и поддержку WebGL."; 
+    if (canvas.dataset) canvas.dataset.avatarFailed = "true";
+    if (status) status.textContent = "Не удалось загрузить 3D-модуль. Проверь соединение и поддержку WebGL.";
   });
 });

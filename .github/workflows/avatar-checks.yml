@@ -15,6 +15,7 @@ on:
       - "web-app/scripts/vendor-three.mjs"
       - "web-app/vendor/three/**"
       - "web-app/tests/gurny-avatar.test.cjs"
+      - "web-app/tests/avatar-runtime.test.cjs"
       - "docs/CHAMPION_AVATAR.md"
       - ".github/workflows/avatar-checks.yml"
   pull_request:
@@ -22,6 +23,7 @@ on:
       - "web-app/assets/champions/**"
       - "web-app/app.js"
       - "web-app/tests/gurny-avatar.test.cjs"
+      - "web-app/tests/avatar-runtime.test.cjs"
   workflow_dispatch:
 
 permissions:
@@ -38,6 +40,10 @@ jobs:
           node-version: 20
       - name: Проверить ассеты, палитру и подключение аватара
         run: node --test web-app/tests/gurny-avatar.test.cjs
+      - name: Перф и поведение аватара (draw calls, цикл, dispose, клавиатура)
+        run: node --test web-app/tests/avatar-runtime.test.cjs
+      - name: Синтаксис модуля аватара
+        run: node --check web-app/assets/champions/avatar-stage.js
       - name: Локальный Three.js на месте
         run: |
           test -s web-app/vendor/three/three.module.js
