@@ -5,10 +5,10 @@
 рантайм: он один раз готовит финальные ассеты. Запуск:
   python scripts/gurny-avatar.py <папка с фото> <выходная папка>
 
-Лицо берётся с нейтрального фронтального кадра 49-13 (глаза на одной линии,
-рот закрыт): маска повторяет овал лица, виски и волосы исключены, чтобы на
-3D-модели не появлялись серые полосы от волос на фото. Плечи/грудь/эмблема —
-из того же кадра, палитра — медианы по маскам кожи и куртки.
+Лицо берётся с нейтрального фронтального кадра 49-13. Декаль покрывает всю
+голову (волосы, уши, борода) по силуэту: на 3D-модели не остаётся светлой
+полосы кожи черепа между краем фото и 3D-волосами. Плечи/грудь/эмблема — из
+того же кадра, палитра — медианы по маскам кожи и куртки.
 """
 from PIL import Image, ImageDraw, ImageFilter, ImageChops
 import json, os, sys
@@ -21,14 +21,9 @@ FRONT = os.path.join(src_dir, 'PHOTO-2026-11-04-10-09-49-13.jpg')   # нейтр
 front = Image.open(FRONT).convert('RGB')
 
 
-def median_color(im, box, mask=None):
-    region = im.crop(box)
-    if mask is not None:
-        m = mask.crop(box)
-        region = Image.composite(region, Image.new('RGB', region.size), m)
-        data = [p for p, a in zip(region.getdata(), m.getdata()) if a > 128]
-    else:
-        data = list(region.getdata())
+def median_color(im, box):
+    region = im.crop(box).resize((24, 24))
+    data = list(region.getdata())
     n = len(data)
     return tuple(sorted(p[i] for p in data)[n // 2] for i in range(3))
 
@@ -37,47 +32,55 @@ def hexc(rgb):
     return '#%02x%02x%02x' % rgb
 
 
-# ── Фото-декаль лица ───────────────────────────────────────────────────────
-# Овал лица: лоб (верх чуть срезан — его закрывает 3D-причёска), виски, щёки,
-# борода. Координаты заданы в пикселях кадра 960×1280.
-FACE_BOX = (330, 318, 592, 668)          # 262 × 350
-face = front.crop(FACE_BOX)
-W, H = face.size
+# ── Фото-декаль головы ─────────────────────────────────────────────────────
+# Кроп всей головы: волосы сверху, уши по бокам, борода снизу. Пропорции
+# 320×450 (0.711) проверяются тестом web-app/tests/gurny-avatar.test.cjs.
+HEAD_BOX = (325, 230, 645, 680)          # 320 × 450
+head = front.crop(HEAD_BOX)
+W, H = head.size
 
-mask = Image.new('L', (W, H), 0)
-d = ImageDraw.Draw(mask)
-# Точки овала в координатах кропа. Верхние углы срезаны сильнее: там на фото
-# уже седые волосы висков, из-за которых появлялись серые полосы.
-pts = [
-    (52, 2), (112, 0), (172, 2),          # верх (закрывается волосами 3D)
-    (196, 26), (211, 70), (218, 118),     # правый висок
-    (217, 166), (210, 214), (196, 258),   # правая щека/борода
-    (172, 296), (142, 322), (112, 331),   # подбородок/низ бороды
-    (82, 322), (52, 296), (28, 258),      # левая борода
-    (14, 214), (7, 166), (6, 118),        # левый висок
-    (13, 70), (28, 26)
+# Силуэт головы (точки в координатах кропа, обведены по фото 49-13).
+SIL = [
+    (160, 27), (143, 30), (130, 35), (115, 45), (100, 58), (84, 74),
+    (70, 94), (57, 116), (46, 140), (38, 165), (33, 190), (29, 218),
+    (28, 246), (30, 274), (34, 302), (40, 328), (48, 352), (59, 375),
+    (73, 394), (90, 409), (109, 420), (129, 429), (150, 434), (168, 437),
+    (187, 430), (203, 423), (216, 412), (228, 396), (238, 376), (248, 353),
+    (258, 330), (270, 308), (280, 286), (288, 262), (291, 234), (291, 206),
+    (288, 178), (283, 152), (276, 128), (265, 108), (252, 92), (237, 78),
+    (221, 64), (205, 52), (189, 42), (173, 33),
 ]
-d.polygon(pts, fill=255)
-mask = mask.filter(ImageFilter.GaussianBlur(radius=W * 0.045))
-# Края не должны доходить до границы кропа: 1 px прозрачности по периметру.
+mask = Image.new('L', (W, H), 0)
+ImageDraw.Draw(mask).polygon(SIL, fill=255)
+mask = mask.filter(ImageFilter.GaussianBlur(radius=5))
 edge = Image.new('L', (W, H), 0)
 ImageDraw.Draw(edge).rectangle((1, 1, W - 2, H - 2), fill=255)
-edge = edge.filter(ImageFilter.GaussianBlur(radius=W * 0.012))
+edge = edge.filter(ImageFilter.GaussianBlur(radius=2))
 mask = ImageChops.multiply(mask, edge)
 
-decal = face.convert('RGBA')
+# Фон, попавший в силуэт (синий воротник куртки внизу, тёмно-красная стена и
+# дерево сверху): вырезаем по цвету, чтобы на 3D-модели не было цветных пятен.
+rgb = head.load()
+mp = mask.load()
+for yy in range(H):
+    for xx in range(W):
+        r, g, b = rgb[xx, yy]
+        blue = b > r + 25 and b > g + 15
+        if blue:
+            mp[xx, yy] = 0
+
+decal = head.convert('RGBA')
 decal.putalpha(mask)
-decal = decal.resize((450, 690), Image.LANCZOS)
+decal = decal.resize((480, 675), Image.LANCZOS)
 decal.save(os.path.join(out_dir, 'face-decal.png'), optimize=True)
-decal.resize((320, 491), Image.LANCZOS).save(os.path.join(out_dir, 'face-decal-320.png'), optimize=True)
+decal.resize((320, 450), Image.LANCZOS).save(os.path.join(out_dir, 'face-decal-320.png'), optimize=True)
 
 # ── Текстура «глаза закрыты» для моргания ─────────────────────────────────
-# Рисуется по тому же кадру: кожа над/под глазом переносится на глаз, сверху
-# тонкая линия века. Слой лежит поверх декали с прозрачностью вокруг глаз,
-# поэтому моргание не требует 3D-век и не ломает фото.
+# Рисуется по тому же кадру: кожа под глазом переносится на глаз, сверху тонкая
+# линия века. Слой лежит поверх декали с прозрачностью вокруг глаз.
 blink = decal.copy()
-EYES = [(118, 240), (328, 242)]
-EYE_RX, EYE_RY = 58, 30
+EYES = [(118, 315), (276, 316)]
+EYE_RX, EYE_RY = 56, 30
 for (cx, cy) in EYES:
     skin_patch = blink.crop((cx - EYE_RX, cy + EYE_RY, cx + EYE_RX, cy + EYE_RY * 3))
     skin_patch = skin_patch.filter(ImageFilter.GaussianBlur(2.5))
@@ -86,7 +89,6 @@ for (cx, cy) in EYES:
     pm = pm.filter(ImageFilter.GaussianBlur(4))
     blink.paste(skin_patch, (cx - EYE_RX, cy - EYE_RY), pm)
     d2 = ImageDraw.Draw(blink)
-    # верхнее веко: тёмная дуга и лёгкая тень над ней
     d2.arc((cx - EYE_RX * 0.92, cy - EYE_RY * 0.9, cx + EYE_RX * 0.92, cy + EYE_RY * 1.15),
            205, 335, fill=(122, 84, 70, 235), width=3)
     d2.arc((cx - EYE_RX * 0.95, cy - EYE_RY * 1.25, cx + EYE_RX * 0.95, cy + EYE_RY * 0.8),
@@ -99,10 +101,9 @@ for (cx, cy) in EYES:
 blink_alpha = blink_alpha.filter(ImageFilter.GaussianBlur(9))
 blink.putalpha(blink_alpha)
 blink.save(os.path.join(out_dir, 'face-decal-blink.png'), optimize=True)
-blink.resize((320, 491), Image.LANCZOS).save(os.path.join(out_dir, 'face-decal-blink-320.png'), optimize=True)
+blink.resize((320, 450), Image.LANCZOS).save(os.path.join(out_dir, 'face-decal-blink-320.png'), optimize=True)
 
-# Тёплый тон кожи для черепа: берём медиану видимых участков лба и щёк, чтобы
-# край декали не выделялся на материале головы.
+# Тёплый тон кожи для черепа: медиана видимых участков лба и щёк.
 skin = median_color(front, (430, 360, 500, 420))
 skin_shadow = tuple(int(c * 0.78) for c in skin)
 
@@ -115,7 +116,6 @@ front.crop((320, 260, 680, 810)).resize((320, 464), Image.LANCZOS).save(
 # ── Эмблема на груди (из того же кадра, круглый значок) ────────────────────
 EMBLEM_BOX = (612, 800, 714, 902)        # 102 × 102, левая сторона груди
 emblem = front.crop(EMBLEM_BOX).resize((160, 160), Image.LANCZOS)
-# Круглая альфа: на куртке не должно оставаться квадратной наклейки.
 em_alpha = Image.new('L', (160, 160), 0)
 ImageDraw.Draw(em_alpha).ellipse((4, 4, 155, 155), fill=255)
 em_alpha = em_alpha.filter(ImageFilter.GaussianBlur(3))
@@ -147,4 +147,4 @@ with open(os.path.join(out_dir, 'palette.json'), 'w', encoding='utf-8') as f:
     f.write('\n')
 
 print(json.dumps(palette, ensure_ascii=False))
-print('decal:', decal.size, 'portrait:', '512x986', 'emblem:', emblem.size)
+print('decal:', decal.size, 'portrait:', '512x778', 'emblem:', emblem.size)

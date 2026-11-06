@@ -100,7 +100,7 @@ import("../../vendor/three/three.module.js").catch(function () {
       // Лицо — фото-декаль на выгнутой «маске» перед черепом. Пропорции маски
       // повторяют кроп 450×690 из скрипта gurny-avatar.py (0.652), чтобы
       // глаза/нос/рот легли на свои места, а не «взрывались» у полюса сферы.
-      const geometry = new THREE.PlaneGeometry(0.29, 0.445, 28, 40);
+      const geometry = new THREE.PlaneGeometry(0.48, 0.675, 40, 56);
       // Фото уже содержит светотень, поэтому рельеф только намечает объём:
       // амплитуды в 2.5 раза ниже, чем у «слепой» головы, иначе получается
       // двойной нос и двойные скулы.
@@ -109,7 +109,7 @@ import("../../vendor/three/three.module.js").catch(function () {
         const x = position.getX(i);
         const y = position.getY(i);
         // Плоскость выгибается по черепу и получает лёгкий рельеф носа/скул.
-        position.setZ(i, 0.201 - 2.2 * x * x - 0.55 * y * y);
+        position.setZ(i, 0.201 - 2.4 * x * x - 0.55 * y * y);
         const gaussian = (cx, cy, sx, sy) =>
           Math.exp(-Math.pow((x - cx) / sx, 2) - Math.pow((y - cy) / sy, 2));
         const noseBridge = 0.012 * gaussian(0, -0.03, 0.027, 0.09);
@@ -153,7 +153,7 @@ import("../../vendor/three/three.module.js").catch(function () {
       texture.anisotropy = 4;
       material.map = texture;
       const photo = new THREE.Mesh(geometry, material);
-      photo.position.set(0, -0.048, 0);
+      photo.position.set(0, 0.005, 0);
       photo.renderOrder = 4;
       parent.add(photo);
 
@@ -170,7 +170,7 @@ import("../../vendor/three/three.module.js").catch(function () {
       blinkTexture.anisotropy = 4;
       blinkMaterial.map = blinkTexture;
       const blinkMesh = new THREE.Mesh(geometry, blinkMaterial);
-      blinkMesh.position.set(0, -0.048, 0.002);
+      blinkMesh.position.set(0, 0.005, 0.002);
       blinkMesh.renderOrder = 5;
       blinkMesh.visible = false;
       parent.add(blinkMesh);
@@ -183,14 +183,14 @@ import("../../vendor/three/three.module.js").catch(function () {
       // Череп виден только узкой полосой между краем фото-маски и волосами:
       // держим его в цвете седины, чтобы полоса читалась как висок/бакенбарда,
       // а не как светлая пластиковая окантовка лица.
-      const skull = ball(parent, mat.skin, [0, 0.015, -0.006], [0.186, 0.271, 0.185]);
+      const skull = ball(parent, mat.skin, [0, 0.010, -0.006], [0.186, 0.265, 0.185]);
       skull.castShadow = true; skull.receiveShadow = true;
 
       // Затылок и виски: седые волосы видны сбоку и сзади, когда лицо повёрнуто.
       const rearHairGeometry = new THREE.SphereGeometry(1, 32, 24, Math.PI, Math.PI, 0, 2.0);
       const rearHair = new THREE.Mesh(rearHairGeometry, mat.hair);
-      rearHair.position.set(0, 0.012, -0.008);
-      rearHair.scale.set(0.197, 0.282, 0.194);
+      rearHair.position.set(0, 0.010, -0.008);
+      rearHair.scale.set(0.197, 0.278, 0.194);
       rearHair.castShadow = true; rearHair.receiveShadow = true;
       parent.add(rearHair);
 
@@ -198,8 +198,8 @@ import("../../vendor/three/three.module.js").catch(function () {
       // видна лысая кожа черепа над кромкой фото.
       const upperHairGeometry = new THREE.SphereGeometry(1, 40, 24, 0, Math.PI * 2, 0, 1.58);
       const upperHair = new THREE.Mesh(upperHairGeometry, mat.hair);
-      upperHair.position.set(0, 0.012, -0.006);
-      upperHair.scale.set(0.194, 0.277, 0.192);
+      upperHair.position.set(0, 0.010, -0.006);
+      upperHair.scale.set(0.194, 0.266, 0.192);
       upperHair.castShadow = true; upperHair.receiveShadow = true;
       parent.add(upperHair);
 
@@ -303,7 +303,7 @@ import("../../vendor/three/three.module.js").catch(function () {
       texture.colorSpace = THREE.SRGBColorSpace;
       texture.anisotropy = 4;
       material.map = texture;
-      const geometry = new THREE.PlaneGeometry(0.11, 0.11, 8, 8);
+      const geometry = new THREE.PlaneGeometry(0.10, 0.10, 8, 8);
       const position = geometry.attributes.position;
       for (let i = 0; i < position.count; i++) {
         const x = position.getX(i);
@@ -314,7 +314,7 @@ import("../../vendor/three/three.module.js").catch(function () {
       position.needsUpdate = true;
       geometry.computeVertexNormals();
       const mesh = new THREE.Mesh(geometry, material);
-      mesh.position.set(0.14, 0.72, 0);
+      mesh.position.set(0.12, 0.80, 0);
       mesh.renderOrder = 3;
       parent.add(mesh);
       return mesh;
@@ -371,8 +371,8 @@ import("../../vendor/three/three.module.js").catch(function () {
     const jacketGeometry = new THREE.LatheGeometry(jacketProfile, 56);
     jacketGeometry.scale(1, 1, 0.84);
     mesh(rig.body, jacketGeometry, mat.jacketLight, [0, 0, 0]);
-    ball(rig.body, mat.jacket, [-0.24, 0.75, 0], [0.075, 0.115, 0.15]);
-    ball(rig.body, mat.jacket, [0.24, 0.75, 0], [0.075, 0.115, 0.15]);
+    ball(rig.body, mat.jacket, [-0.225, 0.75, 0], [0.06, 0.10, 0.13]);
+    ball(rig.body, mat.jacket, [0.225, 0.75, 0], [0.06, 0.10, 0.13]);
     // Стойка воротника (усечённый конус) с двойной белой окантовкой, как на
     // куртке «СССР»: без неё голова «вклеена» в плечи.
     capsule(rig.body, mat.skin, [0, 0.93, 0.01], 0.058, 0.15);
@@ -381,7 +381,7 @@ import("../../vendor/three/three.module.js").catch(function () {
     collar.castShadow = true;
     rig.body.add(collar);
     [0.982, 0.968].forEach(function (cy) {
-      const trim = new THREE.Mesh(new THREE.TorusGeometry(0.107, 0.0042, 8, 40), mat.trim);
+      const trim = new THREE.Mesh(new THREE.TorusGeometry(0.107, 0.0034, 8, 40), mat.trim);
       trim.rotation.x = Math.PI / 2; trim.position.set(0, cy, 0.012);
       rig.body.add(trim);
     });
@@ -474,8 +474,8 @@ import("../../vendor/three/three.module.js").catch(function () {
     const camera = new THREE.PerspectiveCamera(portraitView ? 26 : 34, 0.75, 0.1, 30);
     if (portraitView) {
       // Крупный портрет: голова и плечи, лицо занимает ~2/3 ширины кадра.
-      camera.position.set(0, 2.135, 2.22);
-      camera.lookAt(0, 2.085, 0);
+      camera.position.set(0, 2.165, 2.20);
+      camera.lookAt(0, 2.115, 0);
     } else {
       camera.position.set(0, 1.48, 4.90);
       camera.lookAt(0, 1.22, 0);
