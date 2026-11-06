@@ -20,17 +20,18 @@ import("../../vendor/three/three.module.js").catch(function () {
   // Фото-декаль и палитра собраны скриптом web-app/scripts/gurny-avatar.py
   // из набора референсных фото (см. docs/CHAMPION_AVATAR.md).
   const ASSET_BASE = (function () {
+    if (typeof window !== "undefined" && window.__YZ_AVATAR_BASE) return window.__YZ_AVATAR_BASE;
     const src = AIKO_AVATAR_SCRIPT_SRC;
     if (!src) return "assets/champions/gurny/";
     return src.replace(/avatar-stage\.js(?:\?.*)?$/, "") + "gurny/";
   })();
   // Фото проецируется не на всю голову, а на её лицевую часть: глаза декали
   // попадают на уровень глаз модели (±0.078, 0.045).
-  const FACE_UV = Object.freeze({ u0: 0.15, u1: 0.85, v0: 0.185, v1: 1.0 });
+  const FACE_UV = Object.freeze({ u0: 0.16, u1: 0.84, v0: 0.22, v1: 0.84 });
   const PALETTE = Object.freeze({
-    skin: 0xd89d90, skinShadow: 0xc08a7c,
-    hair: 0xc6c2ba, hairLight: 0xe4e1da, beard: 0xcfcbc3, beardLight: 0xece9e2,
-    brow: 0xb9b5ad, wrinkle: 0xa47b6c,
+    skin: 0xe2b6a1, skinShadow: 0xc08a7c,
+    hair: 0xb6aea3, hairLight: 0xded9d0, beard: 0xd3cfc8, beardLight: 0xefebe4,
+    brow: 0xa9a29a, wrinkle: 0xa47b6c,
     jacket: 0x2c4ca2, jacketLight: 0x3358bb, jacketShade: 0x162d72,
     trouser: 0x1b2740, trouserLight: 0x26365a,
     trim: 0xf4f6fa, zipper: 0x8c9096, emblem: 0xb3322f, emblemGold: 0xd8a63a,
@@ -54,7 +55,7 @@ import("../../vendor/three/three.module.js").catch(function () {
   function buildMannequin(scene) {
     const rig = {};
     const mat = {
-      skin: new THREE.MeshStandardMaterial({ color: PALETTE.skin, roughness: 0.86 }),
+      skin: new THREE.MeshStandardMaterial({ color: PALETTE.skin, roughness: 0.72 }),
       skinShade: new THREE.MeshStandardMaterial({ color: PALETTE.skinShadow, roughness: 0.9 }),
       hair: new THREE.MeshStandardMaterial({ color: PALETTE.hair, roughness: 0.94 }),
       hairLight: new THREE.MeshStandardMaterial({ color: PALETTE.hairLight, roughness: 0.92 }),
@@ -66,7 +67,7 @@ import("../../vendor/three/three.module.js").catch(function () {
       brow: new THREE.MeshStandardMaterial({ color: PALETTE.brow, roughness: 0.95 }),
       wrinkle: new THREE.MeshStandardMaterial({ color: PALETTE.wrinkle, roughness: 1 }),
       blinkLid: new THREE.MeshStandardMaterial({ color: 0xc18d73, roughness: 0.82, transparent: true, opacity: 0.995, depthWrite: false }),
-      jacket: new THREE.MeshStandardMaterial({ color: PALETTE.jacket, roughness: 0.8 }),
+      jacket: new THREE.MeshStandardMaterial({ color: PALETTE.jacket, roughness: 0.68 }),
       jacketLight: new THREE.MeshStandardMaterial({ color: PALETTE.jacketLight, roughness: 0.78 }),
       jacketShade: new THREE.MeshStandardMaterial({ color: PALETTE.jacketShade, roughness: 0.88 }),
       red: new THREE.MeshStandardMaterial({ color: PALETTE.emblem, roughness: 0.74 }),
@@ -99,7 +100,7 @@ import("../../vendor/three/three.module.js").catch(function () {
       // Полусфера-лицо с фото-декаллью: UV сжимаются до лицевой части сферы,
       // поэтому фото не растягивается на всю голову и не «плывёт» на висках.
       const geometry = new THREE.SphereGeometry(1, 56, 64, 0, Math.PI, 0, Math.PI);
-      geometry.scale(0.19, 0.275, 0.19);
+      geometry.scale(0.186, 0.270, 0.184);
       const uv = geometry.attributes.uv;
       for (let i = 0; i < uv.count; i++) {
         uv.setXY(i,
@@ -220,17 +221,17 @@ import("../../vendor/three/three.module.js").catch(function () {
       const ctx = canvas.getContext("2d");
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       ctx.textAlign = "center"; ctx.textBaseline = "middle";
-      ctx.font = "bold 120px Georgia, 'Times New Roman', serif";
+      ctx.font = "bold 74px Arial, sans-serif";
       ctx.shadowColor = "rgba(30, 12, 8, 0.22)"; ctx.shadowBlur = 5; ctx.shadowOffsetY = 3;
       ctx.lineJoin = "round"; ctx.lineWidth = 18; ctx.strokeStyle = "#d8b66f";
       ctx.strokeText("СССР", 256, 79);
       ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
       ctx.lineWidth = 8; ctx.strokeStyle = "#8e2026"; ctx.strokeText("СССР", 256, 79);
-      ctx.fillStyle = "#bd292e"; ctx.fillText("СССР", 256, 79);
+      ctx.fillStyle = "#e8cda8"; ctx.fillText("СССР", 256, 79);
       const texture = new THREE.CanvasTexture(canvas);
       texture.colorSpace = THREE.SRGBColorSpace;
       texture.anisotropy = 4;
-      const geometry = new THREE.PlaneGeometry(0.36, 0.112, 32, 8);
+      const geometry = new THREE.PlaneGeometry(0.44, 0.13, 32, 8);
       const position = geometry.attributes.position;
       for (let i = 0; i < position.count; i++) {
         const x = position.getX(i);
@@ -261,16 +262,16 @@ import("../../vendor/three/three.module.js").catch(function () {
       texture.colorSpace = THREE.SRGBColorSpace;
       texture.anisotropy = 4;
       material.map = texture;
-      const geometry = new THREE.PlaneGeometry(0.15, 0.15, 8, 8);
+      const geometry = new THREE.PlaneGeometry(0.13, 0.13, 8, 8);
       const position = geometry.attributes.position;
       for (let i = 0; i < position.count; i++) {
         const x = position.getX(i);
-        position.setZ(i, Math.sqrt(Math.max(0.012, 0.26 * 0.26 - x * x)) * 0.84 + 0.006);
+        position.setZ(i, 0.84 * Math.sqrt(Math.max(0.012, 0.265 * 0.265 - Math.pow(x + 0.14, 2))) + 0.006);
       }
       position.needsUpdate = true;
       geometry.computeVertexNormals();
       const mesh = new THREE.Mesh(geometry, material);
-      mesh.position.set(0.14, 0.58, 0.02);
+      mesh.position.set(0.14, 0.68, -0.02);
       mesh.renderOrder = 3;
       parent.add(mesh);
       return mesh;
@@ -330,7 +331,15 @@ import("../../vendor/three/three.module.js").catch(function () {
     mesh(rig.body, jacketGeometry, mat.jacketLight, [0, 0, 0]);
     ball(rig.body, mat.jacket, [-0.25, 0.75, 0], [0.105, 0.15, 0.2]);
     ball(rig.body, mat.jacket, [0.25, 0.75, 0], [0.105, 0.15, 0.2]);
-    capsule(rig.body, mat.skin, [0, 0.91, 0], 0.075, 0.16);
+    capsule(rig.body, mat.skin, [0, 0.90, 0], 0.062, 0.20);
+    const collar = new THREE.Mesh(new THREE.TorusGeometry(0.112, 0.017, 10, 36), mat.jacket);
+    collar.rotation.x = Math.PI / 2; collar.position.set(0, 0.885, 0); collar.castShadow = true;
+    rig.body.add(collar);
+    [-0.012, 0.014].forEach(function (dy) {
+      const trim = new THREE.Mesh(new THREE.TorusGeometry(0.118, 0.005, 8, 36), mat.trim);
+      trim.rotation.x = Math.PI / 2; trim.position.set(0, 0.885 + dy, 0);
+      rig.body.add(trim);
+    });
 
     // Zipper, collar folds and side piping follow the new torso's curved surface.
     line(rig.body, [[0, 0.12, 0.145], [0, 0.31, 0.195], [0, 0.54, 0.21], [0, 0.76, 0.195], [0, 0.86, 0.15]], 0.008, mat.zipper);
@@ -341,7 +350,7 @@ import("../../vendor/three/three.module.js").catch(function () {
     line(rig.body, [[-0.105, 0.84, 0.15], [-0.075, 0.76, 0.195], [0, 0.69, 0.21]], 0.009, mat.jacketShade);
     line(rig.body, [[0.105, 0.84, 0.15], [0.075, 0.76, 0.195], [0, 0.69, 0.21]], 0.009, mat.jacketShade);
 
-    rig.head = new THREE.Group(); rig.head.position.set(0, 1.1, 0); rig.head.scale.setScalar(0.90); rig.body.add(rig.head);
+    rig.head = new THREE.Group(); rig.head.position.set(0, 1.1, 0); rig.head.scale.setScalar(0.85); rig.body.add(rig.head);
     rig.faceDetails = new THREE.Group(); rig.head.add(rig.faceDetails);
     ball(rig.faceDetails, mat.skin, [0, 0.015, 0], [0.2, 0.275, 0.19]);
     ball(rig.faceDetails, mat.skin, [0, -0.105, 0.045], [0.16, 0.155, 0.15]);
@@ -390,9 +399,9 @@ import("../../vendor/three/three.module.js").catch(function () {
     rig.photoBlinkRight.renderOrder = 5;
     // Веки анимируются поверх фото-декали: закрывают глаза на время моргания,
     // но не перекрывают текстуру постоянно.
-    rig.photoBlinkLeft.visible = true;
-    rig.photoBlinkRight.visible = true;
-    rig.sovietInsignia = addSovietChestMark(rig.body, 0.55, 0.02, Math.PI);
+    rig.photoBlinkLeft.visible = false;
+    rig.photoBlinkRight.visible = false;
+    rig.sovietInsignia = addSovietChestMark(rig.body, 0.56, -0.02, Math.PI);
     rig.chestEmblem = addChestEmblem(rig.body);
     rig.profileSilhouette = addProfileSilhouette(rig.head);
 
@@ -573,21 +582,21 @@ import("../../vendor/three/three.module.js").catch(function () {
         const toes = pose === "toes";
         const neck = pose === "neck";
 
-        easePositionY(rig.root, squat ? -0.13 * bend : 0.008 * Math.sin(t * 1.8), poseEase);
+        easePositionY(rig.root, squat ? -0.26 * bend : 0.008 * Math.sin(t * 1.8), poseEase);
         easePositionY(rig.body, 0.96 + 0.006 * Math.sin(t * 1.05), poseEase);
 
         // Each exercise has a distinct target pose; damped joint interpolation prevents
         // abrupt snapping when the coach switches to the next movement.
-        easeRotation(rig.body, "x", trunk ? 0.20 * wave : toes ? 0.43 + 0.045 * wave : squat ? -0.025 * bend : 0.012 * wave, poseEase);
+        easeRotation(rig.body, "x", trunk ? 0.55 * wave : toes ? 0.95 + 0.045 * wave : squat ? -0.025 * bend : 0.012 * wave, poseEase);
         easeRotation(rig.body, "y", twist ? 0.30 * wave : 0.015 * wave, poseEase);
         easeRotation(rig.body, "z", trunk ? 0.12 * Math.sin(t * 1.1) : 0.006 * wave, poseEase);
 
-        easeRotation(rig.head, "z", neck ? 0.22 * wave : 0.012 * Math.sin(t), poseEase);
-        easeRotation(rig.head, "x", neck ? 0.035 * Math.sin(t * 1.55) : -0.006 * Math.sin(t * 0.55), poseEase);
+        easeRotation(rig.head, "z", neck ? 0.12 * wave : 0.012 * Math.sin(t), poseEase);
+        easeRotation(rig.head, "x", neck ? 0.28 * Math.sin(t * 1.55) : -0.006 * Math.sin(t * 0.55), poseEase);
         easeRotation(rig.head, "y", twist ? -0.13 * wave : 0.014 * Math.sin(t * 0.62), poseEase);
 
         const legX = squat ? -0.20 * bend : 0.008 * wave;
-        const kneeX = squat ? 0.82 * bend : 0.008;
+        const kneeX = squat ? 1.10 * bend : 0.008;
         const ankleX = squat ? -0.15 * bend : 0;
         easeRotation(rig.leftLeg, "x", legX, poseEase);
         easeRotation(rig.rightLeg, "x", legX, poseEase);
@@ -596,7 +605,7 @@ import("../../vendor/three/three.module.js").catch(function () {
         easeRotation(rig.leftAnkle, "x", ankleX, poseEase);
         easeRotation(rig.rightAnkle, "x", ankleX, poseEase);
 
-        const armX = twist ? -0.68 : toes ? -0.48 : squat ? -0.32 * bend : 0.025 * wave;
+        const armX = twist ? -0.68 : toes ? -0.85 : squat ? -0.85 * bend : 0.025 * wave;
         const armZ = twist ? 0.52 : neck ? 0.12 : squat ? 0.20 * bend : 0.018 * wave;
         const elbowX = twist ? -0.92 : toes ? -0.36 : squat ? -0.20 : neck ? -0.08 : 0;
         easeRotation(rig.leftArm, "x", armX, poseEase);

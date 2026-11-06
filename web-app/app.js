@@ -498,6 +498,7 @@ function ensureAvatarModule() {
   if (window.YZChampionAvatar) { window.YZChampionAvatar.refresh(); return; }
   if (avatarModuleRequested) return;
   avatarModuleRequested = true;
+  window.__YZ_AVATAR_BASE = 'assets/champions/gurny/';
   var s = document.createElement('script');
   s.src = 'assets/champions/avatar-stage.js';
   s.defer = true;
@@ -527,7 +528,7 @@ function vChampion() {
   var sources = (c.sources || []).map(function (a) { return '<a href="' + esc(a.url) + '" target="_blank" rel="noopener noreferrer">' + esc(a.title) + '</a>'; }).join(' · ');
   return hdr('<button class="champion-back" data-act="champion-back">' + IC.back + '<span>Назад к программам</span></button><h1 class="hdr-t">Зарядка чемпионов</h1><p class="hdr-s">Один полный комплекс: Пико последовательно считает движения в одной тренировке.</p>') +
     '<div class="page champion-page">' +
-    '<div class="card champion-intro"><div class="champion-profile"><img class="champion-portrait" src="assets/champions/vladimir-gurny-sports.svg" alt="Владимир Борисович Гурный в спортивной форме" width="144" height="216" loading="lazy"><div class="champion-profile-copy"><span class="eyebrow">Первый участник коллекции</span><h2>' + esc(c.name) + '</h2><p>' + esc(c.description) + '</p><div class="chips"><span class="chip">' + esc(c.category) + '</span><span class="chip">' + esc(c.sport) + '</span></div></div></div></div>' +
+    '<div class="card champion-intro"><div class="champion-profile"><img class="champion-portrait" src="assets/champions/gurny/portrait-320.jpg" alt="Владимир Борисович Гурный в спортивной форме" width="144" height="216" loading="lazy"><div class="champion-profile-copy"><span class="eyebrow">Первый участник коллекции</span><h2>' + esc(c.name) + '</h2><p>' + esc(c.description) + '</p><div class="chips"><span class="chip">' + esc(c.category) + '</span><span class="chip">' + esc(c.sport) + '</span></div></div></div></div>' +
     '<div class="card champion-avatar-card" id="championAvatarCard">' +
     '<div class="champion-avatar-head"><span class="eyebrow">Цифровой аватар</span><h2 class="champion-heading">Владимир Гурный в 3D</h2><p class="hint">Стилизованная 3D-модель, созданная по фотографиям чемпиона. Это не фотография: аватар показывает движения комплекса и подсказки по технике.</p></div>' +
     '<div class="champion-avatar-stage">' +
