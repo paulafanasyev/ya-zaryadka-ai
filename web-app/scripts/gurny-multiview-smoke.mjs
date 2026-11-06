@@ -41,10 +41,10 @@ if (!/const multiViewMeshes = \{[^}]*left_profile: null[^}]*right_profile: null/
   throw new Error("True profile overlays are not registered as independent mesh views");
 }
 if (!stage.includes("gurny-delaunay-photo-projection-2026-v41")) throw new Error("Avatar stage revision does not match the current multi-view projection");
-if (/buildFrontFaceTexture\\(\\)\\.then/.test(stage) || stage.includes("skull.material.map =")) {
+if (/buildFrontFaceTexture\(\)\.then/.test(stage) || stage.includes("skull.material.map =")) {
   throw new Error("Legacy independent frontal texture loader is still active beside the unified atlas");
 }
-if ((stage.match(/buildProfileFaceTexture\\(PHOTO_PROFILE_(LEFT|RIGHT)_DATA_URI/g) || []).length !== 2) {
+if ((stage.match(/buildProfileFaceTexture\(PHOTO_PROFILE_(LEFT|RIGHT)_DATA_URI/g) || []).length !== 2) {
   throw new Error("Expected exactly two explicit true-profile photo texture sources");
 }
 console.log(`Gurny multiview validation: PASS (468 vertices, 854 triangles, ${new Set(viewIds).size} calibrated views, one atlas)`);
