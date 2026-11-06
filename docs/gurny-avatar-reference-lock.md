@@ -29,9 +29,10 @@
 - The current 468-vertex / 854-triangle head mesh is present.
 - The avatar stage loads the unified atlas and hides the base skull mesh while its photo overlays are used.
 - JavaScript syntax was statically checked in the preceding work session.
-- The current atlas does **not** yet define separate `left_profile` and `right_profile` projections. The three-quarter views are not acceptable substitutes.
+- The unified atlas still contains the front and two three-quarter projections. Separate true-profile overlays have now been added using the two profile-photo data URIs already embedded in `avatar-stage.js`; each is masked and UV-projected onto the reconstructed 3D head, and each has its own yaw visibility window.
+- The profile overlay projection is a first implementation based on the head mesh's side-axis bounds. Its visual alignment, source-photo orientation, and seam quality remain **NOT PROVEN** until rendered and inspected.
 - Browser/WebGL visual rendering and real-device appearance are **NOT PROVEN**. The smoke validator has not yet been executed in a Node/CI runtime in the recorded verification state.
-- The smoke validator now explicitly requires separate `left_profile` and `right_profile` atlas entries and stage switching. The current three-view implementation therefore remains release-blocked until those projections are added.
+- The smoke validator now checks the embedded left/right profile sources, their texture builders, independent profile meshes, and view switching. The profile overlays are implemented but still require visual validation.
 
 ## Release gate
 
