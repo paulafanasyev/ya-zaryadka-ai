@@ -725,8 +725,8 @@ const FRAME_MS = 1000 / TARGET_FPS;
       }
       if (multiView) {
         if (photoReady) {
-          // The calibrated three-quarter projections remain visible toward the
-          // profile checkpoints; no independent profile sticker is layered on top.
+          // Front/three-quarter atlas views and the two independently masked
+          // profile photographs are switched at their calibrated yaw checkpoints.
           const usableFaceView = !backView && Math.abs(wrappedYaw) < 1.40;
           const leftProfileView = trueProfilesReady && wrappedYaw <= -1.40 && wrappedYaw > -2.15;
           const rightProfileView = trueProfilesReady && wrappedYaw >= 1.40 && wrappedYaw < 2.15;
@@ -748,11 +748,13 @@ const FRAME_MS = 1000 / TARGET_FPS;
         details.earsAndTemples.forEach(function (part) { part.visible = !photoReady; });
       }
       canvas.dataset.avatarYaw = orbitYaw.toFixed(3);
-      canvas.dataset.avatarProfileView = backView ? "back" : sideAngle > 0.62 ? "left-profile" : sideAngle < -0.62 ? "right-profile" : "front";
+      const leftProfileVisible = !!(trueProfilesReady && !backView && multiView && multiView.left_profile && multiView.left_profile.visible);
+      const rightProfileVisible = !!(trueProfilesReady && !backView && multiView && multiView.right_profile && multiView.right_profile.visible);
+      canvas.dataset.avatarProfileView = backView ? "back" : leftProfileVisible ? "left-profile" : rightProfileVisible ? "right-profile" : canvas.dataset.avatarMultiViewAngle || "front";
       canvas.dataset.avatarFrontTextureReady = String(photoReady);
-      canvas.dataset.avatarSideTexturesReady = String(photoReady);
-      canvas.dataset.avatarLeftProfileVisible = String(photoReady && !backView && sideAngle > 0.62);
-      canvas.dataset.avatarRightProfileVisible = String(photoReady && !backView && sideAngle < -0.62);
+      canvas.dataset.avatarSideTexturesReady = String(trueProfilesReady);
+      canvas.dataset.avatarLeftProfileVisible = String(leftProfileVisible);
+      canvas.dataset.avatarRightProfileVisible = String(rightProfileVisible);
     }
     rig.head.userData.onProfileTextureReady = updateProfileView;
     updateProfileView();
