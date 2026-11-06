@@ -138,6 +138,7 @@
             {
               video: '20250213_211932.mp4',
               kind: 'trunk',
+              avatarPose: 'trunkSide',
               title: 'Наклоны и разгибание корпуса',
               status: 'mapped_from_video_review',
               note: 'Наклоняй корпус в комфортную сторону и возвращайся в устойчивое положение.'
@@ -145,6 +146,7 @@
             {
               video: '20250213_212246.mp4',
               kind: 'trunk',
+              avatarPose: 'trunkForwardBack',
               title: 'Наклоны корпуса вперёд-назад',
               status: 'mapped_from_video_review',
               note: 'Наклоняйся вперёд плавно, затем возвращайся прямо без рывков.'
