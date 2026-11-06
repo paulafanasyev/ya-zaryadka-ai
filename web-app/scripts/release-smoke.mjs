@@ -78,10 +78,10 @@ const serviceWorker = await readFile("sw.js", "utf8");
 if (!serviceWorker.includes("vendor/three/three.core.js")) throw new Error("PWA shell cache is missing vendor/three/three.core.js");
 const avatarModule = await readFile("assets/champions/avatar-stage.js", "utf8");
 if (!avatarModule.includes("window.YZChampionAvatar") || !avatarModule.includes("data-champion-avatar")) throw new Error("Gurny avatar module entry points are missing");
-if (!avatarModule.includes("PHOTO_PROFILE_LEFT_DATA_URI") || !avatarModule.includes("PHOTO_PROFILE_RIGHT_DATA_URI")) throw new Error("Gurny left/right profile photo references are missing");
-if (!avatarModule.includes("onProfileTextureReady = updateProfileView")) throw new Error("Gurny profile textures do not refresh after loading");
+if (!avatarModule.includes("GURNY_HEAD_MODEL") || !avatarModule.includes("GURNY_MULTI_VIEW")) throw new Error("Gurny reconstructed head / multi-view atlas imports are missing");
+if (!avatarModule.includes("GURNY_MULTI_VIEW")) throw new Error("Gurny unified photographic atlas is missing");
 if (!avatarModule.includes("addSovietChestMark") || !avatarModule.includes("addSovietBackMark") || !avatarModule.includes('"СССР"')) throw new Error("Gurny Soviet tracksuit marks are missing");
-if (!/const AVATAR_PROFILE = "gurny-video-multiview-2026-v[0-9]+";/.test(avatarModule)) throw new Error("Gurny avatar profile revision is missing");
+if (!avatarModule.includes("gurny-delaunay-photo-projection-2026-v41")) throw new Error("Gurny avatar profile revision is missing");
 if (!avatarModule.includes('backView ? "back"')) throw new Error("Gurny avatar 360-degree back-view diagnostic is missing");
 if (!appJs.includes("championCoachAvatar") || !appJs.includes("data-champion-avatar")) throw new Error("Champion workout does not mount the Gurny avatar stage");
 if (!html.includes('src="assets/champions/champions.js"')) throw new Error("index.html does not load the Champions catalog");
@@ -90,7 +90,7 @@ for (const m of html.matchAll(/(?:src|href)="([^"]+\.(?:js|css))"/g)) {
   if (!/^assets\/tts\//.test(m[1])) await access(m[1], constants.R_OK);
 }
 
-for (const file of ["app.js", "core.js", "detector.js", "etalon.js", "assets/champions/champions.js", "assets/champions/avatar-stage.js", "scripts/vendor-three.mjs", ...PICO]) {
+for (const file of ["app.js", "core.js", "detector.js", "etalon.js", "assets/champions/champions.js", "assets/champions/avatar-stage.js", "scripts/vendor-three.mjs", "scripts/gurny-multiview-smoke.mjs", ...PICO]) {
   const r = spawnSync(process.execPath, ["--check", file], { encoding: "utf8" });
   if (r.status !== 0) {
     process.stderr.write(r.stderr || "");
@@ -98,7 +98,7 @@ for (const file of ["app.js", "core.js", "detector.js", "etalon.js", "assets/cha
   }
 }
 
-for (const smoke of ["scripts/pico-smoke.mjs", "scripts/pico-ui-smoke.mjs", "scripts/etalon-smoke.mjs", "scripts/champion-detector-smoke.mjs"]) {
+for (const smoke of ["scripts/gurny-multiview-smoke.mjs", "scripts/pico-smoke.mjs", "scripts/pico-ui-smoke.mjs", "scripts/etalon-smoke.mjs", "scripts/champion-detector-smoke.mjs"]) {
   const r = spawnSync(process.execPath, [smoke], { encoding: "utf8" });
   process.stdout.write(r.stdout || "");
   if (r.status !== 0) { process.stderr.write(r.stderr || ""); throw new Error(`Smoke failed: ${smoke}`); }
