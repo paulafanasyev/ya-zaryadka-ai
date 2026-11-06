@@ -1,4 +1,5 @@
 import { GURNY_HEAD_MODEL } from "./gurny-head-model.js";
+import { GURNY_MULTI_VIEW } from "./gurny-multiview-reference.js";
 
 import("../../vendor/three/three.module.js").catch(function () {
   // Vercel static previews may not run the npm postinstall asset-vendoring step.
@@ -213,6 +214,53 @@ const FRAME_MS = 1000 / TARGET_FPS;
       });
       skull.material = material;
       skull.userData.avatarPhotoTextures = [];
+
+      // Angle-specific photographic projections from the new 2026-11-04 reference set.
+      // All three UV maps address the same 468-point 3D facial surface.
+      const multiViewMeshes = { front: null, threequarter_left: null, threequarter_right: null };
+      skull.userData.multiViewMeshes = multiViewMeshes;
+      new THREE.TextureLoader().load(GURNY_MULTI_VIEW.atlas, function (atlasTexture) {
+        try {
+          atlasTexture.colorSpace = THREE.SRGBColorSpace;
+          atlasTexture.anisotropy = 4;
+          atlasTexture.generateMipmaps = true;
+          atlasTexture.minFilter = THREE.LinearMipmapLinearFilter;
+          atlasTexture.magFilter = THREE.LinearFilter;
+          GURNY_MULTI_VIEW.views.forEach(function (view) {
+            const geometry = skull.geometry.clone();
+            const packedUv = atob(view.uv);
+            const uv = new Float32Array(GURNY_HEAD_MODEL.vertexCount * 2);
+            for (let i = 0; i < GURNY_HEAD_MODEL.vertexCount; i++) {
+              uv[i * 2] = (view.column + packedUv.charCodeAt(i * 2) / 255) / 3;
+              uv[i * 2 + 1] = packedUv.charCodeAt(i * 2 + 1) / 255;
+            }
+            geometry.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
+            const position = geometry.getAttribute("position");
+            for (let i = 0; i < position.count; i++) position.setZ(i, position.getZ(i) + 0.0012);
+            position.needsUpdate = true;
+            geometry.computeVertexNormals();
+            const overlay = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({
+              color: 0xffffff, map: atlasTexture, roughness: 0.88, metalness: 0,
+              side: THREE.DoubleSide, polygonOffset: true,
+              polygonOffsetFactor: -2, polygonOffsetUnits: -2
+            }));
+            overlay.renderOrder = 2;
+            overlay.visible = false;
+            parent.add(overlay);
+            multiViewMeshes[view.id] = overlay;
+          });
+          parent.userData.multiViewTextureReady = true;
+          notifyReady();
+        } catch (error) {
+          console.error("Gurny multi-view projection setup failed:", error);
+          parent.userData.multiViewTextureFailed = true;
+          notifyReady();
+        }
+      }, undefined, function (error) {
+        console.error("Gurny multi-view atlas failed to load:", error);
+        parent.userData.multiViewTextureFailed = true;
+        notifyReady();
+      });
 
       function notifyReady() {
         const notify = parent.userData.onProfileTextureReady;
@@ -644,6 +692,16 @@ const FRAME_MS = 1000 / TARGET_FPS;
           : "Загружаю фотографии Гурного из IMG_0073.rar…";
       }
       const backView = Math.cos(orbitYaw) < -0.55;
+      const multiView = details && details.skull && details.skull.userData.multiViewMeshes;
+      const wrappedYaw = Math.atan2(Math.sin(orbitYaw), Math.cos(orbitYaw));
+      if (multiView) {
+        const usableFaceView = !backView && Math.abs(wrappedYaw) < 1.05 && !!rig.head.userData.multiViewTextureReady;
+        multiView.front.visible = usableFaceView && Math.abs(wrappedYaw) < 0.30;
+        multiView.threequarter_left.visible = usableFaceView && wrappedYaw <= -0.30 && wrappedYaw > -1.05;
+        multiView.threequarter_right.visible = usableFaceView && wrappedYaw >= 0.30 && wrappedYaw < 1.05;
+        canvas.dataset.avatarMultiViewTextureReady = String(!!rig.head.userData.multiViewTextureReady);
+        canvas.dataset.avatarMultiViewAngle = multiView.front.visible ? "front" : multiView.threequarter_left.visible ? "left-threequarter" : multiView.threequarter_right.visible ? "right-threequarter" : "legacy-profile";
+      }
       // The rear cranial completion sphere is only for the back sector. Hiding
       // it in front/side views prevents it from showing through sparse facial
       // topology around the lower eyelids and mouth.
