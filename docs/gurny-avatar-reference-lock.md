@@ -32,7 +32,7 @@
 - The unified atlas still contains the front and two three-quarter projections. Separate true-profile overlays have now been added using the two profile-photo data URIs already embedded in `avatar-stage.js`; each is masked and UV-projected onto the reconstructed 3D head, and each has its own yaw visibility window.
 - The profile overlay projection is a first implementation based on the head mesh's side-axis bounds. Its visual alignment, source-photo orientation, and seam quality remain **NOT PROVEN** until rendered and inspected.
 - Browser/WebGL visual rendering and real-device appearance are **NOT PROVEN**. The smoke validator has not yet been executed in a Node/CI runtime in the recorded verification state.
-- The smoke validator now checks the embedded left/right profile sources, their texture builders, independent profile meshes, and view switching. The profile overlays are implemented but still require visual validation.
+- The smoke validator now checks the embedded left/right profile sources, their texture builders, independent profile meshes, and view switching. The profile overlays are implemented but still require visual validation and source-to-reference matching.
 
 ## Release gate
 
