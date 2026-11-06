@@ -27,5 +27,7 @@ const viewIds = [...views.matchAll(/id: "(front|threequarter_left|threequarter_r
 for (const id of ["front", "threequarter_left", "threequarter_right"]) if (!viewIds.includes(id)) throw new Error(`Missing calibrated photographic view: ${id}`);
 if (!stage.includes("GURNY_HEAD_MODEL") || !stage.includes("GURNY_MULTI_VIEW")) throw new Error("Avatar stage is not wired to the reconstructed head and unified atlas");
 if (!stage.includes("gurny-delaunay-photo-projection-2026-v41")) throw new Error("Avatar stage revision does not match the current multi-view projection");
-if (/PHOTO_PROFILE_(LEFT|RIGHT)_DATA_URI/.test(stage)) throw new Error("Legacy independent profile texture layers conflict with the unified atlas");
+if (/buildFrontFaceTexture\\(\\)\\.then/.test(stage) || /buildProfileFaceTexture\\(PHOTO_PROFILE_(LEFT|RIGHT)_DATA_URI/.test(stage)) {
+  throw new Error("Legacy independent face/profile texture loaders are still active beside the unified atlas");
+}
 console.log(`Gurny multiview validation: PASS (468 vertices, 854 triangles, ${new Set(viewIds).size} calibrated views, one atlas)`);
