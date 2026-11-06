@@ -269,39 +269,9 @@ const FRAME_MS = 1000 / TARGET_FPS;
         if (typeof notify === "function") notify();
       }
 
-      buildFrontFaceTexture().then(function (texture) {
-        material.map = texture;
-        material.needsUpdate = true;
-        texture.needsUpdate = true;
-        skull.userData.avatarPhotoTextures.push(texture);
-        parent.userData.frontTextureReady = true;
-        if (fallbackDetails) fallbackDetails.visible = false;
-        notifyReady();
-      }).catch(function (error) {
-        console.error("Gurny frontal texture setup failed:", error);
-        parent.userData.frontTextureReady = false;
-        parent.userData.frontTextureFailed = true;
-        if (fallbackDetails) fallbackDetails.visible = true;
-        notifyReady();
-      });
-
-      Promise.all([
-        buildProfileFaceTexture(PHOTO_PROFILE_LEFT_DATA_URI, false),
-        buildProfileFaceTexture(PHOTO_PROFILE_RIGHT_DATA_URI, true)
-      ]).then(function (textures) {
-        // Retain both profile textures on the reconstructed head for the
-        // angle-specific profile material pass.
-        skull.userData.avatarPhotoTextures.push(textures[0], textures[1]);
-        skull.userData.leftProfileTexture = textures[0];
-        skull.userData.rightProfileTexture = textures[1];
-        parent.userData.sideTexturesReady = true;
-        notifyReady();
-      }).catch(function (error) {
-        console.error("Gurny side-profile texture setup failed:", error);
-        parent.userData.sideTexturesReady = false;
-        parent.userData.sideTexturesFailed = true;
-        notifyReady();
-      });
+      // The single multi-view atlas is the only photographic face/beard layer.
+      // Do not load the older independent front/profile maps on top of it.
+      skull.visible = false;
       return skull;
     }
 
@@ -676,48 +646,43 @@ const FRAME_MS = 1000 / TARGET_FPS;
     function updateProfileView() {
       const details = rig.profileSilhouette;
       const sideAngle = Math.sin(orbitYaw);
-      const frontReady = !!rig.head.userData.frontTextureReady;
-      const sideReady = !!rig.head.userData.sideTexturesReady;
-      const photographedHeadReady = frontReady && sideReady;
-      canvas.dataset.avatarPhotoReady = String(photographedHeadReady);
-      const statusElement = canvas.dataset.status ? document.getElementById(canvas.dataset.status) : null;
-      if (statusElement && !photographedHeadReady) {
-        const photoFailed = !!(rig.head.userData.frontTextureFailed || rig.head.userData.sideTexturesFailed);
-        statusElement.textContent = photoFailed
-          ? "Не удалось загрузить фотографии из IMG_0073.rar."
-          : "Загружаю фотографии Гурного из IMG_0073.rar…";
-      }
+      const wrappedYaw = Math.atan2(Math.sin(orbitYaw), Math.cos(orbitYaw));
       const backView = Math.cos(orbitYaw) < -0.55;
       const multiView = details && details.skull && details.skull.userData.multiViewMeshes;
-      const wrappedYaw = Math.atan2(Math.sin(orbitYaw), Math.cos(orbitYaw));
-      if (multiView) {
-        const multiViewReady = !!rig.head.userData.multiViewTextureReady;
-        if (multiViewReady) {
-          const usableFaceView = !backView && Math.abs(wrappedYaw) < 1.05;
-          multiView.front.visible = usableFaceView && Math.abs(wrappedYaw) < 0.30;
-          multiView.threequarter_left.visible = usableFaceView && wrappedYaw <= -0.30 && wrappedYaw > -1.05;
-          multiView.threequarter_right.visible = usableFaceView && wrappedYaw >= 0.30 && wrappedYaw < 1.05;
-        }
-        canvas.dataset.avatarMultiViewTextureReady = String(multiViewReady);
-        canvas.dataset.avatarMultiViewAngle = multiView.front && multiView.front.visible ? "front" : multiView.threequarter_left && multiView.threequarter_left.visible ? "left-threequarter" : multiView.threequarter_right && multiView.threequarter_right.visible ? "right-threequarter" : "legacy-profile";
+      const photoReady = !!rig.head.userData.multiViewTextureReady;
+      canvas.dataset.avatarPhotoReady = String(photoReady);
+      const statusElement = canvas.dataset.status ? document.getElementById(canvas.dataset.status) : null;
+      if (statusElement && !photoReady) {
+        statusElement.textContent = rig.head.userData.multiViewTextureFailed
+          ? "Не удалось загрузить единый фотоатлас Гурного."
+          : "Загружаю единый фотоатлас Гурного…";
       }
-      // The rear cranial completion sphere is only for the back sector. Hiding
-      // it in front/side views prevents it from showing through sparse facial
-      // topology around the lower eyelids and mouth.
+      if (multiView) {
+        if (photoReady) {
+          // The calibrated three-quarter projections remain visible toward the
+          // profile checkpoints; no independent profile sticker is layered on top.
+          const usableFaceView = !backView && Math.abs(wrappedYaw) < 1.40;
+          multiView.front.visible = usableFaceView && Math.abs(wrappedYaw) < 0.30;
+          multiView.threequarter_left.visible = usableFaceView && wrappedYaw <= -0.30 && wrappedYaw > -1.40;
+          multiView.threequarter_right.visible = usableFaceView && wrappedYaw >= 0.30 && wrappedYaw < 1.40;
+        }
+        canvas.dataset.avatarMultiViewTextureReady = String(photoReady);
+        canvas.dataset.avatarMultiViewAngle = multiView.front && multiView.front.visible ? "front" : multiView.threequarter_left && multiView.threequarter_left.visible ? "left-threequarter" : multiView.threequarter_right && multiView.threequarter_right.visible ? "right-threequarter" : "back";
+      }
       if (details && details.rearVolume) details.rearVolume.visible = backView;
-      if (details && details.photoEyes) details.photoEyes.visible = frontReady;
-      if (details && details.upperHair) details.upperHair.visible = !photographedHeadReady;
-      if (details && details.rearHair) details.rearHair.visible = !photographedHeadReady || backView;
-      if (details && details.beard) details.beard.visible = !photographedHeadReady;
+      if (details && details.photoEyes) details.photoEyes.visible = false;
+      if (details && details.upperHair) details.upperHair.visible = !photoReady;
+      if (details && details.rearHair) details.rearHair.visible = !photoReady || backView;
+      if (details && details.beard) details.beard.visible = !photoReady;
       if (details && details.earsAndTemples) {
-        details.earsAndTemples.forEach(function (part) { part.visible = !photographedHeadReady; });
+        details.earsAndTemples.forEach(function (part) { part.visible = !photoReady; });
       }
       canvas.dataset.avatarYaw = orbitYaw.toFixed(3);
       canvas.dataset.avatarProfileView = backView ? "back" : sideAngle > 0.62 ? "left-profile" : sideAngle < -0.62 ? "right-profile" : "front";
-      canvas.dataset.avatarFrontTextureReady = String(frontReady);
-      canvas.dataset.avatarSideTexturesReady = String(sideReady);
-      canvas.dataset.avatarLeftProfileVisible = String(sideReady && !backView && sideAngle > 0.62);
-      canvas.dataset.avatarRightProfileVisible = String(sideReady && !backView && sideAngle < -0.62);
+      canvas.dataset.avatarFrontTextureReady = String(photoReady);
+      canvas.dataset.avatarSideTexturesReady = String(photoReady);
+      canvas.dataset.avatarLeftProfileVisible = String(photoReady && !backView && sideAngle > 0.62);
+      canvas.dataset.avatarRightProfileVisible = String(photoReady && !backView && sideAngle < -0.62);
     }
     rig.head.userData.onProfileTextureReady = updateProfileView;
     updateProfileView();
