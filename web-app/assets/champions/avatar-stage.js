@@ -695,12 +695,15 @@ const FRAME_MS = 1000 / TARGET_FPS;
       const multiView = details && details.skull && details.skull.userData.multiViewMeshes;
       const wrappedYaw = Math.atan2(Math.sin(orbitYaw), Math.cos(orbitYaw));
       if (multiView) {
-        const usableFaceView = !backView && Math.abs(wrappedYaw) < 1.05 && !!rig.head.userData.multiViewTextureReady;
-        multiView.front.visible = usableFaceView && Math.abs(wrappedYaw) < 0.30;
-        multiView.threequarter_left.visible = usableFaceView && wrappedYaw <= -0.30 && wrappedYaw > -1.05;
-        multiView.threequarter_right.visible = usableFaceView && wrappedYaw >= 0.30 && wrappedYaw < 1.05;
-        canvas.dataset.avatarMultiViewTextureReady = String(!!rig.head.userData.multiViewTextureReady);
-        canvas.dataset.avatarMultiViewAngle = multiView.front.visible ? "front" : multiView.threequarter_left.visible ? "left-threequarter" : multiView.threequarter_right.visible ? "right-threequarter" : "legacy-profile";
+        const multiViewReady = !!rig.head.userData.multiViewTextureReady;
+        if (multiViewReady) {
+          const usableFaceView = !backView && Math.abs(wrappedYaw) < 1.05;
+          multiView.front.visible = usableFaceView && Math.abs(wrappedYaw) < 0.30;
+          multiView.threequarter_left.visible = usableFaceView && wrappedYaw <= -0.30 && wrappedYaw > -1.05;
+          multiView.threequarter_right.visible = usableFaceView && wrappedYaw >= 0.30 && wrappedYaw < 1.05;
+        }
+        canvas.dataset.avatarMultiViewTextureReady = String(multiViewReady);
+        canvas.dataset.avatarMultiViewAngle = multiView.front && multiView.front.visible ? "front" : multiView.threequarter_left && multiView.threequarter_left.visible ? "left-threequarter" : multiView.threequarter_right && multiView.threequarter_right.visible ? "right-threequarter" : "legacy-profile";
       }
       // The rear cranial completion sphere is only for the back sector. Hiding
       // it in front/side views prevents it from showing through sparse facial
