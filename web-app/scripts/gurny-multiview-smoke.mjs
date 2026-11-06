@@ -47,4 +47,11 @@ if (/buildFrontFaceTexture\(\)\.then/.test(stage) || stage.includes("skull.mater
 if ((stage.match(/buildProfileFaceTexture\(PHOTO_PROFILE_(LEFT|RIGHT)_DATA_URI/g) || []).length !== 2) {
   throw new Error("Expected exactly two explicit true-profile photo texture sources");
 }
+const profilePayloads = [...stage.matchAll(/const PHOTO_PROFILE_(LEFT|RIGHT)_DATA_URI = "data:image\/jpeg;base64,([^"]+)";/g)];
+if (profilePayloads.length !== 2 || profilePayloads.some((match) => match[2].length < 10000)) {
+  throw new Error("Both embedded profile photo payloads must be non-empty JPEG data URIs");
+}
+for (const token of ["wrappedYaw <= -1.40", "wrappedYaw >= 1.40", "canvas.dataset.avatarTrueProfilesReady"]) {
+  if (!stage.includes(token)) throw new Error(`True profile angle/readiness contract is missing: ${token}`);
+}
 console.log(`Gurny multiview validation: PASS (468 vertices, 854 triangles, ${new Set(viewIds).size} calibrated views, one atlas)`);
