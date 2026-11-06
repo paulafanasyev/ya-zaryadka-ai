@@ -240,7 +240,13 @@ function voiceInfoNative() {
 function voiceInfo() {
   return 'Встроенный офлайн-голос Пико: Irina. Системные голоса не используются.';
 }
-function speak(text, after) { say(text, { prio: 3, mood: after, interrupt: true }); }
+function speak(text, after) {
+  setAvatarTalking(true);
+  clearTimeout(window.__avatarTalkTimer);
+  window.__avatarTalkTimer = setTimeout(function () { setAvatarTalking(false); }, Math.max(1200, (text || '').length * 55));
+  say(text, { prio: 3, mood: after, interrupt: true });
+}
+
 function hush() { VQ.gen++; VQ.queue = []; stopCurrent(true); }
 
 // ---------- музыка для зарядки (генерируется Web Audio, без файлов и авторских прав) ----------
@@ -383,7 +389,7 @@ function render() {
   else if (ui.splash) { html = vSplash('splash-go'); tabs.hidden = true; light = false; }
   else if (ui.screen === 'result') { html = vResult(); tabs.hidden = true; }
   else if (ui.screen === 'prep') { html = vPrep(); tabs.hidden = true; light = false; }
-  else if (ui.screen === 'champion') { html = vChampion(); tabs.hidden = true; light = true; }
+  else if (ui.screen === 'champion') { html = vChampion(); tabs.hidden = true; light = true; ensureAvatarModule(); }
   else if (ui.screen === 'parent') { html = parentOpen() ? vParent() : vPin(); tabs.hidden = true; }
   else {
     tabs.hidden = false;
@@ -487,6 +493,26 @@ function vWorkout() {
     }).join('') + '</div>';
 }
 
+var avatarModuleRequested = false;
+function ensureAvatarModule() {
+  if (window.YZChampionAvatar) { window.YZChampionAvatar.refresh(); return; }
+  if (avatarModuleRequested) return;
+  avatarModuleRequested = true;
+  var s = document.createElement('script');
+  s.src = 'assets/champions/avatar-stage.js';
+  s.defer = true;
+  s.onerror = function () {
+    var st = document.getElementById('championAvatarStatus');
+    if (st) st.textContent = '3D-аватар недоступен: показываем фотографию чемпиона.';
+  };
+  document.head.appendChild(s);
+}
+function setAvatarTalking(on) {
+  try { if (window.YZChampionAvatar) window.YZChampionAvatar.setTalking(null, !!on); } catch (e) {}
+}
+function setAvatarPose(kind) {
+  try { if (window.YZChampionAvatar) window.YZChampionAvatar.setPose(null, kind || 'idle'); } catch (e) {}
+}
 function featuredChampion() {
   var catalog = window.YZChampions;
   return catalog && Array.isArray(catalog.champions) ? (catalog.champions.find(function (x) { return x.id === 'vladimir-gurny'; }) || null) : null;
@@ -502,7 +528,16 @@ function vChampion() {
   return hdr('<button class="champion-back" data-act="champion-back">' + IC.back + '<span>Назад к программам</span></button><h1 class="hdr-t">Зарядка чемпионов</h1><p class="hdr-s">Один полный комплекс: Пико последовательно считает движения в одной тренировке.</p>') +
     '<div class="page champion-page">' +
     '<div class="card champion-intro"><div class="champion-profile"><img class="champion-portrait" src="assets/champions/vladimir-gurny-sports.svg" alt="Владимир Борисович Гурный в спортивной форме" width="144" height="216" loading="lazy"><div class="champion-profile-copy"><span class="eyebrow">Первый участник коллекции</span><h2>' + esc(c.name) + '</h2><p>' + esc(c.description) + '</p><div class="chips"><span class="chip">' + esc(c.category) + '</span><span class="chip">' + esc(c.sport) + '</span></div></div></div></div>' +
-    '<div class="card"><h2 class="champion-heading">Спортивные достижения</h2><div class="champion-awards">' + honors + '</div></div>' +
+    '<div class="card champion-avatar-card" id="championAvatarCard">' +
+    '<div class="champion-avatar-head"><span class="eyebrow">Цифровой аватар</span><h2 class="champion-heading">Владимир Гурный в 3D</h2><p class="hint">Стилизованная 3D-модель, созданная по фотографиям чемпиона. Это не фотография: аватар показывает движения комплекса и подсказки по технике.</p></div>' +
+    '<div class="champion-avatar-stage">' +
+    '<canvas class="champion-avatar-canvas" data-champion-avatar data-avatar-view="portrait" data-avatar-interactive="true" data-status="championAvatarStatus" role="img" aria-label="Цифровой аватар Владимира Гурного — стилизованная 3D-модель"></canvas>' +
+    '<img class="champion-avatar-photo" src="assets/champions/gurny/portrait.jpg" alt="Владимир Борисович Гурный, фотография" loading="lazy" width="512" height="778">' +
+    '</div>' +
+    '<p class="hint champion-avatar-status" id="championAvatarStatus" role="status" aria-live="polite">Загружаем цифровой аватар…</p>' +
+    '<div class="champion-avatar-actions"><button class="btn-green wide" data-act="avatar-toggle">Показать фотографию</button></div>' +
+    '</div>' +
+        '<div class="card"><h2 class="champion-heading">Спортивные достижения</h2><div class="champion-awards">' + honors + '</div></div>' +
     '<div class="card champion-exercises"><span class="eyebrow">Полный комплекс</span><h2>«' + esc(c.exerciseLibrary.title) + '»</h2><p>Посмотри зарядку целиком с тренером и помощницей, затем выполни весь комплекс в одной тренировке. Пико ведёт занятие по последовательности движений и собирает повторения в общем результате.</p>' +
      '<section class="champion-routine" id="championRoutinePanel" aria-labelledby="championRoutineTitle"><span class="eyebrow">Полный комплекс перед стартом</span><h3 id="championRoutineTitle">Сначала посмотри зарядку целиком</h3><p>Тренер показывает комплекс движений вместе с помощницей. Посмотри весь ролик или пропусти просмотр и сразу начни единую тренировку.</p><video id="championRoutineVideo" controls playsinline preload="metadata" aria-label="Полный комплекс упражнений с тренером и помощницей"></video><p id="championRoutineStatus" class="hint" role="status">Подключаю полный комплекс…</p><button class="btn-green wide champion-skip" type="button" data-act="champion-routine-skip">Пропустить просмотр</button></section>' +
      '<div class="champion-actions"><button class="btn-green wide" data-act="champion-start">Начать полный комплекс</button></div><p class="hint champion-limitation">Выполняй движения в показанной последовательности и оставайся в кадре — Пико будет вести счёт во время тренировки.</p></div>' +
@@ -818,7 +853,8 @@ function nextExercise() {
   var routineMove = S.championRoutine ? S.championMovements[S.idx] : null;
   S.ex = ex; S.target = C.targetFor(ex, state.profile.age); S.det = YZ.createDetector(ex.kind); S.cur = []; S.n = 0; S.phase = 'prep';
   $('#exStep').textContent = (S.championRoutine ? 'Движение ' : 'Упражнение ') + (S.idx + 1) + ' из ' + S.prog.exercises.length;
-  $('#exName').textContent = routineMove ? routineMove.title : ex.name; $('#exDesc').textContent = routineMove ? (routineMove.note || ex.description) : ex.description;
+  $('#exName').textContent = routineMove ? routineMove.title : ex.name;
+  setAvatarPose(routineMove ? routineMove.kind : 'idle'); $('#exDesc').textContent = routineMove ? (routineMove.note || ex.description) : ex.description;
   $('#cntN').textContent = '0'; $('#cntT').textContent = '/ ' + S.target + ' ' + ex.unit; $('#exBar').style.width = '0'; $('#tm').textContent = '00:00';
   document.querySelectorAll('#exDots i').forEach(function (el, i) { el.className = i < S.idx ? 'done' : i === S.idx ? 'cur' : ''; });
   var ov = $('#ov'); ov.hidden = false; $('#ovTop').textContent = 'Приготовься'; $('#ovSub').textContent = ex.name;
@@ -910,6 +946,7 @@ function stopCamera() {
   if (S.nativeAwake && NATIVE.awake) { NATIVE.awake.allowSleep().catch(function () { }); S.nativeAwake = false; }
 }
 function endSession() {
+  setAvatarTalking(false); setAvatarPose('idle');
   var groups = S.groups, prog = S.prog, manual = S.noCam;
   stopCamera(); S.timers = []; S.phase = 'thanks';
   var sh = $('#sheetD'), ov = $('#ov');
@@ -942,6 +979,15 @@ var ACT = {
   prep: function (a) { hush(); ui.prepProg = a; ui.screen = 'prep'; render(); speak('Поставь телефон вертикально и отойди так, чтобы я видел тебя целиком.', 'idle'); },
   'prep-back': function () { hush(); ui.screen = null; render(); },
   'champion-open': function () { hush(); ui.championReturnTab = ui.tab || 'workout'; ui.championVideoIndex = ui.championVideoIndex || 0; ui.screen = 'champion'; render(); },
+
+  'avatar-toggle': function () {
+    var card = document.getElementById('championAvatarCard');
+    if (!card) return;
+    var showPhoto = !card.classList.contains('show-photo');
+    card.classList.toggle('show-photo', showPhoto);
+    var btn = card.querySelector('[data-act="avatar-toggle"]');
+    if (btn) btn.textContent = showPhoto ? 'Показать 3D-аватар' : 'Показать фотографию';
+  },
   'champion-back': function () { ui.screen = null; ui.tab = ui.championReturnTab || 'workout'; render(); },
   'champion-routine-skip': function () { var v = $('#championRoutineVideo'); if (v) { v.pause(); } startChampionWorkout(); },
   'champion-start': function () { startChampionWorkout(); },

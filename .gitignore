@@ -1,4 +1,3 @@
-```
 # Compiled and build artifacts
 *.pyc
 __pycache__/
@@ -75,5 +74,5 @@ build/
 dist/
 
 # Встроенная модель позы MediaPipe: собирается npm install (web-app/scripts/vendor-mediapipe.mjs)
-web-app/vendor/
-```
+web-app/vendor/*
+!web-app/vendor/three/

@@ -1,0 +1,48 @@
+name: Avatar checks
+
+# Проверки цифрового аватара: ассеты, палитра, локальный Three.js и
+# подключение к экрану «Зарядка чемпионов». Без браузера и без сети.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "web-app/assets/champions/**"
+      - "web-app/app.js"
+      - "web-app/style.css"
+      - "web-app/sw.js"
+      - "web-app/package.json"
+      - "web-app/scripts/gurny-avatar.py"
+      - "web-app/scripts/vendor-three.mjs"
+      - "web-app/vendor/three/**"
+      - "web-app/tests/gurny-avatar.test.cjs"
+      - "docs/CHAMPION_AVATAR.md"
+      - ".github/workflows/avatar-checks.yml"
+  pull_request:
+    paths:
+      - "web-app/assets/champions/**"
+      - "web-app/app.js"
+      - "web-app/tests/gurny-avatar.test.cjs"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  avatar:
+    name: Assets and wiring
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Проверить ассеты, палитру и подключение аватара
+        run: node --test web-app/tests/gurny-avatar.test.cjs
+      - name: Локальный Three.js на месте
+        run: |
+          test -s web-app/vendor/three/three.module.js
+          test -s web-app/vendor/three/three.core.js
+          test -s web-app/vendor/three/LICENSE
+          grep -q "vendor/three/three.module.js" web-app/assets/champions/avatar-stage.js
+      - name: Аватар в кэше PWA
+        run: grep -q "assets/champions/avatar-stage.js" web-app/sw.js
