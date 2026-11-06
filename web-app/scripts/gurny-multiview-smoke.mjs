@@ -23,9 +23,14 @@ if (maxIndex !== vertexCount - 1) throw new Error("Head mesh does not use the co
 
 const atlas = views.match(/atlas: "data:image\/webp;base64,([^"]+)"/)?.[1];
 if (!atlas || !/views: Object\.freeze\(\[/.test(views)) throw new Error("Unified multi-view face/beard atlas or view definitions are missing");
-const viewIds = [...views.matchAll(/id: "(front|threequarter_left|threequarter_right)"/g)].map((m) => m[1]);
-for (const id of ["front", "threequarter_left", "threequarter_right"]) if (!viewIds.includes(id)) throw new Error(`Missing calibrated photographic view: ${id}`);
+const viewIds = [...views.matchAll(/id: "([^"]+)"/g)].map((m) => m[1]);
+for (const id of ["front", "threequarter_left", "threequarter_right", "left_profile", "right_profile"]) {
+  if (!viewIds.includes(id)) throw new Error(`Missing required photographic view: ${id}. True left/right profile projections must come from the canonical 18-photo reference set; three-quarter views are not substitutes.`);
+}
 if (!stage.includes("GURNY_HEAD_MODEL") || !stage.includes("GURNY_MULTI_VIEW")) throw new Error("Avatar stage is not wired to the reconstructed head and unified atlas");
+if (!stage.includes("multiView.left_profile") || !stage.includes("multiView.right_profile")) {
+  throw new Error("Avatar stage does not switch to the separately calibrated true left/right profile projections");
+}
 if (!stage.includes("gurny-delaunay-photo-projection-2026-v41")) throw new Error("Avatar stage revision does not match the current multi-view projection");
 if (/buildFrontFaceTexture\\(\\)\\.then/.test(stage) || /buildProfileFaceTexture\\(PHOTO_PROFILE_(LEFT|RIGHT)_DATA_URI/.test(stage)) {
   throw new Error("Legacy independent face/profile texture loaders are still active beside the unified atlas");
