@@ -31,6 +31,7 @@
 - JavaScript syntax was statically checked in the preceding work session.
 - The current atlas does **not** yet define separate `left_profile` and `right_profile` projections. The three-quarter views are not acceptable substitutes.
 - Browser/WebGL visual rendering and real-device appearance are **NOT PROVEN**. The smoke validator has not yet been executed in a Node/CI runtime in the recorded verification state.
+- The smoke validator now explicitly requires separate `left_profile` and `right_profile` atlas entries and stage switching. The current three-view implementation therefore remains release-blocked until those projections are added.
 
 ## Release gate
 
