@@ -81,6 +81,26 @@
           title: 'Зарядка Гурного 2.0',
           routineVideo: '2_5276136515888507513 (1).mp4',
           sourceUrl: 'https://disk.yandex.ru/d/aMRqnRdfC2boVA',
+          multiAngleReference: {
+            url: 'https://disk.yandex.ru/d/M5zjAlBoND3PRA',
+            archive: 'IMG_0073.rar',
+            containedFile: 'IMG_0073.MOV',
+            sizeBytes: 2044170991,
+            durationSeconds: 186.025,
+            width: 3840,
+            height: 2160,
+            displayOrientation: 'portrait',
+            frameRate: 60,
+            frontalReferenceSeconds: 174,
+            profileReferenceSeconds: 108,
+            videoCodec: 'hevc',
+            audioCodec: 'aac',
+            archiveMd5: '90bd8d0c47ef65d6f711b47f4e1ce506',
+            archiveSha256: '9646515a2408720d2fb1308c89829555a46ca9366619b918426961342e4bbeab',
+            sampleDecodedTimestampsSeconds: [30, 108, 174],
+            fullStreamDecodeVerified: false,
+            status: 'archive_checksums_verified_video_probe_and_sample_frames_decoded'
+          },
           status: 'pending_video_review',
           statusText: 'Исходный видеоархив доступен. Названия, порядок движений и правила распознавания Пико нужно сверить с каждым роликом до публикации как готовых упражнений.',
           sourceVideos: [
@@ -118,6 +138,7 @@
             {
               video: '20250213_211932.mp4',
               kind: 'trunk',
+              avatarPose: 'trunkSide',
               title: 'Наклоны и разгибание корпуса',
               status: 'mapped_from_video_review',
               note: 'Наклоняй корпус в комфортную сторону и возвращайся в устойчивое положение.'
@@ -125,6 +146,7 @@
             {
               video: '20250213_212246.mp4',
               kind: 'trunk',
+              avatarPose: 'trunkForwardBack',
               title: 'Наклоны корпуса вперёд-назад',
               status: 'mapped_from_video_review',
               note: 'Наклоняйся вперёд плавно, затем возвращайся прямо без рывков.'

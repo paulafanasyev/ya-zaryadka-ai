@@ -8,6 +8,8 @@ const PICO = ["assets/pico/pico-templates.js", "assets/pico/tutor.js", "assets/p
 const required = [
   "index.html",
   "assets/champions/champions.js",
+  "assets/champions/avatar-stage.js",
+  "scripts/vendor-three.mjs",
   "app.js",
   "core.js",
   "detector.js",
@@ -37,6 +39,7 @@ const championCatalog = championWindow.YZChampions;
 if (!championCatalog || !Array.isArray(championCatalog.champions)) throw new Error("YZChampions catalog missing or invalid");
 const gurny = championCatalog.champions.find((item) => item && item.id === "vladimir-gurny");
 if (!gurny || !gurny.exerciseLibrary || !/^https:\/\//.test(gurny.exerciseLibrary.sourceUrl || "")) throw new Error("Gurny entry or public video archive URL missing");
+if (!gurny.exerciseLibrary.multiAngleReference || gurny.exerciseLibrary.multiAngleReference.url !== "https://disk.yandex.ru/d/M5zjAlBoND3PRA" || gurny.exerciseLibrary.multiAngleReference.archive !== "IMG_0073.rar" || gurny.exerciseLibrary.multiAngleReference.containedFile !== "IMG_0073.MOV" || gurny.exerciseLibrary.multiAngleReference.sizeBytes !== 2044170991 || gurny.exerciseLibrary.multiAngleReference.durationSeconds !== 186.025 || gurny.exerciseLibrary.multiAngleReference.frontalReferenceSeconds !== 174 || gurny.exerciseLibrary.multiAngleReference.profileReferenceSeconds !== 108 || gurny.exerciseLibrary.multiAngleReference.status !== "archive_checksums_verified_video_probe_and_sample_frames_decoded" || gurny.exerciseLibrary.multiAngleReference.archiveMd5 !== "90bd8d0c47ef65d6f711b47f4e1ce506" || gurny.exerciseLibrary.multiAngleReference.archiveSha256 !== "9646515a2408720d2fb1308c89829555a46ca9366619b918426961342e4bbeab" || gurny.exerciseLibrary.multiAngleReference.fullStreamDecodeVerified !== false || JSON.stringify(gurny.exerciseLibrary.multiAngleReference.sampleDecodedTimestampsSeconds) !== JSON.stringify([30, 108, 174])) throw new Error("Gurny 4K multi-angle video source metadata is missing or incorrect");
 const clips = gurny.exerciseLibrary.sourceVideos;
 if (!Array.isArray(clips) || clips.length !== 15 || clips.some((name) => typeof name !== "string" || !name.trim()) || new Set(clips).size !== clips.length) throw new Error(`Expected 15 unique Gurny source videos; got ${Array.isArray(clips) ? clips.length : "invalid list"}`);
 if (!Array.isArray(gurny.exerciseLibrary.movements)) throw new Error("Gurny movement review status must be represented by a movements array");
@@ -64,13 +67,30 @@ if (cap.appName !== "ЯЗарядка AI") throw new Error("Unexpected appName")
 
 // Всё, что подключает index.html, должно лежать там, куда сборка APK копирует файлы (корень www и assets/).
 const html = await readFile("index.html", "utf8");
+if (!html.includes('type="module" src="assets/champions/avatar-stage.js"')) throw new Error("index.html does not load the Gurny avatar module");
+if (pkg.dependencies.three !== "0.187.0") throw new Error("Three.js must stay pinned to 0.187.0");
+for (const f of ["vendor/three/three.module.js", "vendor/three/three.core.js", "vendor/three/LICENSE", "vendor/three/SOURCE.txt"]) await access(f, constants.R_OK);
+if ((await stat("vendor/three/three.module.js")).size < 100_000) throw new Error("vendor/three/three.module.js is unexpectedly small");
+if ((await stat("vendor/three/three.core.js")).size < 1_000_000) throw new Error("vendor/three/three.core.js is missing or unexpectedly small");
+const threeModule = await readFile("vendor/three/three.module.js", "utf8");
+if (!threeModule.includes("three.core.js")) throw new Error("Three.js module no longer declares its local three.core.js dependency");
+const serviceWorker = await readFile("sw.js", "utf8");
+if (!serviceWorker.includes("vendor/three/three.core.js")) throw new Error("PWA shell cache is missing vendor/three/three.core.js");
+const avatarModule = await readFile("assets/champions/avatar-stage.js", "utf8");
+if (!avatarModule.includes("window.YZChampionAvatar") || !avatarModule.includes("data-champion-avatar")) throw new Error("Gurny avatar module entry points are missing");
+if (!avatarModule.includes("GURNY_HEAD_MODEL") || !avatarModule.includes("GURNY_MULTI_VIEW")) throw new Error("Gurny reconstructed head / multi-view atlas imports are missing");
+if (!avatarModule.includes("GURNY_MULTI_VIEW")) throw new Error("Gurny unified photographic atlas is missing");
+if (!avatarModule.includes("addSovietChestMark") || !avatarModule.includes("addSovietBackMark") || !avatarModule.includes('"СССР"')) throw new Error("Gurny Soviet tracksuit marks are missing");
+if (!avatarModule.includes("gurny-delaunay-photo-projection-2026-v41")) throw new Error("Gurny avatar profile revision is missing");
+if (!avatarModule.includes('backView ? "back"')) throw new Error("Gurny avatar 360-degree back-view diagnostic is missing");
+if (!appJs.includes("championCoachAvatar") || !appJs.includes("data-champion-avatar")) throw new Error("Champion workout does not mount the Gurny avatar stage");
 if (!html.includes('src="assets/champions/champions.js"')) throw new Error("index.html does not load the Champions catalog");
 for (const m of html.matchAll(/(?:src|href)="([^"]+\.(?:js|css))"/g)) {
   if (!/^(assets\/|[\w-]+\.(js|css)$)/.test(m[1])) throw new Error(`index.html: ${m[1]} не попадёт в APK`);
   if (!/^assets\/tts\//.test(m[1])) await access(m[1], constants.R_OK);
 }
 
-for (const file of ["app.js", "core.js", "detector.js", "etalon.js", "assets/champions/champions.js", ...PICO]) {
+for (const file of ["app.js", "core.js", "detector.js", "etalon.js", "assets/champions/champions.js", "assets/champions/avatar-stage.js", "scripts/vendor-three.mjs", "scripts/gurny-multiview-smoke.mjs", ...PICO]) {
   const r = spawnSync(process.execPath, ["--check", file], { encoding: "utf8" });
   if (r.status !== 0) {
     process.stderr.write(r.stderr || "");
@@ -78,7 +98,7 @@ for (const file of ["app.js", "core.js", "detector.js", "etalon.js", "assets/cha
   }
 }
 
-for (const smoke of ["scripts/pico-smoke.mjs", "scripts/pico-ui-smoke.mjs", "scripts/etalon-smoke.mjs", "scripts/champion-detector-smoke.mjs"]) {
+for (const smoke of ["scripts/gurny-multiview-smoke.mjs", "scripts/pico-smoke.mjs", "scripts/pico-ui-smoke.mjs", "scripts/etalon-smoke.mjs", "scripts/champion-detector-smoke.mjs"]) {
   const r = spawnSync(process.execPath, [smoke], { encoding: "utf8" });
   process.stdout.write(r.stdout || "");
   if (r.status !== 0) { process.stderr.write(r.stderr || ""); throw new Error(`Smoke failed: ${smoke}`); }
