@@ -219,7 +219,7 @@ const FRAME_MS = 1000 / TARGET_FPS;
 
       // Angle-specific photographic projections from the new 2026-11-04 reference set.
       // All three UV maps address the same 468-point 3D facial surface.
-      const multiViewMeshes = { front: null, threequarter_left: null, threequarter_right: null };
+      const multiViewMeshes = { front: null, threequarter_left: null, threequarter_right: null, left_profile: null, right_profile: null };
       skull.userData.multiViewMeshes = multiViewMeshes;
       new THREE.TextureLoader().load(GURNY_MULTI_VIEW.atlas, function (atlasTexture) {
         try {
@@ -261,6 +261,70 @@ const FRAME_MS = 1000 / TARGET_FPS;
       }, undefined, function (error) {
         console.error("Gurny multi-view atlas failed to load:", error);
         parent.userData.multiViewTextureFailed = true;
+        notifyReady();
+      });
+
+      // The canonical reference set includes true left and right profiles.
+      // Reuse the original profile photographs already embedded in this stage,
+      // mask their capture background, and project each onto the 3D head from
+      // the side axis. These are separate views, never renamed three-quarter maps.
+      function addTrueProfileOverlay(texture, viewId) {
+        const geometry = skull.geometry.clone();
+        const position = geometry.getAttribute("position");
+        let minY = Infinity, maxY = -Infinity, minZ = Infinity, maxZ = -Infinity;
+        for (let i = 0; i < position.count; i++) {
+          const y = position.getY(i), z = position.getZ(i);
+          minY = Math.min(minY, y); maxY = Math.max(maxY, y);
+          minZ = Math.min(minZ, z); maxZ = Math.max(maxZ, z);
+        }
+        const height = Math.max(0.0001, maxY - minY);
+        const depth = Math.max(0.0001, maxZ - minZ);
+        const uv = new Float32Array(position.count * 2);
+        for (let i = 0; i < position.count; i++) {
+          uv[i * 2] = (position.getZ(i) - minZ) / depth;
+          uv[i * 2 + 1] = 1 - (position.getY(i) - minY) / height;
+        }
+        geometry.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
+        for (let i = 0; i < position.count; i++) position.setZ(i, position.getZ(i) + 0.0018);
+        position.needsUpdate = true;
+        geometry.computeVertexNormals();
+        const overlay = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({
+          color: 0xffffff, map: texture, roughness: 0.88, metalness: 0,
+          side: THREE.DoubleSide, polygonOffset: true,
+          polygonOffsetFactor: -3, polygonOffsetUnits: -3
+        }));
+        overlay.renderOrder = 3;
+        overlay.visible = false;
+        parent.add(overlay);
+        multiViewMeshes[viewId] = overlay;
+        skull.userData.avatarPhotoTextures.push(texture);
+      }
+
+      Promise.all([
+        buildProfileFaceTexture(PHOTO_PROFILE_LEFT_DATA_URI, false),
+        buildProfileFaceTexture(PHOTO_PROFILE_RIGHT_DATA_URI, true)
+      ]).then(function (textures) {
+        try {
+          textures.forEach(function (texture) {
+            texture.colorSpace = THREE.SRGBColorSpace;
+            texture.anisotropy = 4;
+            texture.generateMipmaps = true;
+            texture.minFilter = THREE.LinearMipmapLinearFilter;
+            texture.magFilter = THREE.LinearFilter;
+          });
+          addTrueProfileOverlay(textures[0], "left_profile");
+          addTrueProfileOverlay(textures[1], "right_profile");
+          parent.userData.trueProfileTexturesReady = true;
+          notifyReady();
+        } catch (error) {
+          textures.forEach(function (texture) { if (texture && texture.dispose) texture.dispose(); });
+          console.error("Gurny true profile projection setup failed:", error);
+          parent.userData.trueProfileTexturesFailed = true;
+          notifyReady();
+        }
+      }).catch(function (error) {
+        console.error("Gurny true profile photographs failed to load:", error);
+        parent.userData.trueProfileTexturesFailed = true;
         notifyReady();
       });
 
@@ -650,7 +714,9 @@ const FRAME_MS = 1000 / TARGET_FPS;
       const backView = Math.cos(orbitYaw) < -0.55;
       const multiView = details && details.skull && details.skull.userData.multiViewMeshes;
       const photoReady = !!rig.head.userData.multiViewTextureReady;
+      const trueProfilesReady = !!rig.head.userData.trueProfileTexturesReady;
       canvas.dataset.avatarPhotoReady = String(photoReady);
+      canvas.dataset.avatarTrueProfilesReady = String(trueProfilesReady);
       const statusElement = canvas.dataset.status ? document.getElementById(canvas.dataset.status) : null;
       if (statusElement && !photoReady) {
         statusElement.textContent = rig.head.userData.multiViewTextureFailed
@@ -662,12 +728,16 @@ const FRAME_MS = 1000 / TARGET_FPS;
           // The calibrated three-quarter projections remain visible toward the
           // profile checkpoints; no independent profile sticker is layered on top.
           const usableFaceView = !backView && Math.abs(wrappedYaw) < 1.40;
+          const leftProfileView = trueProfilesReady && wrappedYaw <= -1.40 && wrappedYaw > -2.15;
+          const rightProfileView = trueProfilesReady && wrappedYaw >= 1.40 && wrappedYaw < 2.15;
           multiView.front.visible = usableFaceView && Math.abs(wrappedYaw) < 0.30;
           multiView.threequarter_left.visible = usableFaceView && wrappedYaw <= -0.30 && wrappedYaw > -1.40;
           multiView.threequarter_right.visible = usableFaceView && wrappedYaw >= 0.30 && wrappedYaw < 1.40;
+          if (multiView.left_profile) multiView.left_profile.visible = leftProfileView;
+          if (multiView.right_profile) multiView.right_profile.visible = rightProfileView;
         }
         canvas.dataset.avatarMultiViewTextureReady = String(photoReady);
-        canvas.dataset.avatarMultiViewAngle = multiView.front && multiView.front.visible ? "front" : multiView.threequarter_left && multiView.threequarter_left.visible ? "left-threequarter" : multiView.threequarter_right && multiView.threequarter_right.visible ? "right-threequarter" : "back";
+        canvas.dataset.avatarMultiViewAngle = multiView.front && multiView.front.visible ? "front" : multiView.left_profile && multiView.left_profile.visible ? "left-profile" : multiView.right_profile && multiView.right_profile.visible ? "right-profile" : multiView.threequarter_left && multiView.threequarter_left.visible ? "left-threequarter" : multiView.threequarter_right && multiView.threequarter_right.visible ? "right-threequarter" : "back";
       }
       if (details && details.rearVolume) details.rearVolume.visible = backView;
       if (details && details.photoEyes) details.photoEyes.visible = false;
