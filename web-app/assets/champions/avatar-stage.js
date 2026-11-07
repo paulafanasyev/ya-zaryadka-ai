@@ -519,13 +519,15 @@ import("../../vendor/three/three.module.js").catch(function () {
     }
     function arm(side) {
       const shoulder = new THREE.Group();
-      shoulder.position.set(side * 0.325, 0.73, 0);
+      shoulder.position.set(side * 0.312, 0.735, 0);
       rig.body.add(shoulder);
-      capsule(shoulder, mat.jacket, [0, -0.18, 0], 0.098, 0.27);
-      ball(shoulder, mat.jacketLight, [0, -0.33, 0], [0.098, 0.115, 0.098]);
+      // Верх рукава короче и ниже: плечо переходит в куртку по её склону,
+      // без круглой «капсульной» шапки над линией плеча.
+      capsule(shoulder, mat.jacket, [0, -0.205, 0], 0.092, 0.23);
+      ball(shoulder, mat.jacketLight, [0, -0.33, 0], [0.094, 0.11, 0.094]);
       const elbow = new THREE.Group(); elbow.position.y = -0.36; shoulder.add(elbow);
-      capsule(elbow, mat.jacketLight, [0, -0.18, 0], 0.078, 0.27);
-      ball(elbow, mat.jacket, [0, -0.36, 0], [0.079, 0.095, 0.082]);
+      capsule(elbow, mat.jacketLight, [0, -0.18, 0], 0.076, 0.27);
+      ball(elbow, mat.jacket, [0, -0.36, 0], [0.077, 0.093, 0.08]);
       // Белая окантовка по внешнему шву рукава — тонкая, как на куртке «СССР».
       const palm = new THREE.Group(); palm.position.set(0, -0.46, 0.012); elbow.add(palm);
       ball(palm, mat.skin, [0, -0.015, 0.015], [0.062, 0.080, 0.042]);

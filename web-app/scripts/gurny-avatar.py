@@ -41,9 +41,9 @@ W, H = head.size
 
 # Силуэт головы (точки в координатах кропа, обведены по фото 49-13).
 SIL = [
-    (160, 27), (143, 30), (130, 35), (115, 45), (94, 58), (78, 74),
-    (64, 94), (51, 116), (40, 140), (32, 165), (27, 190), (23, 218),
-    (22, 246), (24, 274), (30, 302), (36, 328), (46, 352), (58, 375),
+    (160, 27), (143, 30), (130, 35), (115, 45), (91, 58), (75, 74),
+    (61, 94), (47, 116), (36, 140), (28, 165), (23, 190), (19, 218),
+    (18, 246), (20, 274), (26, 302), (32, 328), (42, 352), (54, 375),
     (73, 394), (90, 409), (109, 420), (129, 429), (150, 434), (168, 437),
     (187, 430), (203, 423), (224, 412), (246, 396), (256, 376), (266, 353),
     (276, 330), (287, 308), (295, 286), (299, 262), (300, 234), (300, 206),
@@ -52,11 +52,14 @@ SIL = [
 ]
 mask = Image.new('L', (W, H), 0)
 ImageDraw.Draw(mask).polygon(SIL, fill=255)
-mask = mask.filter(ImageFilter.GaussianBlur(radius=7))
+mask = mask.filter(ImageFilter.GaussianBlur(radius=8))
 edge = Image.new('L', (W, H), 0)
 ImageDraw.Draw(edge).rectangle((1, 1, W - 2, H - 2), fill=255)
-edge = edge.filter(ImageFilter.GaussianBlur(radius=3))
+edge = edge.filter(ImageFilter.GaussianBlur(radius=4))
 mask = ImageChops.multiply(mask, edge)
+# Сжимаем полупрозрачную полосу: широкий мягкий край давал светлый ореол
+# поверх волос. Оставляем плавный, но узкий переход.
+mask = mask.point(lambda v: max(0, min(255, (v - 26) * 255 // 175)))
 
 # Фон, попавший в силуэт (тёмно-синий воротник куртки у шеи/челюсти, стена и
 # дерево сверху): вырезаем по HSV, а не только по превышению синего канала —
@@ -79,11 +82,36 @@ for yy in range(H):
         else:
             h = 60 * ((r - g) / df + 4)
         blue = (180 <= h <= 270 and s > 0.10 and mx > 18) or (b > r + 18 and b > g + 8)
-        if blue:
+        # Светлая окантовка воротника/рубашки у правой челюсти: в нижне-правой
+        # зоне маски убираем малонасыщенное светлое (белый кант, клетка рубашки).
+        lowerRight = (xx > W * 0.64) and (yy > H * 0.78)
+        paleCollar = lowerRight and s < 0.16 and mx > 125
+        if blue or paleCollar:
             mp[xx, yy] = 0
 
-decal = head.convert('RGBA')
+# Мягкая внутренняя тень по краю декали: без неё кожа на кромке читается
+# светлой обводкой поверх волос. Затемняем RGB в полосе ~10 px у альфа-края.
+import numpy as np
+img = np.asarray(head, dtype=np.float32).copy()
+m_soft = np.asarray(mask.filter(ImageFilter.GaussianBlur(radius=10)), dtype=np.float32) / 255.0
+factor = 0.78 + 0.22 * np.clip(m_soft * 1.6, 0.0, 1.0)
+img *= factor[..., None]
+masked_head = Image.fromarray(np.clip(img, 0, 255).astype(np.uint8))
+
+decal = masked_head.convert('RGBA')
 decal.putalpha(mask)
+
+# Тень под правой челюстью: светлый участок воротника/рубашки уходит в тень,
+# а не читается белым пятном на стыке головы и куртки.
+shadow = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+ImageDraw.Draw(shadow).ellipse(
+    (int(W * 0.56), int(H * 0.70), int(W * 0.92), int(H * 0.99)),
+    fill=(16, 11, 9, 150)
+)
+shadow = shadow.filter(ImageFilter.GaussianBlur(radius=14))
+sa = ImageChops.multiply(shadow.split()[3], mask)
+shadow.putalpha(sa)
+decal = Image.alpha_composite(decal, shadow)
 decal = decal.resize((480, 675), Image.LANCZOS)
 decal.save(os.path.join(out_dir, 'face-decal.png'), optimize=True)
 decal.resize((320, 450), Image.LANCZOS).save(os.path.join(out_dir, 'face-decal-320.png'), optimize=True)
