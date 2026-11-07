@@ -519,7 +519,7 @@ import("../../vendor/three/three.module.js").catch(function () {
     }
     function arm(side) {
       const shoulder = new THREE.Group();
-      shoulder.position.set(side * 0.335, 0.73, 0);
+      shoulder.position.set(side * 0.325, 0.73, 0);
       rig.body.add(shoulder);
       capsule(shoulder, mat.jacket, [0, -0.18, 0], 0.098, 0.27);
       ball(shoulder, mat.jacketLight, [0, -0.33, 0], [0.098, 0.115, 0.098]);
@@ -561,10 +561,11 @@ import("../../vendor/three/three.module.js").catch(function () {
       new THREE.Vector2(0.215, 0.23),
       new THREE.Vector2(0.245, 0.43),
       new THREE.Vector2(0.262, 0.62),
-      new THREE.Vector2(0.272, 0.72),
-      new THREE.Vector2(0.262, 0.79),
-      new THREE.Vector2(0.228, 0.86),
-      new THREE.Vector2(0.175, 0.915),
+      new THREE.Vector2(0.275, 0.70),
+      new THREE.Vector2(0.272, 0.755),
+      new THREE.Vector2(0.252, 0.815),
+      new THREE.Vector2(0.215, 0.87),
+      new THREE.Vector2(0.165, 0.92),
       new THREE.Vector2(0.115, 0.95)
     ];
     const jacketGeometry = new THREE.LatheGeometry(jacketProfile, 56);
@@ -579,11 +580,33 @@ import("../../vendor/three/three.module.js").catch(function () {
     collar.position.set(0, 0.952, 0.012);
     collar.castShadow = true;
     rig.body.add(collar);
-    [0.974, 0.962].forEach(function (cy) {
-      const trim = new THREE.Mesh(new THREE.TorusGeometry(0.101, 0.0034, 8, 40), mat.trim);
-      trim.rotation.x = Math.PI / 2; trim.position.set(0, cy, 0.012);
-      rig.body.add(trim);
-    });
+      [0.974, 0.962].forEach(function (cy) {
+        const trim = new THREE.Mesh(new THREE.TorusGeometry(0.101, 0.0034, 8, 40), mat.trim);
+        trim.rotation.x = Math.PI / 2; trim.position.set(0, cy, 0.012);
+        rig.body.add(trim);
+      });
+      // Мягкая контактная тень шеи: без неё голова «вклеена» в куртку резкой
+      // границей. Градиентная альфа на цилиндре вокруг воротника.
+      (function neckShadow() {
+        const canvas = document.createElement("canvas");
+        canvas.width = 4; canvas.height = 64;
+        const ctx = canvas.getContext("2d");
+        if (!ctx || typeof ctx.createLinearGradient !== "function") return;
+        const grad = ctx.createLinearGradient(0, 0, 0, 64);
+        if (!grad || typeof grad.addColorStop !== "function") return;
+        grad.addColorStop(0, "rgba(10,18,40,0)");
+        grad.addColorStop(0.55, "rgba(10,18,40,0.10)");
+        grad.addColorStop(1, "rgba(4,8,22,0.48)");
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, 4, 64);
+        const tex = new THREE.CanvasTexture(canvas);
+        tex.colorSpace = THREE.SRGBColorSpace;
+        const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, side: THREE.DoubleSide });
+        const shadowMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.104, 0.148, 0.08, 40, 1, true), mat);
+        shadowMesh.position.set(0, 0.932, 0.012);
+        shadowMesh.renderOrder = 2;
+        rig.body.add(shadowMesh);
+      })();
 
     // Zipper, collar folds and side piping follow the new torso's curved surface.
     line(rig.body, [[0, 0.12, 0.145], [0, 0.31, 0.195], [0, 0.54, 0.205], [0, 0.76, 0.19], [0, 0.86, 0.15]], 0.007, mat.zipper);
