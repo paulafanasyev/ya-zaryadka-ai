@@ -329,12 +329,15 @@ import("../../vendor/three/three.module.js").catch(function () {
           // Скрытие не должно зависеть от dispose(): раньше гонка с
           // owned.cancelled оставляла процедурное лицо поверх декали.
           if (fallbackDetails) fallbackDetails.visible = false;
+          if (owned && owned.onDecal) owned.onDecal("loaded");
+          if (owned && owned.requestRender) owned.requestRender();
           if (owned && owned.cancelled) loaded.dispose();
         },
         undefined,
         function () {
           // Ошибка загрузки — единственный случай, когда нужен блок-аут.
           if (fallbackDetails) fallbackDetails.visible = true;
+          if (owned && owned.onDecal) owned.onDecal("error");
         }
       ));
       texture.colorSpace = THREE.SRGBColorSpace;
@@ -651,6 +654,11 @@ import("../../vendor/three/three.module.js").catch(function () {
     if (!canvas || mounted.has(canvas) || failed.has(canvas)) return mounted.get(canvas);
     canvas.dataset.avatarReady = "false";
     const owned = { textures: new Set(), geometries: new Set(), cancelled: false, maxAnisotropy: 4 };
+    // Прод-диагностика без доступа к сцене: pending → loaded | error.
+    canvas.dataset.avatarDecal = "pending";
+    owned.onDecal = function (state) {
+      canvas.dataset.avatarDecal = state;
+    };
     let renderer;
     try {
       renderer = new THREE.WebGLRenderer({
@@ -707,10 +715,12 @@ import("../../vendor/three/three.module.js").catch(function () {
       rig.leftAnkle, rig.rightAnkle
     ]);
     mergeStaticMeshes(scene, mergeRoots, owned);
-    // Явно приводим видимость блок-аута к состоянию декали: onLoad мог сработать
-    // до merge (быстрая загрузка из кэша), а при повторном create — до этого места.
+    // Приводим видимость блок-аута к состоянию декали ТОЛЬКО в сторону скрытия.
+    // Прежняя строка "visible = !(decalMap && decalMap.image)" возвращала
+    // процедурное лицо каждый раз, когда текстура ещё не декодирована, и в гонке
+    // с onLoad оставляла его на экране (прод Vercel, мобильный браузер).
     const decalMap = rig.facePhoto && rig.facePhoto.material ? rig.facePhoto.material.map : null;
-    rig.faceDetails.visible = !(decalMap && decalMap.image);
+    if (decalMap && decalMap.image) rig.faceDetails.visible = false;
     let pose = "idle";
     let orbitPointer = null;
     let lastPointerX = 0;
@@ -801,6 +811,7 @@ import("../../vendor/three/three.module.js").catch(function () {
     }
     lastUserAt = nowMs();
     activeUntil = lastUserAt + ACTIVE_WINDOW_MS;
+    owned.requestRender = markActive;
     function markActive() {
       const at = nowMs();
       activeUntil = at + ACTIVE_WINDOW_MS;
@@ -900,6 +911,12 @@ import("../../vendor/three/three.module.js").catch(function () {
       const delta = lastFrameAt ? Math.min((startedAt - lastFrameAt) / 1000, 0.05) : 0.042;
       lastFrameAt = startedAt;
       applySize();
+      // Самовосстановление: пока фото-декаль декодирована, блок-аут лица не имеет
+      // права быть видимым — независимо от порядка load/error/cancel.
+      const decalTexture = rig.facePhoto && rig.facePhoto.material ? rig.facePhoto.material.map : null;
+      if (decalTexture && decalTexture.image && rig.faceDetails.visible) {
+        rig.faceDetails.visible = false;
+      }
       const t = clock.getElapsedTime();
       const poseEase = reduceMotion ? 1 : 1 - Math.exp(-delta * 10);
       // Моргание — слой «глаза закрыты» поверх фото-декали (см. gurny-avatar.py):
