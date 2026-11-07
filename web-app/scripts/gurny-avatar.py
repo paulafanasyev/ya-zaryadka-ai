@@ -87,10 +87,7 @@ for yy in range(H):
         # Остатки тёмно-синей куртки в тени у бороды: синий доминирует над
         # зелёным, а седые пряди бороды нейтрально-серые и не страдают.
         darkBlue = (yy > H * 0.62) and (b > g + 6) and (mx < 130)
-        # Светлый фон у правой челюсти (за краем бороды, x>0.69W): убираем, не
-        # задевая седую бороду (её правый край ~0.63–0.67W).
-        paleGap = (xx > W * 0.69) and (yy > H * 0.76) and (s < 0.18) and (mx > 120)
-        if blue or darkBlue or paleGap:
+        if blue or darkBlue:
             mp[xx, yy] = 0
 
 # Ниже линии челюсти декаль обрезается: фото-воротник и клетчатую рубашку
@@ -104,15 +101,59 @@ ImageDraw.Draw(cutter).polygon([(0, H)] + JAW + [(W, H)], fill=0)
 cutter = cutter.filter(ImageFilter.GaussianBlur(radius=9))
 mask = ImageChops.multiply(mask, cutter)
 
+# Правая челюсть зеркалится с чистой левой: на фото именно там воротник куртки
+# и белый кант, которые дают светлую полосу поверх 3D-воротника. Зеркало по оси
+# лица (x≈160) с мягким переходом 10 px — борода/кант остаются симметричными.
+import numpy as np
+head_np = np.asarray(head, dtype=np.float32).copy()
+mask_np = np.asarray(mask, dtype=np.float32).copy()
+ZX0, ZY0, ZX1, ZY1 = 210, 336, 248, 450
+src_w = ZX1 - ZX0
+src = head_np[ZY0:ZY1, 320 - ZX1:320 - ZX0][:, ::-1, :]
+src_m = mask_np[ZY0:ZY1, 320 - ZX1:320 - ZX0][:, ::-1]
+fy = np.clip((np.arange(ZY0, ZY1, dtype=np.float32) - ZY0) / 14.0, 0, 1)[:, None]
+fx = np.clip((np.arange(ZX0, ZX1, dtype=np.float32) - ZX0) / 14.0, 0, 1)[None, :]
+fz = (fy * fx)[..., None]
+head_np[ZY0:ZY1, ZX0:ZX1] = head_np[ZY0:ZY1, ZX0:ZX1] * (1 - fz) + src * fz
+mask_np[ZY0:ZY1, ZX0:ZX1] = mask_np[ZY0:ZY1, ZX0:ZX1] * (1 - fz[..., 0]) + src_m * fz[..., 0]
+head = Image.fromarray(np.clip(head_np, 0, 255).astype(np.uint8))
+mask = Image.fromarray(np.clip(mask_np, 0, 255).astype(np.uint8))
+
+# У правой челюсти маска делается жёсткой: полупрозрачный край декали там ложится
+# на фон (3D-шея уже), и любой feather читается светлой полосой. Жёсткая альфа
+# даёт чистый силуэт бороды/воротника без полосы.
+m_np = np.asarray(mask, dtype=np.float32).copy()
+hard_zone = (np.arange(W, dtype=np.float32)[None, :] > W * 0.55) & (np.arange(H, dtype=np.float32)[:, None] > H * 0.68)
+m_np[hard_zone] = np.where(m_np[hard_zone] > 120, 255.0, 0.0)
+mask = Image.fromarray(np.clip(m_np, 0, 255).astype(np.uint8))
+
+# Белый кант куртки у правой челюсти: почти белые пиксели, соседние с синим
+# (кант/клетка), перекрашиваем в цвет куртки — иначе поверх 3D-воротника
+# остаётся светлая полоса. Борода не нейтрально-белая (≤238), её не задеваем.
+import numpy as np
+arr = np.asarray(head, dtype=np.float32).copy()
+r0, g0, b0 = arr[:, :, 0], arr[:, :, 1], arr[:, :, 2]
+mx0 = arr.max(axis=2)
+mn0 = arr.min(axis=2)
+s0 = np.where(mx0 > 0, (mx0 - mn0) / np.maximum(mx0, 1), 0)
+blue0 = (b0 > r0 + 18) & (b0 > g0 + 8)
+blue_dil = np.asarray(
+    Image.fromarray((blue0 * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(7))
+) > 0
+pale0 = (mx0 > 238) & (s0 < 0.10)
+target = pale0 & blue_dil
+arr[target] = np.array([0x24, 0x3d, 0x88], dtype=np.float32)
+head = Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8))
+
 # Мягкая внутренняя тень по краю декали: без неё кожа на кромке читается
 # светлой обводкой поверх волос. Затемняем RGB в полосе ~10 px у альфа-края.
-import numpy as np
 img = np.asarray(head, dtype=np.float32).copy()
 m_soft = np.asarray(mask.filter(ImageFilter.GaussianBlur(radius=10)), dtype=np.float32) / 255.0
 factor = 0.78 + 0.22 * np.clip(m_soft * 1.6, 0.0, 1.0)
 # Тень под бородой: нижняя полоса декали темнеет к кромке, чтобы край бороды
 # уходил в воротник, а не читался светлым зубчиком.
 yy = np.arange(H, dtype=np.float32)[:, None]
+xxg = np.arange(W, dtype=np.float32)[None, :]
 band = np.clip((yy - H * 0.78) / (H * 0.22), 0.0, 1.0)
 factor = factor * (1.0 - 0.22 * band)
 img *= factor[..., None]

@@ -432,10 +432,11 @@ import("../../vendor/three/three.module.js").catch(function () {
         steps: 1, bevelSize: 0.018, bevelThickness: 0.018, curveSegments: 16
       });
       const beard = new THREE.Mesh(beardGeometry, mat.beard);
-      beard.position.set(0, 0.005, 0.0);
-      // Подбородок теперь держит фото-декаль: 3D-бороду поджимаем по высоте и
-      // уводим назад, чтобы её край не выглядывал светлым зубчиком у воротника.
-      beard.scale.set(1, 0.72, 1);
+      // 3D-бороду уводим глубже под фото-декаль и поджимаем по глубине: иначе её
+      // передняя/боковая грань выглядывает серым клином в вырезе у правой челюсти.
+      beard.position.set(0, 0.005, -0.09);
+      // Подбородок держит фото-декаль: 3D-бороду поджимаем по высоте.
+      beard.scale.set(1, 0.72, 0.6);
       beard.castShadow = true; beard.receiveShadow = true;
       parent.add(beard);
       const profile = [];
@@ -610,8 +611,8 @@ import("../../vendor/three/three.module.js").catch(function () {
         const tex = new THREE.CanvasTexture(canvas);
         tex.colorSpace = THREE.SRGBColorSpace;
         const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, side: THREE.DoubleSide });
-        const shadowMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.104, 0.148, 0.08, 40, 1, true), mat);
-        shadowMesh.position.set(0, 0.932, 0.012);
+        const shadowMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.086, 0.112, 0.08, 40, 1, true), mat);
+        shadowMesh.position.set(0, 0.952, 0.012);
         shadowMesh.renderOrder = 2;
         rig.body.add(shadowMesh);
       })();
