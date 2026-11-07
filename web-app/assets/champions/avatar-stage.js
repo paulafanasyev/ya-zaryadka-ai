@@ -581,7 +581,7 @@ const FRAME_MS = 1000 / TARGET_FPS;
     collar.castShadow = true;
     rig.body.add(collar);
     [0.974, 0.962].forEach(function (cy) {
-      const trim = new THREE.Mesh(new THREE.TorusGeometry(0.101, 0.0034, 8, 40), mat.trim);
+      const trim = new THREE.Mesh(new THREE.TorusGeometry(0.101, 0.0034, 8, 40), mat.piping);
       trim.rotation.x = Math.PI / 2;
       trim.position.set(0, cy, 0.012);
       rig.body.add(trim);
