@@ -557,26 +557,27 @@ import("../../vendor/three/three.module.js").catch(function () {
       new THREE.Vector2(0.185, 0.13),
       new THREE.Vector2(0.215, 0.23),
       new THREE.Vector2(0.245, 0.43),
-      new THREE.Vector2(0.268, 0.62),
-      new THREE.Vector2(0.29, 0.77),
-      new THREE.Vector2(0.288, 0.84),
-      new THREE.Vector2(0.25, 0.91),
-      new THREE.Vector2(0.13, 0.95)
+      new THREE.Vector2(0.262, 0.62),
+      new THREE.Vector2(0.272, 0.72),
+      new THREE.Vector2(0.262, 0.79),
+      new THREE.Vector2(0.228, 0.86),
+      new THREE.Vector2(0.175, 0.915),
+      new THREE.Vector2(0.115, 0.95)
     ];
     const jacketGeometry = new THREE.LatheGeometry(jacketProfile, 56);
     jacketGeometry.scale(1, 1, 0.84);
     mesh(rig.body, jacketGeometry, mat.jacketLight, [0, 0, 0]);
-    ball(rig.body, mat.jacket, [-0.225, 0.75, 0], [0.06, 0.10, 0.13]);
-    ball(rig.body, mat.jacket, [0.225, 0.75, 0], [0.06, 0.10, 0.13]);
+    // Плечевой склон делают сами рукава: шаровые «погоны» убраны, силуэт
+    // куртки идёт от груди к воротнику одной линией, как на фото.
     // Стойка воротника (усечённый конус) с двойной белой окантовкой, как на
     // куртке «СССР»: без неё голова «вклеена» в плечи.
     capsule(rig.body, mat.skin, [0, 0.93, 0.01], 0.058, 0.15);
-    const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.104, 0.132, 0.062, 40, 1, true), mat.jacket);
-    collar.position.set(0, 0.955, 0.012);
+    const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.098, 0.124, 0.05, 40, 1, true), mat.jacket);
+    collar.position.set(0, 0.952, 0.012);
     collar.castShadow = true;
     rig.body.add(collar);
-    [0.982, 0.968].forEach(function (cy) {
-      const trim = new THREE.Mesh(new THREE.TorusGeometry(0.107, 0.0034, 8, 40), mat.trim);
+    [0.974, 0.962].forEach(function (cy) {
+      const trim = new THREE.Mesh(new THREE.TorusGeometry(0.101, 0.0034, 8, 40), mat.trim);
       trim.rotation.x = Math.PI / 2; trim.position.set(0, cy, 0.012);
       rig.body.add(trim);
     });
@@ -750,7 +751,7 @@ import("../../vendor/three/three.module.js").catch(function () {
     }
     function clampYaw(value) {
       return portraitView
-        ? Math.max(-0.34, Math.min(0.34, value))
+        ? Math.max(-0.15, Math.min(0.15, value))
         : ((value % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
     }
     function setYaw(value) {
