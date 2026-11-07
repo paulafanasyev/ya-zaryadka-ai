@@ -72,6 +72,7 @@ for (const token of [
   "shoulder.position.set(side * 0.325, 0.73, 0);",
   "new THREE.Vector2(0.275, 0.70)",
   "const collar = new THREE.Mesh(",
+  "new THREE.TorusGeometry(0.101, 0.0034, 8, 40), mat.piping",
   "function neckShadow()",
   "new THREE.CylinderGeometry(0.104, 0.148, 0.08, 40, 1, true)"
 ]) {
