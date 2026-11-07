@@ -87,7 +87,10 @@ for yy in range(H):
         # Остатки тёмно-синей куртки в тени у бороды: синий доминирует над
         # зелёным, а седые пряди бороды нейтрально-серые и не страдают.
         darkBlue = (yy > H * 0.62) and (b > g + 6) and (mx < 130)
-        if blue or darkBlue:
+        # Светлый фон у правой челюсти (за краем бороды, x>0.69W): убираем, не
+        # задевая седую бороду (её правый край ~0.63–0.67W).
+        paleGap = (xx > W * 0.69) and (yy > H * 0.76) and (s < 0.18) and (mx > 120)
+        if blue or darkBlue or paleGap:
             mp[xx, yy] = 0
 
 # Ниже линии челюсти декаль обрезается: фото-воротник и клетчатую рубашку
@@ -107,6 +110,11 @@ import numpy as np
 img = np.asarray(head, dtype=np.float32).copy()
 m_soft = np.asarray(mask.filter(ImageFilter.GaussianBlur(radius=10)), dtype=np.float32) / 255.0
 factor = 0.78 + 0.22 * np.clip(m_soft * 1.6, 0.0, 1.0)
+# Тень под бородой: нижняя полоса декали темнеет к кромке, чтобы край бороды
+# уходил в воротник, а не читался светлым зубчиком.
+yy = np.arange(H, dtype=np.float32)[:, None]
+band = np.clip((yy - H * 0.78) / (H * 0.22), 0.0, 1.0)
+factor = factor * (1.0 - 0.22 * band)
 img *= factor[..., None]
 masked_head = Image.fromarray(np.clip(img, 0, 255).astype(np.uint8))
 

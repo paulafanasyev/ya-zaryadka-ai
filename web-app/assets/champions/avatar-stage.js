@@ -253,6 +253,7 @@ import("../../vendor/three/three.module.js").catch(function () {
       jacketShade: new THREE.MeshStandardMaterial({ color: PALETTE.jacketShade, roughness: 0.88 }),
       red: new THREE.MeshStandardMaterial({ color: PALETTE.emblem, roughness: 0.74 }),
       trim: new THREE.MeshStandardMaterial({ color: PALETTE.trim, roughness: 0.62 }),
+      collarTrim: new THREE.MeshStandardMaterial({ color: 0xd9dfe4, roughness: 0.7 }),
       blue: new THREE.MeshStandardMaterial({ color: PALETTE.trouser, roughness: 0.9 }),
       blueLight: new THREE.MeshStandardMaterial({ color: PALETTE.trouserLight, roughness: 0.86 }),
       shoe: new THREE.MeshStandardMaterial({ color: PALETTE.shoe, roughness: 0.9 }),
@@ -431,10 +432,10 @@ import("../../vendor/three/three.module.js").catch(function () {
         steps: 1, bevelSize: 0.018, bevelThickness: 0.018, curveSegments: 16
       });
       const beard = new THREE.Mesh(beardGeometry, mat.beard);
-      beard.position.set(0, 0.005, 0.010);
-      // Подбородок теперь держит фото-декаль: 3D-бороду поджимаем по высоте,
-      // чтобы она не выглядывала из-под вырезанной зоны шеи белым пятном.
-      beard.scale.set(1, 0.8, 1);
+      beard.position.set(0, 0.005, 0.0);
+      // Подбородок теперь держит фото-декаль: 3D-бороду поджимаем по высоте и
+      // уводим назад, чтобы её край не выглядывал светлым зубчиком у воротника.
+      beard.scale.set(1, 0.72, 1);
       beard.castShadow = true; beard.receiveShadow = true;
       parent.add(beard);
       const profile = [];
@@ -585,8 +586,10 @@ import("../../vendor/three/three.module.js").catch(function () {
     collar.position.set(0, 0.952, 0.012);
     collar.castShadow = true;
     rig.body.add(collar);
-      [0.974, 0.962].forEach(function (cy) {
-        const trim = new THREE.Mesh(new THREE.TorusGeometry(0.101, 0.0034, 8, 40), mat.trim);
+      // Кант воротника держим у кромки и чуть приглушаем: на вырезанной зоне
+      // шеи белый торус иначе читался светлым зубчиком у правой челюсти.
+      [0.966, 0.954].forEach(function (cy) {
+        const trim = new THREE.Mesh(new THREE.TorusGeometry(0.099, 0.0032, 8, 40), mat.collarTrim);
         trim.rotation.x = Math.PI / 2; trim.position.set(0, cy, 0.012);
         rig.body.add(trim);
       });
