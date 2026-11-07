@@ -66,4 +66,18 @@ for (const token of [
 if (/avatarSideTexturesReady = String\(photoReady\)/.test(stage)) {
   throw new Error("Side-profile readiness must not be inferred from the frontal atlas readiness");
 }
-console.log(`Gurny multiview validation: PASS (468 vertices, 854 triangles, ${new Set(viewIds).size} calibrated views, one atlas)`);
+for (const token of [
+  "const requestRender = parent.userData.requestRender;",
+  "rig.head.userData.requestRender = syncRender;",
+  "shoulder.position.set(side * 0.325, 0.73, 0);",
+  "new THREE.Vector2(0.275, 0.70)",
+  "const collar = new THREE.Mesh(",
+  "function neckShadow()",
+  "new THREE.CylinderGeometry(0.104, 0.148, 0.08, 40, 1, true)"
+]) {
+  if (!stage.includes(token)) throw new Error(`Main-branch avatar polish regression: missing ${token}`);
+}
+if (stage.includes("ball(rig.body, mat.jacket, [-0.25, 0.75, 0]")) {
+  throw new Error("Detached shoulder caps must remain removed from the v41 body contour");
+}
+console.log(`Gurny multiview validation: PASS (468 vertices, 854 triangles, ${new Set(viewIds).size} calibrated views, one atlas; main polish guards PASS)`);
