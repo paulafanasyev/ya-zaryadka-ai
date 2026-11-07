@@ -432,6 +432,9 @@ import("../../vendor/three/three.module.js").catch(function () {
       });
       const beard = new THREE.Mesh(beardGeometry, mat.beard);
       beard.position.set(0, 0.005, 0.010);
+      // Подбородок теперь держит фото-декаль: 3D-бороду поджимаем по высоте,
+      // чтобы она не выглядывала из-под вырезанной зоны шеи белым пятном.
+      beard.scale.set(1, 0.8, 1);
       beard.castShadow = true; beard.receiveShadow = true;
       parent.add(beard);
       const profile = [];

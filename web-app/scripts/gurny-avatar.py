@@ -84,10 +84,22 @@ for yy in range(H):
         blue = (180 <= h <= 270 and s > 0.10 and mx > 18) or (b > r + 18 and b > g + 8)
         # Светлая окантовка воротника/рубашки у правой челюсти: в нижне-правой
         # зоне маски убираем малонасыщенное светлое (белый кант, клетка рубашки).
-        lowerRight = (xx > W * 0.64) and (yy > H * 0.78)
-        paleCollar = lowerRight and s < 0.16 and mx > 125
-        if blue or paleCollar:
+        # Остатки тёмно-синей куртки в тени у бороды: синий доминирует над
+        # зелёным, а седые пряди бороды нейтрально-серые и не страдают.
+        darkBlue = (yy > H * 0.62) and (b > g + 6) and (mx < 130)
+        if blue or darkBlue:
             mp[xx, yy] = 0
+
+# Ниже линии челюсти декаль обрезается: фото-воротник и клетчатую рубашку
+# заменяют 3D-шея и стойка воротника из avatar-stage.js. Кривая проходит ниже
+# бороды (подбородок не страдает) и отсекает светлую окантовку у правой челюсти.
+JAW = [(0, 395), (40, 412), (80, 430), (120, 445), (160, 452),
+       (195, 447), (210, 438), (222, 418), (235, 400), (252, 388),
+       (275, 380), (320, 372)]
+cutter = Image.new('L', (W, H), 255)
+ImageDraw.Draw(cutter).polygon([(0, H)] + JAW + [(W, H)], fill=0)
+cutter = cutter.filter(ImageFilter.GaussianBlur(radius=9))
+mask = ImageChops.multiply(mask, cutter)
 
 # Мягкая внутренняя тень по краю декали: без неё кожа на кромке читается
 # светлой обводкой поверх волос. Затемняем RGB в полосе ~10 px у альфа-края.
@@ -100,18 +112,6 @@ masked_head = Image.fromarray(np.clip(img, 0, 255).astype(np.uint8))
 
 decal = masked_head.convert('RGBA')
 decal.putalpha(mask)
-
-# Тень под правой челюстью: светлый участок воротника/рубашки уходит в тень,
-# а не читается белым пятном на стыке головы и куртки.
-shadow = Image.new('RGBA', (W, H), (0, 0, 0, 0))
-ImageDraw.Draw(shadow).ellipse(
-    (int(W * 0.56), int(H * 0.70), int(W * 0.92), int(H * 0.99)),
-    fill=(16, 11, 9, 150)
-)
-shadow = shadow.filter(ImageFilter.GaussianBlur(radius=14))
-sa = ImageChops.multiply(shadow.split()[3], mask)
-shadow.putalpha(sa)
-decal = Image.alpha_composite(decal, shadow)
 decal = decal.resize((480, 675), Image.LANCZOS)
 decal.save(os.path.join(out_dir, 'face-decal.png'), optimize=True)
 decal.resize((320, 450), Image.LANCZOS).save(os.path.join(out_dir, 'face-decal-320.png'), optimize=True)
