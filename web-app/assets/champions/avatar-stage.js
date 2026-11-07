@@ -331,6 +331,8 @@ const FRAME_MS = 1000 / TARGET_FPS;
       function notifyReady() {
         const notify = parent.userData.onProfileTextureReady;
         if (typeof notify === "function") notify();
+        const requestRender = parent.userData.requestRender;
+        if (typeof requestRender === "function") requestRender();
       }
 
       // The atlas supplies the front and three-quarter face/beard views.
@@ -505,13 +507,13 @@ const FRAME_MS = 1000 / TARGET_FPS;
     }
     function arm(side) {
       const shoulder = new THREE.Group();
-      shoulder.position.set(side * 0.355, 0.73, 0);
+      shoulder.position.set(side * 0.325, 0.73, 0);
       rig.body.add(shoulder);
-      capsule(shoulder, mat.jacket, [0, -0.18, 0], 0.105, 0.27);
-      ball(shoulder, mat.jacketLight, [0, -0.33, 0], [0.105, 0.12, 0.105]);
+      capsule(shoulder, mat.jacket, [0, -0.18, 0], 0.098, 0.27);
+      ball(shoulder, mat.jacketLight, [0, -0.33, 0], [0.098, 0.115, 0.098]);
       const elbow = new THREE.Group(); elbow.position.y = -0.36; shoulder.add(elbow);
-      capsule(elbow, mat.jacketLight, [0, -0.18, 0], 0.082, 0.27);
-      ball(elbow, mat.jacket, [0, -0.36, 0], [0.083, 0.1, 0.086]);
+      capsule(elbow, mat.jacketLight, [0, -0.18, 0], 0.078, 0.27);
+      ball(elbow, mat.jacket, [0, -0.36, 0], [0.079, 0.095, 0.082]);
       line(shoulder, [[side * 0.075, -0.035, 0.035], [side * 0.092, -0.17, 0.036], [side * 0.083, -0.31, 0.045]], 0.018, mat.piping);
       line(elbow, [[side * 0.055, -0.04, 0.043], [side * 0.065, -0.19, 0.043], [side * 0.055, -0.32, 0.045]], 0.014, mat.piping);
       const palm = new THREE.Group(); palm.position.set(0, -0.46, 0.012); elbow.add(palm);
@@ -547,17 +549,18 @@ const FRAME_MS = 1000 / TARGET_FPS;
       new THREE.Vector2(0.185, 0.13),
       new THREE.Vector2(0.215, 0.23),
       new THREE.Vector2(0.245, 0.43),
-      new THREE.Vector2(0.27, 0.62),
-      new THREE.Vector2(0.305, 0.77),
-      new THREE.Vector2(0.302, 0.84),
-      new THREE.Vector2(0.255, 0.91),
-      new THREE.Vector2(0.13, 0.95)
+      new THREE.Vector2(0.262, 0.62),
+      new THREE.Vector2(0.275, 0.70),
+      new THREE.Vector2(0.272, 0.755),
+      new THREE.Vector2(0.252, 0.815),
+      new THREE.Vector2(0.215, 0.87),
+      new THREE.Vector2(0.165, 0.92),
+      new THREE.Vector2(0.115, 0.95)
     ];
     const jacketGeometry = new THREE.LatheGeometry(jacketProfile, 56);
     jacketGeometry.scale(1, 1, 0.84);
     mesh(rig.body, jacketGeometry, mat.jacketLight, [0, 0, 0]);
-    ball(rig.body, mat.jacket, [-0.25, 0.75, 0], [0.105, 0.15, 0.2]);
-    ball(rig.body, mat.jacket, [0.25, 0.75, 0], [0.105, 0.15, 0.2]);
+    // Shoulder slope is formed by the sleeves; avoid detached round shoulder caps.
     const neckProfile = [
       new THREE.Vector2(0.074, 0.00),
       new THREE.Vector2(0.081, 0.035),
@@ -569,6 +572,46 @@ const FRAME_MS = 1000 / TARGET_FPS;
     ];
     const neckGeometry = new THREE.LatheGeometry(neckProfile, 48);
     mesh(rig.body, neckGeometry, mat.skin, [0, 0.785, 0.002]);
+    // Collar and soft contact shadow soften the head-to-jacket transition.
+    const collar = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.098, 0.124, 0.05, 40, 1, true),
+      mat.jacket
+    );
+    collar.position.set(0, 0.952, 0.012);
+    collar.castShadow = true;
+    rig.body.add(collar);
+    [0.974, 0.962].forEach(function (cy) {
+      const trim = new THREE.Mesh(new THREE.TorusGeometry(0.101, 0.0034, 8, 40), mat.trim);
+      trim.rotation.x = Math.PI / 2;
+      trim.position.set(0, cy, 0.012);
+      rig.body.add(trim);
+    });
+    (function neckShadow() {
+      const shadowCanvas = document.createElement("canvas");
+      shadowCanvas.width = 4;
+      shadowCanvas.height = 64;
+      const context = shadowCanvas.getContext("2d");
+      if (!context || typeof context.createLinearGradient !== "function") return;
+      const gradient = context.createLinearGradient(0, 0, 0, 64);
+      if (!gradient || typeof gradient.addColorStop !== "function") return;
+      gradient.addColorStop(0, "rgba(10,18,40,0)");
+      gradient.addColorStop(0.55, "rgba(10,18,40,0.10)");
+      gradient.addColorStop(1, "rgba(4,8,22,0.48)");
+      context.fillStyle = gradient;
+      context.fillRect(0, 0, 4, 64);
+      const shadowTexture = new THREE.CanvasTexture(shadowCanvas);
+      shadowTexture.colorSpace = THREE.SRGBColorSpace;
+      const shadowMaterial = new THREE.MeshBasicMaterial({
+        map: shadowTexture, transparent: true, depthWrite: false, side: THREE.DoubleSide
+      });
+      const shadowMesh = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.104, 0.148, 0.08, 40, 1, true),
+        shadowMaterial
+      );
+      shadowMesh.position.set(0, 0.932, 0.012);
+      shadowMesh.renderOrder = 2;
+      rig.body.add(shadowMesh);
+    })();
 
     // Zipper, collar folds and side piping follow the new torso's curved surface.
     line(rig.body, [[0, 0.12, 0.145], [0, 0.31, 0.195], [0, 0.54, 0.21], [0, 0.76, 0.195], [0, 0.86, 0.15]], 0.008, mat.zipper);
@@ -838,6 +881,9 @@ const FRAME_MS = 1000 / TARGET_FPS;
         frame = 0;
       }
     }
+    // TextureLoader callbacks may run after the scene's idle render loop stopped.
+    // Assign the wake-up hook before the atlas/profile image callbacks can fire.
+    rig.head.userData.requestRender = syncRender;
     function animate(now) {
       frame = 0;
       if (disposed || !canvas.isConnected) {
