@@ -28,6 +28,7 @@ for (const id of ["front", "threequarter_left", "threequarter_right"]) {
   if (!viewIds.includes(id)) throw new Error(`Missing calibrated atlas view: ${id}`);
 }
 if (!stage.includes("GURNY_HEAD_MODEL") || !stage.includes("GURNY_MULTI_VIEW")) throw new Error("Avatar stage is not wired to the reconstructed head and unified atlas");
+if (!stage.includes("faceGeometry.setIndex(new THREE.BufferAttribute(GURNY_HEAD_MODEL.indices, 1))") || stage.includes("GURNY_FACE_TRIANGULATION")) throw new Error("Rendered face geometry must use the exact triangle index buffer shipped with the reconstructed head model");
 for (const token of [
   "PHOTO_PROFILE_LEFT_DATA_URI", "PHOTO_PROFILE_RIGHT_DATA_URI",
   "buildProfileFaceTexture(PHOTO_PROFILE_LEFT_DATA_URI",
