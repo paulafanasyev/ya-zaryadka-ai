@@ -836,6 +836,7 @@ const FRAME_MS = 1000 / TARGET_FPS;
     }
     if (viewToggle) viewToggle.addEventListener("click", onViewToggle);
     let paused = canvas.dataset.avatarPaused === "true";
+    let speaking = false;
     let requestedVisible = !canvas.hidden;
     let inViewport = typeof IntersectionObserver === "undefined";
     let frame = 0;
@@ -857,7 +858,7 @@ const FRAME_MS = 1000 / TARGET_FPS;
     }, { threshold: 0.01 }) : null;
 
     function shouldRender() {
-      if (disposed || paused || document.hidden || !requestedVisible || canvas.hidden || !canvas.isConnected) return false;
+      if (disposed || (paused && !speaking) || document.hidden || !requestedVisible || canvas.hidden || !canvas.isConnected) return false;
       if (intersectionObserver && !inViewport) return false;
       if (!intersectionObserver) {
         const rect = canvas.getBoundingClientRect();
@@ -958,7 +959,24 @@ const FRAME_MS = 1000 / TARGET_FPS;
         easeRotation(rig.leftElbow, "x", elbowX, poseEase);
         easeRotation(rig.rightElbow, "x", elbowX, poseEase);
       }
-            renderer.render(scene, camera);
+      // The coach stays upright while speaking. A gentle alternating open-palm
+      // gesture makes the voice visibly come from the standing character.
+      if (speaking) {
+        const gesture = Math.sin(t * 3.1);
+        easeRotation(rig.leftArm, "x", -0.22 + 0.05 * gesture, poseEase);
+        easeRotation(rig.leftArm, "z", -0.16 - 0.04 * gesture, poseEase);
+        easeRotation(rig.leftElbow, "x", -0.42, poseEase);
+        easeRotation(rig.rightArm, "x", -0.48 + 0.08 * gesture, poseEase);
+        easeRotation(rig.rightArm, "z", 0.42 + 0.10 * gesture, poseEase);
+        easeRotation(rig.rightElbow, "x", -0.78 + 0.12 * gesture, poseEase);
+        easeRotation(rig.rightHand, "z", 0.10 * gesture, poseEase);
+        easeRotation(rig.leftHand, "z", -0.05 * gesture, poseEase);
+        easeRotation(rig.head, "z", 0.018 * gesture, poseEase);
+      } else {
+        easeRotation(rig.rightHand, "z", 0, poseEase);
+        easeRotation(rig.leftHand, "z", 0, poseEase);
+      }
+      renderer.render(scene, camera);
       if (!renderedOnce) {
         renderedOnce = true;
         canvas.dataset.avatarReady = "true";
@@ -1062,6 +1080,10 @@ const FRAME_MS = 1000 / TARGET_FPS;
         paused = !!value;
         syncRender();
       },
+      setSpeaking: function (value) {
+        speaking = !!value;
+        syncRender();
+      },
       setVisible: function (value) {
         requestedVisible = !!value;
         syncRender();
@@ -1089,6 +1111,7 @@ const FRAME_MS = 1000 / TARGET_FPS;
     profile: AVATAR_PROFILE,
     setPose: function (canvasOrId, kind) { const api = getApi(canvasOrId); if (api) api.setPose(kind); },
     setPaused: function (canvasOrId, value) { const api = getApi(canvasOrId); if (api) api.setPaused(value); },
+    setSpeaking: function (canvasOrId, value) { const api = getApi(canvasOrId); if (api) api.setSpeaking(value); },
     setVisible: function (canvasOrId, value) { const api = getApi(canvasOrId); if (api) api.setVisible(value); },
     refresh: scan
   };
