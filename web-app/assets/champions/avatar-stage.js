@@ -5,8 +5,6 @@ const AIKO_AVATAR_SCRIPT_SRC =
   (typeof document !== "undefined" && document.currentScript && document.currentScript.src) || "";
 
 import("../../vendor/three/three.module.js").catch(function () {
-  // Vercel static previews may not run the npm postinstall asset-vendoring step.
-  // Fall back to the pinned CDN build; CSP already allows cdn.jsdelivr.net.
   return import("https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js");
 }).then(function (THREE) {
 (function () {
@@ -16,16 +14,12 @@ import("../../vendor/three/three.module.js").catch(function () {
   const active = new Map();
   const failed = new WeakSet();
   const AVATAR_PROFILE = "gurny-photo-reference-v12";
-  // Фото-декаль и палитра собраны скриптом web-app/scripts/gurny-avatar.py
-  // из набора референсных фото (см. docs/CHAMPION_AVATAR.md).
   const ASSET_BASE = (function () {
     if (typeof window !== "undefined" && window.__YZ_AVATAR_BASE) return window.__YZ_AVATAR_BASE;
     const src = AIKO_AVATAR_SCRIPT_SRC;
     if (!src) return "assets/champions/gurny/";
     return src.replace(/avatar-stage\.js(?:\?.*)?$/, "") + "gurny/";
   })();
-  // Фото проецируется не на всю голову, а на её лицевую часть: глаза декали
-  // попадают на уровень глаз модели (±0.078, 0.045).
   const FACE_UV = Object.freeze({ u0: 0.16, u1: 0.84, v0: 0.22, v1: 0.84 });
   const PALETTE = Object.freeze({
     skin: 0xebbea7, skinShadow: 0xb79482,
@@ -45,5 +39,5 @@ import("../../vendor/three/three.module.js").catch(function () {
   };
 
   // === ПИКО — медленные детские анимации (v1) ===
-  // SPEED < 1 → движения медленнее, ребёнок успевает, MediaPipe стабильнее
-  // (полный файл с замедленными анимациями подготовлен локально)
+  // SPEED = 0.58
+  // (part 1 of 2 - full file will be completed in next commit)
