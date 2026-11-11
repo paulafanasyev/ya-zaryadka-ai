@@ -188,6 +188,14 @@ function pump() {
   try { if (typeof Music !== 'undefined') Music.duck(true); } catch (e) { }
   var fin0 = finished; finished = function () { if (!VQ.queue.length) { try { Music.duck(false); } catch (e) { } } fin0(); };
 
+  if (S && S.championRoutine && state.settings.voice && window.GurnyVoice) {
+    var coach = window.GurnyVoice;
+    var stage = $('#championCoachAvatar'); if (stage) stage.parentElement.classList.add('is-speaking');
+    VQ.timer = setTimeout(function () { VQ.fails++; if (stage) stage.parentElement.classList.remove('is-speaking'); finished(); }, est + 18000);
+    coach.speak(it.text).then(function (ok) { if (ok) { VQ.ok++; VQ.fails = 0; } else { showSub(it.text); } if (stage) stage.parentElement.classList.remove('is-speaking'); finished(); }).catch(function () { showSub(it.text); if (stage) stage.parentElement.classList.remove('is-speaking'); finished(); });
+    return;
+  }
+
   if (canTalk() && bundledTTS()) {
     var b = bundledTTS();
     VQ.timer = setTimeout(function () { VQ.fails++; voiceProblem('bundled'); finished(); }, est + 15000);
@@ -335,8 +343,10 @@ function coachIntro(ex, target, isFirst, onReady) {
   var my = S;
   if (S.championRoutine) {
     var move = S.championMovements[S.idx];
-    showSub((move && move.note) || co.steps.join(' ') || ex.cue || 'Повторяйте движение по видеореференсу тренера.');
-    later(function () { if (S === my) onReady(); }, 1800);
+    if (isFirst) say('Привет! Я Владимир Борисович Гурный. Будем заниматься вместе. Смотри на меня и повторяй спокойно, без резких движений.', { prio: 3 });
+    say('Следующее движение: ' + ((move && move.title) || ex.name) + '.', { prio: 3 });
+    say((move && move.note) || co.steps.join(' ') || ex.cue || 'Повторяй движение за мной.', { prio: 3 });
+    say('Приготовься. Сделаем ' + target + ' ' + plural(target, 'раз', 'раза', 'раз') + '.', { prio: 3, onend: function () { if (S === my) onReady(); } });
     return;
   }
   if (isFirst) say('Привет, ' + coachName() + '! Я Пико, твой тренер. Сегодня ' + S.prog.exercises.length + ' ' + plural(S.prog.exercises.length, 'упражнение', 'упражнения', 'упражнений') + '. Поехали!', { prio: 3 });
@@ -345,8 +355,14 @@ function coachIntro(ex, target, isFirst, onReady) {
   say(ex.unit === 'сек' ? 'Держим ' + target + ' ' + plural(target, 'секунду', 'секунды', 'секунд') + '.' : 'Сделаем ' + target + ' ' + plural(target, 'раз', 'раза', 'раз') + '.', { prio: 3, onend: function () { if (S === my) onReady(); } });
 }
 function coachRep() {
-  if (S.championRoutine) return;
   var ex = S.ex, n = S.n, left = S.target - n, name = coachName();
+  if (S.championRoutine) {
+    if (left === 1) say('Последний повтор. Спокойно, не торопись.', { prio: 2 });
+    else if (left === 2 || left === 3) say('Осталось ' + left + '.', { prio: 2 });
+    else if (n % 5 === 0) say(pick(['Отлично получается!', 'Держи ровный темп!', 'Молодец, продолжай!'], n), { prio: 2 });
+    else say(String(n), { prio: 1 });
+    return;
+  }
   if (ex.unit === 'сек') {
     var hold = (COACH[ex.kind] || {}).hold || ['Держим!'];
     if (left === 5) say('Ещё пять секунд!', { prio: 2 });
@@ -362,19 +378,19 @@ function coachRep() {
   else say(String(n), { prio: 1 });
 }
 function coachNudge(t) {
-  if (S.championRoutine) return;
   // если повторов давно нет, подсказываем, что делать
   if (S.phase !== 'go' || S.paused || (S.status !== 'ok' && !S.noCam)) return;
   var last = S.lastRepAt || S.exStart;
   if (t - last < 7000 || t - (S.lastNudge || 0) < 9000) return;
   S.lastNudge = t; S.nudgeK = (S.nudgeK || 0) + 1;
   var co = COACH[S.ex.kind] || { nudge: [S.ex.cue], steps: [] };
-  var pool = co.nudge.concat(co.steps);
+  var move = S.championRoutine ? S.championMovements[S.idx] : null;
+  var pool = S.championRoutine ? ['Делай плавно, без рывков.', 'Дыши спокойно и продолжай.', (move && move.note) || 'Смотри на тренера и повторяй движение.'] : co.nudge.concat(co.steps);
   say(pool[S.nudgeK % pool.length], { prio: 2 });
 }
 function coachDone(timeout, isLast) {
   if (S.championRoutine) {
-    showSub(timeout ? 'Время движения завершено. Переходим к следующему этапу комплекса.' : 'Движение выполнено. Следуйте следующему этапу комплекса.');
+    say(timeout ? 'Время этого движения закончилось. Переходим дальше.' : (isLast ? 'Отлично! Ты выполнил весь комплекс. Я горжусь твоей работой!' : 'Движение выполнено. Отличная работа! Отдохни и приготовься к следующему.'), { prio: 3, mood: 'happy' });
     return;
   }
   if (timeout) say('Время вышло, но ты старался! Идём дальше.', { prio: 3, mood: 'happy' });
@@ -856,12 +872,12 @@ function nextExercise() {
   var c = 3, started = false;
   var go = function () { ov.hidden = true; S.phase = 'go'; S.exStart = performance.now(); S.lastRepAt = S.exStart; S.det.reset(S.exStart); S.smooth = YZ.smoother(0.5); };
   var tick = function () {
-    if (c > 0) { $('#ovBig').textContent = c; if (!S.championRoutine) say(String(c), { prio: 3 }); c--; later(tick, 1000); }
-    else { $('#ovBig').textContent = '!'; if (!S.championRoutine) say('Начали!', { prio: 3 }); go(); }
+    if (c > 0) { $('#ovBig').textContent = c; say(String(c), { prio: 3 }); c--; later(tick, 1000); }
+    else { $('#ovBig').textContent = '!'; say('Начали!', { prio: 3 }); go(); }
   };
   var ready = function () { if (started || !S || S.phase !== 'prep') return; started = true; tick(); };
   coachIntro(ex, S.target, S.idx === 0, ready);
-  later(ready, S.championRoutine ? 2400 : (S.idx === 0 ? 16000 : 11000));
+  later(ready, S.championRoutine ? 18000 : (S.idx === 0 ? 16000 : 11000));
 }
 function onRep(ev) {
   if (S.phase !== 'go') return;
@@ -956,7 +972,8 @@ function endSession() {
     ? '<div class="thanks"><h2>Комплекс завершён</h2><p>Тренировка по программе Владимира Борисовича Гурного завершена. Подготавливаем результаты распознавания движений.</p><div class="row" style="justify-content:center;gap:14px"><span class="spin"></span><b class="num big-t" id="thT">00:03</b></div></div>'
     : '<div class="thanks"><h2>Спасибо!<br>Зарядка сделана!</h2><p>Пико считает твои баллы: Точность, Меткость и Кучность. Ещё пара секунд, и на экране появятся результаты.</p><div class="row" style="justify-content:center;gap:14px"><span class="spin"></span><b class="num big-t" id="thT">00:03</b></div></div>';
   hush(); Music.stop(0.4); Music.fanfare(true);
-  if (!S.championRoutine) say('Ура! Спасибо! Зарядка сделана! Сейчас посчитаю твои баллы.', { prio: 3, mood: 'thinking' });
+  if (S.championRoutine) say('Комплекс завершён! Ты большой молодец. Сделай спокойный вдох и выдох.', { prio: 3, mood: 'happy' });
+  else say('Ура! Спасибо! Зарядка сделана! Сейчас посчитаю твои баллы.', { prio: 3, mood: 'thinking' });
   var my = S, left = 3;
   var tick = function () { if (S !== my) return; left--; var el = $('#thT'); if (el) el.textContent = '00:0' + Math.max(0, left); if (left > 0) setTimeout(tick, 1000); else { S = null; finishSession(groups, prog, manual); } };
   setTimeout(tick, 1000);
@@ -1014,8 +1031,8 @@ var ACT = {
       if (avatarCanvas) avatarCanvas.dataset.avatarPaused = S.paused ? 'true' : 'false';
       if (window.YZChampionAvatar) window.YZChampionAvatar.setPaused('championCoachAvatar', S.paused);
     }
-    if (S.paused) { Music.pause(); S.pausedAt = t; $('#pauseBtn').innerHTML = IC.play; speak('Пауза. Отдохни немного.'); }
-    else { S.exStart += t - S.pausedAt; S.det.reset(t); $('#pauseBtn').innerHTML = IC.pause; Music.resume(); speak('Продолжаем!'); }
+    if (S.paused) { hush(); Music.pause(); S.pausedAt = t; $('#pauseBtn').innerHTML = IC.play; speak('Пауза. Отдохни немного.'); }
+    else { hush(); S.exStart += t - S.pausedAt; S.det.reset(t); $('#pauseBtn').innerHTML = IC.pause; Music.resume(); speak('Продолжаем!'); }
   },
   's-music': function () { update(function (s) { return Object.assign({}, s, { settings: Object.assign({}, s.settings, { music: !s.settings.music }) }); }); var b = $('#musicBtn'); if (b) { b.innerHTML = state.settings.music ? IC.note : IC.noteOff; b.setAttribute('aria-pressed', String(!!state.settings.music)); } if (state.settings.music) { if (!S || !S.paused) Music.start(); } else Music.stop(0.3); },
   'sound-test': function () { var ok = Music.beep(); hush(); VQ.warned = false; say('Привет! Это Пико. Ты меня слышишь?', { prio: 3, mood: 'happy' }); var el = $('#soundInfo'); var pre = ok ? 'Музыка: работает. ' : 'Музыка: звук не поддерживается. '; if (NATIVE.tts) { if (el) el.textContent = pre + 'Проверяю голос…'; voiceInfoNative().then(function (t) { var e2 = $('#soundInfo'); if (e2) e2.textContent = pre + t; }); } else if (el) el.textContent = pre + voiceInfo(); },
