@@ -191,8 +191,9 @@ function pump() {
   if (S && S.championRoutine && state.settings.voice && window.GurnyVoice) {
     var coach = window.GurnyVoice;
     var stage = $('#championCoachAvatar'); if (stage) stage.parentElement.classList.add('is-speaking');
-    VQ.timer = setTimeout(function () { VQ.fails++; if (stage) stage.parentElement.classList.remove('is-speaking'); finished(); }, est + 18000);
-    coach.speak(it.text).then(function (ok) { if (ok) { VQ.ok++; VQ.fails = 0; } else { showSub(it.text); } if (stage) stage.parentElement.classList.remove('is-speaking'); finished(); }).catch(function () { showSub(it.text); if (stage) stage.parentElement.classList.remove('is-speaking'); finished(); });
+    if (window.YZChampionAvatar) window.YZChampionAvatar.setSpeaking('championCoachAvatar', true);
+    VQ.timer = setTimeout(function () { VQ.fails++; if (stage) stage.parentElement.classList.remove('is-speaking'); if (window.YZChampionAvatar) window.YZChampionAvatar.setSpeaking('championCoachAvatar', false); finished(); }, est + 18000);
+    coach.speak(it.text).then(function (ok) { if (ok) { VQ.ok++; VQ.fails = 0; } else { showSub(it.text); } if (stage) stage.parentElement.classList.remove('is-speaking'); if (window.YZChampionAvatar) window.YZChampionAvatar.setSpeaking('championCoachAvatar', false); finished(); }).catch(function () { showSub(it.text); if (stage) stage.parentElement.classList.remove('is-speaking'); finished(); });
     return;
   }
 
@@ -856,7 +857,7 @@ function nextExercise() {
   S.ex = ex; S.target = C.targetFor(ex, state.profile.age); S.det = YZ.createDetector(ex.kind); S.cur = []; S.n = 0; S.phase = 'prep';
   if (S.championRoutine) {
     var avatarCanvas = $('#championCoachAvatar');
-    var avatarPose = routineMove && routineMove.avatarPose ? routineMove.avatarPose : ex.kind;
+    var avatarPose = "idle"; // Gurny coaches from a steady standing pose; the child performs the exercise.
     if (avatarCanvas) { avatarCanvas.dataset.avatarPose = avatarPose; avatarCanvas.dataset.avatarPaused = 'false'; }
     if (window.YZChampionAvatar) {
       window.YZChampionAvatar.setPose('championCoachAvatar', avatarPose);
