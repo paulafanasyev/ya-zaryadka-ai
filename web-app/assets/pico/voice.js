@@ -77,5 +77,25 @@
   if (orig || plugin || 'speechSynthesis' in window) window.PikoBundledTTS = api;
   voices().then(function (list) { autoPick = list.find(function (v) { return v.female && v.local; }) || list.find(function (v) { return v.female; }) || null; window.ruVoice = { name: label(cfg()) }; });
   window.ruVoice = { name: label(cfg()) }; // app.js показывает window.ruVoice.name в профиле (раньше переменная не была объявлена)
+  // Dedicated male Russian coach voice. No silent female fallback.
+  var gurnyVoice = {
+    available: function () { return voices().then(function (list) { return list.some(function (v) { return v.male; }); }); },
+    ready: function () { return voices(); },
+    speak: function (text) {
+      return voices().then(function (list) {
+        var v = list.find(function (x) { return x.male && x.local; }) || list.find(function (x) { return x.male; });
+        if (!v) return false;
+        if (plugin) return settle(plugin.speak({ text: text, lang: 'ru-RU', rate: 0.94, pitch: 0.88, volume: 1, voice: v.index, category: 'playback' }), 18000 + String(text).length * 120).then(function () { return true; });
+        if ('speechSynthesis' in window && v.raw) return settle(new Promise(function (resolve, reject) {
+          var u = new SpeechSynthesisUtterance(text); u.lang = 'ru-RU'; u.voice = v.raw; u.rate = 0.94; u.pitch = 0.88; u.volume = 1;
+          u.onend = function () { resolve(true); }; u.onerror = function () { reject(new Error('male voice playback failed')); };
+          speechSynthesis.speak(u);
+        }), 18000 + String(text).length * 120);
+        return false;
+      });
+    },
+    stop: function () { try { if (plugin && plugin.stop) plugin.stop(); } catch (e) {} try { if (!native && 'speechSynthesis' in window) speechSynthesis.cancel(); } catch (e) {} }
+  };
+  window.GurnyVoice = gurnyVoice;
   window.PikoVoice = { auto: function () { return autoPick; }, voices: voices, get: cfg, set: setCfg, label: label, test: function (c) { var text = 'Привет! Я Пико. Давай сделаем зарядку вместе!'; return c && c.mode === 'system' ? sysSpeak(text, c) : orig ? bundledSpeak(text) : api.speak(text); }, autoNote: 'Авто выбирает только голос с явным женским именем; если такого нет, используется Ирина', hasBundled: !!orig };
 })();

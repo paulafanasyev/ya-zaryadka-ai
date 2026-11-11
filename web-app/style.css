@@ -427,3 +427,7 @@ h2.sec{font-size:1.35rem;font-weight:600}
  background:#17251b;color:#f2f5ef;border:1px solid rgba(255,255,255,.16);
  border-radius:14px;min-height:48px;font-size:.94rem;
 }
+
+/* Gurny coach voice activity indicator */
+.cam .champion-avatar-stage.is-speaking{box-shadow:0 0 0 2px #d8b45d,0 8px 26px rgba(0,0,0,.28)}
+.cam .champion-avatar-stage.is-speaking:after{content:"Говорит";position:absolute;left:8px;top:8px;padding:3px 7px;border-radius:999px;background:#173d2c;color:#fff;font-size:10px;font-weight:800;letter-spacing:.02em;pointer-events:none}
