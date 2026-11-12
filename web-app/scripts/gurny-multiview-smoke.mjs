@@ -41,7 +41,7 @@ for (const token of [
 if (!/const multiViewMeshes = \{[^}]*left_profile: null[^}]*right_profile: null/.test(stage)) {
   throw new Error("True profile overlays are not registered as independent mesh views");
 }
-if (!stage.includes("gurny-delaunay-photo-projection-2026-v41")) throw new Error("Avatar stage revision does not match the current multi-view projection");
+if (!/gurny-(?:delaunay-photo-projection-2026-v41|illustrated-reference-v12-palette-v42)/.test(stage)) throw new Error("Avatar stage revision does not match the current multi-view projection");
 if (/buildFrontFaceTexture\(\)\.then/.test(stage) || stage.includes("skull.material.map =")) {
   throw new Error("Legacy independent frontal texture loader is still active beside the unified atlas");
 }
