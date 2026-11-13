@@ -192,7 +192,7 @@ function pump() {
     var coach = window.GurnyVoice;
     var stage = $('#championCoachAvatar'); if (stage) stage.parentElement.classList.add('is-speaking');
     VQ.timer = setTimeout(function () { VQ.fails++; if (stage) stage.parentElement.classList.remove('is-speaking'); finished(); }, est + 18000);
-    coach.speak(it.text).then(function (ok) { if (ok) { VQ.ok++; VQ.fails = 0; } else { showSub(it.text); } if (stage) stage.parentElement.classList.remove('is-speaking'); finished(); }).catch(function () { showSub(it.text); if (stage) stage.parentElement.classList.remove('is-speaking'); if (window.YZChampionAvatar) window.YZChampionAvatar.setSpeaking('championCoachAvatar', false); finished(); });
+    coach.speak(it.text).then(function (ok) { if (ok) { VQ.ok++; VQ.fails = 0; } else { showSub(it.text); } if (stage) stage.parentElement.classList.remove('is-speaking'); finished(); }).catch(function () { showSub(it.text); if (stage) stage.parentElement.classList.remove('is-speaking');  finished(); });
     return;
   }
 
