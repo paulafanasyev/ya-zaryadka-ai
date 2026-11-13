@@ -505,10 +505,10 @@ const FRAME_MS = 1000 / TARGET_FPS;
     }
     function arm(side) {
       const shoulder = new THREE.Group();
-      shoulder.position.set(side * 0.325, 0.73, 0);
+      shoulder.position.set(side * 0.345, 0.73, 0);
       rig.body.add(shoulder);
-      capsule(shoulder, mat.jacket, [0, -0.18, 0], 0.098, 0.27);
-      ball(shoulder, mat.jacketLight, [0, -0.33, 0], [0.098, 0.115, 0.098]);
+      capsule(shoulder, mat.jacket, [0, -0.18, 0], 0.105, 0.27);
+      ball(shoulder, mat.jacketLight, [0, -0.33, 0], [0.105, 0.115, 0.102]);
       const elbow = new THREE.Group(); elbow.position.y = -0.36; shoulder.add(elbow);
       capsule(elbow, mat.jacketLight, [0, -0.18, 0], 0.078, 0.27);
       ball(elbow, mat.jacket, [0, -0.36, 0], [0.079, 0.095, 0.082]);
@@ -523,11 +523,11 @@ const FRAME_MS = 1000 / TARGET_FPS;
       rig[side < 0 ? "leftHand" : "rightHand"] = palm;
     }
     function leg(side) {
-      const hip = new THREE.Group(); hip.position.set(side * 0.15, 0.96, 0); rig.root.add(hip);
-      capsule(hip, mat.blue, [0, -0.2, 0], 0.12, 0.36);
-      ball(hip, mat.blue, [0, -0.39, 0], [0.115, 0.1, 0.11]);
+      const hip = new THREE.Group(); hip.position.set(side * 0.16, 0.96, 0); rig.root.add(hip);
+      capsule(hip, mat.blue, [0, -0.2, 0], 0.128, 0.36);
+      ball(hip, mat.blue, [0, -0.39, 0], [0.123, 0.105, 0.115]);
       const knee = new THREE.Group(); knee.position.y = -0.4; hip.add(knee);
-      capsule(knee, mat.blue, [0, -0.19, 0], 0.091, 0.35);
+      capsule(knee, mat.blue, [0, -0.19, 0], 0.098, 0.35);
       line(knee, [[-0.066, -0.09, 0.064], [0, -0.1, 0.085], [0.066, -0.09, 0.064]], 0.006, mat.blueLight);
       const ankle = new THREE.Group(); ankle.position.y = -0.39; knee.add(ankle);
       ball(ankle, mat.shoe, [0, -0.04, 0.095], [0.105, 0.075, 0.19]);
@@ -544,16 +544,16 @@ const FRAME_MS = 1000 / TARGET_FPS;
     capsule(rig.body, mat.blue, [0, 0.08, 0], 0.19, 0.13);
     const jacketProfile = [
       new THREE.Vector2(0.145, 0.09),
-      new THREE.Vector2(0.185, 0.13),
-      new THREE.Vector2(0.215, 0.23),
-      new THREE.Vector2(0.245, 0.43),
-      new THREE.Vector2(0.262, 0.62),
-      new THREE.Vector2(0.275, 0.70),
-      new THREE.Vector2(0.272, 0.755),
-      new THREE.Vector2(0.252, 0.815),
-      new THREE.Vector2(0.215, 0.87),
-      new THREE.Vector2(0.165, 0.92),
-      new THREE.Vector2(0.115, 0.95)
+      new THREE.Vector2(0.198, 0.13),
+      new THREE.Vector2(0.228, 0.23),
+      new THREE.Vector2(0.263, 0.43),
+      new THREE.Vector2(0.282, 0.62),
+      new THREE.Vector2(0.296, 0.70),
+      new THREE.Vector2(0.292, 0.755),
+      new THREE.Vector2(0.269, 0.815),
+      new THREE.Vector2(0.229, 0.87),
+      new THREE.Vector2(0.176, 0.92),
+      new THREE.Vector2(0.124, 0.95)
     ];
     const jacketGeometry = new THREE.LatheGeometry(jacketProfile, 56);
     jacketGeometry.scale(1, 1, 0.84);
