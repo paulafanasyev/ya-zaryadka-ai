@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+const app = fs.readFileSync(new URL('../app.js', import.meta.url), 'utf8');
+const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const api = fs.readFileSync(new URL('../../api/champion-video.js', import.meta.url), 'utf8');
+assert.match(app, /<video id="championCoachAvatar" class="champion-avatar-video"/);
+assert.match(app, /\/api\/champion-video\?file=/);
+assert.match(app, /20250213_211815\.mp4/);
+assert.match(api, /'20250213_211815\.mp4'/);
+assert.doesNotMatch(app, /<canvas id="championCoachAvatar"/);
+assert.doesNotMatch(html, /assets\/champions\/avatar-stage\.js/);
+console.log('Gurny 2D original-video coach contract: PASS');
