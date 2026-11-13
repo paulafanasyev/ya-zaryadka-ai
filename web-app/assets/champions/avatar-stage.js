@@ -905,8 +905,8 @@ const FRAME_MS = 1000 / TARGET_FPS;
       }
       timer.update(now);
       const delta = Math.min(timer.getDelta(), 0.05);
-      const t = timer.getElapsed();
-      const poseEase = 1 - Math.exp(-delta * 10);
+      const t = timer.getElapsed() * 0.58;
+      const poseEase = 1 - Math.exp(-delta * 7.5);
       // Фототекстуры лица и профиля построены по исходному IMG_0073.MOV.
       const blinkPhase = t % 4.8;
       const blink = 1 - 0.96 * Math.exp(-Math.pow((blinkPhase - 0.13) / 0.045, 2));
