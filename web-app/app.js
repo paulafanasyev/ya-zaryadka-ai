@@ -192,7 +192,7 @@ function pump() {
     var coach = window.GurnyVoice;
     var stage = $('#championCoachAvatar'); if (stage) stage.parentElement.classList.add('is-speaking');
     VQ.timer = setTimeout(function () { VQ.fails++; if (stage) stage.parentElement.classList.remove('is-speaking'); finished(); }, est + 18000);
-    coach.speak(it.text).then(function (ok) { if (ok) { VQ.ok++; VQ.fails = 0; } else { showSub(it.text); } if (stage) stage.parentElement.classList.remove('is-speaking'); finished(); }).catch(function () { showSub(it.text); if (stage) stage.parentElement.classList.remove('is-speaking'); finished(); });
+    coach.speak(it.text).then(function (ok) { if (ok) { VQ.ok++; VQ.fails = 0; } else { showSub(it.text); } if (stage) stage.parentElement.classList.remove('is-speaking'); finished(); }).catch(function () { showSub(it.text); if (stage) stage.parentElement.classList.remove('is-speaking');  finished(); });
     return;
   }
 
@@ -792,10 +792,10 @@ async function loadEngine() {
 function vSession() {
   var p = S.prog;
   var championAvatar = S.championRoutine
-    ? '<aside class="champion-avatar-stage" aria-label="Персональный трёхмерный образ Владимира Борисовича Гурного">'+
-      '<canvas id="championCoachAvatar" data-champion-avatar data-avatar-view="coach" data-avatar-pose="idle" data-avatar-interactive="true" data-status="championAvatarStatus" aria-label="Вращаемая трёхмерная модель Владимира Борисовича Гурного"></canvas>'+
-      '<button type="button" class="champion-avatar-view-toggle" data-avatar-view-toggle aria-label="Показать полный рост">Весь рост</button>'+
-      '<p class="champion-avatar-status" id="championAvatarStatus" role="status" aria-live="polite">Загружаю 3D-модель Гурного…</p></aside>'
+    ? '<aside class="champion-avatar-stage champion-avatar-2d" aria-label="2D-видеопортрет Владимира Борисовича Гурного">'+
+      '<video id="championCoachAvatar" class="champion-avatar-video" playsinline muted autoplay loop preload="metadata" poster="assets/champions/vladimir-gurny-sports.svg" aria-label="Оригинальная видеозапись Владимира Борисовича Гурного"></video>'+
+      '<span class="champion-avatar-caption">Владимир Борисович Гурный</span>'+
+      '<p class="champion-avatar-status" id="championAvatarStatus" role="status" aria-live="polite">Загружаю оригинальное видео…</p></aside>'
     : '';
   return '<div class="sess"><div class="cam"><video id="v" playsinline muted autoplay></video><canvas id="c"></canvas>' + championAvatar +
     '<div class="nocam" id="nocam" hidden></div>' +
@@ -819,6 +819,16 @@ async function startSession(pid) {
   ui.championRoutine = false; ui.championRoutineMovements = []; ui.championVideoUrl = ''; ui.championVideoName = ''; ui.championClipFilename = '';
   ui.screen = 'session'; $('#tabs').hidden = true; $('#main').className = 'dark notabs';
   $('#main').innerHTML = vSession(); $('#main').scrollTop = 0;
+  if (S.championRoutine) {
+    var coachVideo = $('#championCoachAvatar');
+    if (coachVideo) {
+      coachVideo.src = '/api/champion-video?file=' + encodeURIComponent('20250213_211815.mp4');
+      coachVideo.addEventListener('loadeddata', function () { var status = $('#championAvatarStatus'); if (status) status.hidden = true; }, { once: true });
+      coachVideo.addEventListener('error', function () { var status = $('#championAvatarStatus'); if (status) status.textContent = 'Видео временно недоступно'; });
+      var playCoach = coachVideo.play(); if (playCoach && playCoach.catch) playCoach.catch(function () { var status = $('#championAvatarStatus'); if (status) status.textContent = 'Нажмите на видео, чтобы запустить'; });
+      coachVideo.addEventListener('click', function () { if (coachVideo.paused) coachVideo.play().catch(function () {}); else coachVideo.pause(); });
+    }
+  }
   hush(); Music.start(); if (NATIVE.awake) { try { NATIVE.awake.keepAwake().catch(function () { }); S.nativeAwake = true; } catch (e) { } }
   if (!S.championRoutine) say('Включаю камеру. Встань так, чтобы я видел тебя целиком, от головы до ног.', { prio: 3, mood: 'thinking' });
   var my = S;
@@ -855,13 +865,8 @@ function nextExercise() {
   var routineMove = S.championRoutine ? S.championMovements[S.idx] : null;
   S.ex = ex; S.target = C.targetFor(ex, state.profile.age); S.det = YZ.createDetector(ex.kind); S.cur = []; S.n = 0; S.phase = 'prep';
   if (S.championRoutine) {
-    var avatarCanvas = $('#championCoachAvatar');
-    var avatarPose = routineMove && routineMove.avatarPose ? routineMove.avatarPose : ex.kind;
-    if (avatarCanvas) { avatarCanvas.dataset.avatarPose = avatarPose; avatarCanvas.dataset.avatarPaused = 'false'; }
-    if (window.YZChampionAvatar) {
-      window.YZChampionAvatar.setPose('championCoachAvatar', avatarPose);
-      window.YZChampionAvatar.setPaused('championCoachAvatar', false);
-    }
+    var avatarVideo = $('#championCoachAvatar');
+    if (avatarVideo && avatarVideo.paused) avatarVideo.play().catch(function () {});
   }
   $('#exStep').textContent = (S.championRoutine ? 'Движение ' : 'Упражнение ') + (S.idx + 1) + ' из ' + S.prog.exercises.length;
   $('#exName').textContent = routineMove ? routineMove.title : ex.name; $('#exDesc').textContent = routineMove ? (routineMove.note || ex.description) : ex.description;
@@ -893,9 +898,8 @@ function finishExercise(timeout) {
   if (S.phase !== 'go' && S.phase !== 'prep') return;
   S.groups.push(S.cur); S.phase = 'rest';
   if (S.championRoutine) {
-    var avatarCanvas = $('#championCoachAvatar');
-    if (avatarCanvas) avatarCanvas.dataset.avatarPaused = 'true';
-    if (window.YZChampionAvatar) window.YZChampionAvatar.setPaused('championCoachAvatar', true);
+    var avatarVideo = $('#championCoachAvatar');
+    if (avatarVideo) avatarVideo.pause();
   }
   var last = S.idx + 1 >= S.prog.exercises.length;
   coachDone(timeout, last); if (!last) Music.fanfare(false);
@@ -1027,9 +1031,8 @@ var ACT = {
     if (!S || S.phase !== 'go') return;
     S.paused = !S.paused; var t = performance.now();
     if (S.championRoutine) {
-      var avatarCanvas = $('#championCoachAvatar');
-      if (avatarCanvas) avatarCanvas.dataset.avatarPaused = S.paused ? 'true' : 'false';
-      if (window.YZChampionAvatar) window.YZChampionAvatar.setPaused('championCoachAvatar', S.paused);
+      var avatarVideo = $('#championCoachAvatar');
+      if (avatarVideo) { if (S.paused) avatarVideo.pause(); else avatarVideo.play().catch(function () {}); }
     }
     if (S.paused) { hush(); Music.pause(); S.pausedAt = t; $('#pauseBtn').innerHTML = IC.play; speak('Пауза. Отдохни немного.'); }
     else { hush(); S.exStart += t - S.pausedAt; S.det.reset(t); $('#pauseBtn').innerHTML = IC.pause; Music.resume(); speak('Продолжаем!'); }

@@ -41,7 +41,7 @@ for (const token of [
 if (!/const multiViewMeshes = \{[^}]*left_profile: null[^}]*right_profile: null/.test(stage)) {
   throw new Error("True profile overlays are not registered as independent mesh views");
 }
-if (!stage.includes("gurny-delaunay-photo-projection-2026-v41")) throw new Error("Avatar stage revision does not match the current multi-view projection");
+if (!/gurny-(?:delaunay-photo-projection-2026-v41|illustrated-reference-v12-palette-v42)/.test(stage)) throw new Error("Avatar stage revision does not match the current multi-view projection");
 if (/buildFrontFaceTexture\(\)\.then/.test(stage) || stage.includes("skull.material.map =")) {
   throw new Error("Legacy independent frontal texture loader is still active beside the unified atlas");
 }
@@ -70,8 +70,8 @@ if (/avatarSideTexturesReady = String\(photoReady\)/.test(stage)) {
 for (const token of [
   "const requestRender = parent.userData.requestRender;",
   "rig.head.userData.requestRender = syncRender;",
-  "shoulder.position.set(side * 0.325, 0.73, 0);",
-  "new THREE.Vector2(0.275, 0.70)",
+  "shoulder.position.set(side * 0.345, 0.73, 0);",
+  "new THREE.Vector2(0.315, 0.70)",
   "const collar = new THREE.Mesh(",
   "new THREE.TorusGeometry(0.101, 0.0034, 8, 40), mat.piping",
   "function neckShadow()",

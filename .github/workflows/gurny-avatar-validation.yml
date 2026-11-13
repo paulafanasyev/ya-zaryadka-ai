@@ -3,8 +3,11 @@ name: Gurny avatar validation
 on:
   pull_request:
     paths:
-      - "web-app/assets/champions/**"
-      - "web-app/scripts/gurny-multiview-smoke.mjs"
+      - "web-app/app.js"
+      - "web-app/style.css"
+      - "web-app/index.html"
+      - "api/champion-video.js"
+      - "web-app/scripts/gurny-2d-video-smoke.mjs"
       - ".github/workflows/gurny-avatar-validation.yml"
   workflow_dispatch:
 
@@ -27,14 +30,10 @@ jobs:
         with:
           node-version: 22
 
-      - name: Check avatar module syntax
+      - name: Check application syntax
         working-directory: web-app
-        run: node --check assets/champions/avatar-stage.js
+        run: node --check app.js
 
-      - name: Check multiview validator syntax
+      - name: Check 2D video coach contract
         working-directory: web-app
-        run: node --check scripts/gurny-multiview-smoke.mjs
-
-      - name: Validate head topology and photographic profiles
-        working-directory: web-app
-        run: node scripts/gurny-multiview-smoke.mjs
+        run: node scripts/gurny-2d-video-smoke.mjs
