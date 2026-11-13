@@ -524,10 +524,10 @@ const FRAME_MS = 1000 / TARGET_FPS;
     }
     function leg(side) {
       const hip = new THREE.Group(); hip.position.set(side * 0.16, 0.96, 0); rig.root.add(hip);
-      capsule(hip, mat.blue, [0, -0.2, 0], 0.128, 0.36);
-      ball(hip, mat.blue, [0, -0.39, 0], [0.123, 0.105, 0.115]);
+      capsule(hip, mat.blue, [0, -0.2, 0], 0.135, 0.36);
+      ball(hip, mat.blue, [0, -0.39, 0], [0.130, 0.108, 0.118]);
       const knee = new THREE.Group(); knee.position.y = -0.4; hip.add(knee);
-      capsule(knee, mat.blue, [0, -0.19, 0], 0.098, 0.35);
+      capsule(knee, mat.blue, [0, -0.19, 0], 0.103, 0.35);
       line(knee, [[-0.066, -0.09, 0.064], [0, -0.1, 0.085], [0.066, -0.09, 0.064]], 0.006, mat.blueLight);
       const ankle = new THREE.Group(); ankle.position.y = -0.39; knee.add(ankle);
       ball(ankle, mat.shoe, [0, -0.04, 0.095], [0.105, 0.075, 0.19]);
@@ -543,14 +543,14 @@ const FRAME_MS = 1000 / TARGET_FPS;
     // The surface remains a single smooth shell instead of stacked capsule-shaped blocks.
     capsule(rig.body, mat.blue, [0, 0.08, 0], 0.19, 0.13);
     const jacketProfile = [
-      new THREE.Vector2(0.145, 0.09),
-      new THREE.Vector2(0.198, 0.13),
-      new THREE.Vector2(0.228, 0.23),
-      new THREE.Vector2(0.263, 0.43),
-      new THREE.Vector2(0.282, 0.62),
-      new THREE.Vector2(0.296, 0.70),
-      new THREE.Vector2(0.292, 0.755),
-      new THREE.Vector2(0.269, 0.815),
+      new THREE.Vector2(0.155, 0.09),
+      new THREE.Vector2(0.210, 0.13),
+      new THREE.Vector2(0.240, 0.23),
+      new THREE.Vector2(0.276, 0.43),
+      new THREE.Vector2(0.300, 0.62),
+      new THREE.Vector2(0.315, 0.70),
+      new THREE.Vector2(0.309, 0.755),
+      new THREE.Vector2(0.285, 0.815),
       new THREE.Vector2(0.229, 0.87),
       new THREE.Vector2(0.176, 0.92),
       new THREE.Vector2(0.124, 0.95)

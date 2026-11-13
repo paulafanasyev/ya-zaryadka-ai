@@ -71,7 +71,7 @@ for (const token of [
   "const requestRender = parent.userData.requestRender;",
   "rig.head.userData.requestRender = syncRender;",
   "shoulder.position.set(side * 0.345, 0.73, 0);",
-  "new THREE.Vector2(0.296, 0.70)",
+  "new THREE.Vector2(0.315, 0.70)",
   "const collar = new THREE.Mesh(",
   "new THREE.TorusGeometry(0.101, 0.0034, 8, 40), mat.piping",
   "function neckShadow()",
