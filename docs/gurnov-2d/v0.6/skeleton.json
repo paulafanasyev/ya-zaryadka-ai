@@ -1,0 +1,19 @@
+{
+  "canvas": {"width": 768, "height": 1024},
+  "source": "Gurnov_2D_character_front.png",
+  "layers": [
+    {"id":"leg_left","file":"layers/leg_left.png","pivot":[330,500],"parent":"root"},
+    {"id":"leg_right","file":"layers/leg_right.png","pivot":[440,500],"parent":"root"},
+    {"id":"arm_left","file":"layers/arm_left.png","pivot":[285,245],"parent":"torso"},
+    {"id":"arm_right","file":"layers/arm_right.png","pivot":[485,245],"parent":"torso"},
+    {"id":"torso","file":"layers/torso.png","pivot":[384,470],"parent":"root"},
+    {"id":"neck","file":"layers/neck.png","pivot":[384,220],"parent":"torso"},
+    {"id":"head","file":"layers/head.png","pivot":[384,190],"parent":"neck"}
+  ],
+  "limitations": [
+    "Polygon cutouts are approximate; edge cleanup needed.",
+    "Elbow and knee joints are not separated yet.",
+    "Face likeness against original photo archive is NOT PROVEN.",
+    "No app integration or device runtime test."
+  ]
+}
