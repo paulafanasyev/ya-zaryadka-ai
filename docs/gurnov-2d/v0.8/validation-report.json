@@ -1,16 +1,19 @@
 {
-  "version":"0.8.0",
+  "version":"0.8-working",
   "local_render":{
-    "transparent_png_layers":16,
-    "preview_gifs":{"presenter":48,"arm_raise":64,"march":48,"squat":64,"side_bend":60},
-    "static_composite_mae":3.5989,
-    "checks":{"png_alpha":"PASS","gif_decoding":"PASS","json_parse":"PASS","browser_runtime":"NOT_PROVEN"}
+    "rig_layers":16,
+    "png_files_including_source_cutout":17,
+    "gif_frames":{"presenter":48,"arm_raise":64,"march":48,"squat":64,"side_bend":60},
+    "loop_endpoint_mean_abs_diff":{"presenter":1.59,"arm_raise":1.626,"march":11.462,"squat":0.53,"side_bend":12.758},
+    "static_composite_rgba_mae":3.5989,
+    "checks":{"python_compile":"PASS","rig_json":"PASS","transparent_png_layers":"PASS","gif_frame_sequences":"PASS","browser_runtime":"NOT_PROVEN","likeness_1_to_1":"NOT_PROVEN"}
   },
   "known_defects":[
-    "Small residual edge fragments remain at arm and leg cut boundaries in a subset of poses.",
-    "Joint deformations are rigid 2D rotations; no mesh warping or painted in-between frames.",
-    "Face likeness is not a verified 1:1 match."
+    "Small edge remnants remain at shoulder, forearm and leg cut boundaries.",
+    "Joint rotation is rigid 2D cut-out; no mesh deformation or hand-drawn in-between frames.",
+    "March and side-bend cycle seams need further polish.",
+    "Portrait likeness is not a verified 1:1 match."
   ],
   "deployment":{"main_changed":false,"apk_built":false,"android_integration":"NOT_PROVEN"},
-  "asset_sync":"Source scripts and documentation are committed; generated PNG/GIF files are not yet stored in GitHub."
+  "asset_sync":"GitHub branch contains source scripts, viewer and documentation. Generated PNG/GIF binary output remains in the local working package and is not yet committed."
 }
