@@ -89,7 +89,6 @@ def main():
       "legs":{"screen_left":{"hip":[150,438],"knee":[144,645],"ankle":[139,842]},"screen_right":{"hip":[230,438],"knee":[236,645],"ankle":[244,845]}},
       "joint_overlap_px":26,
       "stage":{"width":370,"height":1100,"y_offset":160},
-      "likeness":"NOT_PROVEN_1_TO_1",
       "likeness":"NOT_PROVEN_1_TO_1"
     }
     (assets/"rig.json").write_text(json.dumps(rig,ensure_ascii=False,indent=2),encoding="utf-8")
