@@ -1,0 +1,9 @@
+{
+  "version": "1.1.0",
+  "rig_layer_count": 17,
+  "png_count": 20,
+  "gif_count": 5,
+  "original_reference_photo_included": false,
+  "binary_assets_status": "IN_WORKING_ZIP; NOT_COMMITTED_TO_GITHUB",
+  "note": "SHA-256 checksums for each PNG/GIF are in the downloadable working package's asset-manifest.json."
+}
