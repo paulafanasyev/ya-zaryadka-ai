@@ -11,33 +11,53 @@
   "cycles": {
     "presenter": {
       "frames": 48,
-      "duration_ms": 1920,
-      "frame_ms": 40,
-      "first_last_mae": 1.364
+      "duration_ms": 2000,
+      "frame_ms": [
+        40,
+        50
+      ],
+      "first_last_mae": 1.364,
+      "average_fps": 24
     },
     "arm_raise": {
       "frames": 48,
-      "duration_ms": 1920,
-      "frame_ms": 40,
-      "first_last_mae": 2.581
+      "duration_ms": 2000,
+      "frame_ms": [
+        40,
+        50
+      ],
+      "first_last_mae": 2.581,
+      "average_fps": 24
     },
     "march": {
       "frames": 48,
-      "duration_ms": 1920,
-      "frame_ms": 40,
-      "first_last_mae": 6.85
+      "duration_ms": 2000,
+      "frame_ms": [
+        40,
+        50
+      ],
+      "first_last_mae": 6.85,
+      "average_fps": 24
     },
     "squat": {
       "frames": 48,
-      "duration_ms": 1920,
-      "frame_ms": 40,
-      "first_last_mae": 0.67
+      "duration_ms": 2000,
+      "frame_ms": [
+        40,
+        50
+      ],
+      "first_last_mae": 0.67,
+      "average_fps": 24
     },
     "side_bend": {
       "frames": 48,
-      "duration_ms": 1920,
-      "frame_ms": 40,
-      "first_last_mae": 5.484
+      "duration_ms": 2000,
+      "frame_ms": [
+        40,
+        50
+      ],
+      "first_last_mae": 5.484,
+      "average_fps": 24
     }
   },
   "static_composite_rgba_mae": 3.8801,
@@ -55,5 +75,6 @@
     "Rigid cut-out rotation; minor edge artifacts may remain at extreme joint poses",
     "Portrait likeness is not a verified 1:1 match",
     "Generated PNG/GIF binaries are in the local v0.9 working package, not this source commit"
-  ]
+  ],
+  "fps_average": 24
 }
