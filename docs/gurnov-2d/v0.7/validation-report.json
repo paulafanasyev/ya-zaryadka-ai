@@ -1,0 +1,22 @@
+{
+  "version":"0.7.0",
+  "rig_layers":16,
+  "transparent_png_assets_local":17,
+  "gif_previews_local":{
+    "presenter":{"frames":48,"size":[370,940]},
+    "arm_raise":{"frames":64,"size":[370,940]},
+    "march":{"frames":48,"size":[370,940]},
+    "squat":{"frames":64,"size":[370,940]},
+    "side_bend":{"frames":60,"size":[370,940]}
+  },
+  "default_composite_vs_source_mae":2.9173,
+  "checks":{
+    "rig_json":"PASS",
+    "transparent_png_layers":"PASS",
+    "gif_frame_sequences":"PASS",
+    "browser_runtime":"NOT_PROVEN",
+    "likeness_1_to_1":"NOT_PROVEN",
+    "android_integration":"NOT_PROVEN"
+  },
+  "note":"PNG/GIF binary assets remain in the local working package and are not included in this GitHub commit. The repository currently contains the rig metadata, controller source and documentation."
+}
