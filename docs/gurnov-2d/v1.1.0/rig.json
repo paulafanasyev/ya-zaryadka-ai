@@ -1,0 +1,38 @@
+{
+  "version": "1.1.0",
+  "canvas": {
+    "width": 370,
+    "height": 940
+  },
+  "stage": {
+    "width": 500,
+    "height": 1100,
+    "x_offset": 65,
+    "y_offset": 160
+  },
+  "source_art": "AI-assisted 2D redraw guided by the user-provided frontal and profile reference photos and the existing Gurnov turnaround sheet.",
+  "likeness_note": "Portrait similarity remains an artistic approximation and is not a verified 1:1 match.",
+  "layers": [
+    "body_underlay", "static_detail",
+    "legL_foot", "legR_foot", "legL_shin", "legR_shin",
+    "legL_thigh", "legR_thigh", "torso", "neck", "head",
+    "armL_upper", "armR_upper", "armL_fore", "armR_fore", "armL_hand", "armR_hand"
+  ],
+  "arms": {
+    "screen_left": {"shoulder": [111, 181], "elbow": [76, 333], "wrist": [66, 425], "hand_tip": [58, 492]},
+    "screen_right": {"shoulder": [258, 181], "elbow": [312, 333], "wrist": [332, 425], "hand_tip": [345, 492]}
+  },
+  "legs": {
+    "screen_left": {"hip": [150, 438], "knee": [144, 645], "ankle": [139, 842], "toe": [151, 892]},
+    "screen_right": {"hip": [230, 438], "knee": [236, 645], "ankle": [244, 845], "toe": [252, 892]}
+  },
+  "head_pivot": [196, 137],
+  "joint_overlap_px": 26,
+  "motion_presets": {
+    "presenter": "subtle breathing, slight head motion, relaxed arms",
+    "arm_raise": "arms lift outward at 150 degrees, keeping the face unobstructed",
+    "march": "alternating hip rotation and knee bend; no full-leg translation",
+    "squat": "controlled squat with knee flexion",
+    "side_bend": "small torso sway and opposing head correction"
+  }
+}
