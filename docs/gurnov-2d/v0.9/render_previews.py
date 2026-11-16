@@ -105,7 +105,10 @@ def main():
             frame=render(name,i/frames).convert("RGBA")
             bg=Image.new("RGBA",(W,H),(248,250,252,255)); bg.alpha_composite(frame)
             seq.append(bg.convert("P",palette=Image.Palette.ADAPTIVE))
+        # GIF stores delays in 10 ms units. Alternate 40/50 ms to total exactly 2,000 ms.
+        durations=[50 if (i+1)%6==0 else 40 for i in range(frames)]
+        assert sum(durations)==duration, (name,sum(durations),duration)
         seq[0].save(P/(name+".gif"),save_all=True,append_images=seq[1:],
-                    duration=duration//frames,loop=0,disposal=2,optimize=False)
+                    duration=durations,loop=0,disposal=2,optimize=False)
     print(json.dumps({"version":"0.9.0","fps":24,"canvas":[W,H],"presets":args.presets}))
 if __name__=="__main__": main()
