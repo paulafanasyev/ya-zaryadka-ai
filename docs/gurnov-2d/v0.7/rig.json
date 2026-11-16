@@ -1,0 +1,23 @@
+{
+  "version": "0.7.0",
+  "canvas": {"width": 370, "height": 940},
+  "likeness_note": "Portrait similarity remains an artistic approximation and is not a verified 1:1 match.",
+  "layers": ["static_detail","legL_foot","legR_foot","legL_shin","legR_shin","legL_thigh","legR_thigh","torso","neck","head","armL_upper","armR_upper","armL_fore","armR_fore","armL_hand","armR_hand"],
+  "arms": {
+    "screen_left": {"shoulder":[111,181],"elbow":[74,326],"wrist":[58,420],"hand_tip":[58,492]},
+    "screen_right": {"shoulder":[259,181],"elbow":[296,326],"wrist":[312,420],"hand_tip":[312,492]}
+  },
+  "legs": {
+    "screen_left": {"hip":[151,438],"knee":[143,642],"ankle":[139,840],"toe":[151,892]},
+    "screen_right": {"hip":[219,438],"knee":[227,642],"ankle":[231,840],"toe":[219,892]}
+  },
+  "head_pivot":[196,137],
+  "joint_overlap_px":26,
+  "motion_presets": {
+    "presenter":"subtle breathing, slight head motion, relaxed arms",
+    "arm_raise":"cyclic shoulder elevation with small elbow bend",
+    "march":"alternating thigh lift and counter-swing arms",
+    "squat":"controlled squat with knee flexion",
+    "side_bend":"small torso sway and opposing head correction"
+  }
+}
