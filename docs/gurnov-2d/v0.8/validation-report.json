@@ -1,0 +1,16 @@
+{
+  "version":"0.8.0",
+  "local_render":{
+    "transparent_png_layers":16,
+    "preview_gifs":{"presenter":48,"arm_raise":64,"march":48,"squat":64,"side_bend":60},
+    "static_composite_mae":3.5989,
+    "checks":{"png_alpha":"PASS","gif_decoding":"PASS","json_parse":"PASS","browser_runtime":"NOT_PROVEN"}
+  },
+  "known_defects":[
+    "Small residual edge fragments remain at arm and leg cut boundaries in a subset of poses.",
+    "Joint deformations are rigid 2D rotations; no mesh warping or painted in-between frames.",
+    "Face likeness is not a verified 1:1 match."
+  ],
+  "deployment":{"main_changed":false,"apk_built":false,"android_integration":"NOT_PROVEN"},
+  "asset_sync":"Source scripts and documentation are committed; generated PNG/GIF files are not yet stored in GitHub."
+}
