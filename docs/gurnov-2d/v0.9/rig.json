@@ -1,0 +1,95 @@
+{
+  "version": "0.9.0",
+  "canvas": {
+    "source_width": 370,
+    "source_height": 940,
+    "render_width": 370,
+    "render_height": 1100,
+    "y_offset": 160
+  },
+  "layers": [
+    "body_underlay",
+    "static_detail",
+    "head",
+    "neck",
+    "torso",
+    "armL_upper",
+    "armR_upper",
+    "armL_fore",
+    "armR_fore",
+    "armL_hand",
+    "armR_hand",
+    "legL_thigh",
+    "legR_thigh",
+    "legL_shin",
+    "legR_shin",
+    "legL_foot",
+    "legR_foot"
+  ],
+  "arms": {
+    "screen_left": {
+      "shoulder": [
+        96,
+        181
+      ],
+      "elbow": [
+        76,
+        333
+      ],
+      "wrist": [
+        66,
+        425
+      ]
+    },
+    "screen_right": {
+      "shoulder": [
+        282,
+        181
+      ],
+      "elbow": [
+        312,
+        333
+      ],
+      "wrist": [
+        332,
+        425
+      ]
+    }
+  },
+  "legs": {
+    "screen_left": {
+      "hip": [
+        150,
+        438
+      ],
+      "knee": [
+        144,
+        645
+      ],
+      "ankle": [
+        139,
+        842
+      ]
+    },
+    "screen_right": {
+      "hip": [
+        230,
+        438
+      ],
+      "knee": [
+        236,
+        645
+      ],
+      "ankle": [
+        244,
+        845
+      ]
+    }
+  },
+  "head_pivot": [
+    196,
+    137
+  ],
+  "joint_overlap_px": 26,
+  "likeness": "NOT_PROVEN_1_TO_1"
+}
