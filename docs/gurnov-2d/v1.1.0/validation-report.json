@@ -1,0 +1,33 @@
+{
+  "status": "PASS",
+  "version": "1.1.0",
+  "rig_layers": 17,
+  "png_files": 20,
+  "photo_derived_head": true,
+  "canvas": [500, 1100],
+  "cycle_frames": 48,
+  "duration_ms": 2000,
+  "average_fps": 24.0,
+  "first_last_frame_mae": {
+    "presenter": 1.001,
+    "arm_raise": 1.796,
+    "march": 4.462,
+    "squat": 0.498,
+    "side_bend": 3.815
+  },
+  "face_reference": {
+    "status": "EXPERIMENTAL",
+    "method": "OpenCV stylization blended with original frontal photo crop; original photo not bundled",
+    "one_to_one_likeness": "NOT_PROVEN",
+    "fallback": "head_drawn_backup.png"
+  },
+  "known_defects": [
+    "Photo-derived head mask still needs manual edge, ear and collar-transition cleanup.",
+    "Rigid cut-out joints can show small seams at extreme angles.",
+    "The photo-derived head is an approximation and has not been accepted as a 1:1 likeness."
+  ],
+  "browser_runtime": "NOT_PROVEN",
+  "android_integration": "NOT_PROVEN",
+  "main_changed": false,
+  "apk_built": false
+}
