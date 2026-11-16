@@ -1,0 +1,41 @@
+{
+  "version": "0.9.0",
+  "source_files": [
+    "generate_assets.py",
+    "render_previews.py",
+    "rig.json",
+    "preview.html",
+    "validation-report.json"
+  ],
+  "generated_assets_expected": {
+    "pngs": [
+      "character_front_cutout.png",
+      "body_underlay.png",
+      "static_detail.png",
+      "head.png",
+      "neck.png",
+      "torso.png",
+      "armL_upper.png",
+      "armR_upper.png",
+      "armL_fore.png",
+      "armR_fore.png",
+      "armL_hand.png",
+      "armR_hand.png",
+      "legL_thigh.png",
+      "legR_thigh.png",
+      "legL_shin.png",
+      "legR_shin.png",
+      "legL_foot.png",
+      "legR_foot.png"
+    ],
+    "gifs": [
+      "presenter.gif",
+      "arm_raise.gif",
+      "march.gif",
+      "squat.gif",
+      "side_bend.gif"
+    ]
+  },
+  "binary_assets_status": "PACKAGED_LOCALLY_NOT_COMMITTED_TO_GITHUB",
+  "note": "PNG/GIF binaries are included in the downloadable v0.9 working ZIP; this branch stores reproducible source and manifests."
+}
