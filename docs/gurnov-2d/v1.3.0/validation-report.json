@@ -1,0 +1,35 @@
+{
+  "version": "1.3.0",
+  "tests": {"command": "python -m unittest discover -s tests -p test_*.py -v", "count": 8, "passed": 8, "failed": 0, "status": "PASS"},
+  "verified": [
+    "17 distinct RGBA PNG layers at 370x940",
+    "skeleton parent chains and motion preset references are valid",
+    "frame-based GIF cycles exist and loop",
+    "HTML player references local 2D PNG/GIF assets only",
+    "zero-pose static composite RGB MAE on character foreground: 0.1407"
+  ],
+  "not_proven": [
+    "one-to-one face likeness against the front and profile photographs",
+    "browser runtime and Android integration",
+    "smooth joint motion under device rendering/performance"
+  ],
+  "failed_not_accepted": [
+    "experimental cut-out rig motion shows visible joint seams and detached-looking regions; do not use it as production animation"
+  ],
+  "unfinished": [
+    "hand-drawn or generated replacement head matching the real front/profile photographs",
+    "manual redraw of shoulder/elbow/hip/knee cutouts and clean torso underlay",
+    "visually approved smooth transitions for all exercise cycles"
+  ],
+  "browser_runtime": {
+    "status": "NOT_PROVEN",
+    "reason": "Chromium headless screenshot attempt timed out; no browser screenshot was produced."
+  },
+  "change_safety": {
+    "branch": "feat/gurny-2d-puppet-animation",
+    "main_changed": false,
+    "pr_merged": false,
+    "apk_built": false,
+    "original_mp4_used_for_playback": false
+  }
+}
