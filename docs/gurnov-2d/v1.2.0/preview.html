@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Гурнов — 2D Puppet v1.2.0</title>
+  <style>
+    :root{font-family:system-ui,sans-serif;color:#14243a;background:#edf3f8}
+    body{margin:0;padding:18px}
+    main{max-width:980px;margin:auto}
+    .stage{display:grid;grid-template-columns:minmax(250px,370px) minmax(240px,1fr);gap:18px;align-items:start}
+    canvas{width:100%;height:auto;background:#fff;border-radius:14px;box-shadow:0 8px 28px #17314b18}
+    .controls{display:flex;gap:8px;flex-wrap:wrap}
+    button{border:0;border-radius:9px;padding:10px 13px;background:#1557a3;color:#fff;font-weight:650;cursor:pointer}
+    button.secondary{background:#64748b}
+    pre{white-space:pre-wrap;background:#fff;padding:12px;border-radius:10px;min-height:72px}
+    .note{color:#52647b;font-size:14px}
+    @media(max-width:680px){.stage{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+<main>
+  <h1>Гурнов — рисованная 2D-кукла v1.2.0</h1>
+  <p class="note">17 слоёв, суставная анимация и плавные переходы. Сходство лица 1:1 пока не подтверждено.</p>
+  <section class="stage">
+    <canvas id="puppet" aria-label="Рисованный персонаж Гурнова"></canvas>
+    <div>
+      <div class="controls">
+        <button data-motion="presenter">Ведущий</button>
+        <button data-motion="idle">Спокойно</button>
+        <button data-motion="arm_raise">Подъём рук</button>
+        <button data-motion="march">Марш</button>
+        <button data-motion="squat">Приседание</button>
+        <button data-motion="side_bend">Наклон</button>
+        <button class="secondary" id="pause">Пауза</button>
+      </div>
+      <pre id="status">Загрузка рига…</pre>
+    </div>
+  </section>
+</main>
+<script type="module">
+  import {GurnovPuppetRuntime} from "../v0.7/puppet-runtime.mjs";
+  const canvas=document.querySelector("#puppet");
+  const status=document.querySelector("#status");
+  let runtime=null;
+  async function boot(){
+    try{
+      const [skeleton,motionSet]=await Promise.all([
+        fetch("./skeleton.json").then(r=>{if(!r.ok)throw new Error("skeleton.json HTTP "+r.status);return r.json()}),
+        fetch("./motion-presets.json").then(r=>{if(!r.ok)throw new Error("motion-presets.json HTTP "+r.status);return r.json()})
+      ]);
+      runtime=new GurnovPuppetRuntime({
+        canvas,
+        skeleton,
+        motionSet,
+        assetBase:new URL("./build/assets/",location.href).href
+      });
+      await runtime.load();
+      runtime.start("presenter");
+      status.textContent="Риг загружен. Выберите упражнение.";
+    }catch(error){
+      status.textContent="Риг не загружен: "+error.message+
+        "\nСоберите PNG-слои командой из README и положите их в build/assets/.";
+    }
+  }
+  document.querySelectorAll("[data-motion]").forEach(button=>{
+    button.addEventListener("click",()=>{
+      if(!runtime)return;
+      runtime.start(button.dataset.motion,{crossFadeMs:500});
+      status.textContent="Режим: "+button.dataset.motion+"; cross-fade: 500 мс";
+    });
+  });
+  document.querySelector("#pause").addEventListener("click",()=>{
+    if(runtime)runtime.stop();
+    status.textContent="Пауза";
+  });
+  boot();
+</script>
+</body>
+</html>
