@@ -1,0 +1,70 @@
+{
+  "version": "1.2.0",
+  "transition": { "defaultCrossFadeMs": 500, "easing": "smoothstep" },
+  "motions": {
+    "presenter": {
+      "durationMs": 4000,
+      "loop": true,
+      "keyframes": [
+        { "at": 0, "angles": { "head": 0, "armL_upper": 0, "armR_upper": 0 } },
+        { "at": 0.25, "angles": { "head": 1.2, "armL_upper": 1.5, "armR_upper": -1.5 } },
+        { "at": 0.5, "angles": { "head": 0, "armL_upper": 0, "armR_upper": 0 } },
+        { "at": 0.75, "angles": { "head": -1.2, "armL_upper": -1.5, "armR_upper": 1.5 } },
+        { "at": 1, "angles": { "head": 0, "armL_upper": 0, "armR_upper": 0 } }
+      ]
+    },
+    "idle": {
+      "durationMs": 5000,
+      "loop": true,
+      "keyframes": [
+        { "at": 0, "angles": { "head": 0, "armL_upper": 0, "armR_upper": 0 } },
+        { "at": 0.5, "angles": { "head": 0.7, "armL_upper": 1, "armR_upper": -1 } },
+        { "at": 1, "angles": { "head": 0, "armL_upper": 0, "armR_upper": 0 } }
+      ]
+    },
+    "arm_raise": {
+      "durationMs": 2400,
+      "loop": true,
+      "keyframes": [
+        { "at": 0, "angles": { "armL_upper": 0, "armR_upper": 0, "armL_fore": 0, "armR_fore": 0 } },
+        { "at": 0.25, "angles": { "armL_upper": 55, "armR_upper": -55, "armL_fore": -8, "armR_fore": 8 } },
+        { "at": 0.5, "angles": { "armL_upper": 150, "armR_upper": -150, "armL_fore": -12, "armR_fore": 12 } },
+        { "at": 0.75, "angles": { "armL_upper": 55, "armR_upper": -55, "armL_fore": -8, "armR_fore": 8 } },
+        { "at": 1, "angles": { "armL_upper": 0, "armR_upper": 0, "armL_fore": 0, "armR_fore": 0 } }
+      ]
+    },
+    "march": {
+      "durationMs": 1800,
+      "loop": true,
+      "keyframes": [
+        { "at": 0, "angles": { "legL_thigh": 0, "legR_thigh": 0, "legL_shin": 0, "legR_shin": 0, "legL_foot": 0, "legR_foot": 0, "armL_upper": 0, "armR_upper": 0 } },
+        { "at": 0.25, "angles": { "legL_thigh": 14, "legR_thigh": 0, "legL_shin": -30, "legR_shin": 0, "legL_foot": -10, "legR_foot": 0, "armL_upper": 11, "armR_upper": -11 } },
+        { "at": 0.5, "angles": { "legL_thigh": 0, "legR_thigh": 0, "legL_shin": 0, "legR_shin": 0, "legL_foot": 0, "legR_foot": 0, "armL_upper": 0, "armR_upper": 0 } },
+        { "at": 0.75, "angles": { "legL_thigh": 0, "legR_thigh": -14, "legL_shin": 0, "legR_shin": 30, "legL_foot": 0, "legR_foot": 10, "armL_upper": -11, "armR_upper": 11 } },
+        { "at": 1, "angles": { "legL_thigh": 0, "legR_thigh": 0, "legL_shin": 0, "legR_shin": 0, "legL_foot": 0, "legR_foot": 0, "armL_upper": 0, "armR_upper": 0 } }
+      ]
+    },
+    "squat": {
+      "durationMs": 3000,
+      "loop": true,
+      "keyframes": [
+        { "at": 0, "angles": { "legL_thigh": 0, "legR_thigh": 0, "legL_shin": 0, "legR_shin": 0, "legL_foot": 0, "legR_foot": 0 } },
+        { "at": 0.35, "angles": { "legL_thigh": 6, "legR_thigh": -6, "legL_shin": -30, "legR_shin": 30, "legL_foot": 18, "legR_foot": -18 } },
+        { "at": 0.5, "angles": { "legL_thigh": 6, "legR_thigh": -6, "legL_shin": -30, "legR_shin": 30, "legL_foot": 18, "legR_foot": -18 } },
+        { "at": 0.85, "angles": { "legL_thigh": 0, "legR_thigh": 0, "legL_shin": 0, "legR_shin": 0, "legL_foot": 0, "legR_foot": 0 } },
+        { "at": 1, "angles": { "legL_thigh": 0, "legR_thigh": 0, "legL_shin": 0, "legR_shin": 0, "legL_foot": 0, "legR_foot": 0 } }
+      ]
+    },
+    "side_bend": {
+      "durationMs": 3000,
+      "loop": true,
+      "keyframes": [
+        { "at": 0, "angles": { "torso": 0, "head": 0, "armL_upper": 0, "armR_upper": 0 } },
+        { "at": 0.25, "angles": { "torso": 10, "head": -6, "armL_upper": 5, "armR_upper": -5 } },
+        { "at": 0.5, "angles": { "torso": 0, "head": 0, "armL_upper": 0, "armR_upper": 0 } },
+        { "at": 0.75, "angles": { "torso": -10, "head": 6, "armL_upper": -5, "armR_upper": 5 } },
+        { "at": 1, "angles": { "torso": 0, "head": 0, "armL_upper": 0, "armR_upper": 0 } }
+      ]
+    }
+  }
+}
