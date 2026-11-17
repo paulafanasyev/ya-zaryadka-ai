@@ -9,7 +9,7 @@ Current iteration: **v1.2.0** (source pipeline and contracts validated in GitHub
 - [Face reference notes](v1.2.0/face-reference-notes.md)
 - [Photo-to-2D head pipeline](v1.2.0/apply_face_reference.py)
 - [Validation report](v1.2.0/validation-report.json)
-- [GitHub Actions: v1.2.0 validation PASS](https://github.com/paulafanasyev/ya-zaryadka-ai/actions/runs/44043267977)
+- [GitHub Actions: v1.2.0 validation PASS](https://github.com/paulafanasyev/ya-zaryadka-ai/actions/runs/44043809434)
 
 Source photos 1000076531.jpg (front) and 1000076563.jpg (profile) were recovered from Library; they are not copied to GitHub.
 Transparent PNG layers and rendered GIF cycles are still local build outputs, not committed binaries.
