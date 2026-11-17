@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Гурнов — 2D-циклы упражнений</title>
+<style>
+:root{font-family:system-ui,sans-serif;color:#17283f;background:#eef3f7}body{margin:0;padding:18px}
+main{max-width:920px;margin:auto}.stage{display:grid;grid-template-columns:minmax(260px,512px) minmax(220px,1fr);gap:18px;align-items:start}
+.viewer{background:#fff;border-radius:14px;padding:12px;box-shadow:0 8px 26px #1d344515}
+img{display:block;width:100%;max-width:512px;aspect-ratio:1/1;object-fit:contain;background:#fff;border-radius:8px}
+.controls{display:flex;gap:8px;flex-wrap:wrap}button{border:0;border-radius:9px;padding:10px 12px;background:#18579a;color:#fff;font-weight:650;cursor:pointer}
+.note{color:#53657a;font-size:14px;line-height:1.5}pre{white-space:pre-wrap;background:white;padding:12px;border-radius:10px}
+@media(max-width:700px){.stage{grid-template-columns:1fr}}
+</style></head><body><main>
+<h1>Гурнов — покадровые 2D-циклы</h1>
+<p class="note">Демонстрация использует ранее предоставленные прозрачные PNG-позы и GIF-кадры. Исходные MP4 не воспроизводятся. Это frame-based 2D-анимация; слойный skeletal-риг отдельно проверяется на стыки.</p>
+<section class="stage"><div class="viewer"><img id="demo" src="frames/01_stand.png" alt="Рисованный персонаж Гурнова"></div>
+<div><div class="controls">
+<button data-src="frames/01_stand.png">Ведущий</button>
+<button data-src="arm_raise_source.gif">Подъём рук</button>
+<button data-src="arms_pose_cycle.gif">Руки: позы</button>
+<button data-src="march_cycle.gif">Марш</button>
+<button data-src="side_bend_cycle.gif">Наклон</button>
+<button data-src="squat_cycle.gif">Приседание</button>
+<button data-src="full_pose_cycle_source.gif">Общий цикл</button>
+</div><pre id="status">Режим: спокойная поза ведущего</pre>
+<p class="note">Циклы построены из отдельных 2D-рисунков. Сходство лица с фотографиями пока не подтверждено.</p>
+</div></section></main>
+<script>
+const demo=document.querySelector('#demo'),status=document.querySelector('#status');
+const buttons=[...document.querySelectorAll('[data-src]')];
+function select(button){demo.src=button.dataset.src;status.textContent='Режим: '+button.textContent;}
+buttons.forEach(button=>button.addEventListener('click',()=>select(button)));
+const requested=new URLSearchParams(location.search).get('sequence');
+const initial=buttons.find(button=>button.dataset.src===requested);if(initial)select(initial);
+</script></body></html>
