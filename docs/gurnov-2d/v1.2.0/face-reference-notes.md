@@ -6,6 +6,9 @@
 
 Both are present in the user's Library. They are not copied into GitHub or the output package.
 
+## Front crop check
+The default crop box [350, 260, 720, 780] was visually checked on the frontal photo. It contains the swept silver hair, both ears, eyes, nose, moustache and chin goatee. The crop also includes the top of the jacket collar, but the face mask excludes the lower collar area. The target box is 130×182 px on the 370×940 rig canvas, preserving the crop's narrow face proportions without stretching.
+
 ## Visible identity cues to preserve
 - Narrow, elongated face with a relatively high forehead.
 - Short silver hair, combed back and slightly to the side; temples are more open than in the earlier generated character.
