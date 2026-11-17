@@ -83,6 +83,7 @@ def mask_from_poly(poly, alpha):
 
 def build(source:Path,out:Path):
     out.mkdir(parents=True,exist_ok=True)
+    cut=flood_background_rgba(ImageOps.exif_transpose(Image.open(source)).convert('RGB'))
     front=normalize_front(source); front.save(out/'character_front_cutout.png',optimize=True)
     alpha=front.getchannel('A'); masks={k:mask_from_poly(v,alpha) for k,v in POLYS.items()}
     # Overlap the cutout contours to reduce hairline gaps. Visual movement quality is still experimental.
