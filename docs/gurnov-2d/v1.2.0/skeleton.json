@@ -1,0 +1,23 @@
+{
+  "version": "1.2.0",
+  "canvas": { "width": 370, "height": 940 },
+  "layers": [
+    { "id": "body_underlay", "file": "body_underlay.png", "pivot": [186, 430], "parent": "root", "z": 0 },
+    { "id": "legL_thigh", "file": "legL_thigh.png", "pivot": [150, 438], "parent": "root", "z": 10 },
+    { "id": "legR_thigh", "file": "legR_thigh.png", "pivot": [230, 438], "parent": "root", "z": 11 },
+    { "id": "torso", "file": "torso.png", "pivot": [186, 430], "parent": "root", "z": 20 },
+    { "id": "neck", "file": "neck.png", "pivot": [196, 180], "parent": "torso", "z": 1 },
+    { "id": "head", "file": "head.png", "pivot": [196, 137], "parent": "neck", "z": 2 },
+    { "id": "armL_upper", "file": "armL_upper.png", "pivot": [111, 181], "parent": "torso", "z": 3 },
+    { "id": "armR_upper", "file": "armR_upper.png", "pivot": [258, 181], "parent": "torso", "z": 4 },
+    { "id": "armL_fore", "file": "armL_fore.png", "pivot": [76, 333], "parent": "armL_upper", "z": 1 },
+    { "id": "armR_fore", "file": "armR_fore.png", "pivot": [312, 333], "parent": "armR_upper", "z": 1 },
+    { "id": "armL_hand", "file": "armL_hand.png", "pivot": [66, 425], "parent": "armL_fore", "z": 1 },
+    { "id": "armR_hand", "file": "armR_hand.png", "pivot": [332, 425], "parent": "armR_fore", "z": 1 },
+    { "id": "legL_shin", "file": "legL_shin.png", "pivot": [144, 645], "parent": "legL_thigh", "z": 1 },
+    { "id": "legR_shin", "file": "legR_shin.png", "pivot": [236, 645], "parent": "legR_thigh", "z": 1 },
+    { "id": "legL_foot", "file": "legL_foot.png", "pivot": [139, 842], "parent": "legL_shin", "z": 1 },
+    { "id": "legR_foot", "file": "legR_foot.png", "pivot": [244, 845], "parent": "legR_shin", "z": 1 },
+    { "id": "static_detail", "file": "static_detail.png", "pivot": [186, 430], "parent": "root", "z": 100 }
+  ]
+}
