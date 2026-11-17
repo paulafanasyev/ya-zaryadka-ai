@@ -1,0 +1,29 @@
+name: Gurnov 2D prototype validation
+
+on:
+  push:
+    branches:
+      - feat/gurny-2d-puppet-animation
+    paths:
+      - "docs/gurnov-2d/v0.7/**"
+      - ".github/workflows/gurnov-2d-validation.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check runtime syntax
+        run: node --check docs/gurnov-2d/v0.7/puppet-runtime.mjs
+      - name: Validate JSON contracts
+        run: |
+          node -e "const fs=require('node:fs'); for (const f of ['skeleton.json','motion-presets.json','source-manifest.json']) JSON.parse(fs.readFileSync('docs/gurnov-2d/v0.7/'+f,'utf8'));"
+      - name: Run rig and motion tests
+        run: node --test docs/gurnov-2d/v0.7/puppet-runtime.test.mjs
