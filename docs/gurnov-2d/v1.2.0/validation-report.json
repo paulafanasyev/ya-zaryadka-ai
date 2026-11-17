@@ -1,0 +1,31 @@
+{
+  "version": "1.2.0",
+  "branch": "feat/gurny-2d-puppet-animation",
+  "commit": "67f22cf5d15dfcd722585dff22caf9b1bf1d1a7a",
+  "github_actions": {
+    "run_id": 44043267977,
+    "conclusion": "success",
+    "url": "https://github.com/paulafanasyev/ya-zaryadka-ai/actions/runs/44043267977",
+    "python_pipeline": "PASS",
+    "puppet_runtime": "PASS"
+  },
+  "verified_checks": {
+    "python_compile": "PASS",
+    "synthetic_photo_crop_tests": { "status": "PASS", "tests": 6 },
+    "rig_and_motion_json": "PASS",
+    "node_puppet_runtime_tests": { "status": "PASS", "tests": 7 },
+    "rig_layer_count": 17,
+    "motion_preset_count": 6
+  },
+  "not_proven": {
+    "face_likeness_1_to_1": true,
+    "actual_photo_processing": true,
+    "browser_visual_runtime": true,
+    "android_integration": true,
+    "joint_seam_quality_at_extreme_angles": true
+  },
+  "binary_assets": "NOT_COMMITTED; local build required",
+  "apk_built": false,
+  "main_changed": false,
+  "pr_merged": false
+}
