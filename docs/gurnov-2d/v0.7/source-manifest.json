@@ -1,0 +1,45 @@
+{
+  "version": "0.7.0",
+  "repository": "paulafanasyev/ya-zaryadka-ai",
+  "workBranch": "feat/gurny-2d-puppet-animation",
+  "libraryAssets": [
+    {"name":"Gurnov_2D_prototype_v0.1.zip","sizeBytes":4194315,"status":"FOUND_IN_LIBRARY","purpose":"Original user-provided 2D prototype package"},
+    {"name":"Gurnov_2D_character_front.png","sizeBytes":314626,"status":"FOUND_IN_LIBRARY_AND_CURRENT_CONVERSATION","purpose":"Existing full-body front illustration used by v0.6"},
+    {"name":"Gurnov_2D_character_pose_sheet.png","sizeBytes":2051396,"status":"FOUND_IN_LIBRARY_AND_CURRENT_CONVERSATION","purpose":"Existing nine-pose exercise reference sheet"},
+    {"name":"Gurnov_2D_arm_warmup_demo.mp4","sizeBytes":1555358,"status":"FOUND_IN_LIBRARY","purpose":"Existing arm-warmup motion reference"},
+    {"name":"Gurnov_2D_arm_warmup_demo.gif","sizeBytes":300996,"status":"FOUND_IN_LIBRARY","purpose":"Existing preview of the arm-warmup motion reference"},
+    {"name":"1000077198.mp4","sizeBytes":898935,"status":"FOUND_IN_LIBRARY","purpose":"Previously supplied movement video; motion reference only, not a replacement for the drawn puppet"},
+    {"name":"Анимация приветственной разминки пожилого спортсмена.gif","sizeBytes":237782,"status":"FOUND_IN_LIBRARY","purpose":"Existing illustrated warm-up reference; clothing differs from the blue tracksuit design"},
+    {"name":"Анимация: подъём рук пожилого спортсмена.gif","sizeBytes":228957,"status":"FOUND_IN_LIBRARY","purpose":"Existing illustrated arm-raise reference; clothing differs from the blue tracksuit design"}
+  ],
+  "externalPhotoArchives": [
+    {
+      "name":"Original face/photo archive",
+      "publicUrl":"https://disk.yandex.ru/d/orTQpmbLngXa8A",
+      "fileName":"Attachments archive dated 2026-11-05",
+      "sizeBytes":2374300,
+      "md5":"f0d7d7b517688878f6916abe6a97e7a6",
+      "sha256":"d8d35bdfe0ad0c9c396505242daaf7be30680c8964fb0d331893b4626016683a",
+      "antivirusStatus":"clean",
+      "metadataStatus":"VERIFIED",
+      "photoContentsStatus":"NOT_INSPECTED"
+    },
+    {
+      "name":"Full-body photo archive",
+      "publicUrl":"https://disk.yandex.ru/d/M5zjAlBoND3PRA",
+      "fileName":"IMG_0073.rar",
+      "sizeBytes":2044170991,
+      "md5":"90bd8d0c47ef65d6f711b47f4e1ce506",
+      "sha256":"9646515a2408720d2fb1308c89829555a46ca9366619b918426961342e4bbeab",
+      "antivirusStatus":"not-scanned",
+      "metadataStatus":"VERIFIED",
+      "photoContentsStatus":"NOT_INSPECTED"
+    }
+  ],
+  "importantLimitations": [
+    "The original face archive is publicly reachable and only 2.37 MB, but its ZIP contents have not yet been extracted or visually inspected.",
+    "The 1.9 GB IMG_0073.rar archive has not been downloaded or extracted.",
+    "The current front illustration and pose sheets are illustrated references, not proof of 1:1 likeness to the real person.",
+    "No source video is used as the avatar output; videos are movement references only."
+  ]
+}
