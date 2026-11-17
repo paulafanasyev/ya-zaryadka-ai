@@ -7,6 +7,7 @@ from PIL import Image
 
 from apply_face_reference import (
     DEFAULT_BBOX,
+    DEFAULT_TARGET,
     compose_head_layer,
     make_face_mask,
     stylize_face,
@@ -45,10 +46,11 @@ class FaceReferenceTests(unittest.TestCase):
         self.assertEqual(layer.size, (370, 940))
         bounds = layer.getchannel("A").getbbox()
         self.assertIsNotNone(bounds)
-        self.assertGreaterEqual(bounds[0], 134)
-        self.assertLessEqual(bounds[2], 258)
-        self.assertGreaterEqual(bounds[1], 2)
-        self.assertLessEqual(bounds[3], 184)
+        x, y, width, height = DEFAULT_TARGET
+        self.assertGreaterEqual(bounds[0], x)
+        self.assertLessEqual(bounds[2], x + width)
+        self.assertGreaterEqual(bounds[1], y)
+        self.assertLessEqual(bounds[3], y + height)
 
     def test_reference_sheet_preparation_has_fixed_rig_dimensions(self):
         with tempfile.TemporaryDirectory() as temp:
