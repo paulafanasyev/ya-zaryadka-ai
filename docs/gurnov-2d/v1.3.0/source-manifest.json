@@ -1,0 +1,18 @@
+{
+  "version": "1.3.0",
+  "recovered_from": "user Library",
+  "source_files": [
+    {"filename":"Gurnov_2D_prototype_v0.1.zip","sha256":"ecf2cfd67b4c560a79a4ed98af3daf33da4c9db9342af29ccf96e23e9d68dcdd","used_as":"2D source"},
+    {"filename":"Gurnov_2D_character_front.png","sha256":"93265c00242a257d741c5bb1534134c7f5cfa08db4859ace34d35fcb64551498","used_as":"base illustration"},
+    {"filename":"Gurnov_2D_character_pose_sheet.png","sha256":"8d6bde32453f0ea349085f957a451667a40123fa2e14460eb9d85f49ed67cf3f","used_as":"pose reference"},
+    {"filename":"Gurnov_2D_character_turnaround.png","sha256":"3dadbd3e65094d871f8ca0917f332f468d81d9c2c2423d64f874b851e5e206ce","used_as":"view reference"},
+    {"filename":"Gurnov_2D_arm_warmup_demo.gif","sha256":"2decc038d9956606cc59c704551b201faf4c8da748b8d163ce9a49658f1c19e0","used_as":"2D animation"},
+    {"filename":"Gurnov_2D_clean_pose_cycle_v0.5.zip","sha256":"5f858820e9416a3ab20687ec20a0c390b06f80e693836fdbb858bf849ef45d0b","used_as":"transparent 2D pose frames"},
+    {"filename":"gurnov_2d_pose_cycle.gif","sha256":"6e7211fecd66c7150bc6893aae3f85dc8ce5d74937ba9ab54b96aecca2799ebc","used_as":"2D pose cycle"},
+    {"filename":"Gurnov_2D_arm_warmup_demo.mp4","sha256":"94d6c5c2f2a367d7749d044d9d07d1e61f39c177b1d588af57c7d5e6420504e3","used_as":"motion reference only"},
+    {"filename":"1000077198.mp4","sha256":"9cdd13c1145a0d9b4833bd87bdd7cab14c21ec529fc86ffe89fef5b0e8de4028","used_as":"motion reference only"},
+    {"filename":"1000076531.jpg","sha256":"1056059351e02330736ee4315ae9517107e95f3fb4c9a8161dbeb0541be49c24","used_as":"identity reference only"},
+    {"filename":"1000076563.jpg","sha256":"1ff80f0794e97aa04aae0ae8b06efe9e6efaf3c6525b4576fe10b078472cc7fa","used_as":"identity reference only"}
+  ],
+  "privacy_note": "Original user photographs and MP4 files are not committed to this branch."
+}
