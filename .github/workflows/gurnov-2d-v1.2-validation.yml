@@ -1,0 +1,42 @@
+name: Gurnov 2D v1.2.0 validation
+
+on:
+  push:
+    branches:
+      - feat/gurny-2d-puppet-animation
+    paths:
+      - "docs/gurnov-2d/v1.2.0/**"
+      - ".github/workflows/gurnov-2d-v1.2-validation.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  python-pipeline:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install image pipeline dependencies
+        run: python -m pip install -r docs/gurnov-2d/v1.2.0/requirements.txt
+      - name: Compile image pipeline
+        run: python -m py_compile docs/gurnov-2d/v1.2.0/prepare_reference_sheet.py docs/gurnov-2d/v1.2.0/apply_face_reference.py docs/gurnov-2d/v1.2.0/test_face_reference.py
+      - name: Run synthetic photo and crop tests
+        run: python -m unittest discover -s docs/gurnov-2d/v1.2.0 -p "test_*.py" -v
+
+  puppet-runtime:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate rig and motion JSON
+        run: |
+          node -e "const fs=require('node:fs'); for (const f of ['skeleton.json','motion-presets.json','motion-reference.json']) JSON.parse(fs.readFileSync('docs/gurnov-2d/v1.2.0/'+f,'utf8'));"
+      - name: Run 17-layer rig and motion tests
+        run: node --test docs/gurnov-2d/v1.2.0/puppet-runtime.test.mjs
