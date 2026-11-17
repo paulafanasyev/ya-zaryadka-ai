@@ -1,0 +1,54 @@
+{
+  "version": "0.7.0",
+  "timebase": "milliseconds",
+  "easing": "smoothstep",
+  "motions": {
+    "presenter": {
+      "durationMs": 5200,
+      "loop": true,
+      "keyframes": [
+        {"at":0,"angles":{"head":0,"neck":0,"torso":0,"arm_left":0,"arm_right":0,"leg_left":0,"leg_right":0}},
+        {"at":0.5,"angles":{"head":1.2,"neck":-0.6,"torso":0.4,"arm_left":-1.5,"arm_right":1.5,"leg_left":0,"leg_right":0}},
+        {"at":1,"angles":{"head":0,"neck":0,"torso":0,"arm_left":0,"arm_right":0,"leg_left":0,"leg_right":0}}
+      ]
+    },
+    "idle": {
+      "durationMs": 3600,
+      "loop": true,
+      "keyframes": [
+        {"at":0,"angles":{"head":0,"neck":0,"torso":0,"arm_left":0,"arm_right":0}},
+        {"at":0.25,"angles":{"head":-1.1,"neck":0.5,"torso":0.3,"arm_left":0.5,"arm_right":-0.5}},
+        {"at":0.5,"angles":{"head":0,"neck":0,"torso":0,"arm_left":0,"arm_right":0}},
+        {"at":0.75,"angles":{"head":1.1,"neck":-0.5,"torso":-0.3,"arm_left":-0.5,"arm_right":0.5}},
+        {"at":1,"angles":{"head":0,"neck":0,"torso":0,"arm_left":0,"arm_right":0}}
+      ]
+    },
+    "arms_warmup": {
+      "durationMs": 2600,
+      "loop": true,
+      "keyframes": [
+        {"at":0,"angles":{"arm_left":0,"arm_right":0}},
+        {"at":0.25,"angles":{"arm_left":36,"arm_right":-36}},
+        {"at":0.5,"angles":{"arm_left":78,"arm_right":-78}},
+        {"at":0.75,"angles":{"arm_left":36,"arm_right":-36}},
+        {"at":1,"angles":{"arm_left":0,"arm_right":0}}
+      ]
+    },
+    "march": {
+      "durationMs": 1800,
+      "loop": true,
+      "keyframes": [
+        {"at":0,"angles":{"leg_left":0,"leg_right":0,"arm_left":0,"arm_right":0}},
+        {"at":0.25,"angles":{"leg_left":17,"leg_right":-17,"arm_left":-8,"arm_right":8}},
+        {"at":0.5,"angles":{"leg_left":0,"leg_right":0,"arm_left":0,"arm_right":0}},
+        {"at":0.75,"angles":{"leg_left":-17,"leg_right":17,"arm_left":8,"arm_right":-8}},
+        {"at":1,"angles":{"leg_left":0,"leg_right":0,"arm_left":0,"arm_right":0}}
+      ]
+    }
+  },
+  "knownRigLimits": [
+    "arms_warmup rotates each complete arm as one segment until upper-arm/forearm/hand layers exist.",
+    "march rotates each complete leg as one segment until thigh/shin/foot layers exist.",
+    "No squat or knee-flexion preset is advertised as anatomically articulated in this version."
+  ]
+}
