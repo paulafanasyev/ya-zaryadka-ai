@@ -1,0 +1,36 @@
+{
+  "version": "0.7.0",
+  "canvas": {"width": 768, "height": 1024},
+  "assetSource": {
+    "frontIllustration": "Gurnov_2D_character_front.png",
+    "prototypeArchive": "Gurnov_2D_prototype_v0.1.zip",
+    "currentLayerPackage": "Gurnov_2D_layered_rig_v0.6.zip"
+  },
+  "root": "root",
+  "layers": [
+    {"id":"leg_left","file":"layers/leg_left.png","pivot":[330,500],"parent":"root","z":1},
+    {"id":"leg_right","file":"layers/leg_right.png","pivot":[440,500],"parent":"root","z":2},
+    {"id":"torso","file":"layers/torso.png","pivot":[384,470],"parent":"root","z":5},
+    {"id":"arm_left","file":"layers/arm_left.png","pivot":[285,245],"parent":"torso","z":6},
+    {"id":"arm_right","file":"layers/arm_right.png","pivot":[485,245],"parent":"torso","z":7},
+    {"id":"neck","file":"layers/neck.png","pivot":[384,220],"parent":"torso","z":8},
+    {"id":"head","file":"layers/head.png","pivot":[384,190],"parent":"neck","z":9}
+  ],
+  "jointRoadmap": {
+    "nextLayerSplit": [
+      "arm_left_upper","arm_left_forearm","arm_left_hand",
+      "arm_right_upper","arm_right_forearm","arm_right_hand",
+      "leg_left_thigh","leg_left_shin","leg_left_foot",
+      "leg_right_thigh","leg_right_shin","leg_right_foot"
+    ],
+    "requiredHiddenOverlap": [
+      "left_elbow","right_elbow","left_knee","right_knee",
+      "left_shoulder","right_shoulder","left_hip","right_hip"
+    ]
+  },
+  "limitations": [
+    "This contract still references the seven v0.6 cutout layers; elbows and knees are not yet independently articulated.",
+    "The PNG layer files are in the v0.6 package and are not yet committed as binary assets in this repository.",
+    "The face has not yet been compared with the original face-photo archive."
+  ]
+}
