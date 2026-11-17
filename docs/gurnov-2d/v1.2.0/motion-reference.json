@@ -1,0 +1,35 @@
+{
+  "version": "1.2.0",
+  "principle": "User-supplied videos are movement references only; never replace the 2D puppet with source video playback.",
+  "sources": [
+    {
+      "file": "1000077198.mp4",
+      "resolution": [544, 704],
+      "fps": 25,
+      "durationMs": 5440,
+      "role": "user-supplied drawn movement reference",
+      "observed": ["neutral front stance", "arms extended sideways", "arms raised", "alternating step/march pose"],
+      "watermark": "Alice AI",
+      "final_avatar_playback": false
+    },
+    {
+      "file": "Gurnov_2D_arm_warmup_demo.mp4",
+      "resolution": [768, 1024],
+      "fps": 25,
+      "durationMs": 4880,
+      "role": "previously supplied 2D arm-warmup timing reference",
+      "observed": ["arms extended", "arms rise overhead", "arms return to neutral"],
+      "final_avatar_playback": false
+    }
+  ],
+  "cycles": [
+    { "id": "presenter", "durationMs": 4000, "loop": true, "transitionMs": 500 },
+    { "id": "idle", "durationMs": 5000, "loop": true, "transitionMs": 500 },
+    { "id": "arm_raise", "durationMs": 2400, "loop": true, "transitionMs": 500 },
+    { "id": "march", "durationMs": 1800, "loop": true, "transitionMs": 500 },
+    { "id": "squat", "durationMs": 3000, "loop": true, "transitionMs": 500 },
+    { "id": "side_bend", "durationMs": 3000, "loop": true, "transitionMs": 500 }
+  ],
+  "timing_status": "Durations are authored animation presets, not frame-accurate motion capture.",
+  "visual_match_status": "NOT_PROVEN"
+}
