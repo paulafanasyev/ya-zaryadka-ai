@@ -1,6 +1,6 @@
 {
   "version": "1.3.0",
-  "tests": {"command": "python -m unittest discover -s tests -p test_*.py -v", "count": 8, "passed": 8, "failed": 0, "status": "PASS"},
+  "tests": {"command": "python -m unittest discover -s tests -p test_*.py -v", "count": 8, "passed": 8, "failed": 0, "status": "PASS", "execution": "local container"},
   "verified": [
     "17 distinct RGBA PNG layers at 370x940",
     "skeleton parent chains and motion preset references are valid",
@@ -9,12 +9,12 @@
     "zero-pose static composite RGB MAE on character foreground: 0.1407"
   ],
   "not_proven": [
-    "one-to-one face likeness against the front and profile photographs",
+    "one-to-one face likeness against front and profile photographs",
     "browser runtime and Android integration",
     "smooth joint motion under device rendering/performance"
   ],
   "failed_not_accepted": [
-    "experimental cut-out rig motion shows visible joint seams and detached-looking regions; do not use it as production animation"
+    "experimental cut-out rig motion shows visible joint seams and detached-looking regions; do not use as production animation"
   ],
   "unfinished": [
     "hand-drawn or generated replacement head matching the real front/profile photographs",
@@ -24,6 +24,14 @@
   "browser_runtime": {
     "status": "NOT_PROVEN",
     "reason": "Chromium headless screenshot attempt timed out; no browser screenshot was produced."
+  },
+  "github_actions": {
+    "status": "NOT_RUN",
+    "reason": "The latest Actions runs visible for this branch target v1.2.0 commits; no v1.3.0 workflow run is associated with the current v1.3.0 HEAD."
+  },
+  "android_runtime": {
+    "status": "NOT_PROVEN",
+    "reason": "No Android build or APK was run by design."
   },
   "change_safety": {
     "branch": "feat/gurny-2d-puppet-animation",
