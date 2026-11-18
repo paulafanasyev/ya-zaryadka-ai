@@ -6,6 +6,14 @@ on:
       - feat/gurny-2d-puppet-animation
     paths:
       - "docs/gurnov-2d/v1.2.0/**"
+      - "web-app/index.html"
+      - "web-app/app.js"
+      - "web-app/assets/champions/gurny-2d-*.js"
+      - "web-app/assets/champions/gurnov-puppet.svg.gz.b64"
+      - "web-app/sw.js"
+      - "web-app/package.json"
+      - "web-app/scripts/release-smoke.mjs"
+      - "web-app/scripts/gurnov-2d-app-smoke.mjs"
       - ".github/workflows/gurnov-2d-v1.2-validation.yml"
   workflow_dispatch:
 
@@ -40,3 +48,16 @@ jobs:
           node -e "const fs=require('node:fs'); for (const f of ['skeleton.json','motion-presets.json','motion-reference.json']) JSON.parse(fs.readFileSync('docs/gurnov-2d/v1.2.0/'+f,'utf8'));"
       - name: Run 17-layer rig and motion tests
         run: node --test docs/gurnov-2d/v1.2.0/puppet-runtime.test.mjs
+  app-integration-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run 2D puppet and Champion integration smoke
+        working-directory: web-app
+        run: node scripts/gurnov-2d-app-smoke.mjs
+      - name: Run complete web release smoke
+        working-directory: web-app
+        run: node scripts/release-smoke.mjs
