@@ -183,10 +183,10 @@
     active.forEach((api, stage) => {
       if (!stage.isConnected) api.dispose();
     });
-    document.querySelectorAll('canvas[data-champion-avatar]').forEach(upgrade);
+    document.querySelectorAll('[data-champion-avatar]').forEach(upgrade);
   }
   window.YZChampionAvatar = {
-    profile: 'gurnov-svg-rig-v1.8.0',
+    profile: 'gurnov-svg-rig-v1.9.0',
     setPose(target, kind) {
       const element = typeof target === 'string' ? document.getElementById(target) : target;
       const api = element && mounted.get(element);

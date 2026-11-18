@@ -8,8 +8,10 @@ const PICO = ["assets/pico/pico-templates.js", "assets/pico/tutor.js", "assets/p
 const required = [
   "index.html",
   "assets/champions/champions.js",
-  "assets/champions/avatar-stage.js",
-  "scripts/vendor-three.mjs",
+  "assets/champions/gurny-2d-puppet.js",
+  "assets/champions/gurny-2d-stage.js",
+  "assets/champions/gurnov-puppet.svg.gz.b64",
+  "scripts/gurnov-2d-app-smoke.mjs",
   "app.js",
   "core.js",
   "detector.js",
@@ -65,32 +67,40 @@ if (!/^\d+\.\d+\.\d+$/.test(pkg.version)) throw new Error(`Expected package vers
 if (cap.appId !== "app.vercel.yazaryadka") throw new Error("Unexpected appId");
 if (cap.appName !== "ЯЗарядка AI") throw new Error("Unexpected appName");
 
-// Всё, что подключает index.html, должно лежать там, куда сборка APK копирует файлы (корень www и assets/).
+// Всё, что подключает index.html, должно попадать в www и работать без 3D/WebGL.
 const html = await readFile("index.html", "utf8");
-if (!html.includes('type="module" src="assets/champions/avatar-stage.js"')) throw new Error("index.html does not load the Gurny avatar module");
-if (pkg.dependencies.three !== "0.187.0") throw new Error("Three.js must stay pinned to 0.187.0");
-for (const f of ["vendor/three/three.module.js", "vendor/three/three.core.js", "vendor/three/LICENSE", "vendor/three/SOURCE.txt"]) await access(f, constants.R_OK);
-if ((await stat("vendor/three/three.module.js")).size < 100_000) throw new Error("vendor/three/three.module.js is unexpectedly small");
-if ((await stat("vendor/three/three.core.js")).size < 1_000_000) throw new Error("vendor/three/three.core.js is missing or unexpectedly small");
-const threeModule = await readFile("vendor/three/three.module.js", "utf8");
-if (!threeModule.includes("three.core.js")) throw new Error("Three.js module no longer declares its local three.core.js dependency");
+if (!html.includes('src="assets/champions/gurny-2d-puppet.js"') || !html.includes('type="module" src="assets/champions/gurny-2d-stage.js"')) {
+  throw new Error("index.html does not load the 2D puppet runtime and stage adapter");
+}
+if (html.includes("avatar-stage.js") || html.includes("three.module.js")) throw new Error("3D avatar module is still loaded by index.html");
+if (pkg.dependencies.three) throw new Error("Three.js must not be a runtime dependency for the Gurnov 2D coach");
 const serviceWorker = await readFile("sw.js", "utf8");
-if (!serviceWorker.includes("vendor/three/three.core.js")) throw new Error("PWA shell cache is missing vendor/three/three.core.js");
-const avatarModule = await readFile("assets/champions/avatar-stage.js", "utf8");
-if (!avatarModule.includes("window.YZChampionAvatar") || !avatarModule.includes("data-champion-avatar")) throw new Error("Gurny avatar module entry points are missing");
-if (!avatarModule.includes("GURNY_HEAD_MODEL") || !avatarModule.includes("GURNY_MULTI_VIEW")) throw new Error("Gurny reconstructed head / multi-view atlas imports are missing");
-if (!avatarModule.includes("GURNY_MULTI_VIEW")) throw new Error("Gurny unified photographic atlas is missing");
-if (!avatarModule.includes("addSovietChestMark") || !avatarModule.includes("addSovietBackMark") || !avatarModule.includes('"СССР"')) throw new Error("Gurny Soviet tracksuit marks are missing");
-if (!avatarModule.includes("gurny-delaunay-photo-projection-2026-v41")) throw new Error("Gurny avatar profile revision is missing");
-if (!avatarModule.includes('backView ? "back"')) throw new Error("Gurny avatar 360-degree back-view diagnostic is missing");
-if (!appJs.includes("championCoachAvatar") || !appJs.includes("data-champion-avatar")) throw new Error("Champion workout does not mount the Gurny avatar stage");
-if (!html.includes('src="assets/champions/champions.js"')) throw new Error("index.html does not load the Champions catalog");
-for (const m of html.matchAll(/(?:src|href)="([^"]+\.(?:js|css))"/g)) {
-  if (!/^(assets\/|[\w-]+\.(js|css)$)/.test(m[1])) throw new Error(`index.html: ${m[1]} не попадёт в APK`);
-  if (!/^assets\/tts\//.test(m[1])) await access(m[1], constants.R_OK);
+for (const asset of [
+  "assets/champions/gurny-2d-puppet.js",
+  "assets/champions/gurny-2d-stage.js",
+  "assets/champions/gurnov-puppet.svg.gz.b64"
+]) if (!serviceWorker.includes(asset)) throw new Error("PWA shell cache is missing " + asset);
+if (/avatar-stage\\.js|vendor\\/three/.test(serviceWorker)) throw new Error("PWA shell still precaches 3D assets");
+const puppetRuntime = await readFile("assets/champions/gurny-2d-puppet.js", "utf8");
+const stageAdapter = await readFile("assets/champions/gurny-2d-stage.js", "utf8");
+if (!puppetRuntime.includes("window.Gurnov2D") || !stageAdapter.includes("window.YZChampionAvatar") || !stageAdapter.includes("window.Gurnov2D.attach")) {
+  throw new Error("2D runtime and Champion stage API are not connected");
+}
+if (!stageAdapter.includes("querySelectorAll('[data-champion-avatar]')")) throw new Error("2D stage adapter does not mount the div placeholder");
+if (!appJs.includes('id="championCoachAvatar" data-champion-avatar') || !appJs.includes("Рисованный 2D-образ") || appJs.includes("трёхмерный образ")) {
+  throw new Error("Champion session still creates a 3D mount instead of the drawn 2D character");
+}
+const moduleCheck = spawnSync(process.execPath, ["--input-type=module", "--check"], { input: stageAdapter, encoding: "utf8" });
+if (moduleCheck.status !== 0) {
+  process.stderr.write(moduleCheck.stderr || "");
+  throw new Error("2D stage module syntax check failed");
+}
+for (const m of html.matchAll(/(?:src|href)="([^"]+\\.(?:js|css))"/g)) {
+  if (!/^(assets\\/|[\\w-]+\\.(js|css)$)/.test(m[1])) throw new Error("index.html: " + m[1] + " не попадёт в APK");
+  if (!/^assets\\/tts\\//.test(m[1])) await access(m[1], constants.R_OK);
 }
 
-for (const file of ["app.js", "core.js", "detector.js", "etalon.js", "assets/champions/champions.js", "assets/champions/avatar-stage.js", "scripts/vendor-three.mjs", "scripts/gurny-multiview-smoke.mjs", ...PICO]) {
+for (const file of ["app.js", "core.js", "detector.js", "etalon.js", "assets/champions/champions.js", "assets/champions/gurny-2d-puppet.js", "scripts/gurnov-2d-app-smoke.mjs", ...PICO]) {
   const r = spawnSync(process.execPath, ["--check", file], { encoding: "utf8" });
   if (r.status !== 0) {
     process.stderr.write(r.stderr || "");
@@ -98,7 +108,7 @@ for (const file of ["app.js", "core.js", "detector.js", "etalon.js", "assets/cha
   }
 }
 
-for (const smoke of ["scripts/gurny-multiview-smoke.mjs", "scripts/pico-smoke.mjs", "scripts/pico-ui-smoke.mjs", "scripts/etalon-smoke.mjs", "scripts/champion-detector-smoke.mjs"]) {
+for (const smoke of ["scripts/gurnov-2d-app-smoke.mjs", "scripts/pico-smoke.mjs", "scripts/pico-ui-smoke.mjs", "scripts/etalon-smoke.mjs", "scripts/champion-detector-smoke.mjs"]) {
   const r = spawnSync(process.execPath, [smoke], { encoding: "utf8" });
   process.stdout.write(r.stdout || "");
   if (r.status !== 0) { process.stderr.write(r.stderr || ""); throw new Error(`Smoke failed: ${smoke}`); }

@@ -1,0 +1,100 @@
+#!/usr/bin/env node
+import { readFile } from "node:fs/promises";
+import { gunzipSync } from "node:zlib";
+import { runInNewContext } from "node:vm";
+import { spawnSync } from "node:child_process";
+
+const fail = (message) => { throw new Error(message); };
+const [html, app, serviceWorker, packageText, stage, runtime, champions, encoded] = await Promise.all([
+  readFile("index.html", "utf8"),
+  readFile("app.js", "utf8"),
+  readFile("sw.js", "utf8"),
+  readFile("package.json", "utf8"),
+  readFile("assets/champions/gurny-2d-stage.js", "utf8"),
+  readFile("assets/champions/gurny-2d-puppet.js", "utf8"),
+  readFile("assets/champions/champions.js", "utf8"),
+  readFile("assets/champions/gurnov-puppet.svg.gz.b64", "utf8")
+]);
+const pkg = JSON.parse(packageText);
+const puppetTag = html.indexOf('src="assets/champions/gurny-2d-puppet.js"');
+const stageTag = html.indexOf('src="assets/champions/gurny-2d-stage.js"');
+if (puppetTag < 0 || stageTag < 0 || puppetTag > stageTag) fail("2D runtime must load before the module stage adapter");
+if (html.includes("avatar-stage.js") || html.includes("three.module.js")) fail("3D/WebGL stage must not be loaded");
+if (!/id="championCoachAvatar" data-champion-avatar/.test(app) || !/Рисованный 2D-образ/.test(app)) fail("Champion workout must create the drawn 2D mount");
+if (/<canvas id="championCoachAvatar"/.test(app) || /трёхмерн|3D-модел|data-avatar-view-toggle/.test(app)) fail("Legacy 3D canvas or view control remains in the Champion session");
+if (!stage.includes("querySelectorAll('[data-champion-avatar]')") || !stage.includes("window.Gurnov2D.attach")) fail("2D adapter does not mount the 2D placeholder and rig");
+if (!stage.includes("fetch(SCRIPT_URL") || !stage.includes("gurnov-puppet.svg.gz.b64")) fail("2D adapter does not load the local vector puppet");
+if (pkg.dependencies.three) fail("Three.js remains a runtime dependency");
+if (!serviceWorker.includes("yz-v24")) fail("PWA cache version was not advanced");
+for (const asset of ["assets/champions/gurny-2d-puppet.js", "assets/champions/gurny-2d-stage.js", "assets/champions/gurnov-puppet.svg.gz.b64"]) {
+  if (!serviceWorker.includes(asset)) fail("PWA offline shell is missing " + asset);
+}
+if (/avatar-stage\\.js|vendor\\/three/.test(serviceWorker)) fail("PWA offline shell still references the 3D stage");
+
+const moduleCheck = spawnSync(process.execPath, ["--input-type=module", "--check"], { input: stage, encoding: "utf8" });
+if (moduleCheck.status !== 0) {
+  process.stderr.write(moduleCheck.stderr || "");
+  fail("2D stage ES module syntax check failed");
+}
+const svg = gunzipSync(Buffer.from(encoded.trim(), "base64")).toString("utf8");
+const pathCount = (svg.match(/<path\\b/g) || []).length;
+if (pathCount !== 393) fail("Expected 393 authored SVG paths, got " + pathCount);
+const layerIds = [
+  "pelvis", "torso", "neck", "head",
+  "arm_left_upper", "arm_right_upper", "arm_left_forearm", "arm_right_forearm",
+  "hand_left", "hand_right", "leg_left_thigh", "leg_right_thigh",
+  "leg_left_shin", "leg_right_shin", "foot_left", "foot_right", "static_detail"
+];
+for (const id of layerIds) {
+  if (!svg.includes('id="' + id + '"')) fail("Missing 2D puppet layer " + id);
+}
+if (/<(?:image|video)\\b/i.test(svg) || /(?:href|xlink:href)=["']https?:/i.test(svg)) fail("Runtime puppet must be local vector paths, not a photo/video or remote asset");
+
+const movementStart = champions.indexOf("movements: [");
+if (movementStart < 0) fail("Gurny source movement list is missing");
+const movementBlock = champions.slice(movementStart);
+const movementKinds = [...movementBlock.matchAll(/kind:\\s*'([^']+)'/g)].map((match) => match[1].toLowerCase());
+const movementPoses = [...movementBlock.matchAll(/avatarPose:\\s*'([^']+)'/g)].map((match) => match[1].toLowerCase());
+for (const kind of new Set([...movementKinds, ...movementPoses])) {
+  if (!stage.includes("case '" + kind + "'")) fail("No 2D choreography mapping for source movement " + kind);
+}
+
+const ids = [
+  "pelvis", "torso", "neck", "head",
+  "arm_left_upper", "arm_right_upper", "arm_left_forearm", "arm_right_forearm",
+  "hand_left", "hand_right", "leg_left_thigh", "leg_right_thigh",
+  "leg_left_shin", "leg_right_shin", "foot_left", "foot_right", "static_detail"
+];
+const pivots = {
+  pelvis:"387,516", torso:"383,486", neck:"385,211", head:"381,194",
+  arm_left_upper:"257,238", arm_right_upper:"511,238",
+  arm_left_forearm:"221,401", arm_right_forearm:"585,401",
+  hand_left:"215,535", hand_right:"591,535",
+  leg_left_thigh:"322,520", leg_right_thigh:"447,520",
+  leg_left_shin:"322,700", leg_right_shin:"434,700",
+  foot_left:"302,884", foot_right:"433,884", static_detail:"383,406"
+};
+const nodes = new Map(ids.map((id) => [id, {
+  getAttribute(name) { return name === "data-pivot" ? pivots[id] : null; },
+  setAttribute() {}
+}]));
+const fakeSvg = {
+  getElementById(id) { return nodes.get(id) || null; },
+  querySelectorAll(selector) { return selector === "path" ? new Array(pathCount) : []; }
+};
+const sandbox = {
+  window: {},
+  performance: { now: () => 0 },
+  requestAnimationFrame: () => 0,
+  cancelAnimationFrame: () => {}
+};
+runInNewContext(runtime, sandbox, { filename: "gurny-2d-puppet.js" });
+const rig = sandbox.window.Gurnov2D;
+if (!rig) fail("Gurnov2D runtime did not register");
+const report = rig.attach(fakeSvg);
+if (report.layers !== 17 || report.pathCount !== 393) fail("2D rig attach report is inconsistent");
+for (const pose of Object.keys(rig.poses)) await rig.setPose(pose, 0);
+await rig.playSequence([{ pose: "march_left", duration: 0 }, { pose: "neutral", duration: 0 }], false);
+if (Math.abs(rig.getState().pose.leg_left_thigh) > 0.001) fail("Sequence did not return to neutral");
+if (!rig.getState().loaded || rig.getState().layers !== 17) fail("2D rig state is not ready");
+console.log("Gurnov 2D app smoke: PASS (17 joints, 393 vector paths, all 9 poses, source movement mappings, offline assets; no 3D runtime)");

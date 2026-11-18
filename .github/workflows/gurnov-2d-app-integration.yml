@@ -1,0 +1,35 @@
+name: Gurnov 2D app integration
+
+on:
+  push:
+    branches:
+      - feat/gurny-2d-puppet-animation
+    paths:
+      - "web-app/index.html"
+      - "web-app/app.js"
+      - "web-app/assets/champions/gurny-2d-*.js"
+      - "web-app/assets/champions/gurnov-puppet.svg.gz.b64"
+      - "web-app/sw.js"
+      - "web-app/package.json"
+      - "web-app/scripts/release-smoke.mjs"
+      - "web-app/scripts/gurnov-2d-app-smoke.mjs"
+      - ".github/workflows/gurnov-2d-app-integration.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  integration-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Run 2D puppet and Champion integration smoke
+        working-directory: web-app
+        run: node scripts/gurnov-2d-app-smoke.mjs
+      - name: Run complete web release smoke
+        working-directory: web-app
+        run: node scripts/release-smoke.mjs

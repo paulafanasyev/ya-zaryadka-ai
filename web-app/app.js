@@ -776,10 +776,9 @@ async function loadEngine() {
 function vSession() {
   var p = S.prog;
   var championAvatar = S.championRoutine
-    ? '<aside class="champion-avatar-stage" aria-label="Персональный трёхмерный образ Владимира Борисовича Гурного">'+
-      '<canvas id="championCoachAvatar" data-champion-avatar data-avatar-view="coach" data-avatar-pose="idle" data-avatar-interactive="true" data-status="championAvatarStatus" aria-label="Вращаемая трёхмерная модель Владимира Борисовича Гурного"></canvas>'+
-      '<button type="button" class="champion-avatar-view-toggle" data-avatar-view-toggle aria-label="Показать полный рост">Весь рост</button>'+
-      '<p class="champion-avatar-status" id="championAvatarStatus" role="status" aria-live="polite">Загружаю 3D-модель Гурного…</p></aside>'
+    ? '<aside class="champion-avatar-stage" aria-label="Рисованный 2D-образ Владимира Борисовича Гурного">'+
+      '<div id="championCoachAvatar" data-champion-avatar data-avatar-view="coach" data-avatar-pose="idle" data-status="championAvatarStatus" role="img" aria-label="Рисованный 2D-персонаж Владимира Борисовича Гурного"></div>'+
+      '<p class="champion-avatar-status" id="championAvatarStatus" role="status" aria-live="polite">Загружаю 2D-персонажа Гурнова…</p></aside>'
     : '';
   return '<div class="sess"><div class="cam"><video id="v" playsinline muted autoplay></video><canvas id="c"></canvas>' + championAvatar +
     '<div class="nocam" id="nocam" hidden></div>' +
