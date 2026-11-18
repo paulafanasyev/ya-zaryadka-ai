@@ -1,0 +1,25 @@
+{
+  "version":"1.6.0",
+  "canvas":{"viewBox":"-64 -20 896 1064","source":"reference/Gurnov_2D_character_front.png"},
+  "sourceRasterPolicy":"Build-time only; runtime is SVG path geometry.",
+  "joints":{
+    "pelvis":{"parent":null,"pivot":[387,516]},
+    "torso":{"parent":"pelvis","pivot":[383,486]},
+    "neck":{"parent":"torso","pivot":[385,211]},
+    "head":{"parent":"neck","pivot":[381,194]},
+    "arm_left_upper":{"parent":"torso","pivot":[257,238]},
+    "arm_left_forearm":{"parent":"arm_left_upper","pivot":[221,401]},
+    "hand_left":{"parent":"arm_left_forearm","pivot":[215,535]},
+    "arm_right_upper":{"parent":"torso","pivot":[511,238]},
+    "arm_right_forearm":{"parent":"arm_right_upper","pivot":[585,401]},
+    "hand_right":{"parent":"arm_right_forearm","pivot":[591,535]},
+    "leg_left_thigh":{"parent":"pelvis","pivot":[322,520]},
+    "leg_left_shin":{"parent":"leg_left_thigh","pivot":[322,700]},
+    "foot_left":{"parent":"leg_left_shin","pivot":[302,884]},
+    "leg_right_thigh":{"parent":"pelvis","pivot":[447,520]},
+    "leg_right_shin":{"parent":"leg_right_thigh","pivot":[434,700]},
+    "foot_right":{"parent":"leg_right_shin","pivot":[433,884]},
+    "static_detail":{"parent":null,"pivot":[383,406]}
+  },
+  "acceptance":{"svg_structure":"PASS","node_mock_runtime":"PASS","browser_runtime":"NOT PROVEN","joint_seams":"NOT PROVEN","face_similarity_1_to_1":"NOT PROVEN"}
+}

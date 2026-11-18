@@ -1,0 +1,27 @@
+{
+  "version":"1.6.0",
+  "interpolation":"cubic ease-in-out",
+  "poses":{
+    "neutral":{},
+    "presenter":{"arm_left_upper":8,"arm_left_forearm":-10,"hand_left":-4,"arm_right_upper":-4},
+    "arms_out":{"arm_left_upper":75,"arm_right_upper":-75},
+    "arms_up":{"arm_left_upper":108,"arm_left_forearm":20,"arm_right_upper":-108,"arm_right_forearm":-20},
+    "march_left":{"leg_left_thigh":40,"leg_left_shin":-100,"foot_left":8,"arm_left_upper":-18,"arm_right_upper":18},
+    "march_right":{"leg_right_thigh":-40,"leg_right_shin":100,"foot_right":-8,"arm_left_upper":18,"arm_right_upper":-18},
+    "squat":{"leg_left_thigh":15,"leg_right_thigh":-15,"leg_left_shin":-22,"leg_right_shin":22,"torso":-3},
+    "bend_left":{"torso":-9,"neck":3,"head":6},
+    "bend_right":{"torso":9,"neck":-3,"head":-6},
+    "shoulder_roll":{"arm_left_upper":22,"arm_left_forearm":-16,"arm_right_upper":-22,"arm_right_forearm":16}
+  },
+  "warmup_sequence":[
+    {"pose":"arms_out","duration_ms":550,"hold_ms":260},
+    {"pose":"arms_up","duration_ms":550,"hold_ms":260},
+    {"pose":"arms_out","duration_ms":450,"hold_ms":180},
+    {"pose":"march_left","duration_ms":360,"hold_ms":120},
+    {"pose":"march_right","duration_ms":360,"hold_ms":120},
+    {"pose":"bend_left","duration_ms":460,"hold_ms":180},
+    {"pose":"bend_right","duration_ms":460,"hold_ms":180},
+    {"pose":"squat","duration_ms":500,"hold_ms":250},
+    {"pose":"neutral","duration_ms":620,"hold_ms":350}
+  ]
+}

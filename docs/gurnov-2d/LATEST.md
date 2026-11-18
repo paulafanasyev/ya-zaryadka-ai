@@ -1,20 +1,28 @@
-# Gurnov 2D — latest working version
+# Гурнов 2D — текущая разработка
 
-Current iteration: **v1.2.0** (source pipeline and contracts validated in GitHub Actions).
+Текущая версия рига: **v1.6.0**. Разработка ведётся в ветке `feat/gurny-2d-puppet-animation`.
 
-- [v1.2.0 README](v1.2.0/README_RU.md)
-- [17-layer skeleton](v1.2.0/skeleton.json)
-- [6 motion presets and 500 ms cross-fade](v1.2.0/motion-presets.json)
-- [Recovered movement references](v1.2.0/motion-reference.json)
-- [Face reference notes](v1.2.0/face-reference-notes.md)
-- [Photo-to-2D head pipeline](v1.2.0/apply_face_reference.py)
-- [Validation report](v1.2.0/validation-report.json)
-- [GitHub Actions: v1.2.0 validation PASS](https://github.com/paulafanasyev/ya-zaryadka-ai/actions/runs/44043809434)
+- [README v1.6.0](v1.6.0/README_RU.md)
+- [SVG-риг runtime](v1.6.0/puppet.js)
+- [Анатомический SVG builder](v1.6.0/build_vector_puppet.py)
+- [Ручная SVG-отрисовка головы](v1.6.0/refine_head.py)
+- [Иерархия суставов и pivots](v1.6.0/rig-config.json)
+- [Позы и комплекс упражнений](v1.6.0/motion-presets.json)
+- [Тесты runtime на mock DOM](v1.6.0/test_puppet_runtime.js)
+- [SVG rig validator](v1.6.0/validate_rig.py)
+- [Интерактивный локальный просмотрщик](v1.6.0/index.html)
 
-Source photos 1000076531.jpg (front) and 1000076563.jpg (profile) were recovered from Library; they are not copied to GitHub.
-Transparent PNG layers and rendered GIF cycles are still local build outputs, not committed binaries.
-Face likeness 1:1: NOT PROVEN. Photo pipeline tests use synthetic fixtures; the actual source photo has not yet been processed into the final head layer and visually accepted.
-Browser runtime and Android integration: NOT PROVEN.
-APK built: no. main changed: no. PR merged: no.
+## Проверки
 
-Development branch: feat/gurny-2d-puppet-animation.
+- SVG source: 17 групп, 391 path, без embedded raster/video — **PASS**.
+- JS syntax — **PASS**.
+- Hierarchical transform / seven pose presets / sequence cancellation on mock DOM — **PASS**.
+- Static pose previews — **PASS**.
+- Browser runtime — **NOT PROVEN** (Chromium access to the local preview was blocked by the environment).
+- Joint seams in all extreme poses — **NOT PROVEN**.
+- 1:1 face likeness — **NOT PROVEN**; hand-authored SVG head is a first stylized pass requiring review.
+- Android integration and performance — **NOT PROVEN**.
+
+The source drawing is needed only at build time under `reference/Gurnov_2D_character_front.png`; private photo references are not committed. Generated SVG output and preview images are local build artifacts; the reproducible builder and runtime source are committed.
+
+**No APK built. `main` untouched. No PR merge.**

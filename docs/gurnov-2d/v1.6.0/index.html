@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Гурнов — 2D SVG puppet v1.6.0</title>
+<style>
+:root{color-scheme:light}*{box-sizing:border-box}body{font:16px/1.45 system-ui,sans-serif;background:#edf2f6;color:#1d2d3d;margin:0;padding:18px}main{max-width:980px;margin:auto}h1{font-size:1.35rem;margin:0 0 8px}p{margin:0 0 12px;color:#506274}.stage{display:grid;grid-template-columns:minmax(260px,560px) minmax(230px,1fr);gap:16px;align-items:start}object{width:100%;height:min(82vh,760px);min-height:540px;background:#fff;border:1px solid #d8e0e7;border-radius:14px}.controls{display:flex;flex-wrap:wrap;gap:8px}button{border:1px solid #c7d4df;border-radius:9px;background:#fff;color:#173653;padding:10px 12px;font:inherit;cursor:pointer}button.primary{background:#175da5;color:#fff;border-color:#175da5}.note{font-size:.88rem;color:#627487;margin-top:12px}.status{padding:10px;border-radius:8px;background:#fff;margin-top:12px}@media(max-width:720px){body{padding:12px}.stage{grid-template-columns:1fr}object{height:62vh;min-height:450px}}
+</style></head><body><main>
+<h1>Гурнов — программный 2D-персонаж</h1>
+<p>Все детали — SVG-контуры. Суставное движение рассчитывается JavaScript по иерархии; PNG/JPG/видео в runtime не используются.</p>
+<div class="stage"><object id="svgpuppet" type="image/svg+xml" data="gurnov-puppet.svg" aria-label="Векторный персонаж Гурнов"></object>
+<section><div class="controls">
+<button class="primary" data-pose="presenter">Ведущий</button><button data-pose="neutral">Покой</button>
+<button data-pose="arms_out">Руки в стороны</button><button data-pose="arms_up">Руки вверх</button>
+<button data-pose="march_left">Марш — левая</button><button data-pose="march_right">Марш — правая</button>
+<button data-pose="squat">Приседание</button><button data-pose="bend_left">Наклон влево</button><button data-pose="bend_right">Наклон вправо</button>
+<button id="warmup" class="primary">Комплекс разминки</button><button id="stop">Стоп</button></div>
+<div class="status" id="status">Загрузка SVG…</div>
+<p class="note">Технический прототип. Проверка швов в крайних позах и художественная приёмка сходства ещё не завершены.</p></section></div></main>
+<script src="puppet.js"></script><script>
+const obj=document.getElementById('svgpuppet'),statusEl=document.getElementById('status');
+obj.addEventListener('load',()=>{try{const r=Gurnov2D.attach(obj.contentDocument);statusEl.textContent=`SVG загружен: ${r.layers} подвижных групп, ${r.pathCount} контуров.`;}catch(e){statusEl.textContent='Ошибка рига: '+e.message;}});
+obj.addEventListener('error',()=>statusEl.textContent='Не удалось загрузить gurnov-puppet.svg');
+document.querySelectorAll('[data-pose]').forEach(b=>b.addEventListener('click',()=>{Gurnov2D.stopSequence();Gurnov2D.setPose(b.dataset.pose,520).catch(e=>statusEl.textContent=e.message);}));
+document.getElementById('warmup').addEventListener('click',()=>Gurnov2D.playSequence([
+{pose:'arms_out',duration:550,hold:260},{pose:'arms_up',duration:550,hold:260},{pose:'arms_out',duration:450,hold:180},
+{pose:'march_left',duration:360,hold:120},{pose:'march_right',duration:360,hold:120},{pose:'march_left',duration:360,hold:120},{pose:'march_right',duration:360,hold:120},
+{pose:'bend_left',duration:460,hold:180},{pose:'bend_right',duration:460,hold:180},{pose:'squat',duration:500,hold:250},{pose:'neutral',duration:620,hold:350}
+],true).catch(e=>statusEl.textContent=e.message));
+document.getElementById('stop').addEventListener('click',()=>{Gurnov2D.stopSequence();Gurnov2D.setPose('neutral',450);});
+</script></body></html>

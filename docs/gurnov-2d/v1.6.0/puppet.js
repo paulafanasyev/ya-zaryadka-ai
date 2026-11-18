@@ -1,0 +1,101 @@
+/* Gurnov 2D SVG puppet runtime v1.6.0 — vector-only, no sprite/video dependencies. */
+(() => {
+  'use strict';
+  const PARENTS = {
+    pelvis: null, torso: 'pelvis', neck: 'torso', head: 'neck',
+    arm_left_upper: 'torso', arm_right_upper: 'torso',
+    arm_left_forearm: 'arm_left_upper', arm_right_forearm: 'arm_right_upper',
+    hand_left: 'arm_left_forearm', hand_right: 'arm_right_forearm',
+    leg_left_thigh: 'pelvis', leg_right_thigh: 'pelvis',
+    leg_left_shin: 'leg_left_thigh', leg_right_shin: 'leg_right_thigh',
+    foot_left: 'leg_left_shin', foot_right: 'leg_right_shin', static_detail: null
+  };
+  const POSES = {
+    neutral: {},
+    presenter: { arm_left_upper: 8, arm_left_forearm: -10, hand_left: -4, arm_right_upper: -4 },
+    arms_out: { arm_left_upper: 75, arm_right_upper: -75 },
+    arms_up: { arm_left_upper: 108, arm_left_forearm: 20, arm_right_upper: -108, arm_right_forearm: -20 },
+    march_left: { leg_left_thigh: 40, leg_left_shin: -100, foot_left: 8, arm_left_upper: -18, arm_right_upper: 18 },
+    march_right: { leg_right_thigh: -40, leg_right_shin: 100, foot_right: -8, arm_left_upper: 18, arm_right_upper: -18 },
+    squat: { leg_left_thigh: 15, leg_right_thigh: -15, leg_left_shin: -22, leg_right_shin: 22, torso: -3 },
+    bend_left: { torso: -9, neck: 3, head: 6 },
+    bend_right: { torso: 9, neck: -3, head: -6 },
+    shoulder_roll: { arm_left_upper: 22, arm_left_forearm: -16, arm_right_upper: -22, arm_right_forearm: 16 }
+  };
+  const REQUIRED = Object.keys(PARENTS);
+  let doc = null, nodes = new Map(), pivots = new Map(), current = {}, raf = 0, sequenceToken = 0;
+  function readPivot(el, id) {
+    const raw = el.getAttribute('data-pivot');
+    if (!raw) throw new Error(`У слоя ${id} нет data-pivot`);
+    const values = raw.split(',').map(Number);
+    if (values.length !== 2 || values.some(v => !Number.isFinite(v))) throw new Error(`Некорректный pivot у ${id}`);
+    return values;
+  }
+  function matrixMultiply(a, b) {
+    return [a[0]*b[0]+a[2]*b[1],a[1]*b[0]+a[3]*b[1],a[0]*b[2]+a[2]*b[3],a[1]*b[2]+a[3]*b[3],a[0]*b[4]+a[2]*b[5]+a[4],a[1]*b[4]+a[3]*b[5]+a[5]];
+  }
+  function rotationAbout(degrees,x,y) {
+    const r=degrees*Math.PI/180,c=Math.cos(r),s=Math.sin(r);
+    return [c,s,-s,c,x-c*x+s*y,y-s*x-c*y];
+  }
+  function render() {
+    const worlds=new Map();
+    function worldFor(id) {
+      if(worlds.has(id)) return worlds.get(id);
+      const [x,y]=pivots.get(id), own=rotationAbout(current[id]||0,x,y), parent=PARENTS[id];
+      const matrix=parent?matrixMultiply(worldFor(parent),own):own; worlds.set(id,matrix); return matrix;
+    }
+    for(const id of REQUIRED) {
+      const m=worldFor(id); nodes.get(id).setAttribute('transform',`matrix(${m.map(n=>Number(n.toFixed(6))).join(' ')})`);
+    }
+  }
+  function stopMotion() { if(raf) cancelAnimationFrame(raf); raf=0; sequenceToken++; }
+  function runPose(values,duration,token) {
+    const from={...current},to={}; for(const id of REQUIRED) to[id]=Number(values[id]||0);
+    const start=performance.now(),ms=Math.max(0,Number(duration)||0);
+    if(!ms) {current=to;render();return Promise.resolve();}
+    return new Promise(resolve=>{
+      const tick=now=>{
+        if(token!==sequenceToken){resolve();return;}
+        const t=Math.min(1,(now-start)/ms), eased=t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+        for(const id of REQUIRED) current[id]=(from[id]||0)+(to[id]-(from[id]||0))*eased;
+        render(); if(t<1) raf=requestAnimationFrame(tick); else {raf=0;current=to;render();resolve();}
+      }; raf=requestAnimationFrame(tick);
+    });
+  }
+  function normalizePose(target) {
+    if(!POSES[target]&&typeof target!=='object') throw new Error(`Неизвестная поза: ${target}`);
+    return typeof target==='string'?POSES[target]:target;
+  }
+  function animateTo(target,duration=460) {
+    if(!doc) return Promise.reject(new Error('SVG ещё не загружен'));
+    let values; try{values=normalizePose(target);}catch(error){return Promise.reject(error);}
+    stopMotion(); return runPose(values,duration,sequenceToken);
+  }
+  async function playSequence(steps,loop=false) {
+    if(!Array.isArray(steps)||!steps.length) throw new Error('Пустая последовательность');
+    stopMotion(); const token=sequenceToken;
+    do {
+      for(const step of steps) {
+        if(token!==sequenceToken) return;
+        await runPose(normalizePose(step.pose),step.duration??420,token);
+        if(token!==sequenceToken) return;
+        if(step.hold) await new Promise(resolve=>setTimeout(resolve,step.hold));
+      }
+    } while(loop&&token===sequenceToken);
+  }
+  function attach(svgDocument) {
+    doc=svgDocument; nodes.clear(); pivots.clear();
+    for(const id of REQUIRED) {
+      const el=doc.getElementById(id); if(!el) throw new Error(`В SVG не найден слой: ${id}`);
+      nodes.set(id,el); pivots.set(id,readPivot(el,id)); current[id]=0;
+    }
+    for(const [id,parent] of Object.entries(PARENTS)) {
+      if(parent&&!nodes.has(parent)) throw new Error(`Нет родителя ${parent} для ${id}`);
+      const seen=new Set([id]); let cursor=parent;
+      while(cursor){if(seen.has(cursor))throw new Error(`Цикл в скелете возле ${id}`);seen.add(cursor);cursor=PARENTS[cursor];}
+    }
+    render(); return {layers:REQUIRED.length,pathCount:doc.querySelectorAll('path').length};
+  }
+  window.Gurnov2D={poses:POSES,attach,setPose(name,duration){return animateTo(name,duration);},playSequence,stopSequence:stopMotion,getState(){return{loaded:!!doc,pose:{...current},layers:nodes.size};}};
+})();
