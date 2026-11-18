@@ -1,0 +1,38 @@
+{
+  "version": "1.10.0",
+  "branch": "feat/gurny-2d-puppet-animation",
+  "scope": "Integrate the existing photo-reference vector head into the existing full-body 2D puppet.",
+  "static_checks": {
+    "head_overlay_svg": "VERIFIED_SOURCE",
+    "head_vector_paths": {
+      "expected": 41,
+      "status": "VERIFIED_SOURCE"
+    },
+    "head_pivot": {
+      "expected": "381,194",
+      "status": "VERIFIED_SOURCE"
+    },
+    "body_rig_layers": {
+      "expected": 17,
+      "status": "INHERITED_STATIC_CONTRACT"
+    },
+    "body_vector_paths": {
+      "expected": 393,
+      "status": "INHERITED_STATIC_CONTRACT"
+    },
+    "runtime_replaces_head_only": "IMPLEMENTED_PENDING_CI",
+    "service_worker_cache": "UPDATED_PENDING_CI"
+  },
+  "runtime_checks": {
+    "github_actions": "PENDING",
+    "full_application_browser_e2e": "NOT_PROVEN",
+    "service_worker_cold_start": "NOT_PROVEN",
+    "android_webview": "NOT_PROVEN",
+    "physical_device": "NOT_PROVEN"
+  },
+  "identity_and_proportions": {
+    "face_likeness_1_to_1": "NOT_PROVEN",
+    "full_body_proportions_against_original_photo_archive": "NOT_PROVEN"
+  },
+  "note": "The standalone vector head was visually inspected. No claim is made that the complete app or Android runtime has passed."
+}

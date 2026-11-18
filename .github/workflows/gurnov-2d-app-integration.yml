@@ -9,6 +9,7 @@ on:
       - "web-app/app.js"
       - "web-app/assets/champions/gurny-2d-*.js"
       - "web-app/assets/champions/gurnov-puppet.svg.gz.b64"
+      - "web-app/assets/champions/gurnov-puppet-head.svg"
       - "web-app/sw.js"
       - "web-app/package.json"
       - "web-app/scripts/release-smoke.mjs"

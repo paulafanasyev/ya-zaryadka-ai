@@ -3,6 +3,7 @@
   'use strict';
   const STAGE_ID = 'championCoachAvatar';
   const SCRIPT_URL = new URL('gurnov-puppet.svg.gz.b64', import.meta.url);
+  const HEAD_URL = new URL('gurnov-puppet-head.svg', import.meta.url);
   const mounted = new WeakMap();
   const active = new Map();
   const STYLE = `
@@ -109,37 +110,70 @@
       },
       getState() { return {loaded,activePose,paused,visible}; }
     };
-    fetch(SCRIPT_URL, {credentials:'same-origin',cache:'force-cache'})
-      .then(response => {
-        if (!response.ok) throw new Error('HTTP ' + response.status);
-        return response.text();
-      })
-      .then(encoded => {
-        if (typeof DecompressionStream !== 'function') {
-          throw new Error('Браузер не поддерживает распаковку SVG-ресурса');
-        }
-        const binary = atob(encoded.trim());
-        const bytes = Uint8Array.from(binary, character => character.charCodeAt(0));
-        const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
-        return new Response(stream).text();
-      })
-      .then(source => {
+    Promise.all([
+      fetch(SCRIPT_URL, {credentials:'same-origin',cache:'force-cache'})
+        .then(response => {
+          if (!response.ok) throw new Error('HTTP ' + response.status + ' при загрузке 2D-куклы');
+          return response.text();
+        })
+        .then(encoded => {
+          if (typeof DecompressionStream !== 'function') {
+            throw new Error('Браузер не поддерживает распаковку SVG-ресурса');
+          }
+          const binary = atob(encoded.trim());
+          const bytes = Uint8Array.from(binary, character => character.charCodeAt(0));
+          const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+          return new Response(stream).text();
+        }),
+      fetch(HEAD_URL, {credentials:'same-origin',cache:'force-cache'})
+        .then(response => {
+          if (!response.ok) throw new Error('HTTP ' + response.status + ' при загрузке векторной головы');
+          return response.text();
+        })
+    ])
+      .then(([source, headSource]) => {
         const parsed = new DOMParser().parseFromString(source, 'image/svg+xml');
-        if (parsed.querySelector('parsererror')) throw new Error('Некорректный SVG-файл');
+        const headParsed = new DOMParser().parseFromString(headSource, 'image/svg+xml');
+        if (parsed.querySelector('parsererror') || headParsed.querySelector('parsererror')) {
+          throw new Error('Некорректный SVG-файл куклы или головы');
+        }
         const sourceSvg = parsed.documentElement;
-        if (!sourceSvg || sourceSvg.localName !== 'svg') throw new Error('В файле не найден корневой SVG');
+        const headSvg = headParsed.documentElement;
+        if (!sourceSvg || sourceSvg.localName !== 'svg' || !headSvg || headSvg.localName !== 'svg') {
+          throw new Error('Не найден корневой SVG');
+        }
+        const oldHead = sourceSvg.querySelector('[id="head"]');
+        const overlayHead = headSvg.querySelector('[id="head"]');
+        if (!oldHead || !overlayHead) throw new Error('В SVG не найден слой головы для замены');
+        if (overlayHead.getAttribute('data-pivot') !== '381,194') {
+          throw new Error('Контрольная точка новой головы не совпадает с 2D-ригом');
+        }
+        if (headSvg.querySelector('image,video,foreignObject')) {
+          throw new Error('Голова должна состоять только из векторных контуров');
+        }
+        const basePathCount = sourceSvg.querySelectorAll('path').length;
+        const oldHeadPathCount = oldHead.querySelectorAll('path').length;
+        const overlayPathCount = overlayHead.querySelectorAll('path').length;
+        if (overlayPathCount !== 41) throw new Error('Векторная голова v1.10.0 должна содержать 41 контур');
         const svgRoot = document.importNode(sourceSvg, true);
+        const currentHead = svgRoot.querySelector('[id="head"]');
+        const importedHead = document.importNode(overlayHead, true);
+        importedHead.setAttribute('data-face-revision', 'v1.10.0');
+        currentHead.replaceWith(importedHead);
+        const expectedPathCount = basePathCount - oldHeadPathCount + overlayPathCount;
         svgRoot.classList.add('gurny-2d-character');
         svgRoot.setAttribute('role','img');
-        svgRoot.setAttribute('aria-label','Векторная 2D-анимация Владимира Борисовича Гурного');
+        svgRoot.setAttribute('aria-label','Рисованный 2D-персонаж Владимира Борисовича Гурного');
+        svgRoot.setAttribute('data-face-revision','v1.10.0');
         stage.querySelector('[data-gurny-svg]').replaceChildren(svgRoot);
         const report = window.Gurnov2D.attach(svgRoot);
-        if (report.layers !== 17 || report.pathCount !== 393) {
-          throw new Error('Структура SVG-рига не прошла проверку');
+        if (report.layers !== 17 || report.pathCount !== expectedPathCount) {
+          throw new Error('Структура 2D-рига или замена головы не прошла проверку');
         }
         loaded = true;
         stage.dataset.avatarReady = 'true';
-        setStatus(statusId, '2D-аватар загружен: ' + report.pathCount + ' векторных контуров');
+        stage.dataset.avatarFaceRevision = '1.10.0';
+        setStatus(statusId, '2D-аватар загружен: ' + report.pathCount + ' контуров; лицо v1.10.0');
         play();
       })
       .catch(error => {
@@ -186,7 +220,7 @@
     document.querySelectorAll('[data-champion-avatar]').forEach(upgrade);
   }
   window.YZChampionAvatar = {
-    profile: 'gurnov-svg-rig-v1.9.0',
+    profile: 'gurnov-svg-rig-v1.10.0',
     setPose(target, kind) {
       const element = typeof target === 'string' ? document.getElementById(target) : target;
       const api = element && mounted.get(element);
