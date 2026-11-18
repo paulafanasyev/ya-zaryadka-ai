@@ -1,0 +1,16 @@
+{
+  "version": "1.8.0",
+  "vector_rig": {"groups": 17, "paths": 393, "status": "PASS"},
+  "joint_sweep": {"frames": 117, "transitions": 13, "max_step_degrees": 5, "head_to_ankle_max_detached_ratio": 0.003939937836536357, "failing_frames": 0, "status": "PASS"},
+  "pose_connectivity": {"poses": 5, "max_detached_ratio": 0.0078, "status": "PASS"},
+  "basic_controls": {"passed": 9, "total": 9, "warmup_started": true, "stop_residual_degrees": 0, "status": "PASS"},
+  "champion_stage_adapter": {"movement_types_tested": 7, "svg_paths": 393, "pause_freeze_delta_degrees": 0, "javascript_errors": 0, "status": "PASS"},
+  "full_application_e2e": "NOT PROVEN",
+  "production_same_origin_fetch": "NOT PROVEN",
+  "service_worker_offline_cold_start": "NOT PROVEN",
+  "android_webview": "NOT PROVEN",
+  "face_similarity_1_to_1": "NOT PROVEN",
+  "apk_built": false,
+  "main_modified": false,
+  "merge_performed": false
+}
