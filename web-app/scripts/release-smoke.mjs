@@ -80,7 +80,7 @@ for (const asset of [
   "assets/champions/gurny-2d-stage.js",
   "assets/champions/gurnov-puppet.svg.gz.b64"
 ]) if (!serviceWorker.includes(asset)) throw new Error("PWA shell cache is missing " + asset);
-if (/avatar-stage\\.js|vendor\\/three/.test(serviceWorker)) throw new Error("PWA shell still precaches 3D assets");
+if (serviceWorker.includes("avatar-stage.js") || serviceWorker.includes("vendor/three")) throw new Error("PWA shell still precaches 3D assets");
 const puppetRuntime = await readFile("assets/champions/gurny-2d-puppet.js", "utf8");
 const stageAdapter = await readFile("assets/champions/gurny-2d-stage.js", "utf8");
 if (!puppetRuntime.includes("window.Gurnov2D") || !stageAdapter.includes("window.YZChampionAvatar") || !stageAdapter.includes("window.Gurnov2D.attach")) {
@@ -95,9 +95,11 @@ if (moduleCheck.status !== 0) {
   process.stderr.write(moduleCheck.stderr || "");
   throw new Error("2D stage module syntax check failed");
 }
-for (const m of html.matchAll(/(?:src|href)="([^"]+\\.(?:js|css))"/g)) {
-  if (!/^(assets\\/|[\\w-]+\\.(js|css)$)/.test(m[1])) throw new Error("index.html: " + m[1] + " не попадёт в APK");
-  if (!/^assets\\/tts\\//.test(m[1])) await access(m[1], constants.R_OK);
+for (const m of html.matchAll(/(?:src|href)="([^"]+)"/g)) {
+  const assetPath = m[1];
+  if (!assetPath.endsWith(".js") && !assetPath.endsWith(".css")) continue;
+  if (!(assetPath.startsWith("assets/") || !assetPath.includes("/"))) throw new Error("index.html: " + assetPath + " не попадёт в APK");
+  if (!assetPath.startsWith("assets/tts/")) await access(assetPath, constants.R_OK);
 }
 
 for (const file of ["app.js", "core.js", "detector.js", "etalon.js", "assets/champions/champions.js", "assets/champions/gurny-2d-puppet.js", "scripts/gurnov-2d-app-smoke.mjs", ...PICO]) {

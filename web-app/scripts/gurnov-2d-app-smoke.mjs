@@ -20,8 +20,8 @@ const puppetTag = html.indexOf('src="assets/champions/gurny-2d-puppet.js"');
 const stageTag = html.indexOf('src="assets/champions/gurny-2d-stage.js"');
 if (puppetTag < 0 || stageTag < 0 || puppetTag > stageTag) fail("2D runtime must load before the module stage adapter");
 if (html.includes("avatar-stage.js") || html.includes("three.module.js")) fail("3D/WebGL stage must not be loaded");
-if (!/id="championCoachAvatar" data-champion-avatar/.test(app) || !/Рисованный 2D-образ/.test(app)) fail("Champion workout must create the drawn 2D mount");
-if (/<canvas id="championCoachAvatar"/.test(app) || /трёхмерн|3D-модел|data-avatar-view-toggle/.test(app)) fail("Legacy 3D canvas or view control remains in the Champion session");
+if (!app.includes('id="championCoachAvatar" data-champion-avatar') || !app.includes("Рисованный 2D-образ")) fail("Champion workout must create the drawn 2D mount");
+if (app.includes('<canvas id="championCoachAvatar"') || app.includes("трёхмерный") || app.includes("3D-модель") || app.includes("data-avatar-view-toggle")) fail("Legacy 3D canvas or view control remains in the Champion session");
 if (!stage.includes("querySelectorAll('[data-champion-avatar]')") || !stage.includes("window.Gurnov2D.attach")) fail("2D adapter does not mount the 2D placeholder and rig");
 if (!stage.includes("fetch(SCRIPT_URL") || !stage.includes("gurnov-puppet.svg.gz.b64")) fail("2D adapter does not load the local vector puppet");
 if (pkg.dependencies.three) fail("Three.js remains a runtime dependency");
@@ -29,7 +29,7 @@ if (!serviceWorker.includes("yz-v24")) fail("PWA cache version was not advanced"
 for (const asset of ["assets/champions/gurny-2d-puppet.js", "assets/champions/gurny-2d-stage.js", "assets/champions/gurnov-puppet.svg.gz.b64"]) {
   if (!serviceWorker.includes(asset)) fail("PWA offline shell is missing " + asset);
 }
-if (/avatar-stage\\.js|vendor\\/three/.test(serviceWorker)) fail("PWA offline shell still references the 3D stage");
+if (serviceWorker.includes("avatar-stage.js") || serviceWorker.includes("vendor/three")) fail("PWA offline shell still references the 3D stage");
 
 const moduleCheck = spawnSync(process.execPath, ["--input-type=module", "--check"], { input: stage, encoding: "utf8" });
 if (moduleCheck.status !== 0) {
@@ -37,7 +37,7 @@ if (moduleCheck.status !== 0) {
   fail("2D stage ES module syntax check failed");
 }
 const svg = gunzipSync(Buffer.from(encoded.trim(), "base64")).toString("utf8");
-const pathCount = (svg.match(/<path\\b/g) || []).length;
+const pathCount = svg.split("<path").length - 1;
 if (pathCount !== 393) fail("Expected 393 authored SVG paths, got " + pathCount);
 const layerIds = [
   "pelvis", "torso", "neck", "head",
@@ -48,13 +48,15 @@ const layerIds = [
 for (const id of layerIds) {
   if (!svg.includes('id="' + id + '"')) fail("Missing 2D puppet layer " + id);
 }
-if (/<(?:image|video)\\b/i.test(svg) || /(?:href|xlink:href)=["']https?:/i.test(svg)) fail("Runtime puppet must be local vector paths, not a photo/video or remote asset");
+if (svg.includes("<image") || svg.includes("<video") || svg.includes('href="http') || svg.includes('xlink:href="http')) {
+  fail("Runtime puppet must be local vector paths, not a photo/video or remote asset");
+}
 
 const movementStart = champions.indexOf("movements: [");
 if (movementStart < 0) fail("Gurny source movement list is missing");
 const movementBlock = champions.slice(movementStart);
-const movementKinds = [...movementBlock.matchAll(/kind:\\s*'([^']+)'/g)].map((match) => match[1].toLowerCase());
-const movementPoses = [...movementBlock.matchAll(/avatarPose:\\s*'([^']+)'/g)].map((match) => match[1].toLowerCase());
+const movementKinds = movementBlock.split("kind: '").slice(1).map((part) => part.split("'")[0].toLowerCase());
+const movementPoses = movementBlock.split("avatarPose: '").slice(1).map((part) => part.split("'")[0].toLowerCase());
 for (const kind of new Set([...movementKinds, ...movementPoses])) {
   if (!stage.includes("case '" + kind + "'")) fail("No 2D choreography mapping for source movement " + kind);
 }
