@@ -1,0 +1,23 @@
+{
+  "version": "1.8.0",
+  "coordinate_system": {"viewBox": "-64 -20 896 1064", "source_image_policy": "build-time only"},
+  "runtime": {
+    "rendering": "SVG path geometry + hierarchical matrix transforms",
+    "layers": 17,
+    "paths": 393,
+    "assets": ["gurnov-puppet.svg", "gurny-2d-puppet.js", "gurny-2d-stage.js"],
+    "raster_or_video_runtime_assets": false,
+    "threejs_stage_imported": false
+  },
+  "acceptance": {
+    "svg_structure": "PASS",
+    "javascript_runtime": "PASS",
+    "chromium_joint_sweep": "PASS: 117 frames, 13 transitions, max 5 degrees, max head-to-ankle detached ratio 0.394%",
+    "champion_stage_adapter_harness": "PASS: 7 movement types, pause delta 0 degrees, zero JavaScript errors",
+    "full_application_e2e": "NOT PROVEN",
+    "production_same_origin_fetch": "NOT PROVEN",
+    "service_worker_offline_cold_start": "NOT PROVEN",
+    "android_webview": "NOT PROVEN",
+    "face_likeness_1_to_1": "NOT PROVEN"
+  }
+}
