@@ -55,6 +55,8 @@ def main() -> None:
     root.attrib["height"] = "900"
     head_svg_path = args.output / "gurnov-puppet-head.svg"
     head_svg_path.write_bytes(ET.tostring(root, encoding="utf-8", xml_declaration=True))
+    head_b64_path = args.output / "gurnov-puppet-head.png.b64"
+    head_b64_path.write_text(base64.b64encode(head_path.read_bytes()).decode("ascii"), encoding="ascii")
 
     path_count = len(root.findall(".//{http://www.w3.org/2000/svg}path"))
     layer_ids = [
