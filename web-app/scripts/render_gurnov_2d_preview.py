@@ -48,6 +48,14 @@ def main() -> None:
     head_path = args.output / "gurnov-puppet-head.png"
     rendered.crop(head_box).save(head_path)
 
+    # A cropped SVG is committed for direct visual inspection; it remains documentation-only.
+    ET.register_namespace("", "http://www.w3.org/2000/svg")
+    root.attrib["viewBox"] = f"{x0 + 300:g} {y0 + 20:g} 170 225"
+    root.attrib["width"] = "680"
+    root.attrib["height"] = "900"
+    head_svg_path = args.output / "gurnov-puppet-head.svg"
+    head_svg_path.write_bytes(ET.tostring(root, encoding="utf-8", xml_declaration=True))
+
     path_count = len(root.findall(".//{http://www.w3.org/2000/svg}path"))
     layer_ids = [
         "pelvis", "torso", "neck", "head",
