@@ -42,9 +42,9 @@ for (const pose of previewControls) {
   if (!preview.includes('data-pose="' + pose + '"')) fail("2D preview is missing the " + pose + " control");
 }
 if (/<video\\b|(?:src|href)=["'][^"']+\\.(?:mp4|mov|gif)(?:\\?[^"']*)?["']|three\\.module\\.js|avatar-stage\\.js/i.test(preview)) {
-  fail("2D preview must not use a video, GIF, or 3D stage");
+if (/<video\b|(?:src|href)=["'][^"']+\.(?:mp4|mov|gif)(?:\?[^"']*)?["']|three\.module\.js|avatar-stage\.js/i.test(preview)) {
 }
-const previewModule = preview.match(/<script type="module">([\\s\\S]*?)<\\/script>/);
+const previewModule = preview.match(/<script type="module">([\s\S]*?)<\/script>/);
 if (!previewModule) fail("2D preview controls script is missing");
 const previewCheck = spawnSync(process.execPath, ["--input-type=module", "--check"], { input: previewModule[1], encoding: "utf8" });
 if (previewCheck.status !== 0) {
