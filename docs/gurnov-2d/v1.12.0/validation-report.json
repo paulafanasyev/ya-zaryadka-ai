@@ -1,0 +1,60 @@
+{
+  "version": "1.12.0",
+  "date": "2026-11-19",
+  "branch": "feat/gurny-2d-puppet-animation",
+  "assets": {
+    "front": "web-app/assets/champions/gurnov-puppet-head.svg",
+    "profile_left": "web-app/assets/champions/gurnov-puppet-head-profile-left.svg",
+    "profile_right": "web-app/assets/champions/gurnov-puppet-head-profile-right.svg",
+    "profile_right_note": "Mirrored QA projection of the left profile; not independent photo evidence"
+  },
+  "implementation": {
+    "face_path_count": 41,
+    "profile_path_count_each": 30,
+    "shared_head_pivot": "381,194",
+    "body_rig_layers_in_runtime": 17,
+    "march_cycle": [
+      "march_left",
+      "neutral",
+      "march_right",
+      "neutral"
+    ],
+    "active_runtime": "gurny-2d-puppet.js + gurny-2d-stage.js"
+  },
+  "local_validation": {
+    "front_svg_xml": "PASS",
+    "front_vector_paths": 41,
+    "front_gradient_definitions_and_uses": 3,
+    "left_profile_svg_xml": "PASS",
+    "right_profile_svg_xml": "PASS",
+    "profile_vector_paths_each": 30,
+    "vector_only_no_image_video_foreignObject": true,
+    "cairo_svg_raster_render": "PASS",
+    "local_node_face_profile_tests": "PASS 3/3",
+    "repository_smoke_test": "NOT PROVEN: GitHub Actions jobs fail before runner assignment; runner_id=0, zero steps, no logs"
+  },
+  "historical_baseline": {
+    "version": "1.8.0",
+    "rig_groups": 17,
+    "paths": 393,
+    "joint_sweep_frames": 117,
+    "transitions": 13,
+    "failing_frames": 0,
+    "detached_ratio_max": 0.003939937836536357,
+    "note": "Historical report only; not rerun as part of v1.12.0"
+  },
+  "not_proven": [
+    "1:1 face/body likeness",
+    "current full-body SVG attachment with all 17 layers and pivots",
+    "current browser/Android WebView rendering",
+    "independently sourced right profile likeness"
+  ],
+  "guardrails": {
+    "main_modified": false,
+    "pull_request_created": false,
+    "pull_request_merged": false,
+    "apk_built": false,
+    "source_video_used_as_avatar": false,
+    "three_d_runtime_loaded_by_active_index": false
+  }
+}
