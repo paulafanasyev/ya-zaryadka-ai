@@ -185,7 +185,7 @@
         loaded = true;
         stage.dataset.avatarReady = 'true';
         stage.dataset.avatarFaceRevision = '1.11.0';
-        setStatus(statusId, '2D-аватар загружен: ' + report.pathCount + ' контуров; лицо v1.10.0');
+        setStatus(statusId, '2D-аватар загружен: ' + report.pathCount + ' контуров; лицо v1.11.0');
         play();
       })
       .catch(error => {
