@@ -27,7 +27,7 @@
   "validation": {
     "sourceAssets": "VERIFIED",
     "staticCode": "VERIFIED",
-    "ci": "NOT_PROVEN: run #16 and retries fail within seconds with empty steps and unavailable logs; runner name blank",
+    "ci": "NOT_PROVEN: run #16 and retry failed within seconds with empty steps/logs and no runner name",
     "browserVisual": "NOT_PROVEN",
     "faceSimilarity1to1": "NOT_PROVEN",
     "androidRuntime": "NOT_PROVEN",
@@ -45,8 +45,9 @@
     "v03Svg": "PASS: 21 unique IDs, vector-only (old README says 20)",
     "cleanPoseCycleV05": "PASS: 6 transparent full-body PNG",
     "photoDimensions": "PASS: 1152x1536 both",
-    "previewInlineSyntax": "PASS on extracted inline JS",
+    "previewInlineSyntax": "PASS: copied inline script from branch preview",
     "previewGuards": "PASS on isolated sample",
-    "armRaiseContract": "PASS: neutral -> arms_out -> arms_up -> arms_out -> neutral"
+    "armRaiseContract": "PASS: isolated cycle contract; repository smoke not executed",
+    "previewGuardRegexes": "PASS: isolated sample"
   }
 }
