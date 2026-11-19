@@ -32,20 +32,21 @@ test('base puppet is a valid vector-only SVG with all 17 rig layers and pivots',
   }
 });
 
-test('face overlay uses the expected anchor and actual 56 vector paths', () => {
+test('face overlay uses the expected anchor and refined 41 vector paths', () => {
   assert.match(headSvg, /<svg\b/);
   assert.match(headSvg, /<g\b[^>]*id="head"[^>]*data-pivot="381,194"/);
-  assert.equal((headSvg.match(/<path\b/g) ?? []).length, 56);
+  assert.equal((headSvg.match(/<path\b/g) ?? []).length, 41);
   assert.doesNotMatch(headSvg, /<(?:image|video|foreignObject)\b/i);
 });
 
 test('stage adapter and puppet runtime agree on the 17-layer skeleton and face contract', () => {
   const parentBlock = runtime.match(/const PARENTS = \{([\s\S]*?)\n  \};/)?.[1];
   assert.ok(parentBlock, 'PARENTS map must exist');
-  const runtimeLayers = [...parentBlock.matchAll(/^\s*([a-z_]+):/gm)].map((m) => m[1]);
+  const runtimeLayers = [...parentBlock.matchAll(/\b([a-z_]+)\s*:/g)].map((m) => m[1]);
   assert.deepEqual(runtimeLayers.sort(), [...requiredLayers].sort());
-  assert.match(stage, /overlayPathCount !== 56/);
+  assert.match(stage, /overlayPathCount !== 41/);
   assert.match(stage, /data-pivot.*381,194|381,194/);
+  assert.match(stage, /v1\\.11\\.0/);
   assert.match(stage, /window\.Gurnov2D\.attach/);
   assert.match(stage, /window\.Gurnov2D\.playSequence/);
 });
