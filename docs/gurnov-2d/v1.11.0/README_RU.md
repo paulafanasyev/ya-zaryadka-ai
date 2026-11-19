@@ -14,7 +14,8 @@
 ## Проверки
 - `node scripts/gurnov-2d-app-smoke.mjs` — проверка 17-layer rig, path counts, поз, mappings, preview controls, отсутствия video/3D и syntax.
 - `node scripts/release-smoke.mjs` — полный web smoke.
-- CI должен выполнить обе проверки. Браузерная визуальная проверка остаётся отдельным шагом.
+- CI должен выполнить обе проверки. Workflow v1.2.0 теперь загружает PNG/SVG рендера как artifact для визуального просмотра.
+- Последние Actions-попытки завершились без доступных шагов/логов; исполнение тестов пока NOT PROVEN.
 
 ## Статус
 - VERIFIED: Library assets и исходные фото обнаружены; код 2D preview/arm cycle создан.

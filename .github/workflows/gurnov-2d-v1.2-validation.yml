@@ -70,6 +70,16 @@ jobs:
       - name: Render full-body and head previews from the vector rig
         working-directory: web-app
         run: python scripts/render_gurnov_2d_preview.py --input assets/champions/gurnov-puppet.svg.gz.b64 --output "$RUNNER_TEMP/gurnov-2d-preview"
+      - name: Upload 2D vector previews for visual review
+        uses: actions/upload-artifact@v4
+        with:
+          name: gurnov-2d-v1.11-preview
+          path: |
+            ${{ runner.temp }}/gurnov-2d-preview/gurnov-puppet-full.png
+            ${{ runner.temp }}/gurnov-2d-preview/gurnov-puppet-head.png
+            ${{ runner.temp }}/gurnov-2d-preview/gurnov-puppet-head.svg
+          if-no-files-found: error
+          retention-days: 7
       - name: Commit cropped vector head preview for visual review
         run: |
           set -euo pipefail

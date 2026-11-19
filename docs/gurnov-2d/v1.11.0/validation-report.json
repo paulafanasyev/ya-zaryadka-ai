@@ -27,10 +27,11 @@
   "validation": {
     "sourceAssets": "VERIFIED",
     "staticCode": "VERIFIED",
-    "ci": "PENDING",
+    "ci": "NOT_PROVEN: recent workflow attempts failed before exposing any steps/logs; rerun requested",
     "browserVisual": "NOT_PROVEN",
     "faceSimilarity1to1": "NOT_PROVEN",
-    "androidRuntime": "NOT_PROVEN"
+    "androidRuntime": "NOT_PROVEN",
+    "visualArtifactUpload": "added_to_workflow"
   },
   "guardrails": {
     "mainModified": false,
