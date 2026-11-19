@@ -1,0 +1,34 @@
+name: Gurnov 2D puppet smoke
+
+on:
+  push:
+    branches:
+      - feat/gurny-2d-puppet-animation
+    paths:
+      - "web-app/assets/champions/gurnov-puppet.svg.gz.b64"
+      - "web-app/assets/champions/gurnov-puppet-head.svg"
+      - "web-app/assets/champions/gurny-2d-puppet.js"
+      - "web-app/assets/champions/gurny-2d-stage.js"
+      - "web-app/gurnov-2d-preview.html"
+      - "web-app/scripts/test-gurnov-2d-puppet.mjs"
+      - ".github/workflows/gurnov-2d-smoke.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  vector-puppet-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout working branch
+        uses: actions/checkout@v4
+        with:
+          ref: feat/gurny-2d-puppet-animation
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate SVG rig, face overlay and preview wiring
+        working-directory: web-app
+        run: node --test scripts/test-gurnov-2d-puppet.mjs
