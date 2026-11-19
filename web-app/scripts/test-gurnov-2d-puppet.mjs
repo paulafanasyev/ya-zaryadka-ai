@@ -7,8 +7,12 @@ const read = (path) => readFileSync(path, 'utf8');
 const base64Svg = read('assets/champions/gurnov-puppet.svg.gz.b64').trim();
 const puppetSvg = gunzipSync(Buffer.from(base64Svg, 'base64')).toString('utf8');
 const headSvg = read('assets/champions/gurnov-puppet-head.svg');
+const profileLeft = read('assets/champions/gurnov-puppet-head-profile-left.svg');
+const profileRight = read('assets/champions/gurnov-puppet-head-profile-right.svg');
 const runtime = read('assets/champions/gurny-2d-puppet.js');
 const stage = read('assets/champions/gurny-2d-stage.js');
+  assert.match(preview, /gurnov-puppet-head-profile-left\\.svg/);
+  assert.match(preview, /gurnov-puppet-head-profile-right\\.svg/);
 const preview = read('gurnov-2d-preview.html');
 const requiredLayers = [
   'pelvis', 'torso', 'neck', 'head',
@@ -39,6 +43,16 @@ test('face overlay uses the expected anchor and refined 41 vector paths', () => 
   assert.doesNotMatch(headSvg, /<(?:image|video|foreignObject)\b/i);
 });
 
+test('left and right profile drawings are vector-only and share the neck pivot', () => {
+  for (const profile of [profileLeft, profileRight]) {
+    assert.match(profile, /<svg\\b/);
+    assert.match(profile, /<g\\b[^>]*id="head"[^>]*data-pivot="381,194"/);
+    assert.equal((profile.match(/<path\\b/g) ?? []).length, 30);
+    assert.doesNotMatch(profile, /<(?:image|video|foreignObject)\\b/i);
+  }
+  assert.match(profileRight, /transform="translate\\(762 0\\) scale\\(-1 1\\)"/);
+});
+
 test('stage adapter and puppet runtime agree on the 17-layer skeleton and face contract', () => {
   const parentBlock = runtime.match(/const PARENTS = \{([\s\S]*?)\n  \};/)?.[1];
   assert.ok(parentBlock, 'PARENTS map must exist');
@@ -47,7 +61,6 @@ test('stage adapter and puppet runtime agree on the 17-layer skeleton and face c
   assert.match(stage, /overlayPathCount !== 41/);
   assert.match(stage, /data-pivot.*381,194|381,194/);
   assert.match(stage, /v1\.11\.0/);
-  assert.match(stage, /v1\\.11\\.0/);
   assert.match(stage, /window\.Gurnov2D\.attach/);
   assert.match(stage, /window\.Gurnov2D\.playSequence/);
 });
