@@ -32,7 +32,8 @@
     "cairo_svg_raster_render": "PASS",
     "local_node_face_profile_tests": "PASS 3/3",
     "repository_smoke_test": "NOT PROVEN: GitHub Actions jobs fail before runner assignment; runner_id=0, zero steps, no logs",
-    "motion_source_contract": "PASS 8/8 choreographies contain explicit neutral return; static source check only, not browser runtime"
+    "motion_source_contract": "PASS 8/8 choreographies contain explicit neutral return; static source check only, not browser runtime",
+    "active_app_wiring": "VERIFIED: index.html loads only gurny-2d-puppet.js and gurny-2d-stage.js; app.js calls YZChampionAvatar pose/pause API; avatar-stage.js/Three.js not loaded by this page"
   },
   "historical_baseline": {
     "version": "1.8.0",
@@ -57,5 +58,15 @@
     "apk_built": false,
     "source_video_used_as_avatar": false,
     "three_d_runtime_loaded_by_active_index": false
+  },
+  "ci": {
+    "status": "NOT PROVEN",
+    "latest_run_id": 44500199569,
+    "latest_commit": "8b0960dc96bbd9c0392d102ba4ae9ac544f60bb7",
+    "job_id": 135477635982,
+    "runner_id": 0,
+    "steps": [],
+    "logs": "unavailable",
+    "interpretation": "job failed before runner assignment; test command did not execute"
   }
 }
