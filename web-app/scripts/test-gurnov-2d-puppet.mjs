@@ -73,6 +73,26 @@ test('stage adapter and puppet runtime agree on the 17-layer skeleton and face c
 
 });
 
+test('all exercise choreographies have an explicit neutral return', () => {
+  const choreography = stage.match(/function choreography\(kind\) \{([\s\S]*?)\n  \}/)?.[1] ?? '';
+  assert.ok(choreography, 'choreography function must exist');
+  const cases = [
+    ['neck', /case 'neck':[ \s\S]*?(?=case 'twist':)/],
+    ['twist', /case 'twist':[ \s\S]*?(?=case 'arms':)/],
+    ['arms', /case 'arms':[ \s\S]*?(?=case 'trunkside':)/],
+    ['trunk', /case 'trunkside':[ \s\S]*?(?=case 'trunkforwardback':)/],
+    ['toes', /case 'trunkforwardback':[ \s\S]*?(?=case 'squat':)/],
+    ['squat', /case 'squat':[ \s\S]*?(?=case 'march':)/],
+    ['march', /case 'march':[ \s\S]*?(?=case 'idle':)/],
+    ['idle', /case 'idle':[ \s\S]*$/]
+  ];
+  for (const [name, pattern] of cases) {
+    const block = choreography.match(pattern)?.[0] ?? '';
+    assert.ok(block, name + ' choreography must exist');
+    assert.match(block, /pose:'neutral'/, name + ' must return to neutral');
+  }
+});
+
 test('preview page mounts the vector puppet and exposes all requested exercise controls', () => {
   assert.match(preview, /assets\/champions\/gurny-2d-puppet\.js/);
   assert.match(preview, /assets\/champions\/gurny-2d-stage\.js/);
