@@ -166,7 +166,7 @@
         const basePathCount = sourceSvg.querySelectorAll('path').length;
         const oldHeadPathCount = oldHead.querySelectorAll('path').length;
         const overlayPathCount = overlayHead.querySelectorAll('path').length;
-        if (overlayPathCount !== 41) throw new Error('Векторная голова v1.10.0 должна содержать 41 контур');
+        if (overlayPathCount !== 56) throw new Error('Векторная голова v1.10.0 должна содержать 56 контуров');
         const svgRoot = document.importNode(sourceSvg, true);
         const currentHead = svgRoot.querySelector('[id="head"]');
         const importedHead = document.importNode(overlayHead, true);
