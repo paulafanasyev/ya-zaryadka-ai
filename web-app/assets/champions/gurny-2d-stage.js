@@ -77,8 +77,10 @@
         ];
       case 'march':
         return [
-          {pose:'march_left',duration:360,hold:140},
-          {pose:'march_right',duration:360,hold:140}
+          {pose:'march_left',duration:360,hold:100},
+          {pose:'neutral',duration:260,hold:70},
+          {pose:'march_right',duration:360,hold:100},
+          {pose:'neutral',duration:260,hold:160}
         ];
       case 'idle':
       default:
