@@ -2,27 +2,27 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="387" height="681" viewBox="319.667 28 129 227">
 <g id="head" data-pivot="381,194" aria-label="Уточнённая рисованная голова Гурнова по фронтальной фотографии" stroke-linecap="round" stroke-linejoin="round">
 <defs>
-<linearGradient id="gurnov-v111-skin" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f2d0b9"/><stop offset=".56" stop-color="#e9bea5"/><stop offset="1" stop-color="#c99079"/></linearGradient>
+<linearGradient id="gurnov-v112-skin" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f2d0b9"/><stop offset=".56" stop-color="#e9bea5"/><stop offset="1" stop-color="#c99079"/></linearGradient>
 <linearGradient id="gurnov-v111-hair" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0efeb"/><stop offset=".48" stop-color="#c8cbcb"/><stop offset="1" stop-color="#8e969b"/></linearGradient>
 <linearGradient id="gurnov-v111-beard" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f2eb"/><stop offset="1" stop-color="#b9bdbe"/></linearGradient>
 </defs>
 <path d="M348 112 C340 105 335 111 337 125 C338 137 344 144 350 140 L354 128Z" fill="#d4a58e" stroke="#987668" stroke-width="1.2"/>
 <path d="M414 111 C422 105 427 111 425 125 C424 137 418 143 413 139 L409 127Z" fill="#d4a58e" stroke="#987668" stroke-width="1.2"/>
 <path d="M343 121 C346 117 349 123 349 132 M419 122 C416 118 414 125 414 132" fill="none" stroke="#a77d6b" stroke-width="1"/>
-<path d="M343 111 C336 99 334 83 338 69 C343 52 358 40 378 36 C397 33 414 39 425 53 C431 64 431 79 427 94 L421 116 C419 97 417 83 412 69 C402 61 391 58 378 59 C365 61 354 70 348 84 C346 94 345 103 343 111Z" fill="url(#gurnov-v111-hair)" stroke="#858c90" stroke-width="1.6"/>
-<path d="M342 85 C349 61 367 43 389 39 C403 37 414 43 421 54 C405 47 389 47 375 53 C360 59 350 73 342 92Z" fill="#e8e8e4"/>
-<path d="M345 77 C357 55 378 42 399 42 C407 43 414 47 420 53 C404 42 386 43 371 52 C359 59 351 70 345 83Z" fill="#f1f0eb"/>
+<path d="M343 111 C336 99 334 85 339 72 C344 57 358 45 378 41 C397 38 413 43 424 55 C430 66 430 80 427 94 L421 116 C419 97 417 83 412 69 C402 61 391 58 378 59 C365 61 354 70 348 84 C346 94 345 103 343 111Z" fill="url(#gurnov-v111-hair)" stroke="#858c90" stroke-width="1.6"/>
+<path d="M343 88 C351 65 369 47 389 44 C403 42 414 47 421 57 C405 51 389 51 375 57 C361 63 351 76 343 94Z" fill="#e8e8e4"/>
+<path d="M346 80 C358 59 378 47 399 47 C407 48 414 51 420 57 C404 47 386 48 372 57 C360 63 352 74 346 86Z" fill="#f1f0eb"/>
 <path d="M348 91 C354 70 370 56 387 52 C374 61 365 73 361 88 C356 102 355 112 354 122 L347 132 C345 118 345 103 348 91Z" fill="#aeb4b7"/>
-<path d="M363 53 C379 39 400 37 414 47 C398 42 382 46 369 58Z" fill="#c0c4c5"/>
-<path d="M374 43 C388 33 407 37 418 49 C402 41 388 41 374 49Z" fill="#f4f2ed"/>
+<path d="M365 57 C380 45 400 43 414 51 C398 47 383 50 371 62Z" fill="#c0c4c5"/>
+<path d="M376 47 C389 39 407 41 418 52 C403 45 389 45 376 53Z" fill="#f4f2ed"/>
 <path d="M416 56 C426 68 428 85 423 102 L419 117 C421 95 418 75 409 62Z" fill="#9fa6a9"/>
 <path d="M338 82 C340 66 351 52 365 44 C355 55 348 69 345 84Z" fill="#d5d7d6"/>
 <path d="M350 86 C358 73 371 65 385 65 C401 65 414 74 420 89 C424 108 421 133 415 151 C410 167 399 179 386 183 C375 182 363 174 356 160 C348 143 345 107 350 86Z" fill="url(#gurnov-v111-skin)" stroke="#a47d6c" stroke-width="1.25"/>
 <path d="M352 100 C356 85 367 75 380 72 C369 80 362 91 359 107 C356 125 359 148 368 166 C357 155 351 135 351 116Z" fill="#f4d5c0" opacity=".76"/>
 <path d="M413 91 C421 111 416 145 402 164 C411 142 414 116 409 95Z" fill="#c58e78" opacity=".48"/>
 <path d="M356 82 C365 70 379 65 392 67" fill="none" stroke="#f5ddca" stroke-width="1.4" opacity=".8"/>
-<path d="M356 104 C362 101 369 101 375 103" fill="none" stroke="#8e8580" stroke-width="1.55"/>
-<path d="M395 103 C401 100 408 101 413 105" fill="none" stroke="#8e8580" stroke-width="1.55"/>
+<path d="M356 104 C362 102 369 102 375 104" fill="none" stroke="#99958f" stroke-width="1.15"/>
+<path d="M395 104 C401 102 408 102 413 105" fill="none" stroke="#8e8580" stroke-width="1.55"/>
 <path d="M357 108 C363 105 369 105 375 108" fill="none" stroke="#c0a18f" stroke-width="1"/>
 <path d="M395 107 C402 104 409 106 413 109" fill="none" stroke="#c0a18f" stroke-width="1"/>
 <path d="M359 115 C363 112 369 112 373 115 C369 118 364 119 360 117Z" fill="#eee5dc" stroke="#9c7a6b" stroke-width="1.1"/>
@@ -35,19 +35,19 @@
 <circle cx="405.5" cy="116" r=".9" fill="#353d40"/>
 <path d="M357 121 C363 123 370 123 375 120 M397 120 C403 123 410 122 414 120" fill="none" stroke="#bd9584" stroke-width="1"/>
 <path d="M359 126 C364 129 370 129 374 127 M398 127 C404 129 409 128 412 126" fill="none" stroke="#ddb59e" stroke-width="1"/>
-<path d="M385 112 C383 123 380 137 378 148 C380 152 385 154 390 151" fill="none" stroke="#b9826e" stroke-width="2"/>
+<path d="M385 112 C383 123 380 137 378 148 C380 152 385 154 390 151" fill="none" stroke="#b9826e" stroke-width="1.65"/>
 <path d="M382 147 C385 150 390 151 393 148" fill="none" stroke="#a97868" stroke-width="1.5"/>
 <path d="M378 151 C381 154 385 155 389 153" fill="none" stroke="#d59f88" stroke-width="1.1"/>
 <path d="M377 156 C381 158 387 158 391 155" fill="none" stroke="#986f63" stroke-width="1.1"/>
-<path d="M378 160 C374 158 371 158 368 160 C372 162 376 162 380 161 C383 160 385 160 388 161 C392 162 396 161 399 160 C395 157 391 158 387 160 C384 161 381 161 378 160Z" fill="#d0d0ca" stroke="#999b98" stroke-width=".75"/>
-<path d="M370 160 C373 159 376 160 379 161 M388 161 C392 160 395 159 398 160" fill="none" stroke="#f0eee7" stroke-width="1.2"/>
-<path d="M379 167 C383 169 389 169 393 166" fill="none" stroke="#9c7167" stroke-width="1.3"/>
-<path d="M378 173 C383 171 389 171 394 173" fill="none" stroke="#956a60" stroke-width="1.2"/>
-<path d="M380 175 C384 177 389 177 392 175" fill="none" stroke="#bd8979" stroke-width=".9"/>
-<path d="M373 177 C377 174 382 176 386 178 C390 175 396 175 399 178 C397 188 392 195 386 198 C380 195 375 188 373 177Z" fill="url(#gurnov-v111-beard)" stroke="#a7aaa8" stroke-width="1.1"/>
-<path d="M378 179 C381 182 383 185 386 188 C389 184 392 181 396 179 C393 188 390 193 386 196 C382 192 379 186 378 179Z" fill="#f5f3ed"/>
-<path d="M380 181 C382 187 384 190 386 192 M392 181 C390 187 388 190 386 192" fill="none" stroke="#c3c6c3" stroke-width=".9"/>
-<path d="M383 194 L386 198 L389 194" fill="none" stroke="#d9d9d3" stroke-width=".9"/>
+<path d="M368 160 C373 156 381 157 386 160 C391 157 399 156 404 160 C400 164 393 164 386 162 C379 164 373 163 368 160Z" fill="#d0d0ca" stroke="#999b98" stroke-width=".85"/>
+<path d="M371 159 C376 158 381 159 386 160 C392 159 397 158 401 159" fill="none" stroke="#f0eee7" stroke-width="1.2"/>
+<path d="M379 168 C384 168.5 389 168.5 393 168" fill="none" stroke="#9c7167" stroke-width="1.3"/>
+<path d="M379 173 C383 172 389 172 393 173" fill="none" stroke="#956a60" stroke-width="1.2"/>
+<path d="M381 175 C385 176 389 176 392 175" fill="none" stroke="#bd8979" stroke-width=".9"/>
+<path d="M371 176 C378 173 394 173 401 176 C400 188 395 199 386 203 C378 199 372 188 371 176Z" fill="url(#gurnov-v111-beard)" stroke="#a7aaa8" stroke-width="1.1"/>
+<path d="M376 179 C380 182 383 189 386 193 C390 188 393 182 397 179 C394 191 391 197 386 200 C380 195 377 188 376 179Z" fill="#f5f3ed"/>
+<path d="M380 181 C382 189 384 193 386 195 M392 181 C390 189 388 193 386 195" fill="none" stroke="#c3c6c3" stroke-width=".9"/>
+<path d="M382 197 C384 200 388 200 390 197" fill="none" stroke="#d9d9d3" stroke-width=".9"/>
 <path d="M351 132 C353 135 354 139 355 142 M414 132 C412 136 411 139 410 142" fill="none" stroke="#d4a58e" stroke-width=".8" opacity=".7"/>
 <path d="M360 92 C370 86 380 85 389 87" fill="none" stroke="#f4d7c4" stroke-width=".8" opacity=".7"/>
 <path d="M399 88 C406 90 411 94 415 100" fill="none" stroke="#c18c77" stroke-width=".8" opacity=".55"/>
