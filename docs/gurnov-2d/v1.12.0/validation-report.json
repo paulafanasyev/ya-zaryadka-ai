@@ -31,7 +31,8 @@
     "vector_only_no_image_video_foreignObject": true,
     "cairo_svg_raster_render": "PASS",
     "local_node_face_profile_tests": "PASS 3/3",
-    "repository_smoke_test": "NOT PROVEN: GitHub Actions jobs fail before runner assignment; runner_id=0, zero steps, no logs"
+    "repository_smoke_test": "NOT PROVEN: GitHub Actions jobs fail before runner assignment; runner_id=0, zero steps, no logs",
+    "motion_source_contract": "PASS 8/8 choreographies contain explicit neutral return; static source check only, not browser runtime"
   },
   "historical_baseline": {
     "version": "1.8.0",
