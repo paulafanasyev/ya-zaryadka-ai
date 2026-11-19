@@ -1,0 +1,41 @@
+{
+  "version": "1.11.0",
+  "date": "2026-11-19",
+  "branch": "feat/gurny-2d-puppet-animation",
+  "sourceAssets": {
+    "photos": [
+      "1000076531.jpg",
+      "1000076563.jpg"
+    ],
+    "prototype": "Gurnov_2D_prototype_v0.1.zip",
+    "poseSheet": "Gurnov_2D_character_pose_sheet.png",
+    "turnaround": "Gurnov_2D_character_turnaround.png",
+    "motionReferences": [
+      "1000077198.mp4",
+      "Gurnov_2D_arm_warmup_demo.mp4",
+      "Gurnov_2D_clean_pose_cycle_v0.5.zip",
+      "gurnov_2d_pose_cycle.gif"
+    ],
+    "status": "found_in_library_and_inspected"
+  },
+  "changes": [
+    "standalone vector 2D preview page",
+    "arm raise cycle with neutral return",
+    "twist cycle returns to neutral",
+    "slower presenter idle"
+  ],
+  "validation": {
+    "sourceAssets": "VERIFIED",
+    "staticCode": "VERIFIED",
+    "ci": "PENDING",
+    "browserVisual": "NOT_PROVEN",
+    "faceSimilarity1to1": "NOT_PROVEN",
+    "androidRuntime": "NOT_PROVEN"
+  },
+  "guardrails": {
+    "mainModified": false,
+    "prCreated": false,
+    "prMerged": false,
+    "apkBuilt": false
+  }
+}

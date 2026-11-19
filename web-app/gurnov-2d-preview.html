@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Гурнов — 2D-кукла: проверка движений</title>
+  <style>
+    :root { font-family: system-ui, sans-serif; color:#17304a; background:#eef3f6; }
+    body { margin:0; padding:20px; }
+    main { max-width:1080px; margin:0 auto; }
+    h1 { margin:0 0 8px; font-size:clamp(24px,4vw,34px); }
+    p { line-height:1.55; }
+    .workspace { display:grid; grid-template-columns:minmax(280px,430px) minmax(260px,1fr); gap:18px; align-items:start; }
+    .stage-card,.controls { background:#fff; border:1px solid #d5e0e7; border-radius:18px; padding:14px; }
+    .champion-avatar-stage { position:relative; min-height:680px; height:min(76vh,760px); overflow:hidden; border-radius:14px; }
+    .champion-avatar-status { margin:10px 0 0; min-height:1.4em; font-size:13px; color:#526b7e; }
+    .controls { display:grid; gap:10px; }
+    .controls h2 { margin:0 0 4px; font-size:19px; }
+    .pose-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    button { min-height:44px; border:1px solid #c5d6e2; border-radius:10px; background:#f8fbfd; color:#173b5a; font:inherit; padding:8px 12px; cursor:pointer; }
+    button[aria-pressed="true"] { background:#d8e9f4; border-color:#5f92b7; font-weight:700; }
+    button:focus-visible { outline:3px solid #8ab9da; outline-offset:2px; }
+    .pause { background:#e7f1e7; }
+    .note { color:#526b7e; font-size:13px; }
+    @media(max-width:760px) { body{padding:12px} .workspace{grid-template-columns:1fr} .champion-avatar-stage{min-height:620px;height:72vh} }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Гурнов — рисованная 2D-кукла</h1>
+  <p>Отдельный стенд для проверки суставов, переходов и циклов. Используется векторная кукла с подвижными слоями; исходные ролики не воспроизводятся.</p>
+  <div class="workspace">
+    <section class="stage-card">
+      <div class="champion-avatar-stage">
+        <div id="championCoachAvatar" data-champion-avatar data-avatar-pose="idle" data-status="avatarStatus" role="img" aria-label="Рисованный 2D-персонаж Гурнова"></div>
+      </div>
+      <p id="avatarStatus" class="champion-avatar-status" role="status">Загрузка векторной куклы…</p>
+    </section>
+    <aside class="controls">
+      <h2>Циклы упражнений</h2>
+      <div class="pose-grid">
+        <button type="button" data-pose="idle" aria-pressed="true">Спокойный ведущий</button>
+        <button type="button" data-pose="arms" aria-pressed="false">Подъём рук</button>
+        <button type="button" data-pose="march" aria-pressed="false">Марш</button>
+        <button type="button" data-pose="squat" aria-pressed="false">Приседание</button>
+        <button type="button" data-pose="neck" aria-pressed="false">Наклоны головы</button>
+        <button type="button" data-pose="twist" aria-pressed="false">Повороты корпуса</button>
+        <button type="button" data-pose="trunk" aria-pressed="false">Боковые наклоны</button>
+        <button type="button" data-pose="toes" aria-pressed="false">Наклон вперёд</button>
+      </div>
+      <button type="button" id="pauseMotion" class="pause">Пауза</button>
+      <p class="note">Переходы между позами выполняются плавно; каждый цикл возвращается к нейтральной позе.</p>
+      <a href="index.html">Вернуться в Я-Зарядка AI</a>
+    </aside>
+  </div>
+</main>
+<script src="assets/champions/gurny-2d-puppet.js"></script>
+<script type="module" src="assets/champions/gurny-2d-stage.js"></script>
+<script type="module">
+  const target = "championCoachAvatar";
+  const buttons = [...document.querySelectorAll("[data-pose]")];
+  const pauseButton = document.getElementById("pauseMotion");
+  let paused = false;
+  buttons.forEach((button) => button.addEventListener("click", () => {
+    if (!window.YZChampionAvatar) {
+      document.getElementById("avatarStatus").textContent = "2D-движок ещё не загрузился";
+      return;
+    }
+    if (paused) {
+      paused = false;
+      window.YZChampionAvatar.setPaused(target, false);
+      pauseButton.textContent = "Пауза";
+    }
+    window.YZChampionAvatar.setPose(target, button.dataset.pose);
+    buttons.forEach((item) => item.setAttribute("aria-pressed", String(item === button)));
+  }));
+  pauseButton.addEventListener("click", () => {
+    paused = !paused;
+    if (window.YZChampionAvatar) window.YZChampionAvatar.setPaused(target, paused);
+    pauseButton.textContent = paused ? "Продолжить" : "Пауза";
+  });
+</script>
+</body>
+</html>

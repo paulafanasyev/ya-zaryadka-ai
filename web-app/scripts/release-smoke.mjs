@@ -12,6 +12,7 @@ const required = [
   "assets/champions/gurny-2d-stage.js",
   "assets/champions/gurnov-puppet.svg.gz.b64",
   "scripts/gurnov-2d-app-smoke.mjs",
+  "gurnov-2d-preview.html",
   "app.js",
   "core.js",
   "detector.js",

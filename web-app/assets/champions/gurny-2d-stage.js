@@ -40,7 +40,19 @@
         return [
           {pose:{torso:-7,arm_left_upper:54,arm_right_upper:-54},duration:600,hold:160},
           {pose:{torso:7,arm_left_upper:54,arm_right_upper:-54},duration:600,hold:160},
-          {pose:'arms_out',duration:360,hold:120}
+          {pose:'arms_out',duration:360,hold:120},
+          {pose:'neutral',duration:420,hold:180}
+        ];
+      case 'arms':
+      case 'armraise':
+      case 'arm_raise':
+      case 'warmup':
+        return [
+          {pose:'neutral',duration:420,hold:100},
+          {pose:'arms_out',duration:700,hold:180},
+          {pose:'arms_up',duration:820,hold:220},
+          {pose:'arms_out',duration:700,hold:180},
+          {pose:'neutral',duration:620,hold:360}
         ];
       case 'trunkside':
       case 'trunk':
@@ -71,8 +83,8 @@
       case 'idle':
       default:
         return [
-          {pose:'presenter',duration:650,hold:400},
-          {pose:'neutral',duration:650,hold:650}
+          {pose:'presenter',duration:1100,hold:1500},
+          {pose:'neutral',duration:900,hold:1800}
         ];
     }
   }

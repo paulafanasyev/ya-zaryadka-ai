@@ -5,7 +5,7 @@ import { runInNewContext } from "node:vm";
 import { spawnSync } from "node:child_process";
 
 const fail = (message) => { throw new Error(message); };
-const [html, app, serviceWorker, packageText, stage, runtime, champions, encoded, headSvg] = await Promise.all([
+const [html, app, serviceWorker, packageText, stage, runtime, champions, encoded, headSvg, preview] = await Promise.all([
   readFile("index.html", "utf8"),
   readFile("app.js", "utf8"),
   readFile("sw.js", "utf8"),
@@ -14,7 +14,8 @@ const [html, app, serviceWorker, packageText, stage, runtime, champions, encoded
   readFile("assets/champions/gurny-2d-puppet.js", "utf8"),
   readFile("assets/champions/champions.js", "utf8"),
   readFile("assets/champions/gurnov-puppet.svg.gz.b64", "utf8"),
-  readFile("assets/champions/gurnov-puppet-head.svg", "utf8")
+  readFile("assets/champions/gurnov-puppet-head.svg", "utf8"),
+  readFile("gurnov-2d-preview.html", "utf8")
 ]);
 const pkg = JSON.parse(packageText);
 const puppetTag = html.indexOf('src="assets/champions/gurny-2d-puppet.js"');
@@ -24,6 +25,33 @@ if (html.includes("avatar-stage.js") || html.includes("three.module.js")) fail("
 if (!app.includes('id="championCoachAvatar" data-champion-avatar') || !app.includes("Рисованный 2D-образ")) fail("Champion workout must create the drawn 2D mount");
 if (app.includes('<canvas id="championCoachAvatar"') || app.includes("трёхмерный") || app.includes("3D-модель") || app.includes("data-avatar-view-toggle")) fail("Legacy 3D canvas or view control remains in the Champion session");
 if (!stage.includes("querySelectorAll('[data-champion-avatar]')") || !stage.includes("window.Gurnov2D.attach")) fail("2D adapter does not mount the 2D placeholder and rig");
+const armsStart = stage.indexOf("case 'arms'");
+const armsEnd = stage.indexOf("case 'trunkside'", armsStart);
+if (armsStart < 0 || armsEnd < 0) fail("2D stage has no arm-raise choreography");
+const armsCycle = stage.slice(armsStart, armsEnd);
+for (const pose of ["neutral", "arms_out", "arms_up"]) {
+  if (!armsCycle.includes("pose:'" + pose + "'")) fail("Arm-raise cycle is missing pose " + pose);
+}
+for (const alias of ["case 'armraise'", "case 'arm_raise'", "case 'warmup'"]) {
+  if (!armsCycle.includes(alias)) fail("Arm-raise alias is missing: " + alias);
+}
+const previewControls = ["idle", "arms", "march", "squat", "neck", "twist", "trunk", "toes"];
+if (!preview.includes('id="championCoachAvatar"') || !preview.includes("data-champion-avatar")) fail("2D preview has no champion avatar mount");
+if (!preview.includes("assets/champions/gurny-2d-puppet.js") || !preview.includes("assets/champions/gurny-2d-stage.js")) fail("2D preview does not load the vector rig and stage");
+for (const pose of previewControls) {
+  if (!preview.includes('data-pose="' + pose + '"')) fail("2D preview is missing the " + pose + " control");
+}
+if (/<video\\b|(?:src|href)=["'][^"']+\\.(?:mp4|mov|gif)(?:\\?[^"']*)?["']|three\\.module\\.js|avatar-stage\\.js/i.test(preview)) {
+  fail("2D preview must not use a video, GIF, or 3D stage");
+}
+const previewModule = preview.match(/<script type="module">([\\s\\S]*?)<\\/script>/);
+if (!previewModule) fail("2D preview controls script is missing");
+const previewCheck = spawnSync(process.execPath, ["--input-type=module", "--check"], { input: previewModule[1], encoding: "utf8" });
+if (previewCheck.status !== 0) {
+  process.stderr.write(previewCheck.stderr || "");
+  fail("2D preview module syntax check failed");
+}
+
 if (!stage.includes("fetch(SCRIPT_URL") || !stage.includes("gurnov-puppet.svg.gz.b64")) fail("2D adapter does not load the local vector puppet");
 if (!stage.includes("HEAD_URL") || !stage.includes("gurnov-puppet-head.svg") || !stage.includes("currentHead.replaceWith(importedHead)")) fail("2D adapter does not replace the head with the photo-reference vector overlay");
 if (pkg.dependencies.three) fail("Three.js remains a runtime dependency");
@@ -112,4 +140,4 @@ for (const pose of Object.keys(rig.poses)) await rig.setPose(pose, 0);
 await rig.playSequence([{ pose: "march_left", duration: 0 }, { pose: "neutral", duration: 0 }], false);
 if (Math.abs(rig.getState().pose.leg_left_thigh) > 0.001) fail("Sequence did not return to neutral");
 if (!rig.getState().loaded || rig.getState().layers !== 17) fail("2D rig state is not ready");
-console.log("Gurnov 2D app smoke: PASS (17 joints, 393 body paths, 41-path vector head overlay, all 9 poses, source movement mappings, offline assets; no 3D runtime)");
+console.log("Gurnov 2D app smoke: PASS (17 joints, 393 body paths, 41-path vector head overlay, 9 poses, arm-raise cycle, preview controls, source movement mappings, offline assets; no 3D runtime)");
