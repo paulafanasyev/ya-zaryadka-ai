@@ -166,17 +166,17 @@
         const basePathCount = sourceSvg.querySelectorAll('path').length;
         const oldHeadPathCount = oldHead.querySelectorAll('path').length;
         const overlayPathCount = overlayHead.querySelectorAll('path').length;
-        if (overlayPathCount !== 56) throw new Error('Векторная голова v1.10.0 должна содержать 56 контуров');
+        if (overlayPathCount !== 41) throw new Error('Векторная голова v1.11.0 должна содержать 41 контур');
         const svgRoot = document.importNode(sourceSvg, true);
         const currentHead = svgRoot.querySelector('[id="head"]');
         const importedHead = document.importNode(overlayHead, true);
-        importedHead.setAttribute('data-face-revision', 'v1.10.0');
+        importedHead.setAttribute('data-face-revision', 'v1.11.0');
         currentHead.replaceWith(importedHead);
         const expectedPathCount = basePathCount - oldHeadPathCount + overlayPathCount;
         svgRoot.classList.add('gurny-2d-character');
         svgRoot.setAttribute('role','img');
         svgRoot.setAttribute('aria-label','Рисованный 2D-персонаж Владимира Борисовича Гурного');
-        svgRoot.setAttribute('data-face-revision','v1.10.0');
+        svgRoot.setAttribute('data-face-revision','v1.11.0');
         stage.querySelector('[data-gurny-svg]').replaceChildren(svgRoot);
         const report = window.Gurnov2D.attach(svgRoot);
         if (report.layers !== 17 || report.pathCount !== expectedPathCount) {
@@ -184,7 +184,7 @@
         }
         loaded = true;
         stage.dataset.avatarReady = 'true';
-        stage.dataset.avatarFaceRevision = '1.10.0';
+        stage.dataset.avatarFaceRevision = '1.11.0';
         setStatus(statusId, '2D-аватар загружен: ' + report.pathCount + ' контуров; лицо v1.10.0');
         play();
       })
@@ -232,7 +232,7 @@
     document.querySelectorAll('[data-champion-avatar]').forEach(upgrade);
   }
   window.YZChampionAvatar = {
-    profile: 'gurnov-svg-rig-v1.10.0',
+    profile: 'gurnov-svg-rig-v1.11.0',
     setPose(target, kind) {
       const element = typeof target === 'string' ? document.getElementById(target) : target;
       const api = element && mounted.get(element);
