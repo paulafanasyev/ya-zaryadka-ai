@@ -1,0 +1,60 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { gunzipSync } from 'node:zlib';
+
+const read = (path) => readFileSync(path, 'utf8');
+const base64Svg = read('assets/champions/gurnov-puppet.svg.gz.b64').trim();
+const puppetSvg = gunzipSync(Buffer.from(base64Svg, 'base64')).toString('utf8');
+const headSvg = read('assets/champions/gurnov-puppet-head.svg');
+const runtime = read('assets/champions/gurny-2d-puppet.js');
+const stage = read('assets/champions/gurny-2d-stage.js');
+const preview = read('gurnov-2d-preview.html');
+const requiredLayers = [
+  'pelvis', 'torso', 'neck', 'head',
+  'arm_left_upper', 'arm_right_upper',
+  'arm_left_forearm', 'arm_right_forearm',
+  'hand_left', 'hand_right',
+  'leg_left_thigh', 'leg_right_thigh',
+  'leg_left_shin', 'leg_right_shin',
+  'foot_left', 'foot_right', 'static_detail'
+];
+
+test('base puppet is a valid vector-only SVG with all 17 rig layers and pivots', () => {
+  assert.match(puppetSvg, /^<\?xml|^<svg/i);
+  assert.match(puppetSvg, /<svg\b/);
+  assert.doesNotMatch(puppetSvg, /<(?:image|video|foreignObject)\b/i);
+  for (const id of requiredLayers) {
+    const layer = new RegExp('<g\\b(?=[^>]*\\bid="' + id + '")[^>]*>');
+    assert.match(puppetSvg, layer, `missing SVG group ${id}`);
+    const group = puppetSvg.match(layer)?.[0] ?? '';
+    assert.match(group, /data-pivot="[-0-9.]+,[-0-9.]+"/, `missing pivot for ${id}`);
+  }
+});
+
+test('face overlay uses the expected anchor and actual 56 vector paths', () => {
+  assert.match(headSvg, /<svg\b/);
+  assert.match(headSvg, /<g\b[^>]*id="head"[^>]*data-pivot="381,194"/);
+  assert.equal((headSvg.match(/<path\b/g) ?? []).length, 56);
+  assert.doesNotMatch(headSvg, /<(?:image|video|foreignObject)\b/i);
+});
+
+test('stage adapter and puppet runtime agree on the 17-layer skeleton and face contract', () => {
+  const parentBlock = runtime.match(/const PARENTS = \{([\s\S]*?)\n  \};/)?.[1];
+  assert.ok(parentBlock, 'PARENTS map must exist');
+  const runtimeLayers = [...parentBlock.matchAll(/^\s*([a-z_]+):/gm)].map((m) => m[1]);
+  assert.deepEqual(runtimeLayers.sort(), [...requiredLayers].sort());
+  assert.match(stage, /overlayPathCount !== 56/);
+  assert.match(stage, /data-pivot.*381,194|381,194/);
+  assert.match(stage, /window\.Gurnov2D\.attach/);
+  assert.match(stage, /window\.Gurnov2D\.playSequence/);
+});
+
+test('preview page mounts the vector puppet and exposes all requested exercise controls', () => {
+  assert.match(preview, /assets\/champions\/gurny-2d-puppet\.js/);
+  assert.match(preview, /assets\/champions\/gurny-2d-stage\.js/);
+  for (const pose of ['idle', 'arms', 'march', 'squat', 'neck', 'twist', 'trunk', 'toes']) {
+    assert.match(preview, new RegExp('data-pose="' + pose + '"'));
+  }
+  assert.doesNotMatch(preview, /<video\b|\.mp4\b/i);
+});
