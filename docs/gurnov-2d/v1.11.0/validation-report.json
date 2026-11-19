@@ -16,7 +16,7 @@
       "Gurnov_2D_clean_pose_cycle_v0.5.zip",
       "gurnov_2d_pose_cycle.gif"
     ],
-    "status": "found_in_library_and_inspected"
+    "status": "VERIFIED locally: front/profile photos, v0.1 package, pose sheet, turnaround, GIF/MP4 motion references, clean cycle"
   },
   "changes": [
     "standalone vector 2D preview page",
@@ -27,16 +27,26 @@
   "validation": {
     "sourceAssets": "VERIFIED",
     "staticCode": "VERIFIED",
-    "ci": "NOT_PROVEN: recent workflow attempts failed before exposing any steps/logs; rerun requested",
+    "ci": "NOT_PROVEN: run #16 and retries fail within seconds with empty steps and unavailable logs; runner name blank",
     "browserVisual": "NOT_PROVEN",
     "faceSimilarity1to1": "NOT_PROVEN",
     "androidRuntime": "NOT_PROVEN",
-    "visualArtifactUpload": "added_to_workflow"
+    "visualArtifactUpload": "added_to_workflow",
+    "currentHeadVisualComparison": "NOT_PROVEN: current branch head render not accessible in this runtime",
+    "fullPhotoArchive": "BLOCKED: Yandex Disk archive links unavailable to web retrieval; Library photos already inspected"
   },
   "guardrails": {
     "mainModified": false,
     "prCreated": false,
     "prMerged": false,
     "apkBuilt": false
+  },
+  "localChecks": {
+    "v03Svg": "PASS: 21 unique IDs, vector-only (old README says 20)",
+    "cleanPoseCycleV05": "PASS: 6 transparent full-body PNG",
+    "photoDimensions": "PASS: 1152x1536 both",
+    "previewInlineSyntax": "PASS on extracted inline JS",
+    "previewGuards": "PASS on isolated sample",
+    "armRaiseContract": "PASS: neutral -> arms_out -> arms_up -> arms_out -> neutral"
   }
 }
