@@ -26,7 +26,7 @@ test('base puppet is a valid vector-only SVG with all 17 rig layers and pivots',
   assert.match(puppetSvg, /^<\?xml|^<svg/i);
   assert.match(puppetSvg, /<svg\b/);
   assert.doesNotMatch(puppetSvg, /<(?:image|video|foreignObject)\b/i);
-  assert.equal((puppetSvg.match(/<path\\b/g) ?? []).length, 393, 'base 2D body rig path count changed');
+  assert.equal((puppetSvg.match(/<path\b/g) ?? []).length, 393, 'base 2D body rig path count changed');
   for (const id of requiredLayers) {
     const layer = new RegExp('<g\\b(?=[^>]*\\bid="' + id + '")[^>]*>');
     assert.match(puppetSvg, layer, `missing SVG group ${id}`);
