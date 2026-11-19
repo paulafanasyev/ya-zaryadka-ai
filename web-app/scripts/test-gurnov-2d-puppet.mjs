@@ -45,12 +45,12 @@ test('face overlay uses the expected anchor and refined 41 vector paths', () => 
 
 test('left and right profile drawings are vector-only and share the neck pivot', () => {
   for (const profile of [profileLeft, profileRight]) {
-    assert.match(profile, /<svg\\b/);
-    assert.match(profile, /<g\\b[^>]*id="head"[^>]*data-pivot="381,194"/);
-    assert.equal((profile.match(/<path\\b/g) ?? []).length, 30);
-    assert.doesNotMatch(profile, /<(?:image|video|foreignObject)\\b/i);
+    assert.match(profile, /<svg\b/);
+    assert.match(profile, /<g\b[^>]*id="head"[^>]*data-pivot="381,194"/);
+    assert.equal((profile.match(/<path\b/g) ?? []).length, 30);
+    assert.doesNotMatch(profile, /<(?:image|video|foreignObject)\b/i);
   }
-  assert.match(profileRight, /transform="translate\\(762 0\\) scale\\(-1 1\\)"/);
+  assert.match(profileRight, /transform="translate\(762 0\) scale\(-1 1\)"/);
 });
 
 test('stage adapter and puppet runtime agree on the 17-layer skeleton and face contract', () => {
@@ -68,6 +68,8 @@ test('stage adapter and puppet runtime agree on the 17-layer skeleton and face c
 test('preview page mounts the vector puppet and exposes all requested exercise controls', () => {
   assert.match(preview, /assets\/champions\/gurny-2d-puppet\.js/);
   assert.match(preview, /assets\/champions\/gurny-2d-stage\.js/);
+  assert.match(preview, /gurnov-puppet-head-profile-left\.svg/);
+  assert.match(preview, /gurnov-puppet-head-profile-right\.svg/);
   for (const pose of ['idle', 'arms', 'march', 'squat', 'neck', 'twist', 'trunk', 'toes']) {
     assert.match(preview, new RegExp('data-pose="' + pose + '"'));
   }
