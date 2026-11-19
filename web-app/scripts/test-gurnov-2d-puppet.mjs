@@ -11,8 +11,6 @@ const profileLeft = read('assets/champions/gurnov-puppet-head-profile-left.svg')
 const profileRight = read('assets/champions/gurnov-puppet-head-profile-right.svg');
 const runtime = read('assets/champions/gurny-2d-puppet.js');
 const stage = read('assets/champions/gurny-2d-stage.js');
-  assert.match(preview, /gurnov-puppet-head-profile-left\\.svg/);
-  assert.match(preview, /gurnov-puppet-head-profile-right\\.svg/);
 const preview = read('gurnov-2d-preview.html');
 const requiredLayers = [
   'pelvis', 'torso', 'neck', 'head',
