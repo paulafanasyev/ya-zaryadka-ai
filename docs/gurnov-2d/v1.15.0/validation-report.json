@@ -1,0 +1,92 @@
+{
+  "version": "1.15.0",
+  "date": "2026-11-20",
+  "branch": "feat/gurny-2d-puppet-animation",
+  "scope": [
+    "refine frontal head silhouette from neutral photo 15",
+    "reduce brow weight, neutralize mouth and reduce moustache/goatee volume",
+    "synchronize active stage front-face revision to 1.15.0",
+    "preserve independent left/right profile drawings from v1.14.0"
+  ],
+  "source": {
+    "archive": "https://disk.yandex.ru/d/orTQpmbLngXa8A",
+    "archive_photos": 18,
+    "front_reference": "PHOTO-2026-11-04-10-09-49-13.jpg (photo 15)"
+  },
+  "assets": {
+    "front": {
+      "path": "web-app/assets/champions/gurnov-puppet-head.svg",
+      "revision": "1.15.0",
+      "paths": 41,
+      "pivot": "381,194",
+      "source_photo": "PHOTO-2026-11-04-10-09-49-13.jpg"
+    },
+    "profile_left": {
+      "path": "web-app/assets/champions/gurnov-puppet-head-profile-left.svg",
+      "revision": "1.14.0",
+      "paths": 30,
+      "pivot": "381,194",
+      "source_photo": "PHOTO-2026-11-04-10-09-49-4.jpg"
+    },
+    "profile_right": {
+      "path": "web-app/assets/champions/gurnov-puppet-head-profile-right.svg",
+      "revision": "1.14.0",
+      "paths": 30,
+      "pivot": "381,194",
+      "source_photo": "PHOTO-2026-11-04-10-09-49-12.jpg",
+      "independent_geometry": true,
+      "mirrored": false
+    },
+    "body": {
+      "path": "web-app/assets/champions/gurnov-puppet.svg.gz.b64",
+      "paths": 393,
+      "layers": 17
+    }
+  },
+  "validation": {
+    "node_regression": "PASS 7/7 on Node v26.12.1",
+    "runtime_syntax": "PASS node --check",
+    "stage_syntax": "PASS node --check",
+    "frontal_reference_render": "PASS vector SVG rendered next to photo 15",
+    "profile_reference_render": "PASS both independent SVG profiles rendered next to their source photos",
+    "composed_browser_runtime": {
+      "status": "PASS",
+      "head_revision": "1.15.0",
+      "head_paths": 41,
+      "head_pivot": "381,194",
+      "body_paths_after_head_replacement": 393,
+      "rig_layers": 17,
+      "all_pivots_present": true,
+      "arms_up_upper_left_arm_angle": 145,
+      "march_left_then_neutral": "PASS: final pose neutral"
+    },
+    "likeness_1to1": "NOT PROVEN",
+    "extreme_joint_seams": "NOT PROVEN",
+    "active_profile_angle_switching": "NOT PROVEN: profiles remain QA-only",
+    "android_webview": "NOT PROVEN",
+    "github_actions": {
+      "latest_run_id": 44761702012,
+      "conclusion": "failure",
+      "job": "vector-puppet-smoke",
+      "steps": [],
+      "logs_url": null,
+      "logs_request": "404 BlobNotFound",
+      "command_execution": "NOT PROVEN"
+    },
+    "vercel_code_commit_status": "SUCCESS on commit d10c884d02ca38c7e685d82554b206f6f2a7b94d"
+  },
+  "guardrails": {
+    "main_modified": false,
+    "pull_request_created": false,
+    "pull_request_merged": false,
+    "apk_built": false,
+    "original_video_used_as_avatar": false,
+    "three_d_runtime_used": false
+  },
+  "next_steps": [
+    "Inspect and correct head/neck and sleeve/elbow/knee seams at motion extremes",
+    "Add deterministic 2D-only head-view transitions between front and independent profile drawings, driven by compatible body poses",
+    "Re-check face landmarks and proportions against all source photos before claiming 1:1 likeness",
+    "Resolve GitHub Actions job failure and obtain actual runner logs"
+  ]
+}
