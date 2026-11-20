@@ -1,0 +1,40 @@
+{
+  "version": "1.13.0",
+  "date": "2026-11-20",
+  "branch": "feat/gurny-2d-puppet-animation",
+  "scope": [
+    "idle choreography presenter-only loop",
+    "two counter-sway phases with small torso/head/neck/arm offsets",
+    "stage face revision metadata synchronized to v1.12.0",
+    "regression tests distinguish exercise neutral return from idle presenter continuity"
+  ],
+  "source_level_validation": {
+    "exercise_cycles_with_neutral_return": "PASS 7/7",
+    "idle_has_presenter_pose": "PASS",
+    "idle_neutral_pose_absent": "PASS",
+    "idle_sway_phases": "PASS: torso +1.2/-1.2 degrees",
+    "idle_presenter_endpoints": "PASS",
+    "face_revision_metadata": "PASS: 1.12.0",
+    "performed_in_this_run": true
+  },
+  "runtime_validation": {
+    "node_test_suite": "NOT PROVEN: repository checkout unavailable in local runtime",
+    "repo_smoke": "NOT PROVEN: local checkout unavailable",
+    "browser_visual": "NOT PROVEN",
+    "android_webview": "NOT PROVEN"
+  },
+  "identity_validation": {
+    "source_front_and_profile_photos_reviewed": true,
+    "face_body_1to1": "NOT PROVEN",
+    "face_geometry_changed_in_v1_13": false,
+    "profile_right_independent_photo": "NOT PROVEN"
+  },
+  "guardrails": {
+    "main_modified": false,
+    "pull_request_created": false,
+    "pull_request_merged": false,
+    "apk_built": false,
+    "source_video_used_as_avatar": false,
+    "three_d_runtime_loaded": false
+  }
+}
