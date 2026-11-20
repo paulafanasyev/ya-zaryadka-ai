@@ -39,6 +39,8 @@ test('face overlay uses the expected anchor and refined 41 vector paths', () => 
   assert.match(headSvg, /<svg\b/);
   assert.match(headSvg, /<g\b[^>]*id="head"[^>]*data-pivot="381,194"/);
   assert.equal((headSvg.match(/<path\b/g) ?? []).length, 41);
+  assert.ok(headSvg.includes('data-face-revision="1.15.0"'));
+  assert.ok(headSvg.includes('data-source-photo="PHOTO-2026-11-04-10-09-49-13.jpg"'));
   assert.doesNotMatch(headSvg, /<(?:image|video|foreignObject)\b/i);
   for (const id of ['gurnov-v112-skin', 'gurnov-v112-hair', 'gurnov-v112-beard']) {
     assert.ok(headSvg.includes('id="' + id + '"'), 'missing gradient ' + id);
