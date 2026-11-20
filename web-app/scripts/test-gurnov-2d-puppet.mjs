@@ -46,14 +46,21 @@ test('face overlay uses the expected anchor and refined 41 vector paths', () => 
   }
 });
 
-test('left and right profile drawings are vector-only and share the neck pivot', () => {
+test('left and right profile drawings are independent vector views from separate canonical photos', () => {
   for (const profile of [profileLeft, profileRight]) {
-    assert.match(profile, /<svg\b/);
-    assert.match(profile, /<g\b[^>]*id="head"[^>]*data-pivot="381,194"/);
-    assert.equal((profile.match(/<path\b/g) ?? []).length, 30);
-    assert.doesNotMatch(profile, /<(?:image|video|foreignObject)\b/i);
+    assert.match(profile, /<svg\\b/);
+    assert.match(profile, /<g\\b[^>]*id="head"[^>]*data-pivot="381,194"/);
+    assert.equal((profile.match(/<path\\b/g) ?? []).length, 30);
+    assert.doesNotMatch(profile, /<(?:image|video|foreignObject)\\b/i);
   }
-  assert.match(profileRight, /transform="translate\(762 0\) scale\(-1 1\)"/);
+  assert.match(profileLeft, /data-view="true-left-profile"/);
+  assert.match(profileLeft, /data-source-photo="PHOTO-2026-11-04-10-09-49-4\\.jpg"/);
+  assert.match(profileRight, /data-view="true-right-profile"/);
+  assert.match(profileRight, /data-source-photo="PHOTO-2026-11-04-10-09-49-12\\.jpg"/);
+  assert.doesNotMatch(profileRight, /transform="translate\\(762 0\\) scale\\(-1 1\\)"/);
+  assert.match(profileLeft, /327 133/);
+  assert.match(profileRight, /438 141/);
+  assert.notEqual(profileLeft, profileRight, 'true left and right profiles must be separately drawn');
 });
 
 test('stage adapter and puppet runtime agree on the 17-layer skeleton and face contract', () => {
