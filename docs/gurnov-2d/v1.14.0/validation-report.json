@@ -1,0 +1,84 @@
+{
+  "version": "1.14.0",
+  "date": "2026-11-20",
+  "branch": "feat/gurny-2d-puppet-animation",
+  "scope": [
+    "independently drawn right profile from primary reference photo 14",
+    "source attribution added to left profile photo 6",
+    "profile QA view updated to compare separate source photos and vector drawings",
+    "regression test rejects mirrored right-profile transform"
+  ],
+  "source_archive": {
+    "url": "https://disk.yandex.ru/d/orTQpmbLngXa8A",
+    "retrieved": true,
+    "photo_count": 18,
+    "image_files": "JPG, 960x1280",
+    "left_profile": "PHOTO-2026-11-04-10-09-49-4.jpg (photo 6)",
+    "right_profile": "PHOTO-2026-11-04-10-09-49-12.jpg (photo 14)"
+  },
+  "assets": {
+    "left_profile": {
+      "path": "web-app/assets/champions/gurnov-puppet-head-profile-left.svg",
+      "paths": 30,
+      "pivot": "381,194",
+      "source_photo": "PHOTO-2026-11-04-10-09-49-4.jpg"
+    },
+    "right_profile": {
+      "path": "web-app/assets/champions/gurnov-puppet-head-profile-right.svg",
+      "paths": 30,
+      "pivot": "381,194",
+      "source_photo": "PHOTO-2026-11-04-10-09-49-12.jpg",
+      "independent_geometry": true,
+      "mirrored": false
+    },
+    "front_head": {
+      "path": "web-app/assets/champions/gurnov-puppet-head.svg",
+      "paths": 41,
+      "pivot": "381,194",
+      "revision": "1.12.0"
+    }
+  },
+  "validation": {
+    "repository_node_tests": "PASS 7/7 on Node v26.12.1 in isolated test workspace using current branch files",
+    "syntax_check_runtime": "PASS node --check",
+    "syntax_check_stage": "PASS node --check",
+    "profile_svg_browser_render": "PASS both separate vector views rendered alongside photo references",
+    "browser_2d_runtime": {
+      "status": "PASS",
+      "body_layers": 17,
+      "body_paths": 393,
+      "pivots_present": true,
+      "arms_up_pose_matrix_changed": true,
+      "arm_left_upper_angle_degrees": 145,
+      "march_sequence_returned_to_neutral": true
+    },
+    "source_visual_review": "PASS: canonical archive and both true profile sides visually inspected",
+    "one_to_one_likeness": "NOT PROVEN",
+    "active_runtime_profile_turning": "NOT PROVEN: profile SVGs currently QA-only; stage still loads frontal head overlay",
+    "browser_full_app_integration": "NOT PROVEN",
+    "android_webview": "NOT PROVEN",
+    "github_actions": {
+      "run_id": 44760382003,
+      "conclusion": "failure",
+      "steps": [],
+      "logs_url": null,
+      "log_request": "404 BlobNotFound",
+      "test_execution": "NOT PROVEN: no workflow step or log evidence"
+    },
+    "vercel_preview_status": "SUCCESS on commit 0560476e279b8fefc8380891da41f26fac04282e"
+  },
+  "guardrails": {
+    "main_modified": false,
+    "pull_request_created": false,
+    "pull_request_merged": false,
+    "apk_built": false,
+    "original_video_used_as_avatar": false,
+    "three_d_runtime_used": false
+  },
+  "next_steps": [
+    "Refine front and profile facial landmarks against photo references, especially nose bridge, forehead, ear, jaw and chin-goatee silhouette",
+    "Calibrate neck/head pivots and visible seams during head and torso movement in browser",
+    "Implement tested 2D-only head-angle transitions when the body pose supports a side view",
+    "Repair or diagnose GitHub Actions runner allocation and obtain a real CI log"
+  ]
+}
