@@ -48,18 +48,19 @@ test('face overlay uses the expected anchor and refined 41 vector paths', () => 
 
 test('left and right profile drawings are independent vector views from separate canonical photos', () => {
   for (const profile of [profileLeft, profileRight]) {
-    assert.match(profile, /<svg\\b/);
-    assert.match(profile, /<g\\b[^>]*id="head"[^>]*data-pivot="381,194"/);
-    assert.equal((profile.match(/<path\\b/g) ?? []).length, 30);
-    assert.doesNotMatch(profile, /<(?:image|video|foreignObject)\\b/i);
+    assert.ok(profile.includes('<svg'));
+    assert.ok(profile.includes('id="head"'));
+    assert.ok(profile.includes('data-pivot="381,194"'));
+    assert.equal(profile.split('<path').length - 1, 30);
+    assert.ok(!profile.includes('<image') && !profile.includes('<video') && !profile.includes('<foreignObject'));
   }
-  assert.match(profileLeft, /data-view="true-left-profile"/);
-  assert.match(profileLeft, /data-source-photo="PHOTO-2026-11-04-10-09-49-4\\.jpg"/);
-  assert.match(profileRight, /data-view="true-right-profile"/);
-  assert.match(profileRight, /data-source-photo="PHOTO-2026-11-04-10-09-49-12\\.jpg"/);
-  assert.doesNotMatch(profileRight, /transform="translate\\(762 0\\) scale\\(-1 1\\)"/);
-  assert.match(profileLeft, /327 133/);
-  assert.match(profileRight, /438 141/);
+  assert.ok(profileLeft.includes('data-view="true-left-profile"'));
+  assert.ok(profileLeft.includes('data-source-photo="PHOTO-2026-11-04-10-09-49-4.jpg"'));
+  assert.ok(profileRight.includes('data-view="true-right-profile"'));
+  assert.ok(profileRight.includes('data-source-photo="PHOTO-2026-11-04-10-09-49-12.jpg"'));
+  assert.ok(!profileRight.includes('transform="translate(762 0) scale(-1 1)"'));
+  assert.ok(profileLeft.includes('327 133'));
+  assert.ok(profileRight.includes('438 141'));
   assert.notEqual(profileLeft, profileRight, 'true left and right profiles must be separately drawn');
 });
 
