@@ -73,8 +73,8 @@ test('stage adapter and puppet runtime agree on the 17-layer skeleton and face c
   assert.deepEqual(runtimeLayers.sort(), [...requiredLayers].sort());
   assert.match(stage, /overlayPathCount !== 41/);
   assert.match(stage, /data-pivot.*381,194|381,194/);
-  assert.match(stage, /v1\.12\.0/);
-  assert.match(stage, /stage\.dataset\.avatarFaceRevision = '1\.12\.0'/);
+  assert.match(stage, /v1\.15\.0/);
+  assert.match(stage, /stage\.dataset\.avatarFaceRevision = '1\.15\.0'/);
   assert.match(stage, /window\.Gurnov2D\.attach/);
   assert.match(stage, /window\.Gurnov2D\.playSequence/);
   const marchBlock = stage.match(/case 'march':[\s\S]*?case 'idle':/)?.[0] ?? '';
