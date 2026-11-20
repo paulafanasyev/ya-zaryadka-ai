@@ -64,6 +64,7 @@ test('stage adapter and puppet runtime agree on the 17-layer skeleton and face c
   assert.match(stage, /overlayPathCount !== 41/);
   assert.match(stage, /data-pivot.*381,194|381,194/);
   assert.match(stage, /v1\.12\.0/);
+  assert.match(stage, /stage\.dataset\.avatarFaceRevision = '1\.12\.0'/);
   assert.match(stage, /window\.Gurnov2D\.attach/);
   assert.match(stage, /window\.Gurnov2D\.playSequence/);
   const marchBlock = stage.match(/case 'march':[\s\S]*?case 'idle':/)?.[0] ?? '';
@@ -73,24 +74,35 @@ test('stage adapter and puppet runtime agree on the 17-layer skeleton and face c
 
 });
 
-test('all exercise choreographies have an explicit neutral return', () => {
-  const choreography = stage.match(/function choreography\(kind\) \{([\s\S]*?)\n  \}/)?.[1] ?? '';
+test('exercise choreographies have explicit neutral returns', () => {
+  const choreography = stage.match(/function choreography\\(kind\\) \\{([\\s\\S]*?)\\n  \\}/)?.[1] ?? '';
   assert.ok(choreography, 'choreography function must exist');
   const cases = [
-    ['neck', /case 'neck':[ \s\S]*?(?=case 'twist':)/],
-    ['twist', /case 'twist':[ \s\S]*?(?=case 'arms':)/],
-    ['arms', /case 'arms':[ \s\S]*?(?=case 'trunkside':)/],
-    ['trunk', /case 'trunkside':[ \s\S]*?(?=case 'trunkforwardback':)/],
-    ['toes', /case 'trunkforwardback':[ \s\S]*?(?=case 'squat':)/],
-    ['squat', /case 'squat':[ \s\S]*?(?=case 'march':)/],
-    ['march', /case 'march':[ \s\S]*?(?=case 'idle':)/],
-    ['idle', /case 'idle':[ \s\S]*$/]
+    ['neck', /case 'neck':[ \\s\\S]*?(?=case 'twist':)/],
+    ['twist', /case 'twist':[ \\s\\S]*?(?=case 'arms':)/],
+    ['arms', /case 'arms':[ \\s\\S]*?(?=case 'trunkside':)/],
+    ['trunk', /case 'trunkside':[ \\s\\S]*?(?=case 'trunkforwardback':)/],
+    ['toes', /case 'trunkforwardback':[ \\s\\S]*?(?=case 'squat':)/],
+    ['squat', /case 'squat':[ \\s\\S]*?(?=case 'march':)/],
+    ['march', /case 'march':[ \\s\\S]*?(?=case 'idle':)/]
   ];
   for (const [name, pattern] of cases) {
     const block = choreography.match(pattern)?.[0] ?? '';
     assert.ok(block, name + ' choreography must exist');
     assert.match(block, /pose:'neutral'/, name + ' must return to neutral');
   }
+});
+
+test('idle remains a calm presenter loop with bounded sway and no neutral drop', () => {
+  const choreography = stage.match(/function choreography\\(kind\\) \\{([\\s\\S]*?)\\n  \\}/)?.[1] ?? '';
+  const idle = choreography.match(/case 'idle':[ \\s\\S]*$/)?.[0] ?? '';
+  assert.ok(idle, 'idle choreography must exist');
+  assert.match(idle, /pose:'presenter'/, 'idle must keep the presenter pose');
+  assert.doesNotMatch(idle, /pose:'neutral'/, 'idle must not drop to neutral');
+  assert.match(idle, /torso:1\\.2/);
+  assert.match(idle, /torso:-1\\.2/);
+  assert.equal((idle.match(/pose:'presenter'/g) ?? []).length, 2, 'idle should begin and end at presenter pose');
+  assert.match(idle, /duration:1400,hold:900/);
 });
 
 test('preview page mounts the vector puppet and exposes all requested exercise controls', () => {
