@@ -46,9 +46,7 @@ for (const pose of previewControls) {
 for (const view of ["front", "left_profile", "right_profile"]) {
   if (!preview.includes('data-head-view="' + view + '"')) fail("2D preview is missing the " + view + " head-view control");
 }
-if (/<video\\b|(?:src|href)=["'][^"']+\\.(?:mp4|mov|gif)(?:\\?[^"']*)?["']|three\\.module\\.js|avatar-stage\\.js/i.test(preview)) {
-if (/<video\b|(?:src|href)=["'][^"']+\.(?:mp4|mov|gif)(?:\?[^"']*)?["']|three\.module\.js|avatar-stage\.js/i.test(preview)) {
-}
+if (/<video\b|(?:src|href)=["'][^"']+\.(?:mp4|mov|gif)(?:\?[^"']*)?["']|three\.module\.js|avatar-stage\.js/i.test(preview)) fail("3D/video preview assets must remain excluded");
 const previewModule = preview.match(/<script type="module">([\s\S]*?)<\/script>/);
 if (!previewModule) fail("2D preview controls script is missing");
 const previewCheck = spawnSync(process.execPath, ["--input-type=module", "--check"], { input: previewModule[1], encoding: "utf8" });
