@@ -19,12 +19,38 @@
       "trunk_forward_soft"
     ],
     "choreography": {
-      "neck": ["neck_left", "neck_right", "neutral"],
-      "twist": ["twist_left", "twist_right", "arms_out", "neutral"],
-      "march": ["march_left", "march_right", "neutral"],
-      "side_bend": ["bend_left", "bend_right", "neutral"],
-      "squat": ["squat_half", "squat", "squat_half", "neutral"],
-      "forward_bend": ["trunk_forward", "trunk_forward_soft", "neutral"]
+      "neck": [
+        "neck_left",
+        "neck_right",
+        "neutral"
+      ],
+      "twist": [
+        "twist_left",
+        "twist_right",
+        "arms_out",
+        "neutral"
+      ],
+      "march": [
+        "march_left",
+        "march_right",
+        "neutral"
+      ],
+      "side_bend": [
+        "bend_left",
+        "bend_right",
+        "neutral"
+      ],
+      "squat": [
+        "squat_half",
+        "squat",
+        "squat_half",
+        "neutral"
+      ],
+      "forward_bend": [
+        "trunk_forward",
+        "trunk_forward_soft",
+        "neutral"
+      ]
     },
     "runtime_cancel": "stopMotion resolves active pose promise and clears/resolves pending hold timer"
   },
@@ -54,9 +80,21 @@
   "validation": {
     "local_fixture_node_check": "PASS",
     "local_fixture_motion_regression": "PASS 9/9; copied isolated fixture, not the private repository checkout",
-    "exact_branch_test_execution": "PENDING GitHub Actions",
-    "browser_visual_review": "NOT PROVEN for v1.17.0",
-    "android_webview": "NOT PROVEN"
+    "exact_branch_test_execution": "NOT PROVEN: GitHub Actions branch-push run list is not available through the connected GitHub actions tools",
+    "browser_visual_review": "NOT PROVEN: preview HTML/assets fetched, but no screenshot/browser interaction available",
+    "android_webview": "NOT PROVEN",
+    "vercel_preview": {
+      "status": "READY",
+      "branch_head": "c48e55c132918e8b20c66ee98d785a73658709bc",
+      "preview_url": "https://ya-zaryadka-hhq03dujr-xongphavietnam-8810.vercel.app/web-app/gurnov-2d-preview.html",
+      "checked_paths_http_200": [
+        "/web-app/gurnov-2d-preview.html",
+        "/web-app/assets/champions/gurny-2d-puppet.js",
+        "/web-app/assets/champions/gurny-2d-stage.js",
+        "/web-app/scripts/test-gurnov-2d-motion-continuity.mjs"
+      ],
+      "status_check": "Vercel SUCCESS"
+    }
   },
   "guardrails": {
     "main_modified": false,
