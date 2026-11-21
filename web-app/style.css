@@ -410,6 +410,17 @@ h2.sec{font-size:1.35rem;font-weight:600}
  text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.25);
 }
 .champion-avatar-view-toggle:active{transform:scale(.97)}
+.cam .champion-head-view-controls{
+ position:absolute;z-index:6;right:6px;top:6px;display:flex;gap:2px;
+ padding:2px;border:1px solid rgba(255,255,255,.22);border-radius:8px;
+ background:rgba(8,13,10,.82);box-shadow:0 2px 8px rgba(0,0,0,.25);
+}
+.cam .champion-head-view-controls button{
+ min-width:24px;min-height:24px;padding:3px 5px;border:0;border-radius:5px;
+ background:transparent;color:#f2f5ef;font:800 10px/1 var(--head);cursor:pointer;
+}
+.cam .champion-head-view-controls button[aria-pressed="true"]{background:#3a9c39;color:#fff}
+.cam .champion-head-view-controls button:disabled{opacity:.55;cursor:wait}
 
 @media(max-width:420px){
  .cam .champion-avatar-stage{left:8px;bottom:8px;width:31%;min-width:116px;border-radius:11px}
