@@ -17,7 +17,8 @@
 
 - **PASS (локальный изолированный fixture):** 9/9 новых motion tests, включая midpoint easing, последовательность до neutral, отмену активного движения и отмену hold timer.
 - **PASS (локальный fixture):** `node --check` для runtime/test fixture.
-- **PENDING:** GitHub Actions на точном HEAD ветки; тестовый fixture локально не является checkout приватного репозитория.
+- **VERIFIED:** Vercel preview deployment READY на HEAD `c48e55c`; preview HTML, runtime, stage и test script отдавались с HTTP 200.
+- **NOT PROVEN:** GitHub Actions execution на точном HEAD — доступный GitHub connector не показывает branch-push runs; локальный fixture не является checkout приватного репозитория.
 - **NOT PROVEN:** браузерная визуальная приёмка v1.17.0 и Android WebView.
 
 ## Архив материалов
