@@ -13,6 +13,7 @@ on:
       - "web-app/assets/champions/gurny-2d-stage.js"
       - "web-app/gurnov-2d-preview.html"
       - "web-app/scripts/test-gurnov-2d-puppet.mjs"
+      - "web-app/scripts/test-gurnov-2d-motion-continuity.mjs"
       - ".github/workflows/gurnov-2d-smoke.yml"
   workflow_dispatch:
 
@@ -34,3 +35,6 @@ jobs:
       - name: Validate SVG rig, face overlay and preview wiring
         working-directory: web-app
         run: node --test scripts/test-gurnov-2d-puppet.mjs
+      - name: Validate smooth choreography, pose limits and interrupted sequences
+        working-directory: web-app
+        run: node --test scripts/test-gurnov-2d-motion-continuity.mjs
