@@ -1,10 +1,11 @@
 # Гурнов 2D — текущая версия
 
-Рабочая ветка: `feat/gurny-2d-puppet-animation`.\n
+Рабочая ветка: `feat/gurny-2d-puppet-animation`.
+
 ## v1.18.0 — фото-калиброванный кандидат лица (не интегрирован)
 
 - VERIFIED: найден и повторно использован Library-фотоматериал 1000076531.jpg (фронт), 1000075557.jpg (портрет), 1000076563.jpg (профиль); создан SVG-кандидат с нейтральным ртом, длиннее носом, уменьшенной шириной глазного интервала и более широкой подбородочной бородой.
-- VERIFIED: локальные проверки кандидата — Node 3/3 PASS, XML/градиенты/пивот PASS, PNG render PASS.
+- VERIFIED: локальные проверки кандидата — Node 3/3 PASS, XML/градиенты/пивот PASS, PNG render PASS. [SVG-кандидат](../web-app/assets/champions/gurnov-puppet-head-v1.18.0-candidate.svg); [preview](../web-app/gurnov-2d-face-candidate-preview.html).
 - NOT PROVEN: сходство 1:1; браузерная приёмка на точном HEAD; интеграция. Production-голова v1.15.0 и stage не заменены.
 - NOT PROVEN: оригинальный архив 18 фото на Yandex Disk не открывается; в Library доступны только отдельные фото.
 
