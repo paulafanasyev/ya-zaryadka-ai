@@ -34,15 +34,14 @@
     switch (String(kind || '').toLowerCase()) {
       case 'neck':
         return [
-          {pose:'bend_left',duration:650,hold:220},
-          {pose:'neutral',duration:360,hold:120},
-          {pose:'bend_right',duration:650,hold:220},
+          {pose:'neck_left',duration:650,hold:220},
+          {pose:'neck_right',duration:650,hold:220},
           {pose:'neutral',duration:360,hold:120}
         ];
       case 'twist':
         return [
-          {pose:{torso:-7,arm_left_upper:54,arm_right_upper:-54},duration:600,hold:160},
-          {pose:{torso:7,arm_left_upper:54,arm_right_upper:-54},duration:600,hold:160},
+          {pose:'twist_left',duration:600,hold:160},
+          {pose:'twist_right',duration:600,hold:160},
           {pose:'arms_out',duration:360,hold:120},
           {pose:'neutral',duration:420,hold:180}
         ];
@@ -61,27 +60,26 @@
       case 'trunk':
         return [
           {pose:'bend_left',duration:720,hold:180},
-          {pose:'neutral',duration:380,hold:100},
           {pose:'bend_right',duration:720,hold:180},
           {pose:'neutral',duration:380,hold:100}
         ];
       case 'trunkforwardback':
       case 'toes':
         return [
-          {pose:{torso:-15,neck:4,head:7},duration:720,hold:220},
-          {pose:'neutral',duration:520,hold:160},
-          {pose:{torso:-10,neck:2,head:4},duration:620,hold:160},
+          {pose:'trunk_forward',duration:720,hold:220},
+          {pose:'trunk_forward_soft',duration:620,hold:160},
           {pose:'neutral',duration:520,hold:160}
         ];
       case 'squat':
         return [
+          {pose:'squat_half',duration:500,hold:120},
           {pose:'squat',duration:650,hold:220},
+          {pose:'squat_half',duration:500,hold:120},
           {pose:'neutral',duration:600,hold:220}
         ];
       case 'march':
         return [
           {pose:'march_left',duration:360,hold:100},
-          {pose:'neutral',duration:260,hold:70},
           {pose:'march_right',duration:360,hold:100},
           {pose:'neutral',duration:260,hold:160}
         ];
@@ -372,6 +370,7 @@
           throw new Error('Структура 2D-рига или замена головы не прошла проверку');
         }
         loaded = true;
+        stage.dataset.avatarMotionRevision = '1.17.0';
         stage.dataset.avatarReady = 'true';
         stage.dataset.avatarFaceRevision = '1.15.0';
         setStatus(statusId, '2D-аватар загружен: ' + report.pathCount + ' контуров; лицо v1.15.0, три 2D-ракурса');
@@ -421,7 +420,7 @@
     document.querySelectorAll('[data-champion-avatar]').forEach(upgrade);
   }
   window.YZChampionAvatar = {
-    profile: 'gurnov-svg-rig-v1.16.0',
+    profile: 'gurnov-svg-rig-v1.17.0',
     setPose(target, kind) {
       const element = typeof target === 'string' ? document.getElementById(target) : target;
       const api = element && mounted.get(element);
