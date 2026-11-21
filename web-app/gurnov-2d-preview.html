@@ -17,6 +17,9 @@
     .controls { display:grid; gap:10px; }
     .controls h2 { margin:0 0 4px; font-size:19px; }
     .pose-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    .head-view-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+    .head-view-grid button { padding:8px 5px; min-width:0; }
+    .head-view-note { margin:0; }
     button { min-height:44px; border:1px solid #c5d6e2; border-radius:10px; background:#f8fbfd; color:#173b5a; font:inherit; padding:8px 12px; cursor:pointer; }
     button[aria-pressed="true"] { background:#d8e9f4; border-color:#5f92b7; font-weight:700; }
     button:focus-visible { outline:3px solid #8ab9da; outline-offset:2px; }
@@ -46,6 +49,13 @@
       <p id="avatarStatus" class="champion-avatar-status" role="status">Загрузка векторной куклы…</p>
     </section>
     <aside class="controls">
+      <h2>Ракурс головы — 2D</h2>
+      <div class="head-view-grid" role="group" aria-label="Ракурс головы">
+        <button type="button" data-head-view="front" aria-pressed="true">Анфас</button>
+        <button type="button" data-head-view="left_profile" aria-pressed="false">Влево</button>
+        <button type="button" data-head-view="right_profile" aria-pressed="false">Вправо</button>
+      </div>
+      <p class="note head-view-note">Голова переключается между тремя самостоятельными векторными рисунками. Корпус остаётся фронтальным.</p>
       <h2>Циклы упражнений</h2>
       <div class="pose-grid">
         <button type="button" data-pose="idle" aria-pressed="true">Спокойный ведущий</button>
@@ -92,6 +102,22 @@
     }
     window.YZChampionAvatar.setPose(target, button.dataset.pose);
     buttons.forEach((item) => item.setAttribute("aria-pressed", String(item === button)));
+  }));
+  const headViewButtons = [...document.querySelectorAll("[data-head-view]")];
+  headViewButtons.forEach((button) => button.addEventListener("click", async () => {
+    if (!window.YZChampionAvatar) {
+      document.getElementById("avatarStatus").textContent = "2D-движок ещё не загрузился";
+      return;
+    }
+    headViewButtons.forEach((item) => { item.disabled = true; });
+    try {
+      await window.YZChampionAvatar.setHeadView(target, button.dataset.headView, 280);
+      headViewButtons.forEach((item) => item.setAttribute("aria-pressed", String(item === button)));
+    } catch (error) {
+      document.getElementById("avatarStatus").textContent = "Не удалось сменить ракурс: " + (error.message || error);
+    } finally {
+      headViewButtons.forEach((item) => { item.disabled = false; });
+    }
   }));
   pauseButton.addEventListener("click", () => {
     paused = !paused;
