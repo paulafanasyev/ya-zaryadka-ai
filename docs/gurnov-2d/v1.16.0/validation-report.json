@@ -1,0 +1,146 @@
+{
+  "version": "1.16.0",
+  "date": "2026-11-21",
+  "branch": "feat/gurny-2d-puppet-animation",
+  "changes": {
+    "elbow_joint_caps": [
+      {
+        "id": "elbow-left",
+        "group": "arm_left_forearm",
+        "count": 1
+      },
+      {
+        "id": "elbow-right",
+        "group": "arm_right_forearm",
+        "count": 1
+      }
+    ],
+    "arm_pose_limits": {
+      "arms_out": {
+        "left": 50,
+        "right": -50,
+        "previous": {
+          "left": 75,
+          "right": -75
+        }
+      },
+      "arms_up": {
+        "left": 110,
+        "right": -110,
+        "left_forearm": 20,
+        "right_forearm": -20,
+        "previous": {
+          "left": 145,
+          "right": -145
+        }
+      }
+    },
+    "head_views": {
+      "front": {
+        "path": "web-app/assets/champions/gurnov-puppet-head.svg",
+        "paths": 41,
+        "pivot": "381,194",
+        "source": "photo 15"
+      },
+      "left_profile": {
+        "path": "web-app/assets/champions/gurnov-puppet-head-profile-left.svg",
+        "paths": 30,
+        "pivot": "381,194",
+        "source": "PHOTO-2026-11-04-10-09-49-4.jpg"
+      },
+      "right_profile": {
+        "path": "web-app/assets/champions/gurnov-puppet-head-profile-right.svg",
+        "paths": 30,
+        "pivot": "381,194",
+        "source": "PHOTO-2026-11-04-10-09-49-12.jpg",
+        "independent_geometry": true,
+        "mirrored": false
+      }
+    },
+    "ui": {
+      "champion_session_buttons": [
+        "front",
+        "left_profile",
+        "right_profile"
+      ],
+      "preview_buttons": [
+        "front",
+        "left_profile",
+        "right_profile"
+      ],
+      "api": "window.YZChampionAvatar.setHeadView(target, view, duration)",
+      "body_turn": "not implemented; body remains front-facing"
+    },
+    "offline": {
+      "cache": "yz-v26",
+      "profile_svg_assets_precached": true
+    }
+  },
+  "validation": {
+    "node_regression": "PASS 10/10",
+    "app_smoke": "PASS scripts/gurnov-2d-app-smoke.mjs",
+    "syntax_checks": {
+      "puppet_runtime": "PASS node --check",
+      "stage_adapter": "PASS node --check",
+      "app_js": "PASS node --check",
+      "preview_module": "PASS node --input-type=module --check"
+    },
+    "browser_stage": {
+      "status": "PASS",
+      "body_layers": 17,
+      "base_authored_body_paths": 393,
+      "dynamic_elbow_caps": 2,
+      "runtime_path_count": 395,
+      "head_pivot": "381,194",
+      "initial_front_revision": "1.15.0"
+    },
+    "browser_head_views": {
+      "front_paths": 41,
+      "left_profile_paths": 30,
+      "right_profile_paths": 30,
+      "active_layers_after_transition": 1,
+      "front_return_path_count": 41,
+      "interrupted_transition": "PASS: front→left interrupted after 165ms by right; old transition resolves cancelled, right transition completes; one layer remains"
+    },
+    "arm_motion": {
+      "arms_out": [
+        50,
+        -50
+      ],
+      "arms_up": [
+        110,
+        -110
+      ],
+      "left_forearm_compensation": 20,
+      "right_forearm_compensation": -20,
+      "both_hands_inside_viewbox_762x1000": true
+    },
+    "browser_pose_visual_review": [
+      "neutral",
+      "arms_out",
+      "arms_up",
+      "march_left",
+      "squat",
+      "bend_left"
+    ],
+    "one_to_one_likeness": "NOT PROVEN",
+    "all_joint_seams": "NOT PROVEN: elbow bridges added; other joints require further visual calibration",
+    "android_webview": "NOT PROVEN",
+    "production_deployment": "NOT PROVEN",
+    "automatic_head_body_yaw": "NOT IMPLEMENTED: explicit head-only view controls"
+  },
+  "guardrails": {
+    "main_modified": false,
+    "pull_request_created": false,
+    "pull_request_merged": false,
+    "apk_built": false,
+    "three_d_runtime_used": false,
+    "source_video_used_as_avatar": false
+  },
+  "next_steps": [
+    "Continue geometric seam audit for shoulder, hip, knee, ankle and hand/wrist joints at full motion extremes",
+    "Visually refine the elbow cap contour against the real Gurnov tracksuit reference",
+    "Run actual Vercel preview page and mobile Android WebView checks",
+    "Resolve GitHub Actions runner/log issue and obtain real hosted CI evidence before release"
+  ]
+}
