@@ -60,7 +60,10 @@ if (previewCheck.status !== 0) {
 if (!stage.includes("fetch(SCRIPT_URL") || !stage.includes("gurnov-puppet.svg.gz.b64")) fail("2D adapter does not load the local vector puppet");
 if (!stage.includes("HEAD_URL") || !stage.includes("gurnov-puppet-head.svg") || !stage.includes("currentHead.replaceWith(importedHead)")) fail("2D adapter does not replace the head with the photo-reference vector overlay");
 if (pkg.dependencies.three) fail("Three.js remains a runtime dependency");
-if (!serviceWorker.includes("yz-v25")) fail("PWA cache version was not advanced");
+if (!serviceWorker.includes("yz-v26")) fail("PWA cache version was not advanced");
+for (const profile of ["gurnov-puppet-head-profile-left.svg", "gurnov-puppet-head-profile-right.svg"]) {
+  if (!serviceWorker.includes(profile)) fail("PWA offline shell is missing " + profile);
+}
 for (const asset of ["assets/champions/gurny-2d-puppet.js", "assets/champions/gurny-2d-stage.js", "assets/champions/gurnov-puppet.svg.gz.b64", "assets/champions/gurnov-puppet-head.svg"]) {
   if (!serviceWorker.includes(asset)) fail("PWA offline shell is missing " + asset);
 }
@@ -95,11 +98,14 @@ for (const [name, asset, view, source, expected] of [
   ["left profile", profileLeft, "true-left-profile", "PHOTO-2026-11-04-10-09-49-4.jpg", 30],
   ["right profile", profileRight, "true-right-profile", "PHOTO-2026-11-04-10-09-49-12.jpg", 30]
 ]) {
-  const match = asset.match(/<g\\b(?=[^>]*\\bid="head")([^>]*)>([\\s\\S]*?)<\\/g>/);
-  if (!match || !match[1].includes('data-view="' + view + '"') ||
-      !match[1].includes('data-source-photo="' + source + '"') ||
-      (match[2].match(/<path\\b/g) || []).length !== expected ||
-      /<(?:image|video|foreignObject)\\b/i.test(asset)) {
+  const groupStart = asset.indexOf('<g id="head"');
+  const groupEnd = asset.indexOf('</g>', groupStart);
+  const group = asset.slice(groupStart, groupEnd);
+  const pathCount = group.split("<path").length - 1;
+  if (groupStart < 0 || !group.includes('data-view="' + view + '"') ||
+      !group.includes('data-source-photo="' + source + '"') ||
+      pathCount !== expected ||
+      group.includes("<image") || group.includes("<video") || group.includes("<foreignObject")) {
     fail("Invalid independent " + name + " SVG source");
   }
 }
@@ -157,6 +163,7 @@ const sandbox = {
 runInNewContext(runtime, sandbox, { filename: "gurny-2d-puppet.js" });
 const rig = sandbox.window.Gurnov2D;
 if (!rig) fail("Gurnov2D runtime did not register");
+if (rig.poses.arms_out.arm_left_upper !== 50 || rig.poses.arms_up.arm_left_upper !== 110) fail("Arm exercise angles exceed the updated safe pose limits");
 const report = rig.attach(fakeSvg);
 if (report.layers !== 17 || report.pathCount !== 393) fail("2D rig attach report is inconsistent");
 for (const pose of Object.keys(rig.poses)) await rig.setPose(pose, 0);
