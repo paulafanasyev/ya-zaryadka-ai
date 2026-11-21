@@ -778,6 +778,10 @@ function vSession() {
   var championAvatar = S.championRoutine
     ? '<aside class="champion-avatar-stage" aria-label="Рисованный 2D-образ Владимира Борисовича Гурного">'+
       '<div id="championCoachAvatar" data-champion-avatar data-avatar-view="coach" data-avatar-pose="idle" data-status="championAvatarStatus" role="img" aria-label="Рисованный 2D-персонаж Владимира Борисовича Гурного"></div>'+
+      '<div class="champion-head-view-controls" role="group" aria-label="Ракурс головы Гурнова">'+
+      '<button type="button" data-head-view="front" aria-pressed="true" aria-label="Анфас">Ф</button>'+
+      '<button type="button" data-head-view="left_profile" aria-pressed="false" aria-label="Профиль влево">Л</button>'+
+      '<button type="button" data-head-view="right_profile" aria-pressed="false" aria-label="Профиль вправо">П</button></div>'+
       '<p class="champion-avatar-status" id="championAvatarStatus" role="status" aria-live="polite">Загружаю 2D-персонажа Гурнова…</p></aside>'
     : '';
   return '<div class="sess"><div class="cam"><video id="v" playsinline muted autoplay></video><canvas id="c"></canvas>' + championAvatar +
@@ -1048,6 +1052,28 @@ var ACT = {
   'del-all': function () { [C.STORAGE_KEY, PIN_KEY, LOCK_KEY].forEach(function (k) { localStorage.removeItem(k); }); state = C.initialData(); ui = Object.assign(ui, { tab: 'home', screen: null, ob: 0, obName: '', obAge: 8, obConsent: false, parentUntil: 0, confirmDel: false, pinMode: null, pin: '' }); hush(); render(); toast('Все данные удалены'); }
 };
 document.addEventListener('click', function (e) {
+  var headViewButton = e.target.closest('[data-head-view]');
+  if (headViewButton) {
+    e.preventDefault();
+    var stage = headViewButton.closest('.champion-avatar-stage');
+    var controls = stage ? Array.from(stage.querySelectorAll('[data-head-view]')) : [];
+    if (!window.YZChampionAvatar || !stage) return;
+    controls.forEach(function (button) { button.disabled = true; });
+    window.YZChampionAvatar.setHeadView('championCoachAvatar', headViewButton.getAttribute('data-head-view'), 280)
+      .then(function () {
+        controls.forEach(function (button) {
+          button.setAttribute('aria-pressed', String(button === headViewButton));
+        });
+      })
+      .catch(function (error) {
+        var status = $('#championAvatarStatus');
+        if (status) status.textContent = 'Не удалось сменить ракурс: ' + (error.message || error);
+      })
+      .finally(function () {
+        controls.forEach(function (button) { button.disabled = false; });
+      });
+    return;
+  }
   if (!window.__yzUnlocked) { window.__yzUnlocked = true; try { Music.unlock(); if ('speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined' && !VQ.cur) { var u0 = new SpeechSynthesisUtterance(' '); u0.volume = 0; speechSynthesis.speak(u0); } } catch (x) { } }
   var el = e.target.closest('[data-act]'); if (!el) return;
   var fn = ACT[el.getAttribute('data-act')]; if (!fn) return;
