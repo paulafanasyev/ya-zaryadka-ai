@@ -30,7 +30,7 @@ for (const view of ["front", "left_profile", "right_profile"]) {
   if (!app.includes('data-head-view="' + view + '"')) fail("Champion workout is missing the " + view + " head-view control");
 }
 if (!app.includes("YZChampionAvatar.setHeadView")) fail("Champion workout does not call the 2D head-view API");
-if (!styleText.includes(".champion-head-view-controls") || !styleText.includes("data-head-view")) fail("Champion head-view controls are not styled");
+if (!styleText.includes(".champion-head-view-controls") || !styleText.includes("aria-pressed")) fail("Champion head-view controls are not styled");
 if (app.includes('<canvas id="championCoachAvatar"') || app.includes("трёхмерный") || app.includes("3D-модель") || app.includes("data-avatar-view-toggle")) fail("Legacy 3D canvas or view control remains in the Champion session");
 if (!stage.includes("querySelectorAll('[data-champion-avatar]')") || !stage.includes("window.Gurnov2D.attach")) fail("2D adapter does not mount the 2D placeholder and rig");
 const armsStart = stage.indexOf("case 'arms'");
