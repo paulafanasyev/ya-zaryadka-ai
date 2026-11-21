@@ -5,7 +5,7 @@ import { runInNewContext } from "node:vm";
 import { spawnSync } from "node:child_process";
 
 const fail = (message) => { throw new Error(message); };
-const [html, app, serviceWorker, packageText, stage, runtime, champions, encoded, headSvg, preview] = await Promise.all([
+const [html, app, serviceWorker, packageText, stage, runtime, champions, encoded, headSvg, profileLeft, profileRight, preview] = await Promise.all([
   readFile("index.html", "utf8"),
   readFile("app.js", "utf8"),
   readFile("sw.js", "utf8"),
@@ -15,6 +15,8 @@ const [html, app, serviceWorker, packageText, stage, runtime, champions, encoded
   readFile("assets/champions/champions.js", "utf8"),
   readFile("assets/champions/gurnov-puppet.svg.gz.b64", "utf8"),
   readFile("assets/champions/gurnov-puppet-head.svg", "utf8"),
+  readFile("assets/champions/gurnov-puppet-head-profile-left.svg", "utf8"),
+  readFile("assets/champions/gurnov-puppet-head-profile-right.svg", "utf8"),
   readFile("gurnov-2d-preview.html", "utf8")
 ]);
 const pkg = JSON.parse(packageText);
@@ -40,6 +42,9 @@ if (!preview.includes('id="championCoachAvatar"') || !preview.includes("data-cha
 if (!preview.includes("assets/champions/gurny-2d-puppet.js") || !preview.includes("assets/champions/gurny-2d-stage.js")) fail("2D preview does not load the vector rig and stage");
 for (const pose of previewControls) {
   if (!preview.includes('data-pose="' + pose + '"')) fail("2D preview is missing the " + pose + " control");
+}
+for (const view of ["front", "left_profile", "right_profile"]) {
+  if (!preview.includes('data-head-view="' + view + '"')) fail("2D preview is missing the " + view + " head-view control");
 }
 if (/<video\\b|(?:src|href)=["'][^"']+\\.(?:mp4|mov|gif)(?:\\?[^"']*)?["']|three\\.module\\.js|avatar-stage\\.js/i.test(preview)) {
 if (/<video\b|(?:src|href)=["'][^"']+\.(?:mp4|mov|gif)(?:\?[^"']*)?["']|three\.module\.js|avatar-stage\.js/i.test(preview)) {
@@ -77,8 +82,26 @@ if (!headMatch || !/data-pivot="381,194"/.test(headMatch[1]) || headPathCount !=
 if (/<(image|video|foreignObject)\b/i.test(headSvg) || /(?:href|xlink:href)="https?:/i.test(headSvg)) {
   fail("Head overlay must contain local vector paths only, with no raster/video/remote assets");
 }
-if (!stage.includes("basePathCount - oldHeadPathCount + overlayPathCount") || !stage.includes("data-face-revision")) {
+if (!stage.includes("basePathCount - oldHeadPathCount + overlayPathCount") || !stage.includes("expectedRuntimePathCount") || !stage.includes("data-face-revision")) {
   fail("Stage does not verify the replacement head's path count and revision");
+}
+if (!stage.includes("data-joint-cap") || !stage.includes("elbow-left") || !stage.includes("elbow-right")) {
+  fail("Stage is missing the two vector elbow joint caps");
+}
+if (!stage.includes("setHeadView") || !stage.includes("HEAD_LEFT_URL") || !stage.includes("HEAD_RIGHT_URL")) {
+  fail("Stage does not load and expose the two independent profile head views");
+}
+for (const [name, asset, view, source, expected] of [
+  ["left profile", profileLeft, "true-left-profile", "PHOTO-2026-11-04-10-09-49-4.jpg", 30],
+  ["right profile", profileRight, "true-right-profile", "PHOTO-2026-11-04-10-09-49-12.jpg", 30]
+]) {
+  const match = asset.match(/<g\\b(?=[^>]*\\bid="head")([^>]*)>([\\s\\S]*?)<\\/g>/);
+  if (!match || !match[1].includes('data-view="' + view + '"') ||
+      !match[1].includes('data-source-photo="' + source + '"') ||
+      (match[2].match(/<path\\b/g) || []).length !== expected ||
+      /<(?:image|video|foreignObject)\\b/i.test(asset)) {
+    fail("Invalid independent " + name + " SVG source");
+  }
 }
 const layerIds = [
   "pelvis", "torso", "neck", "head",
