@@ -1,0 +1,74 @@
+{
+  "version": "1.17.0",
+  "date": "2026-11-21",
+  "branch": "feat/gurny-2d-puppet-animation",
+  "scope": [
+    "separate neck/head motion from torso side bends",
+    "reduce unnecessary neutral stops between left/right movement phases",
+    "stage squat and forward-bend exercise phases",
+    "resolve interrupted pose and hold promises"
+  ],
+  "changes": {
+    "new_poses": [
+      "neck_left",
+      "neck_right",
+      "twist_left",
+      "twist_right",
+      "squat_half",
+      "trunk_forward",
+      "trunk_forward_soft"
+    ],
+    "choreography": {
+      "neck": ["neck_left", "neck_right", "neutral"],
+      "twist": ["twist_left", "twist_right", "arms_out", "neutral"],
+      "march": ["march_left", "march_right", "neutral"],
+      "side_bend": ["bend_left", "bend_right", "neutral"],
+      "squat": ["squat_half", "squat", "squat_half", "neutral"],
+      "forward_bend": ["trunk_forward", "trunk_forward_soft", "neutral"]
+    },
+    "runtime_cancel": "stopMotion resolves active pose promise and clears/resolves pending hold timer"
+  },
+  "source_material_audit": {
+    "library_materials_verified": [
+      "Gurnov_2D_prototype_v0.1.zip",
+      "Gurnov_2D_character_front.png",
+      "Gurnov_2D_character_pose_sheet.png",
+      "Gurnov_2D_arm_warmup_demo.gif",
+      "Gurnov_2D_arm_warmup_demo.mp4",
+      "Gurnov_2D_clean_pose_cycle_v0.5.zip",
+      "Gurnov_2D_rig_prototype_v0.3.zip",
+      "motion_contact_sheet.jpg",
+      "layers_contact.png"
+    ],
+    "library_photos_reviewed": [
+      "1000076531.jpg (front reference)",
+      "1000076563.jpg (profile reference)"
+    ],
+    "canonical_archive": {
+      "url": "https://disk.yandex.ru/d/orTQpmbLngXa8A",
+      "access": "NOT PROVEN: external link could not be opened in this environment",
+      "face_refinement": "NOT PERFORMED; current 1.15.0 vector head remains unaccepted"
+    },
+    "video_usage": "source videos/GIFs were inspected as references only; they are not the runtime avatar"
+  },
+  "validation": {
+    "local_fixture_node_check": "PASS",
+    "local_fixture_motion_regression": "PASS 9/9; copied isolated fixture, not the private repository checkout",
+    "exact_branch_test_execution": "PENDING GitHub Actions",
+    "browser_visual_review": "NOT PROVEN for v1.17.0",
+    "android_webview": "NOT PROVEN"
+  },
+  "guardrails": {
+    "main_modified": false,
+    "pull_request_created": false,
+    "pull_request_merged": false,
+    "apk_built": false,
+    "three_d_runtime_used": false,
+    "source_video_used_as_avatar": false
+  },
+  "next_steps": [
+    "Confirm GitHub Actions run on the exact branch head",
+    "Visually inspect the updated motion cycles and joint seams in browser",
+    "Obtain accessible canonical photo archive for 1:1 face and body proportion review"
+  ]
+}
