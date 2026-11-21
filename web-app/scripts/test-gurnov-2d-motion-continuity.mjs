@@ -18,7 +18,7 @@ function extractBalanced(source, marker) {
     const char = source[index];
     if (quote) {
       if (escaped) { escaped = false; continue; }
-      if (char === '\\\\') { escaped = true; continue; }
+      if (char === '\\') { escaped = true; continue; }
       if (char === quote) quote = null;
       continue;
     }
@@ -33,8 +33,9 @@ function extractBalanced(source, marker) {
 }
 
 const poses = runInNewContext('(' + extractBalanced(runtimeSource, 'const POSES =') + ')');
-const choreographySource = extractBalanced(stageSource, 'function choreography(kind)');
-const choreography = runInNewContext('(' + choreographySource + ')');
+const choreographyBlock = extractBalanced(stageSource, 'function choreography(kind)');
+const choreography = runInNewContext('(function choreography(kind) ' + choreographyBlock + ')');
+const poseNames = kind => Array.from(choreography(kind), step => step.pose);
 
 function createClock() {
   let now = 0, nextId = 1;
@@ -104,7 +105,7 @@ test('neck poses isolate the neck and head without rotating the torso', () => {
   assert.equal(poses.neck_left.head, -3);
   assert.equal(poses.neck_right.neck, 7);
   assert.equal(poses.neck_right.head, 3);
-  assert.deepEqual(choreography('neck').map(step => step.pose), ['neck_left','neck_right','neutral']);
+  assert.deepEqual(poseNames('neck'), ['neck_left','neck_right','neutral']);
 });
 
 test('twists are named, bounded and symmetric', () => {
@@ -114,23 +115,23 @@ test('twists are named, bounded and symmetric', () => {
   assert.equal(poses.twist_left.arm_right_upper, -50);
   assert.equal(poses.twist_right.arm_left_upper, 50);
   assert.equal(poses.twist_right.arm_right_upper, -50);
-  assert.deepEqual(choreography('twist').map(step => step.pose), ['twist_left','twist_right','arms_out','neutral']);
+  assert.deepEqual(poseNames('twist'), ['twist_left','twist_right','arms_out','neutral']);
 });
 
 test('march alternates legs without an abrupt neutral pause between sides', () => {
   const steps = choreography('march');
-  assert.deepEqual(steps.map(step => step.pose), ['march_left','march_right','neutral']);
+  assert.deepEqual(Array.from(steps, step => step.pose), ['march_left','march_right','neutral']);
   assert.equal(poses.march_left.leg_left_thigh, 32);
   assert.equal(poses.march_right.leg_right_thigh, -32);
 });
 
 test('side bends transition directly left-to-right and then recover', () => {
-  assert.deepEqual(choreography('trunk').map(step => step.pose), ['bend_left','bend_right','neutral']);
+  assert.deepEqual(poseNames('trunk'), ['bend_left','bend_right','neutral']);
 });
 
 test('forward bend and squat use staged recovery poses', () => {
-  assert.deepEqual(choreography('toes').map(step => step.pose), ['trunk_forward','trunk_forward_soft','neutral']);
-  assert.deepEqual(choreography('squat').map(step => step.pose), ['squat_half','squat','squat_half','neutral']);
+  assert.deepEqual(poseNames('toes'), ['trunk_forward','trunk_forward_soft','neutral']);
+  assert.deepEqual(poseNames('squat'), ['squat_half','squat','squat_half','neutral']);
   assert.ok(poses.squat_half.leg_left_shin > poses.squat.leg_left_shin);
   assert.ok(Math.abs(poses.squat_half.leg_left_shin) < Math.abs(poses.squat.leg_left_shin));
 });
