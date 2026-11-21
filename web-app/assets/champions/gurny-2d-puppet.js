@@ -89,6 +89,7 @@
         resolve();
       }, duration);
     });
+  }
   function runPose(values, duration, token) {
     const from = { ...current }, to = {};
     for (const id of REQUIRED) to[id] = Number(values[id] || 0);
