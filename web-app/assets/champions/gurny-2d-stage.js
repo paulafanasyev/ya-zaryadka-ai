@@ -4,6 +4,9 @@
   const STAGE_ID = 'championCoachAvatar';
   const SCRIPT_URL = new URL('gurnov-puppet.svg.gz.b64', import.meta.url);
   const HEAD_URL = new URL('gurnov-puppet-head.svg', import.meta.url);
+  const HEAD_LEFT_URL = new URL('gurnov-puppet-head-profile-left.svg', import.meta.url);
+  const HEAD_RIGHT_URL = new URL('gurnov-puppet-head-profile-right.svg', import.meta.url);
+  const SVG_NS = 'http://www.w3.org/2000/svg';
   const mounted = new WeakMap();
   const active = new Map();
   const STYLE = `
@@ -92,9 +95,173 @@
         ];
     }
   }
+  function parseHeadAsset(source, view, expectedPathCount) {
+    const parsed = new DOMParser().parseFromString(source, 'image/svg+xml');
+    if (parsed.querySelector('parsererror') || parsed.documentElement.localName !== 'svg') {
+      throw new Error('Некорректный SVG головы: ' + view);
+    }
+    const root = parsed.documentElement;
+    const group = root.querySelector('[id="head"]');
+    if (!group || group.getAttribute('data-pivot') !== '381,194') {
+      throw new Error('Неверная точка крепления головы: ' + view);
+    }
+    if (group.querySelector('image,video,foreignObject') || /(?:href|xlink:href)="https?:/i.test(group.outerHTML)) {
+      throw new Error('Ракурс должен состоять только из локальных векторных контуров: ' + view);
+    }
+    const pathCount = group.querySelectorAll('path').length;
+    if (pathCount !== expectedPathCount) {
+      throw new Error('Неверное число контуров для ' + view + ': ' + pathCount);
+    }
+    if (view === 'left_profile' &&
+        (group.getAttribute('data-view') !== 'true-left-profile' ||
+         group.getAttribute('data-source-photo') !== 'PHOTO-2026-11-04-10-09-49-4.jpg')) {
+      throw new Error('Левый профиль не привязан к эталонному фото №6');
+    }
+    if (view === 'right_profile' &&
+        (group.getAttribute('data-view') !== 'true-right-profile' ||
+         group.getAttribute('data-source-photo') !== 'PHOTO-2026-11-04-10-09-49-12.jpg' ||
+         group.hasAttribute('transform'))) {
+      throw new Error('Правый профиль должен быть независимым видом по фото №14');
+    }
+    return group;
+  }
+
+  function addJointCaps(svgRoot) {
+    const caps = [
+      {
+        group: 'arm_left_forearm',
+        id: 'elbow-left',
+        d: 'M242 402 C249 395 271 395 278 402 C284 410 284 433 277 441 C270 449 250 449 243 441 C236 433 236 410 242 402Z'
+      },
+      {
+        group: 'arm_right_forearm',
+        id: 'elbow-right',
+        d: 'M490 402 C497 395 519 395 526 402 C532 410 532 433 525 441 C518 449 498 449 491 441 C484 433 484 410 490 402Z'
+      }
+    ];
+    for (const cap of caps) {
+      const group = svgRoot.querySelector('[id="' + cap.group + '"]');
+      if (!group) throw new Error('Не найдена группа локтевого сустава: ' + cap.group);
+      if (group.querySelector('[data-joint-cap="' + cap.id + '"]')) continue;
+      const path = document.createElementNS(SVG_NS, 'path');
+      path.setAttribute('data-joint-cap', cap.id);
+      path.setAttribute('fill', '#0149b1');
+      path.setAttribute('fill-rule', 'nonzero');
+      path.setAttribute('d', cap.d);
+      group.insertBefore(path, group.firstChild);
+    }
+    return caps.length;
+  }
+
+  function createHeadViewController(headGroup, views) {
+    let currentView = 'front';
+    let activeLayer = null;
+    let transition = null;
+    let frame = 0;
+    let disposed = false;
+
+    function makeLayer(view) {
+      const layer = document.createElementNS(SVG_NS, 'g');
+      layer.setAttribute('data-head-view-layer', view);
+      layer.setAttribute('data-head-view', view);
+      layer.setAttribute('opacity', '1');
+      for (const child of Array.from(views[view].children)) {
+        layer.appendChild(document.importNode(child, true));
+      }
+      return layer;
+    }
+
+    function settleTransition() {
+      if (frame) cancelAnimationFrame(frame);
+      frame = 0;
+      if (!transition) return;
+      const pending = transition;
+      const fromOpacity = Number(pending.from.getAttribute('opacity') || 0);
+      const toOpacity = Number(pending.to.getAttribute('opacity') || 0);
+      const chosen = toOpacity >= fromOpacity ? pending.to : pending.from;
+      for (const child of Array.from(headGroup.children)) {
+        if (child !== chosen) child.remove();
+      }
+      chosen.setAttribute('opacity', '1');
+      activeLayer = chosen;
+      currentView = chosen.getAttribute('data-head-view-layer');
+      transition = null;
+      pending.resolve(false);
+    }
+
+    function setHeadView(view, duration = 260) {
+      if (disposed) return Promise.reject(new Error('Переключатель ракурса уже закрыт'));
+      if (!Object.prototype.hasOwnProperty.call(views, view)) {
+        return Promise.reject(new Error('Неизвестный ракурс головы: ' + view));
+      }
+      settleTransition();
+      if (view === currentView && activeLayer) return Promise.resolve(false);
+      if (!activeLayer) {
+        activeLayer = makeLayer('front');
+        headGroup.replaceChildren(activeLayer);
+        currentView = 'front';
+      }
+      const from = activeLayer;
+      const to = makeLayer(view);
+      to.setAttribute('opacity', '0');
+      headGroup.appendChild(to);
+      const ms = Math.max(0, Number(duration) || 0);
+      if (!ms) {
+        from.remove();
+        to.setAttribute('opacity', '1');
+        activeLayer = to;
+        currentView = view;
+        headGroup.setAttribute('data-active-head-view', view);
+        return Promise.resolve(true);
+      }
+      const start = performance.now();
+      return new Promise(resolve => {
+        transition = {from, to, resolve};
+        const tick = now => {
+          if (disposed || !transition || transition.to !== to) return;
+          const t = Math.min(1, Math.max(0, (now - start) / ms));
+          const eased = t * t * (3 - 2 * t);
+          from.setAttribute('opacity', String(1 - eased));
+          to.setAttribute('opacity', String(eased));
+          if (t < 1) {
+            frame = requestAnimationFrame(tick);
+            return;
+          }
+          frame = 0;
+          from.remove();
+          to.setAttribute('opacity', '1');
+          activeLayer = to;
+          currentView = view;
+          headGroup.setAttribute('data-active-head-view', view);
+          transition = null;
+          resolve(true);
+        };
+        frame = requestAnimationFrame(tick);
+      });
+    }
+
+    activeLayer = makeLayer('front');
+    headGroup.replaceChildren(activeLayer);
+    headGroup.setAttribute('data-active-head-view', 'front');
+
+    return {
+      setHeadView,
+      getState() { return {view: currentView, transitioning: !!transition}; },
+      dispose() {
+        disposed = true;
+        if (frame) cancelAnimationFrame(frame);
+        frame = 0;
+        if (transition) {
+          transition.resolve(false);
+          transition = null;
+        }
+      }
+    };
+  }
+
   function createApi(stage, statusId) {
     let activePose = stage.dataset.avatarPose || 'idle';
-    let paused = false, visible = true, loaded = false, destroyed = false;
+    let paused = false, visible = true, loaded = false, destroyed = false, headController = null;
     function stop() {
       if (window.Gurnov2D) window.Gurnov2D.stopSequence();
     }
@@ -110,6 +277,10 @@
         activePose = String(kind || 'idle');
         if (loaded) play();
       },
+      setHeadView(view, duration) {
+        if (!headController) return Promise.reject(new Error('Голова ещё загружается'));
+        return headController.setHeadView(view, duration);
+      },
       setPaused(value) {
         paused = !!value;
         if (paused) stop(); else play();
@@ -120,11 +291,12 @@
       },
       dispose() {
         destroyed = true;
+        if (headController) headController.dispose();
         stop();
         active.delete(stage);
         mounted.delete(stage);
       },
-      getState() { return {loaded,activePose,paused,visible}; }
+      getState() { return {loaded,activePose,paused,visible,headView:headController ? headController.getState() : {view:'front',transitioning:false}}; }
     };
     Promise.all([
       fetch(SCRIPT_URL, {credentials:'same-origin',cache:'force-cache'})
@@ -145,51 +317,58 @@
         .then(response => {
           if (!response.ok) throw new Error('HTTP ' + response.status + ' при загрузке векторной головы');
           return response.text();
+        }),
+      fetch(HEAD_LEFT_URL, {credentials:'same-origin',cache:'force-cache'})
+        .then(response => {
+          if (!response.ok) throw new Error('HTTP ' + response.status + ' при загрузке левого профиля');
+          return response.text();
+        }),
+      fetch(HEAD_RIGHT_URL, {credentials:'same-origin',cache:'force-cache'})
+        .then(response => {
+          if (!response.ok) throw new Error('HTTP ' + response.status + ' при загрузке правого профиля');
+          return response.text();
         })
     ])
-      .then(([source, headSource]) => {
+      .then(([source, headSource, leftSource, rightSource]) => {
         const parsed = new DOMParser().parseFromString(source, 'image/svg+xml');
-        const headParsed = new DOMParser().parseFromString(headSource, 'image/svg+xml');
-        if (parsed.querySelector('parsererror') || headParsed.querySelector('parsererror')) {
-          throw new Error('Некорректный SVG-файл куклы или головы');
+        if (parsed.querySelector('parsererror') || parsed.documentElement.localName !== 'svg') {
+          throw new Error('Некорректный SVG-файл полнофигурной куклы');
         }
         const sourceSvg = parsed.documentElement;
-        const headSvg = headParsed.documentElement;
-        if (!sourceSvg || sourceSvg.localName !== 'svg' || !headSvg || headSvg.localName !== 'svg') {
-          throw new Error('Не найден корневой SVG');
-        }
+        const frontView = parseHeadAsset(headSource, 'front', 41);
+        const leftView = parseHeadAsset(leftSource, 'left_profile', 30);
+        const rightView = parseHeadAsset(rightSource, 'right_profile', 30);
         const oldHead = sourceSvg.querySelector('[id="head"]');
-        const overlayHead = headSvg.querySelector('[id="head"]');
-        if (!oldHead || !overlayHead) throw new Error('В SVG не найден слой головы для замены');
-        if (overlayHead.getAttribute('data-pivot') !== '381,194') {
-          throw new Error('Контрольная точка новой головы не совпадает с 2D-ригом');
-        }
-        if (headSvg.querySelector('image,video,foreignObject')) {
-          throw new Error('Голова должна состоять только из векторных контуров');
-        }
+        if (!oldHead) throw new Error('В SVG не найден слой головы для замены');
         const basePathCount = sourceSvg.querySelectorAll('path').length;
         const oldHeadPathCount = oldHead.querySelectorAll('path').length;
-        const overlayPathCount = overlayHead.querySelectorAll('path').length;
-        if (overlayPathCount !== 41) throw new Error('Векторная голова v1.15.0 должна содержать 41 контур');
+        const overlayPathCount = frontView.querySelectorAll('path').length;
         const svgRoot = document.importNode(sourceSvg, true);
         const currentHead = svgRoot.querySelector('[id="head"]');
-        const importedHead = document.importNode(overlayHead, true);
+        const importedHead = document.importNode(frontView, true);
         importedHead.setAttribute('data-face-revision', 'v1.15.0');
-        currentHead.replaceWith(importedHead);
         const expectedPathCount = basePathCount - oldHeadPathCount + overlayPathCount;
+        currentHead.replaceWith(importedHead);
+        headController = createHeadViewController(importedHead, {
+          front: importedHead,
+          left_profile: leftView,
+          right_profile: rightView
+        });
+        const jointCapCount = addJointCaps(svgRoot);
+        const expectedRuntimePathCount = expectedPathCount + jointCapCount;
         svgRoot.classList.add('gurny-2d-character');
         svgRoot.setAttribute('role','img');
         svgRoot.setAttribute('aria-label','Рисованный 2D-персонаж Владимира Борисовича Гурного');
         svgRoot.setAttribute('data-face-revision','v1.15.0');
         stage.querySelector('[data-gurny-svg]').replaceChildren(svgRoot);
         const report = window.Gurnov2D.attach(svgRoot);
-        if (report.layers !== 17 || report.pathCount !== expectedPathCount) {
+        if (report.layers !== 17 || report.pathCount !== expectedRuntimePathCount) {
           throw new Error('Структура 2D-рига или замена головы не прошла проверку');
         }
         loaded = true;
         stage.dataset.avatarReady = 'true';
         stage.dataset.avatarFaceRevision = '1.15.0';
-        setStatus(statusId, '2D-аватар загружен: ' + report.pathCount + ' контуров; лицо v1.15.0');
+        setStatus(statusId, '2D-аватар загружен: ' + report.pathCount + ' контуров; лицо v1.15.0, три 2D-ракурса');
         play();
       })
       .catch(error => {
@@ -236,11 +415,16 @@
     document.querySelectorAll('[data-champion-avatar]').forEach(upgrade);
   }
   window.YZChampionAvatar = {
-    profile: 'gurnov-svg-rig-v1.15.0',
+    profile: 'gurnov-svg-rig-v1.16.0',
     setPose(target, kind) {
       const element = typeof target === 'string' ? document.getElementById(target) : target;
       const api = element && mounted.get(element);
       if (api) api.setPose(kind);
+    },
+    setHeadView(target, view, duration) {
+      const element = typeof target === 'string' ? document.getElementById(target) : target;
+      const api = element && mounted.get(element);
+      return api ? api.setHeadView(view, duration) : Promise.reject(new Error('2D-аватар не найден'));
     },
     setPaused(target, value) {
       const element = typeof target === 'string' ? document.getElementById(target) : target;
