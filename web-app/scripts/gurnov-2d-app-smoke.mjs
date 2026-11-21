@@ -174,4 +174,4 @@ for (const pose of Object.keys(rig.poses)) await rig.setPose(pose, 0);
 await rig.playSequence([{ pose: "march_left", duration: 0 }, { pose: "neutral", duration: 0 }], false);
 if (Math.abs(rig.getState().pose.leg_left_thigh) > 0.001) fail("Sequence did not return to neutral");
 if (!rig.getState().loaded || rig.getState().layers !== 17) fail("2D rig state is not ready");
-console.log("Gurnov 2D app smoke: PASS (17 joints, 393 authored body paths, 2 dynamic elbow caps, 41/30/30 head-view sources, three-way app controls, safe arm angles, nine exercise poses, offline profile assets; no 3D runtime)");
+console.log("Gurnov 2D app smoke: PASS (17 rig layers, 393 authored body paths, 2 dynamic elbow caps, 41/30/30 head-view sources, three-way app controls, safe arm angles, 17 named poses including isolated neck/twist/forward-bend/squat staging, offline profile assets; no 3D runtime)");
