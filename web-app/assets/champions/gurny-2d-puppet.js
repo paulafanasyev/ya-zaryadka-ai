@@ -16,8 +16,8 @@
   const POSES = {
     neutral: {},
     presenter: { arm_left_upper: 8, arm_left_forearm: -10, hand_left: -4, arm_right_upper: -4 },
-    arms_out: { arm_left_upper: 75, arm_right_upper: -75 },
-    arms_up: { arm_left_upper: 145, arm_left_forearm: 20, arm_right_upper: -145, arm_right_forearm: -20 },
+    arms_out: { arm_left_upper: 50, arm_right_upper: -50 },
+    arms_up: { arm_left_upper: 110, arm_left_forearm: 20, arm_right_upper: -110, arm_right_forearm: -20 },
     march_left: { leg_left_thigh: 32, leg_left_shin: -32, foot_left: 0, arm_left_upper: -16, arm_right_upper: 16 },
     march_right: { leg_right_thigh: -32, leg_right_shin: 32, foot_right: 0, arm_left_upper: 16, arm_right_upper: -16 },
     squat: { leg_left_thigh: 15, leg_right_thigh: -15, leg_left_shin: -22, leg_right_shin: 22, torso: -3 },
