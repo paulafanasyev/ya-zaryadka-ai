@@ -37,6 +37,8 @@
 - PASS — interrupted transition: переход front→left был прерван более поздним запросом right; предыдущий Promise завершился как cancelled, новый завершился успешно; right оставил 30 path и один слой; обратный переход в front вернул 41 path.
 - PASS — arm bounds: arms_out ±50° и arms_up ±110°; обе кисти остались в пределах SVG viewBox.
 - PASS — visual browser review: полный персонаж в neutral, arms_out, arms_up, march_left, squat и bend_left; отдельно просмотрены три вида головы.
+- PASS — Vercel status check для финального HEAD ветки: SUCCESS. Это статус сборки/preview deployment, не физическое тестирование устройства.
+- NOT PROVEN — GitHub Actions run #44864612821 завершился failure; job integration-smoke возвращает пустой список шагов, logs_url отсутствует, запрос логов отвечает 404. Выполнение тестовой команды в hosted runner не подтверждено.
 
 ## Что ещё не доказано
 
