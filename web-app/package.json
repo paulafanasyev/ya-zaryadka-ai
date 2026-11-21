@@ -9,6 +9,7 @@
     "postinstall": "node scripts/vendor-mediapipe.mjs",
     "vendor": "node scripts/vendor-mediapipe.mjs",
     "test": "node scripts/release-smoke.mjs",
+    "test:gurnov2d": "node --test scripts/test-gurnov-2d-puppet.mjs scripts/test-gurnov-2d-motion-continuity.mjs",
     "build:www": "node scripts/prepare-www.mjs",
     "assets": "capacitor-assets generate --iconBackgroundColor '#3a9c39' --iconBackgroundColorDark '#1d5c21' --splashBackgroundColor '#3a9c39' --splashBackgroundColorDark '#1d5c21'",
     "native:add": "npm run build:www && (test -d android || cap add android) && (test -d ios || cap add ios || true)",
