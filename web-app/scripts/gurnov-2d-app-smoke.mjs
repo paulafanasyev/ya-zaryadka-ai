@@ -5,7 +5,7 @@ import { runInNewContext } from "node:vm";
 import { spawnSync } from "node:child_process";
 
 const fail = (message) => { throw new Error(message); };
-const [html, app, serviceWorker, packageText, stage, runtime, champions, encoded, headSvg, profileLeft, profileRight, preview] = await Promise.all([
+const [html, app, serviceWorker, packageText, stage, runtime, champions, encoded, headSvg, profileLeft, profileRight, styleText, preview] = await Promise.all([
   readFile("index.html", "utf8"),
   readFile("app.js", "utf8"),
   readFile("sw.js", "utf8"),
@@ -17,6 +17,7 @@ const [html, app, serviceWorker, packageText, stage, runtime, champions, encoded
   readFile("assets/champions/gurnov-puppet-head.svg", "utf8"),
   readFile("assets/champions/gurnov-puppet-head-profile-left.svg", "utf8"),
   readFile("assets/champions/gurnov-puppet-head-profile-right.svg", "utf8"),
+  readFile("style.css", "utf8"),
   readFile("gurnov-2d-preview.html", "utf8")
 ]);
 const pkg = JSON.parse(packageText);
@@ -25,6 +26,11 @@ const stageTag = html.indexOf('src="assets/champions/gurny-2d-stage.js"');
 if (puppetTag < 0 || stageTag < 0 || puppetTag > stageTag) fail("2D runtime must load before the module stage adapter");
 if (html.includes("avatar-stage.js") || html.includes("three.module.js")) fail("3D/WebGL stage must not be loaded");
 if (!app.includes('id="championCoachAvatar" data-champion-avatar') || !app.includes("Рисованный 2D-образ")) fail("Champion workout must create the drawn 2D mount");
+for (const view of ["front", "left_profile", "right_profile"]) {
+  if (!app.includes('data-head-view="' + view + '"')) fail("Champion workout is missing the " + view + " head-view control");
+}
+if (!app.includes("YZChampionAvatar.setHeadView")) fail("Champion workout does not call the 2D head-view API");
+if (!styleText.includes(".champion-head-view-controls") || !styleText.includes("data-head-view")) fail("Champion head-view controls are not styled");
 if (app.includes('<canvas id="championCoachAvatar"') || app.includes("трёхмерный") || app.includes("3D-модель") || app.includes("data-avatar-view-toggle")) fail("Legacy 3D canvas or view control remains in the Champion session");
 if (!stage.includes("querySelectorAll('[data-champion-avatar]')") || !stage.includes("window.Gurnov2D.attach")) fail("2D adapter does not mount the 2D placeholder and rig");
 const armsStart = stage.indexOf("case 'arms'");
@@ -168,4 +174,4 @@ for (const pose of Object.keys(rig.poses)) await rig.setPose(pose, 0);
 await rig.playSequence([{ pose: "march_left", duration: 0 }, { pose: "neutral", duration: 0 }], false);
 if (Math.abs(rig.getState().pose.leg_left_thigh) > 0.001) fail("Sequence did not return to neutral");
 if (!rig.getState().loaded || rig.getState().layers !== 17) fail("2D rig state is not ready");
-console.log("Gurnov 2D app smoke: PASS (17 joints, 393 body paths, 41-path vector head overlay, 9 poses, arm-raise cycle, preview controls, source movement mappings, offline assets; no 3D runtime)");
+console.log("Gurnov 2D app smoke: PASS (17 joints, 393 authored body paths, 2 dynamic elbow caps, 41/30/30 head-view sources, three-way app controls, safe arm angles, nine exercise poses, offline profile assets; no 3D runtime)");
