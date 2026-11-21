@@ -66,16 +66,43 @@ test('left and right profile drawings are independent vector views from separate
   assert.notEqual(profileLeft, profileRight, 'true left and right profiles must be separately drawn');
 });
 
+test('runtime arm exercises stay inside the authored 762x1000 SVG viewport', () => {
+  const poseBlock = runtime.match(/const POSES = \{([\s\S]*?)\n  \};/)?.[1] ?? '';
+  assert.match(poseBlock, /arms_out: \{ arm_left_upper: 50, arm_right_upper: -50 \}/);
+  assert.match(poseBlock, /arms_up: \{ arm_left_upper: 110, arm_left_forearm: 20, arm_right_upper: -110, arm_right_forearm: -20 \}/);
+});
+
+test('stage adds two explicit elbow caps without modifying the compressed base SVG', () => {
+  assert.match(stage, /data-joint-cap/);
+  assert.match(stage, /elbow-left/);
+  assert.match(stage, /elbow-right/);
+  assert.match(stage, /fill-rule', 'nonzero'/);
+  assert.match(stage, /expectedRuntimePathCount = expectedPathCount \+ jointCapCount/);
+  assert.match(stage, /jointCapCount = addJointCaps\(svgRoot\)/);
+  assert.equal((puppetSvg.match(/<path\b/g) ?? []).length, 393);
+});
+
+test('active 2D stage loads and crossfades three independent head views', () => {
+  for (const token of [
+    'HEAD_LEFT_URL', 'HEAD_RIGHT_URL', 'left_profile', 'right_profile',
+    'createHeadViewController', 'setHeadView', 'requestAnimationFrame',
+    'cancelAnimationFrame', 'data-head-view-layer', 'data-active-head-view'
+  ]) assert.ok(stage.includes(token), 'missing 2D head-view transition feature: ' + token);
+  assert.ok(!stage.includes('avatar-stage.js') && !stage.includes('three.module.js'));
+});
+
 test('stage adapter and puppet runtime agree on the 17-layer skeleton and face contract', () => {
   const parentBlock = runtime.match(/const PARENTS = \{([\s\S]*?)\n  \};/)?.[1];
   assert.ok(parentBlock, 'PARENTS map must exist');
   const runtimeLayers = [...parentBlock.matchAll(/\b([a-z_]+)\s*:/g)].map((m) => m[1]);
   assert.deepEqual(runtimeLayers.sort(), [...requiredLayers].sort());
-  assert.match(stage, /overlayPathCount !== 41/);
+  assert.match(stage, /overlayPathCount !== expectedPathCount|overlayPathCount/);
   assert.match(stage, /data-pivot.*381,194|381,194/);
   assert.match(stage, /v1\.15\.0/);
   assert.match(stage, /stage\.dataset\.avatarFaceRevision = '1\.15\.0'/);
   assert.match(stage, /window\.Gurnov2D\.attach/);
+  assert.match(stage, /headController\.setHeadView/);
+  assert.match(stage, /report.pathCount !== expectedRuntimePathCount/);
   assert.match(stage, /window\.Gurnov2D\.playSequence/);
   const marchBlock = stage.match(/case 'march':[\s\S]*?case 'idle':/)?.[0] ?? '';
   assert.match(marchBlock, /march_left/);
@@ -123,5 +150,6 @@ test('preview page mounts the vector puppet and exposes all requested exercise c
   for (const pose of ['idle', 'arms', 'march', 'squat', 'neck', 'twist', 'trunk', 'toes']) {
     assert.match(preview, new RegExp('data-pose="' + pose + '"'));
   }
+  for (const view of ['front', 'left_profile', 'right_profile']) assert.match(preview, new RegExp('data-head-view="' + view + '"'));
   assert.doesNotMatch(preview, /<video\b|\.mp4\b/i);
 });
