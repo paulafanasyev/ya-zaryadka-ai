@@ -1,0 +1,27 @@
+{
+  "version": "1.18.0",
+  "date": "2026-11-21",
+  "status": "candidate-only",
+  "source_references": ["1000076531.jpg", "1000075557.jpg", "1000076563.jpg"],
+  "changes": ["neutral mouth", "longer nose", "reduced eye spacing", "broader chin beard", "preserved head pivot"],
+  "validation": {
+    "svg_xml": "PASS",
+    "vector_path_count": 30,
+    "gradient_ids_unique": "PASS",
+    "gradient_references_resolved": "PASS",
+    "no_raster_video_or_foreign_object": "PASS",
+    "local_node_tests": "PASS",
+    "cairosvg_render": "PASS",
+    "browser_visual_acceptance": "NOT PROVEN",
+    "likeness_1_to_1": "NOT PROVEN",
+    "canonical_photo_archive_access": "NOT PROVEN"
+  },
+  "integration": {
+    "production_head_replaced": false,
+    "stage_changed": false,
+    "main_modified": false,
+    "pr_created_or_merged": false,
+    "apk_built": false,
+    "video_or_3d_used_as_avatar": false
+  }
+}
