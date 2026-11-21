@@ -127,7 +127,17 @@
     "all_joint_seams": "NOT PROVEN: elbow bridges added; other joints require further visual calibration",
     "android_webview": "NOT PROVEN",
     "production_deployment": "NOT PROVEN",
-    "automatic_head_body_yaw": "NOT IMPLEMENTED: explicit head-only view controls"
+    "automatic_head_body_yaw": "NOT IMPLEMENTED: explicit head-only view controls",
+    "github_actions": {
+      "latest_run_id": 44864612821,
+      "job": "integration-smoke",
+      "conclusion": "failure",
+      "steps": [],
+      "logs_url": null,
+      "logs_request": "404 BlobNotFound",
+      "execution": "NOT PROVEN: the job exposes no execution steps and no readable logs"
+    },
+    "vercel_status_check": "SUCCESS on final branch head 21785960bb71455674c300de559211b156201ddf; status check only, production/mobile visual runtime not tested"
   },
   "guardrails": {
     "main_modified": false,
@@ -142,5 +152,12 @@
     "Visually refine the elbow cap contour against the real Gurnov tracksuit reference",
     "Run actual Vercel preview page and mobile Android WebView checks",
     "Resolve GitHub Actions runner/log issue and obtain real hosted CI evidence before release"
-  ]
+  ],
+  "branch_divergence": {
+    "main_sha": "cc5473f46f4c54f954f6201696959eb7b65973d8",
+    "branch_sha": "21785960bb71455674c300de559211b156201ddf",
+    "ahead_by": 336,
+    "behind_by": 24,
+    "status": "diverged"
+  }
 }
