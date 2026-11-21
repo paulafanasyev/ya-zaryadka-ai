@@ -159,14 +159,20 @@
     let transition = null;
     let frame = 0;
     let disposed = false;
+    const templates = Object.fromEntries(
+      Object.entries(views).map(([view, group]) => [
+        view,
+        Array.from(group.childNodes).map(node => node.cloneNode(true))
+      ])
+    );
 
     function makeLayer(view) {
       const layer = document.createElementNS(SVG_NS, 'g');
       layer.setAttribute('data-head-view-layer', view);
       layer.setAttribute('data-head-view', view);
       layer.setAttribute('opacity', '1');
-      for (const child of Array.from(views[view].children)) {
-        layer.appendChild(document.importNode(child, true));
+      for (const template of templates[view]) {
+        layer.appendChild(template.cloneNode(true));
       }
       return layer;
     }
