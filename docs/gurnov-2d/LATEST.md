@@ -4,7 +4,7 @@
 
 ## v1.17.0 — плавность движений и надёжная отмена
 
-- **VERIFIED in isolated local fixture:** 9 motion-continuity tests pass. This fixture is not a checkout of the private repository; exact branch execution is pending CI.
+- **VERIFIED:** Vercel preview for branch HEAD is READY; preview page and runtime/stage/test files return HTTP 200. Preview path is `/web-app/gurnov-2d-preview.html`. **NOT PROVEN:** visual screenshot/browser interaction and GitHub Actions run listing are unavailable.
 - Шея: отдельные `neck_left/right`, корпус не вращается.
 - Марш и боковые наклоны переходят слева направо без лишнего сброса в нейтраль между сторонами.
 - Присед: `squat_half → squat → squat_half → neutral`.
