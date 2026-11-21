@@ -16,6 +16,13 @@
   const POSES = {
     neutral: {},
     presenter: { arm_left_upper: 8, arm_left_forearm: -10, hand_left: -4, arm_right_upper: -4 },
+    neck_left: { neck: -7, head: -3 },
+    neck_right: { neck: 7, head: 3 },
+    twist_left: { torso: -7, arm_left_upper: 50, arm_right_upper: -50 },
+    twist_right: { torso: 7, arm_left_upper: 50, arm_right_upper: -50 },
+    squat_half: { leg_left_thigh: 8, leg_right_thigh: -8, leg_left_shin: -12, leg_right_shin: 12, torso: -2 },
+    trunk_forward: { torso: -15, neck: 4, head: 7 },
+    trunk_forward_soft: { torso: -10, neck: 2, head: 4 },
     arms_out: { arm_left_upper: 50, arm_right_upper: -50 },
     arms_up: { arm_left_upper: 110, arm_left_forearm: 20, arm_right_upper: -110, arm_right_forearm: -20 },
     march_left: { leg_left_thigh: 32, leg_left_shin: -32, foot_left: 0, arm_left_upper: -16, arm_right_upper: 16 },
@@ -27,6 +34,7 @@
   };
   const REQUIRED = Object.keys(PARENTS);
   let doc = null, nodes = new Map(), pivots = new Map(), current = {}, raf = 0, sequenceToken = 0;
+  let activePoseResolve = null, holdTimer = 0, holdResolve = null;
 
   function readPivot(el, id) {
     const raw = el.getAttribute('data-pivot');
@@ -65,7 +73,22 @@
   function stopMotion() {
     if (raf) cancelAnimationFrame(raf);
     raf = 0; sequenceToken++;
+    if (activePoseResolve) { const resolve = activePoseResolve; activePoseResolve = null; resolve(); }
+    if (holdTimer) clearTimeout(holdTimer);
+    holdTimer = 0;
+    if (holdResolve) { const resolve = holdResolve; holdResolve = null; resolve(); }
   }
+  function waitHold(ms, token) {
+    const duration = Math.max(0, Number(ms) || 0);
+    if (!duration || token !== sequenceToken) return Promise.resolve();
+    return new Promise(resolve => {
+      holdResolve = resolve;
+      holdTimer = setTimeout(() => {
+        holdTimer = 0;
+        if (holdResolve === resolve) holdResolve = null;
+        resolve();
+      }, duration);
+    });
   function runPose(values, duration, token) {
     const from = { ...current }, to = {};
     for (const id of REQUIRED) to[id] = Number(values[id] || 0);
@@ -73,14 +96,22 @@
     const ms = Math.max(0, Number(duration) || 0);
     if (!ms) { current = to; render(); return Promise.resolve(); }
     return new Promise(resolve => {
+      let settled = false;
+      const finish = () => {
+        if (settled) return;
+        settled = true;
+        if (activePoseResolve === finish) activePoseResolve = null;
+        resolve();
+      };
+      activePoseResolve = finish;
       const tick = now => {
-        if (token !== sequenceToken) { resolve(); return; }
+        if (token !== sequenceToken) { finish(); return; }
         const t = Math.min(1, (now - start) / ms);
         const eased = t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3)/2;
         for (const id of REQUIRED) current[id] = (from[id] || 0) + (to[id] - (from[id] || 0)) * eased;
         render();
         if (t < 1) raf = requestAnimationFrame(tick);
-        else { raf = 0; current = to; render(); resolve(); }
+        else { raf = 0; current = to; render(); finish(); }
       };
       raf = requestAnimationFrame(tick);
     });
@@ -106,7 +137,7 @@
         const values = normalizePose(step.pose);
         await runPose(values, step.duration ?? 420, token);
         if (token !== sequenceToken) return;
-        if (step.hold) await new Promise(resolve => setTimeout(resolve, step.hold));
+        if (step.hold) await waitHold(step.hold, token);
       }
     } while (loop && token === sequenceToken);
   }
