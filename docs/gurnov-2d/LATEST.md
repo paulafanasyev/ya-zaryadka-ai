@@ -1,3 +1,10 @@
+## v1.18.1 — фото-калибровка лица и аудит Library-риг
+
+- VERIFIED: calibration guide и тест 3/3 PASS (локальный fixture).
+- VERIFIED: clean pose cycle v0.5 — 6 PNG одинакового размера с alpha, GIF 6 кадров.
+- VERIFIED: legacy rig v0.3 — SVG XML/unique IDs PASS, 17 групп, inline JS syntax PASS.
+- NOT PROVEN: legacy rig v0.3 имеет 0 явных pivots; не готов к интеграции без pivot-калибровки. 1:1 сходство и browser acceptance — NOT PROVEN.
+
 ## v1.18.1 — фото-калибровка лица (guide-only)
 
 - VERIFIED: доступные Library фото 1000076531 (фронт), 1000075557 (портрет), 1000076563 (профиль) повторно сверены; создан нормализованный face bbox и приблизительная пара eye anchors с OpenCV Haar.
