@@ -16,3 +16,9 @@
 - NOT PROVEN: legacy rig v0.3 содержит 0 явных `data-pivot`; не интегрировать без отдельной pivot-калибровки.
 - VERIFIED: clean pose cycle v0.5 — 6 PNG одинакового размера с alpha и GIF из 6 кадров.
 - VERIFIED: arm warmup GIF — 8 кадров; использовать как движение, не как эталон лица.
+
+
+## Кандидат SVG — метаданные калибровки
+
+- VERIFIED: в v1.18.0 candidate добавлены атрибуты `data-face-calibration`, coarse face bbox, eye anchors и eye-gap. Геометрия рисунка не менялась; anchors обозначены как approximate.
+- NOT PROVEN: новая художественная геометрия и сходство 1:1; метаданные сами по себе не улучшают рисунок.
