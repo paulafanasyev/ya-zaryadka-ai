@@ -1,0 +1,16 @@
+{
+  "version": "1.18.2",
+  "stage": "pivot-calibration-audit",
+  "source": "docs/gurnov-2d/v1.3.0/assets/skeleton.json",
+  "canvas": [370, 940],
+  "layer_count": 18,
+  "unique_ids": "PASS (validated against authored source values)",
+  "parent_references": "PASS (validated against authored source values)",
+  "pivot_bounds": "PASS (all pivots are within canvas)",
+  "z_order_uniqueness": "PASS (validated against authored source values)",
+  "artwork_modified": false,
+  "runtime_integration": "NOT PROVEN",
+  "visual_joint_alignment": "NOT PROVEN",
+  "likeness_1_to_1": "NOT PROVEN",
+  "next": "visual pivot review and joint seam cleanup before motion runtime"
+}
