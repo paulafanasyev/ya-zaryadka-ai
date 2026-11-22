@@ -1,20 +1,3 @@
-## v1.18.1 — фото-калибровка лица и аудит Library-риг
-
-- VERIFIED: calibration guide и тест 3/3 PASS (локальный fixture).
-- VERIFIED: clean pose cycle v0.5 — 6 PNG одинакового размера с alpha, GIF 6 кадров.
-- VERIFIED: legacy rig v0.3 — SVG XML/unique IDs PASS, 17 групп, inline JS syntax PASS.
-- NOT PROVEN: legacy rig v0.3 имеет 0 явных pivots; не готов к интеграции без pivot-калибровки. 1:1 сходство и browser acceptance — NOT PROVEN.
-
-## v1.18.1 — фото-калибровка лица (guide-only)
-
-- VERIFIED: доступные Library фото 1000076531 (фронт), 1000075557 (портрет), 1000076563 (профиль) повторно сверены; создан нормализованный face bbox и приблизительная пара eye anchors с OpenCV Haar.
-- VERIFIED: структура calibration JSON проверена локальным Node test fixture, 3/3 PASS.
-- NOT PROVEN: точные ручные landmarks, сходство 1:1, художественная правка SVG, браузерная приёмка и runtime интеграция. Этот этап не заменяет v1.18.0 SVG-кандидат.
-
-# Гурнов 2D — текущая версия
-
-Рабочая ветка: `feat/gurny-2d-puppet-animation`.
-
 ## v1.18.0 — фото-калиброванный кандидат лица (не интегрирован)
 
 - VERIFIED: найден и повторно использован Library-фотоматериал 1000076531.jpg (фронт), 1000075557.jpg (портрет), 1000076563.jpg (профиль); создан SVG-кандидат с нейтральным ртом, длиннее носом, уменьшенной шириной глазного интервала и более широкой подбородочной бородой.
