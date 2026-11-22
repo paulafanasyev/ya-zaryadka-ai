@@ -5,6 +5,7 @@
 ## v1.18.1 — фото-калибровка лица и аудит Library-риг
 
 - VERIFIED: calibration guide и тест 3/3 PASS (локальный fixture).
+- VERIFIED: SVG-кандидат v1.18.0 содержит approximate face bbox/eye anchors v1.18.1; path count остаётся 30. Геометрия рисунка не изменена.
 - VERIFIED: clean pose cycle v0.5 — 6 PNG одинакового размера с alpha, GIF 6 кадров.
 - VERIFIED: legacy rig v0.3 — SVG XML/unique IDs PASS, 17 групп, inline JS syntax PASS.
 - NOT PROVEN: legacy rig v0.3 имеет 0 явных pivots; не готов к интеграции без pivot-калибровки. 1:1 сходство и browser acceptance — NOT PROVEN.
