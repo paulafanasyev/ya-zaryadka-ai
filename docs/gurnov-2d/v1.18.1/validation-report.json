@@ -12,5 +12,27 @@
   "runtime_integration": false,
   "main_modified": false,
   "pr_created_or_merged": false,
-  "apk_built": false
+  "apk_built": false,
+  "library_asset_audit": {
+    "legacy_rig_v03": {
+      "svg_xml": "PASS",
+      "unique_ids": "PASS",
+      "groups": 17,
+      "explicit_data_pivot_count": 0,
+      "preview_javascript_syntax": "PASS",
+      "runtime_ready": "NOT PROVEN"
+    },
+    "clean_pose_cycle_v05": {
+      "png_count": 6,
+      "same_dimensions": "PASS",
+      "alpha_channel": "PASS",
+      "gif_frame_count": 6,
+      "structural_validation": "PASS"
+    },
+    "arm_warmup_demo_gif": {
+      "frame_count": 8,
+      "identity_reference": "NOT PROVEN",
+      "motion_reference_only": true
+    }
+  }
 }
