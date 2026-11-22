@@ -1,0 +1,86 @@
+{
+  "version": "1.18.1",
+  "purpose": "Photo-based facial calibration guide for the next hand-drawn SVG revision; this is not a replacement head asset.",
+  "references": {
+    "front": "1000076531.jpg",
+    "portrait": "1000075557.jpg",
+    "profile": "1000076563.jpg",
+    "existing_character": "Gurnov_2D_character_front.png"
+  },
+  "source_photo": {
+    "name": "1000076531.jpg",
+    "image_size_px": [
+      1152,
+      1536
+    ],
+    "face_bbox_px": [
+      362,
+      374,
+      371,
+      371
+    ],
+    "face_bbox_normalized_xywh": [
+      0.314236,
+      0.24349,
+      0.322049,
+      0.241536
+    ],
+    "detector": "OpenCV Haar frontal-face cascade; coarse bbox only"
+  },
+  "eye_pair": {
+    "method": "OpenCV Haar eye cascade; coarse candidates manually selected from frontal photo",
+    "centers_px": [
+      [
+        483.5,
+        530.5
+      ],
+      [
+        610,
+        529
+      ]
+    ],
+    "centers_normalized_image_xy": [
+      [
+        0.419705,
+        0.345378
+      ],
+      [
+        0.529514,
+        0.344401
+      ]
+    ],
+    "centers_normalized_face_xy": [
+      [
+        0.327763,
+        0.421833
+      ],
+      [
+        0.667116,
+        0.417789
+      ]
+    ],
+    "center_gap_normalized_face_width": 0.341,
+    "limitations": "Eye centers are approximate cascade detections, not manual landmark ground truth."
+  },
+  "art_direction": {
+    "head_shape": "long oval; forehead remains visible; lower face narrows, not square",
+    "hair": "short swept gray hair with side part; low volume at crown and temple",
+    "eyes": "small/deep-set; restrained eyebrow thickness; avoid oversized cartoon eyes",
+    "nose": "medium-long, mostly straight bridge, modest tip; avoid short button nose",
+    "mustache": "thin gray-brown mustache confined to upper lip",
+    "chin_beard": "white-gray goatee/short chin beard with broad lower chin; cheeks remain mostly clean",
+    "mouth": "closed, neutral; no wide smile",
+    "age_detail": "subtle forehead and eye wrinkles, natural under-eye folds",
+    "expression": "calm, slightly serious coach"
+  },
+  "acceptance": {
+    "same_identity_across_views": true,
+    "separate_mustache_and_chin_beard": true,
+    "neutral_mouth": true,
+    "eye_spacing_uses_photo_anchor": true,
+    "profile_not_mirrored": true,
+    "likeness_1_to_1": "NOT PROVEN",
+    "browser_visual_acceptance": "NOT PROVEN",
+    "runtime_integration": "NOT PROVEN"
+  }
+}
