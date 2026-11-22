@@ -34,5 +34,8 @@
       "identity_reference": "NOT PROVEN",
       "motion_reference_only": true
     }
-  }
+  },
+  "candidate_svg_calibration_metadata": "PASS",
+  "candidate_svg_artwork_changed": false,
+  "candidate_svg_likeness_1_to_1": "NOT PROVEN"
 }
