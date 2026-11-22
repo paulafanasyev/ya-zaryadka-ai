@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="387" height="681" viewBox="319.667 28 129 227">
-  <g id="head" data-face-revision="1.18.0" data-source-photo="1000076531.jpg" data-pivot="381,194" data-face-geometry="photo-calibrated-width,longer-nose,neutral-mouth,fuller-chin-beard" aria-label="Уточнённая рисованная голова Гурнова по фронтальной фотографии 1000076531" stroke-linecap="round" stroke-linejoin="round">
+  <g id="head" data-face-revision="1.18.0" data-source-photo="1000076531.jpg" data-pivot="381,194" data-face-geometry="photo-calibrated-width,longer-nose,neutral-mouth,fuller-chin-beard" data-face-calibration="1.18.1" data-reference-face-bbox-normalized="0.314236,0.243490,0.322049,0.241536" data-reference-eye-left="0.327763,0.421833" data-reference-eye-right="0.667116,0.417789" data-eye-gap-normalized="0.341" data-calibration-anchors="approximate" aria-label="Уточнённая рисованная голова Гурнова по фронтальной фотографии 1000076531" stroke-linecap="round" stroke-linejoin="round">
     <defs>
       <linearGradient id="gurnov-v112-skin" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0cdb8"/><stop offset=".58" stop-color="#e4b69e"/><stop offset="1" stop-color="#bf8a73"/></linearGradient>
       <linearGradient id="gurnov-v112-hair" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0efea"/><stop offset=".48" stop-color="#c9ccca"/><stop offset="1" stop-color="#91999c"/></linearGradient>
