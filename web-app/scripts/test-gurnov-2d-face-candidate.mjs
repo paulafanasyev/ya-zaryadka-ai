@@ -26,3 +26,10 @@ test('review preview points to the candidate and warns that it is not integrated
   assert.match(preview, /кандидат/i);
   assert.match(preview, /не заменяет текущую голову/i);
 });
+test('candidate carries approximate v1.18.1 photo anchors for the next artwork pass', () => {
+  assert.match(svg, /data-face-calibration="1\.18\.1"/);
+  assert.match(svg, /data-reference-eye-left="0\.327763,0\.421833"/);
+  assert.match(svg, /data-reference-eye-right="0\.667116,0\.417789"/);
+  assert.match(svg, /data-calibration-anchors="approximate"/);
+  assert.match(svg, /data-eye-gap-normalized="0\.341"/);
+});
