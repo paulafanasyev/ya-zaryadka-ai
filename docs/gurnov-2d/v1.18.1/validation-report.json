@@ -1,0 +1,16 @@
+{
+  "version": "1.18.1",
+  "status": "calibration-guide-only",
+  "checks": {
+    "normalized_face_bbox": "PASS",
+    "eye_anchor_bounds_and_order": "PASS",
+    "face_acceptance_fields": "PASS",
+    "local_node_tests": "PASS 3/3"
+  },
+  "likeness_1_to_1": "NOT PROVEN",
+  "new_artwork_integrated": false,
+  "runtime_integration": false,
+  "main_modified": false,
+  "pr_created_or_merged": false,
+  "apk_built": false
+}
