@@ -12,6 +12,9 @@ on:
       - "web-app/assets/champions/gurnov-puppet-head-v1.18.0-candidate.svg"
       - "web-app/assets/champions/gurnov-puppet-head-layered-v1.19.0.svg"
       - "web-app/scripts/test-gurnov-2d-head-layering.mjs"
+      - "web-app/assets/champions/gurnov-2d-face-expression.js"
+      - "web-app/gurnov-2d-face-layered-preview.html"
+      - "web-app/scripts/test-gurnov-2d-face-expression.mjs"
       - "web-app/scripts/test-gurnov-2d-face-candidate.mjs"
       - "web-app/assets/champions/gurny-2d-puppet.js"
       - "web-app/assets/champions/gurny-2d-stage.js"
@@ -39,6 +42,9 @@ jobs:
       - name: Validate photo-anchor face candidate
         working-directory: web-app
         run: node --test scripts/test-gurnov-2d-face-candidate.mjs
+      - name: Validate face expression runtime and layered preview
+        working-directory: web-app
+        run: node --test scripts/test-gurnov-2d-face-expression.mjs
       - name: Validate independently addressable facial sub-layers
         working-directory: web-app
         run: node --test scripts/test-gurnov-2d-head-layering.mjs
