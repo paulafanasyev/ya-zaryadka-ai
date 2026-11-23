@@ -35,10 +35,10 @@ test('candidate carries approximate v1.18.1 photo anchors for the next artwork p
 });
 
 test('vector eye centers apply the approximate photo-derived spacing correction', () => {
-  assert.match(svg, /data-vector-eye-centers="374,398"/);
-  assert.match(svg, /data-vector-eye-gap-normalized="0\.343"/);
-  assert.match(svg, /<ellipse cx="374" cy="115\.5"/);
-  assert.match(svg, /<ellipse cx="398" cy="115\.5"/);
-  assert.match(svg, /<circle cx="374\.4" cy="115\.5"/);
-  assert.match(svg, /<circle cx="398\.4" cy="115\.5"/);
+  assert.match(svg, /data-vector-eye-centers="370,397"/);
+  assert.match(svg, /data-vector-eye-gap-normalized="0\.338"/);
+  assert.match(svg, /<ellipse cx="370" cy="115\.5"/);
+  assert.match(svg, /<ellipse cx="397" cy="115\.5"/);
+  assert.match(svg, /<circle cx="370\.4" cy="115\.5"/);
+  assert.match(svg, /<circle cx="397\.4" cy="115\.5"/);
 });
