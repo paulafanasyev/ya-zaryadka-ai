@@ -83,9 +83,10 @@
       },
       blink(duration = 150) {
         const half = Math.max(0, Number(duration) || 0) / 2;
+        const restoreEyeScale = current.eyes;
         return animate({ eyes: 0.08 }, half).then(completed => {
           if (!completed) return false;
-          return animate({ eyes: EXPRESSIONS.neutral.eyes }, half);
+          return animate({ eyes: restoreEyeScale }, half);
         });
       },
       stop() { cancel(); },
