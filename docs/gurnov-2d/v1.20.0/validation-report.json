@@ -29,5 +29,31 @@
   "ci_runner": "FAILS_BEFORE_STEPS_NO_LOGS",
   "main_modified": false,
   "pr_created": false,
-  "apk_built": false
+  "apk_built": false,
+  "isolated_runtime_simulation": {
+    "status": "PASS",
+    "assertions": 11,
+    "coverage": [
+      "expression transform application",
+      "blink restore of active eye scale",
+      "smoothstep midpoint and final state",
+      "interrupted animation settlement",
+      "unknown expression rejection",
+      "layered SVG structure and vector-only media policy"
+    ],
+    "environment": "V8 isolated runtime with mock SVG nodes and deterministic requestAnimationFrame clock",
+    "note": "This is not the Node test-runner or browser/device acceptance."
+  },
+  "github_actions": {
+    "workflow_run_id": 45141240539,
+    "conclusion": "FAILURE_BEFORE_STEPS",
+    "job_steps": null,
+    "logs": "GitHub API returned no steps; log archive returned 404",
+    "status": "NOT_PROVEN"
+  },
+  "vercel_deployment": {
+    "status": "SUCCESS",
+    "deployment_reference": "5P5BDRmwo3N4H6xSAnixoGsfnq5U",
+    "scope": "deployment completion only; not browser acceptance"
+  }
 }
