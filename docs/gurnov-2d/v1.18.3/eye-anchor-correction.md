@@ -10,10 +10,10 @@ A standalone SVG candidate refinement only. Production head, stage, frame animat
 - Normalized face anchors: `(0.327763,0.421833)` and `(0.667116,0.417789)`; source detection is approximate, not landmark ground truth.
 
 ## Candidate vector correction
-- Candidate face bounds used for this pass: x=351…421 (70 units; approximate path bounds).
-- Prior vector eye centers: x=371 and x=401 (gap 30; normalized gap ≈0.429).
-- New centers: x=374 and x=398 (gap 24; normalized gap ≈0.343).
-- Both eyes moved inward 3 SVG units. Brows, eyelid/eye contours, pupils, and nearby under-eye strokes moved with the corresponding eye.
+- Candidate face bounds used for this pass: x=344…424 (80 units; approximate path bounds).
+- Prior vector eye centers: x=371 and x=401 (gap 30; normalized gap ≈0.375).
+- New centers: x=370 and x=397 (gap 27; normalized gap ≈0.338).
+- Left eye moved 1 SVG unit left; right eye moved 4 SVG units left. Brows, eyelid/eye contours, pupils, and nearby under-eye strokes moved with the corresponding eye.
 
 This is a proportional correction against approximate photo anchors, not a complete facial redraw. Hairline, head-width mapping, profile shape, cheek/beard boundary, age folds, and expression still require artist review.
 
