@@ -1,5 +1,19 @@
 # Гурнов 2D — текущая версия
 
+## v1.20.0 — изолированный контроллер мимики
+
+- Добавлен тестовый runtime для 6 SVG-групп: волосы, брови, глаза, усы, рот, борода.
+- Поддерживаются плавные переходы между нейтральным, доброжелательным и внимательным выражениями, а также отдельное моргание.
+- Создан отдельный браузерный стенд; production-head и основной stage не изменялись.
+- VERIFIED: код контроллера, его тест и preview сохранены в ветке. NOT PROVEN: браузерное воспроизведение, естественность мимики, анатомические pivots, likeness 1:1. GitHub Actions продолжает падать до выполнения шагов и не отдаёт logs.
+
+Артефакты:
+- [Face expression runtime](../../web-app/assets/champions/gurnov-2d-face-expression.js)
+- [Layered face preview](../../web-app/gurnov-2d-face-layered-preview.html)
+- [Expression runtime tests](../../web-app/scripts/test-gurnov-2d-face-expression.mjs)
+- [Layering notes](v1.20.0/face-expression-runtime.md)
+- [Validation report](v1.20.0/validation-report.json)
+
 ## v1.19.0 — разбиение головы на адресуемые векторные слои
 
 - VERIFIED (статическая структура): создан отдельный кандидат с 9 подгруппами — уши, волосы, кожа лица, брови, глаза, нос, усы, рот и борода.
