@@ -1,0 +1,89 @@
+{
+  "version": "1.19.0",
+  "stage": "candidate-head-vector-sublayering",
+  "source": "web-app/assets/champions/gurnov-puppet-head-v1.18.0-candidate.svg",
+  "output": "web-app/assets/champions/gurnov-puppet-head-layered-v1.19.0.svg",
+  "source_photo": "1000076531.jpg",
+  "sublayers": [
+    {
+      "id": "ears",
+      "pivot": "381,126",
+      "motion": "fixed",
+      "role": "outer-ear-shapes",
+      "parent": "head"
+    },
+    {
+      "id": "hair",
+      "pivot": "382,69",
+      "motion": "micro",
+      "role": "hairline-and-hair-mass",
+      "parent": "head"
+    },
+    {
+      "id": "face_skin",
+      "pivot": "384,124",
+      "motion": "fixed",
+      "role": "face-silhouette-and-shading",
+      "parent": "head"
+    },
+    {
+      "id": "brows",
+      "pivot": "383,107",
+      "motion": "expression",
+      "role": "eyebrows",
+      "parent": "head"
+    },
+    {
+      "id": "eyes",
+      "pivot": "383,117",
+      "motion": "expression",
+      "role": "eyelids-eyes-pupils-and-under-eye-lines",
+      "parent": "head"
+    },
+    {
+      "id": "nose",
+      "pivot": "385,132",
+      "motion": "fixed",
+      "role": "nose-contours",
+      "parent": "head"
+    },
+    {
+      "id": "moustache",
+      "pivot": "388,157",
+      "motion": "expression",
+      "role": "moustache",
+      "parent": "head"
+    },
+    {
+      "id": "mouth",
+      "pivot": "387,167",
+      "motion": "expression",
+      "role": "mouth-lines",
+      "parent": "head"
+    },
+    {
+      "id": "beard",
+      "pivot": "387,187",
+      "motion": "expression",
+      "role": "beard-mass-and-highlights",
+      "parent": "head"
+    }
+  ],
+  "source_shapes": {
+    "total": 34,
+    "path": 30,
+    "ellipse": 2,
+    "circle": 2
+  },
+  "source_shape_markup_preserved": true,
+  "paint_order_preserved": true,
+  "path_geometry_changed": false,
+  "production_head_replaced": false,
+  "independent_sub_layer_animation": "NOT_IMPLEMENTED",
+  "pivot_anatomical_accuracy": "NOT_PROVEN",
+  "likeness_1_to_1": "NOT_PROVEN",
+  "browser_visual_acceptance": "PENDING_CI",
+  "main_modified": false,
+  "pr_created": false,
+  "apk_built": false
+}
