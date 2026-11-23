@@ -1,0 +1,35 @@
+{
+  "version": "1.21.0",
+  "date": "2026-11-23",
+  "branch": "feat/gurny-2d-puppet-animation",
+  "status": "NOT_ACCEPTED_FOR_LIKENESS",
+  "inspected_assets": [
+    "1000076531.jpg",
+    "1000075557.jpg",
+    "1000076563.jpg",
+    "Gurnov_2D_character_front.png"
+  ],
+  "verified": [
+    "Reference photos and current front illustration visually inspected",
+    "Material differences documented in face, hair, facial hair, body proportions and tracksuit details"
+  ],
+  "not_proven": [
+    "1:1 likeness",
+    "pixel-level landmark calibration",
+    "profile turnaround calibration",
+    "motion deformation quality",
+    "browser acceptance",
+    "Android/device acceptance"
+  ],
+  "changes_to_art": false,
+  "production_head_changed": false,
+  "main_changed": false,
+  "pr_created": false,
+  "apk_built": false,
+  "next_gate": [
+    "Redraw neutral front head against photo",
+    "Create true profile drawing from profile reference",
+    "Redraw body proportions and tracksuit",
+    "Review front/profile before rigging and expression integration"
+  ]
+}
