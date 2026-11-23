@@ -1,0 +1,30 @@
+{
+  "version": "1.22.0",
+  "date": "2026-11-23",
+  "branch": "feat/gurny-2d-puppet-animation",
+  "status": "REFERENCE_GUIDE_READY_REDRAW_PENDING",
+  "source_photos": [
+    "1000076531.jpg",
+    "1000076563.jpg",
+    "1000075557.jpg"
+  ],
+  "completed": [
+    "Reopened original front and profile photos",
+    "Prepared approximate visual landmark guide",
+    "Documented front/profile drawing constraints and acceptance gate"
+  ],
+  "rejected_experiment": "Photo-derived stylization v1.22 was rejected due to background segmentation and edge artifacts; not a production asset.",
+  "not_proven": [
+    "Clean hand-redrawn front/profile vector head",
+    "Calibrated landmark coordinates",
+    "Seamless head turn",
+    "1:1 likeness",
+    "Full-body proportions",
+    "Browser/device acceptance"
+  ],
+  "production_art_changed": false,
+  "production_stage_changed": false,
+  "main_changed": false,
+  "pr_created": false,
+  "apk_built": false
+}
