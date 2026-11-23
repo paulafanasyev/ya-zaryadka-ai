@@ -1,0 +1,33 @@
+{
+  "version": "1.20.0",
+  "stage": "isolated-face-expression-runtime",
+  "candidate_svg": "web-app/assets/champions/gurnov-puppet-head-layered-v1.19.0.svg",
+  "runtime": "web-app/assets/champions/gurnov-2d-face-expression.js",
+  "preview": "web-app/gurnov-2d-face-layered-preview.html",
+  "test": "web-app/scripts/test-gurnov-2d-face-expression.mjs",
+  "controllable_layers": [
+    "hair",
+    "brows",
+    "eyes",
+    "moustache",
+    "mouth",
+    "beard"
+  ],
+  "expressions": [
+    "neutral",
+    "friendly",
+    "attentive"
+  ],
+  "supports_smooth_interpolation": true,
+  "supports_blink": true,
+  "controller_isolated_from_production": true,
+  "production_head_changed": false,
+  "pivots_anatomically_validated": false,
+  "visual_naturalness": "NOT_PROVEN",
+  "browser_acceptance": "NOT_PROVEN",
+  "likeness_1_to_1": "NOT_PROVEN",
+  "ci_runner": "FAILS_BEFORE_STEPS_NO_LOGS",
+  "main_modified": false,
+  "pr_created": false,
+  "apk_built": false
+}
