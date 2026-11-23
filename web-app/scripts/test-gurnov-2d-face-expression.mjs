@@ -81,7 +81,7 @@ test('blink closes and reopens the eye layer without changing other expression s
   assert.match(doc.nodes.get('eyes').getAttribute('transform'), /scale\(1 1\.0000\)/);
 });
 
-test('unknown expressions, invalid values and interrupted animations fail safely', async () => {
+test('unknown expressions and interrupted animations fail safely', async () => {
   const clock = makeClock();
   const doc = makeSvgDocument();
   const rig = loadRuntime(clock).attach(doc);
