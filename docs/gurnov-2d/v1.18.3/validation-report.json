@@ -1,0 +1,29 @@
+{
+  "version":"1.18.3",
+  "stage":"candidate-eye-anchor-refinement",
+  "source_photo":"1000076531.jpg",
+  "source_face_bbox_px":[362,374,371,371],
+  "approximate_eye_centers_px":[[483.5,530.5],[610,529]],
+  "normalized_photo_eye_anchors":[[0.327763,0.421833],[0.667116,0.417789]],
+  "candidate_face_bounds_svg":[351,421],
+  "previous_vector_eye_centers_svg":[371,401],
+  "new_vector_eye_centers_svg":[374,398],
+  "previous_normalized_gap":0.429,
+  "new_normalized_gap":0.343,
+  "correction":"move each eye 3 SVG units toward the center; move associated brows, eye contours and under-eye strokes with it",
+  "svg_static_checks":{
+  "svgRoot": true,
+  "svgClose": true,
+  "paths": true,
+  "gradientsUnique": true,
+  "noExternalMedia": true,
+  "eyeCentres": true,
+  "anchorData": true,
+  "testAdded": true
+},
+  "production_head_replaced":false,
+  "runtime_integration":"NOT PROVEN",
+  "visual_browser_acceptance":"NOT PROVEN",
+  "likeness_1_to_1":"NOT PROVEN",
+  "canonical_18_photo_archive_access":"NOT PROVEN"
+}
