@@ -78,7 +78,7 @@ test('blink closes and reopens the eye layer without changing other expression s
   await blink;
   assert.equal(rig.getState().eyes, 1.02);
   assert.equal(rig.getState().brow, -1.8);
-  assert.match(doc.nodes.get('eyes').getAttribute('transform'), /scale\(1 1\.0000\)/);
+  assert.match(doc.nodes.get('eyes').getAttribute('transform'), /scale\(1 1\.0200\)/);
 });
 
 test('unknown expressions and interrupted animations fail safely', async () => {
