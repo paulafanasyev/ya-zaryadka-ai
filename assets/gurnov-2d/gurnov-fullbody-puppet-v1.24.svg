@@ -1,0 +1,221 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 800" role="img" aria-labelledby="title desc">
+<title id="title">Гурнов — рисованная 2D-кукла v1.24</title>
+<desc id="desc">Полнофигурный векторный 2D-эскиз в синем спортивном костюме с независимыми группами рук, предплечий, ног, голеней и головы. Не 3D и не видеоклип.</desc>
+<defs>
+  <linearGradient id="jacket" x1="0" y1="0" x2=".15" y2="1"><stop stop-color="#2e5f9d"/><stop offset=".45" stop-color="#174b86"/><stop offset="1" stop-color="#10396e"/></linearGradient>
+  <linearGradient id="pants" x1="0" y1="0" x2=".15" y2="1"><stop stop-color="#24558f"/><stop offset="1" stop-color="#0d3568"/></linearGradient>
+  <linearGradient id="skin" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#f0d0bf"/><stop offset=".55" stop-color="#dfb29f"/><stop offset="1" stop-color="#c89180"/></linearGradient>
+  <linearGradient id="hair" x1="0" y1="0" x2=".4" y2="1"><stop stop-color="#f0eee7"/><stop offset=".55" stop-color="#c3c4c0"/><stop offset="1" stop-color="#858b8d"/></linearGradient>
+  <linearGradient id="goateeFill" x1="0" y1="0" x2=".2" y2="1"><stop stop-color="#f4f1e8"/><stop offset=".7" stop-color="#d0d0c9"/><stop offset="1" stop-color="#a9aaa5"/></linearGradient>
+  <linearGradient id="shoe" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#cfd6df"/></linearGradient>
+  <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="5"/></filter>
+  <style><![CDATA[
+    .outline{stroke:#102b4c;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+    .piping{fill:none;stroke:#e8edf2;stroke-width:4.5;stroke-linecap:round;stroke-linejoin:round}
+    .seam{fill:none;stroke:#9bb3ce;stroke-width:1.7;stroke-linecap:round;opacity:.7}
+    .skin-line{fill:none;stroke:#9d766c;stroke-width:1.7;stroke-linecap:round;opacity:.62}
+    .hair-line{fill:none;stroke:#f5f3ec;stroke-width:2.4;stroke-linecap:round;opacity:.82}
+    #upperBody,#torso,#head,#armL,#armR,#forearmL,#forearmR,#legL,#legR,#shinL,#shinR{transform-box:view-box;transition:transform .68s cubic-bezier(.2,.78,.22,1)}
+    #upperBody{transform-origin:210px 426px}
+    #torso{transform-origin:210px 426px}
+    #head{transform-origin:210px 190px}
+    #armL{transform-origin:133px 246px}
+    #armR{transform-origin:287px 246px}
+    #forearmL{transform-origin:94px 374px}
+    #forearmR{transform-origin:326px 374px}
+    #legL{transform-origin:180px 424px}
+    #legR{transform-origin:240px 424px}
+    #shinL{transform-origin:174px 565px}
+    #shinR{transform-origin:246px 565px}
+    #handL,#handR{transform-box:view-box;transform-origin:center;transition:transform .68s cubic-bezier(.2,.78,.22,1)}
+    #eyes{transform-box:view-box;transform-origin:210px 118px}
+    #mouth{transform-box:view-box;transform-origin:210px 155px}
+    @keyframes breathe{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.012)}}
+    @keyframes head-settle{0%,100%{transform:rotate(0deg)}50%{transform:rotate(1.2deg)}}
+    @keyframes blink{0%,44%,48%,100%{transform:scaleY(1)}46%{transform:scaleY(.08)}}
+    @keyframes warm-left{0%,100%{transform:rotate(0deg)}45%,65%{transform:rotate(150deg)}}
+    @keyframes warm-right{0%,100%{transform:rotate(0deg)}45%,65%{transform:rotate(-150deg)}}
+    @keyframes warm-left-fore{0%,100%{transform:rotate(-7deg)}45%,65%{transform:rotate(-23deg)}}
+    @keyframes warm-right-fore{0%,100%{transform:rotate(7deg)}45%,65%{transform:rotate(23deg)}}
+    @keyframes march-left{0%,50%,100%{transform:translateY(0) rotate(0deg)}25%{transform:translateY(-18px) rotate(-5deg)}}
+    @keyframes march-right{0%,50%,100%{transform:translateY(0) rotate(0deg)}75%{transform:translateY(-18px) rotate(5deg)}}
+    @keyframes knee-left{0%,50%,100%{transform:rotate(0deg)}25%{transform:rotate(25deg)}}
+    @keyframes knee-right{0%,50%,100%{transform:rotate(0deg)}75%{transform:rotate(-25deg)}}
+    @keyframes bend{0%,100%{transform:rotate(0deg)}50%{transform:rotate(6deg)}}
+    .mode-idle #torso{animation:breathe 3.4s ease-in-out infinite}
+    .mode-idle #head{animation:head-settle 5.2s ease-in-out infinite}
+    .mode-idle #eyes{animation:blink 5.8s linear infinite}
+    .mode-warmup #armL{animation:warm-left 2.8s ease-in-out infinite}
+    .mode-warmup #armR{animation:warm-right 2.8s ease-in-out infinite}
+    .mode-warmup #forearmL{animation:warm-left-fore 2.8s ease-in-out infinite}
+    .mode-warmup #forearmR{animation:warm-right-fore 2.8s ease-in-out infinite}
+    .mode-march #legL{animation:march-left 1.15s ease-in-out infinite}
+    .mode-march #legR{animation:march-right 1.15s ease-in-out infinite}
+    .mode-march #shinL{animation:knee-left 1.15s ease-in-out infinite}
+    .mode-march #shinR{animation:knee-right 1.15s ease-in-out infinite}
+    .mode-sidebend #upperBody{animation:bend 3s ease-in-out infinite}
+    .mode-arms #armL{transform:rotate(150deg)}
+    .mode-arms #armR{transform:rotate(-150deg)}
+    .mode-arms #forearmL{transform:rotate(-6deg)}
+    .mode-arms #forearmR{transform:rotate(6deg)}
+    .mode-squat #legL{transform:rotate(8deg)}
+    .mode-squat #legR{transform:rotate(-8deg)}
+    .mode-squat #shinL{transform:rotate(-18deg)}
+    .mode-squat #shinR{transform:rotate(18deg)}
+    .mode-squat #upperBody{transform:translateY(8px) rotate(3deg)}
+    .paused *{animation-play-state:paused!important}
+    @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+  ]]></style>
+</defs>
+<ellipse cx="210" cy="765" rx="93" ry="11" fill="#152f4d" opacity=".14" filter="url(#shadow)"/>
+<!-- Legs are separate hip and knee groups; all paths are original vector shapes, not a video frame. -->
+<g id="legL">
+  <g id="shinL">
+    <path d="M153 558 Q177 567 205 557 L205 666 Q203 696 194 715 L157 713 Q149 690 150 662Z" fill="url(#pants)" class="outline"/>
+    <path d="M160 573 Q157 630 162 692" class="piping"/>
+    <path d="M174 575 Q171 634 177 694" class="seam"/>
+    <path d="M194 575 Q198 633 188 692" class="seam"/>
+    <g id="shoeL">
+      <path d="M158 696 Q174 704 194 696 Q203 706 211 724 Q214 740 201 746 L132 746 Q119 742 126 726 Q137 706 158 696Z" fill="url(#shoe)" stroke="#253b59" stroke-width="3.4" stroke-linejoin="round"/>
+      <path d="M130 733 Q163 740 207 731" fill="none" stroke="#8293a8" stroke-width="3"/>
+      <path d="M148 711 L178 711 M145 718 L181 718 M142 725 L185 725" stroke="#64758a" stroke-width="2.4" stroke-linecap="round"/>
+      <path d="M164 701 L173 730 M174 702 L183 728" stroke="#8b9aab" stroke-width="2"/>
+      <path d="M129 739 Q166 750 207 740" fill="none" stroke="#f9fbfd" stroke-width="3"/>
+    </g>
+  </g>
+  <g id="thighL">
+    <path d="M178 414 Q151 432 150 475 L151 552 Q156 573 181 575 L210 564 Q214 511 207 456 L205 422Z" fill="url(#pants)" class="outline"/>
+    <path d="M163 443 Q157 495 164 551" class="piping"/>
+    <path d="M174 438 Q170 493 177 551" class="seam"/>
+    <path d="M196 437 Q203 490 198 548" class="seam"/>
+    <path d="M153 551 Q178 562 207 551" fill="none" stroke="#0a2d5a" stroke-width="5"/>
+  </g>
+</g>
+<g id="legR">
+  <g id="shinR">
+    <path d="M215 557 Q243 567 267 558 L270 662 Q271 691 262 715 L225 713 Q216 694 215 666Z" fill="url(#pants)" class="outline"/>
+    <path d="M260 573 Q265 632 258 692" class="piping"/>
+    <path d="M245 575 Q250 634 244 694" class="seam"/>
+    <path d="M225 575 Q220 633 230 692" class="seam"/>
+    <g id="shoeR">
+      <path d="M225 696 Q244 704 262 696 Q280 708 291 727 Q297 741 282 746 L213 746 Q202 742 209 726 Q217 706 225 696Z" fill="url(#shoe)" stroke="#253b59" stroke-width="3.4" stroke-linejoin="round"/>
+      <path d="M211 733 Q247 741 289 731" fill="none" stroke="#8293a8" stroke-width="3"/>
+      <path d="M232 711 L262 711 M228 718 L267 718 M225 725 L272 725" stroke="#64758a" stroke-width="2.4" stroke-linecap="round"/>
+      <path d="M245 701 L254 730 M255 702 L265 728" stroke="#8b9aab" stroke-width="2"/>
+      <path d="M211 739 Q249 750 286 740" fill="none" stroke="#f9fbfd" stroke-width="3"/>
+    </g>
+  </g>
+  <g id="thighR">
+    <path d="M215 422 Q213 456 213 508 Q206 548 210 564 L239 575 Q264 573 269 552 L270 475 Q269 432 242 414Z" fill="url(#pants)" class="outline"/>
+    <path d="M257 443 Q263 495 256 551" class="piping"/>
+    <path d="M244 438 Q250 493 243 551" class="seam"/>
+    <path d="M222 437 Q217 490 222 548" class="seam"/>
+    <path d="M213 551 Q240 562 267 551" fill="none" stroke="#0a2d5a" stroke-width="5"/>
+  </g>
+</g>
+<!-- Arms sit behind the torso; upper arms, forearms and hands have independent pivots. -->
+<g id="upperBody">
+<g id="armL">
+  <g id="upperArmL">
+    <path d="M137 238 Q111 235 99 258 Q86 288 78 344 Q74 367 91 377 Q108 383 117 360 L145 287Z" fill="url(#jacket)" class="outline"/>
+    <path d="M117 257 Q101 300 91 350" class="piping"/>
+    <path d="M129 261 Q112 308 105 350" class="seam"/>
+  </g>
+  <g id="forearmL">
+    <path d="M84 363 Q75 378 79 402 L89 454 Q94 474 110 469 Q126 465 121 446 L109 389 Q106 369 96 364Z" fill="url(#jacket)" class="outline"/>
+    <path d="M88 386 Q94 422 103 454" class="piping"/>
+    <path d="M100 384 Q108 425 113 451" class="seam"/>
+    <g id="handL">
+      <path d="M91 458 Q102 451 114 461 L126 485 Q130 499 119 506 Q109 511 103 499 L92 484 Q82 473 91 458Z" fill="url(#skin)" stroke="#8a6257" stroke-width="2.5"/>
+      <path d="M100 473 Q104 486 114 493 M92 477 Q96 488 102 493" class="skin-line"/>
+      <path d="M115 482 Q120 491 116 498" class="skin-line"/>
+    </g>
+  </g>
+</g>
+<g id="armR">
+  <g id="upperArmR">
+    <path d="M283 238 Q309 235 321 258 Q334 288 342 344 Q346 367 329 377 Q312 383 303 360 L275 287Z" fill="url(#jacket)" class="outline"/>
+    <path d="M303 257 Q319 300 329 350" class="piping"/>
+    <path d="M291 261 Q308 308 315 350" class="seam"/>
+  </g>
+  <g id="forearmR">
+    <path d="M336 363 Q345 378 341 402 L331 454 Q326 474 310 469 Q294 465 299 446 L311 389 Q314 369 324 364Z" fill="url(#jacket)" class="outline"/>
+    <path d="M332 386 Q326 422 317 454" class="piping"/>
+    <path d="M320 384 Q312 425 307 451" class="seam"/>
+    <g id="handR">
+      <path d="M329 458 Q318 451 306 461 L294 485 Q290 499 301 506 Q311 511 317 499 L328 484 Q338 473 329 458Z" fill="url(#skin)" stroke="#8a6257" stroke-width="2.5"/>
+      <path d="M320 473 Q316 486 306 493 M328 477 Q324 488 318 493" class="skin-line"/>
+      <path d="M303 482 Q298 491 302 498" class="skin-line"/>
+    </g>
+  </g>
+</g>
+<!-- Torso and jacket. -->
+<g id="torso">
+  <path d="M137 230 Q168 211 210 211 Q252 211 283 230 L302 414 Q256 439 210 440 Q164 439 118 414Z" fill="url(#jacket)" class="outline"/>
+  <path d="M137 250 Q129 320 137 394 M283 250 Q291 320 283 394" class="piping"/>
+  <path d="M151 252 Q145 316 151 390 M269 252 Q275 316 269 390" class="seam"/>
+  <path d="M210 232 L210 425" stroke="#dce5ee" stroke-width="4.2"/>
+  <path d="M204 236 L204 425" stroke="#0b2f5c" stroke-width="1.4" opacity=".65"/>
+  <path d="M139 397 Q210 416 281 397" fill="none" stroke="#0a2e5e" stroke-width="8"/>
+  <path d="M151 415 Q210 432 269 415" fill="none" stroke="#6f93b7" stroke-width="2" opacity=".7"/>
+  <path d="M176 218 L210 254 L244 218" fill="#f1eee8" stroke="#0b315f" stroke-width="3.2"/>
+  <path d="M178 218 L210 246 L242 218" fill="none" stroke="#e4e8ed" stroke-width="3"/>
+  <path d="M178 224 Q166 240 159 253 M242 224 Q254 240 261 253" fill="none" stroke="#0a2f5c" stroke-width="3"/>
+  <path d="M158 275 Q172 288 186 282 M262 275 Q248 288 234 282" class="seam"/>
+  <g id="badge" transform="translate(252 286)">
+    <circle r="17" fill="#d9b74f" stroke="#9a7429" stroke-width="2"/>
+    <circle r="12.5" fill="#245b9b" stroke="#f2d88a" stroke-width="1.5"/>
+    <path d="M-9 -2 Q0 -12 9 -2 L7 8 Q0 12 -7 8Z" fill="#d8493d"/>
+    <text x="0" y="3" text-anchor="middle" font-size="5.4" font-weight="700" fill="#fff">СССР</text>
+  </g>
+  <path d="M160 320 Q174 330 185 323 M235 323 Q246 330 260 320" class="seam"/>
+  <path d="M152 353 Q165 361 179 354 M241 354 Q255 361 268 353" class="seam"/>
+  <path d="M164 374 Q174 386 185 380 M235 380 Q246 386 256 374" fill="none" stroke="#0c315d" stroke-width="2" opacity=".55"/>
+</g>
+<!-- Neck and collar -->
+<g id="neck">
+  <path d="M194 176 L226 176 L233 236 Q211 250 187 236Z" fill="url(#skin)" stroke="#8b655b" stroke-width="2.5"/>
+  <path d="M188 202 Q210 219 232 202" fill="none" stroke="#b78778" stroke-width="2" opacity=".6"/>
+</g>
+<!-- Head: narrow mature face, receding swept silver hair, small relaxed eyes, thin moustache and pointed goatee. -->
+<g id="headArt" transform="translate(52.5 42.5) scale(.75)">
+<g id="head">
+  <g id="face">
+  <path d="M153 91 Q157 51 190 43 Q222 36 250 56 Q268 71 267 111 L260 157 Q251 185 229 198 Q210 208 191 198 Q169 186 160 157Z" fill="url(#skin)" stroke="#8b665d" stroke-width="2.8"/>
+  <path d="M154 104 Q144 96 145 116 Q147 133 161 137 L164 111Z M266 103 Q278 96 277 116 Q275 133 260 137 L258 111Z" fill="url(#skin)" stroke="#8b665d" stroke-width="2.2"/>
+  <path d="M160 103 Q166 75 191 66 Q220 54 250 72" fill="none" stroke="#d6a696" stroke-width="2" opacity=".45"/>
+  <path d="M168 124 Q184 116 199 124 M222 124 Q237 116 252 124" fill="none" stroke="#a78d84" stroke-width="4.2" stroke-linecap="round"/>
+  <g id="eyes">
+    <path d="M176 130 Q190 123 201 131 Q190 137 177 133Z" fill="#f2e8df" stroke="#89736d" stroke-width="1.6"/>
+    <path d="M219 131 Q231 123 244 130 Q243 135 231 137Z" fill="#f2e8df" stroke="#89736d" stroke-width="1.6"/>
+    <ellipse cx="190" cy="131" rx="3.3" ry="4.6" fill="#5e6b6a"/><ellipse cx="231" cy="131" rx="3.3" ry="4.6" fill="#5e6b6a"/>
+    <ellipse cx="190" cy="131" rx="1.6" ry="3.6" fill="#242c2d"/><ellipse cx="231" cy="131" rx="1.6" ry="3.6" fill="#242c2d"/>
+    <circle cx="191" cy="129" r="1.2" fill="#fff"/><circle cx="232" cy="129" r="1.2" fill="#fff"/>
+    <path d="M176 127 Q190 121 201 128 M219 128 Q231 121 244 127" fill="none" stroke="#9a9690" stroke-width="1.9" stroke-linecap="round"/>
+  </g>
+  <g id="nose">
+    <path d="M211 132 Q208 151 203 162 Q210 166 218 162" fill="none" stroke="#a77b70" stroke-width="2.3" stroke-linecap="round"/>
+    <path d="M204 162 Q211 166 219 161" fill="none" stroke="#8c6d66" stroke-width="1.7"/>
+  </g>
+  <g id="moustache">
+    <path d="M188 170 Q198 164 207 169 Q211 172 214 169 Q225 164 234 170 Q229 179 216 177 Q210 175 205 177 Q194 179 188 170Z" fill="#c9c9c1" opacity=".88"/>
+    <path d="M191 170 Q199 167 206 172 M216 172 Q225 167 231 170" fill="none" stroke="#f2f0e8" stroke-width="2" stroke-linecap="round"/>
+  </g>
+  <g id="mouth"><path d="M201 181 Q210 184 220 181" fill="none" stroke="#8e6962" stroke-width="2" stroke-linecap="round"/></g>
+  <g id="goatee">
+    <path d="M193 181 Q200 185 210 185 Q220 185 227 181 Q227 197 210 213 Q193 197 193 181Z" fill="url(#goateeFill)" stroke="#999b96" stroke-width="1.8"/>
+    <path d="M198 185 Q201 197 210 208 M205 185 Q207 199 210 211 M217 185 Q216 198 210 211" fill="none" stroke="#f7f5ed" stroke-width="1.8" stroke-linecap="round"/>
+  </g>
+  <path d="M164 145 Q170 154 177 156 M246 155 Q253 151 257 143" class="skin-line"/>
+  <path d="M180 190 Q188 197 196 199 M225 199 Q235 196 241 190" fill="none" stroke="#b88678" stroke-width="1.6" opacity=".55"/>
+  </g> <!-- face -->
+  <g id="hairLayer">
+    <path d="M158 88 Q151 63 171 42 Q190 22 219 24 Q247 24 264 47 Q273 61 268 91 Q259 75 248 67 Q231 54 210 54 Q183 53 166 83Z" fill="url(#hair)" stroke="#777e80" stroke-width="2.6"/>
+    <path d="M160 79 Q175 45 208 36 Q236 30 257 55" class="hair-line"/>
+    <path d="M165 68 Q184 35 217 31 M177 60 Q197 31 231 34 M196 52 Q220 32 246 45 M221 53 Q241 43 258 62" fill="none" stroke="#888f91" stroke-width="1.8" stroke-linecap="round"/>
+    <path d="M157 95 Q154 75 168 60 M261 83 Q264 70 255 57" fill="none" stroke="#f7f5ef" stroke-width="2.2" stroke-linecap="round"/>
+  </g>
+</g>
+</g>
+</g>
+</svg>
