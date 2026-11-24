@@ -1,0 +1,141 @@
+{
+  "version": "1.24.0",
+  "format": "SVG layered 2D puppet",
+  "coordinate_system": {
+    "viewBox": [
+      0,
+      0,
+      420,
+      800
+    ],
+    "units": "SVG user units",
+    "origin": "top-left"
+  },
+  "root": "upperBody",
+  "layers": {
+    "upperBody": [
+      "armL",
+      "armR",
+      "torso",
+      "neck",
+      "headArt"
+    ],
+    "armL": [
+      "upperArmL",
+      "forearmL",
+      "handL"
+    ],
+    "armR": [
+      "upperArmR",
+      "forearmR",
+      "handR"
+    ],
+    "legL": [
+      "thighL",
+      "shinL",
+      "shoeL"
+    ],
+    "legR": [
+      "thighR",
+      "shinR",
+      "shoeR"
+    ],
+    "head": [
+      "face",
+      "eyes",
+      "nose",
+      "moustache",
+      "mouth",
+      "goatee",
+      "hairLayer"
+    ]
+  },
+  "joints": {
+    "shoulder_left": {
+      "node": "armL",
+      "pivot": [
+        133,
+        246
+      ],
+      "parent": "upperBody"
+    },
+    "elbow_left": {
+      "node": "forearmL",
+      "pivot": [
+        94,
+        374
+      ],
+      "parent": "armL"
+    },
+    "shoulder_right": {
+      "node": "armR",
+      "pivot": [
+        287,
+        246
+      ],
+      "parent": "upperBody"
+    },
+    "elbow_right": {
+      "node": "forearmR",
+      "pivot": [
+        326,
+        374
+      ],
+      "parent": "armR"
+    },
+    "hip_left": {
+      "node": "legL",
+      "pivot": [
+        180,
+        424
+      ],
+      "parent": "root"
+    },
+    "knee_left": {
+      "node": "shinL",
+      "pivot": [
+        174,
+        565
+      ],
+      "parent": "legL"
+    },
+    "hip_right": {
+      "node": "legR",
+      "pivot": [
+        240,
+        424
+      ],
+      "parent": "root"
+    },
+    "knee_right": {
+      "node": "shinR",
+      "pivot": [
+        246,
+        565
+      ],
+      "parent": "legR"
+    },
+    "neck_head": {
+      "node": "head",
+      "pivot": [
+        210,
+        190
+      ],
+      "parent": "headArt"
+    },
+    "upper_body_tilt": {
+      "node": "upperBody",
+      "pivot": [
+        210,
+        426
+      ],
+      "parent": "root"
+    }
+  },
+  "notes": [
+    "Front-view cutout puppet draft; profile art is not yet rigged.",
+    "Head artwork is scaled as a parent group to improve head-to-body ratio.",
+    "Joint pivots are hand-set anchors and require visual correction after browser/device playback.",
+    "No 3D model, video texture, or original video playback is used."
+  ]
+}
