@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" role="img" aria-labelledby="title desc">
+<title id="title">Гурнов — photo-informed 2D head study v1.25</title>
+<desc id="desc">Раздельные рисованные фронтальный и профильный варианты головы: узкое вытянутое лицо, короткие зачёсанные седые волосы, тонкие усы и узкая клиновидная бородка. Векторные слои для будущего 2D-рига.</desc>
+<defs>
+ <linearGradient id="skin" x2="0.15" y2="1"><stop stop-color="#f1d3c2"/><stop offset=".55" stop-color="#e2b9a6"/><stop offset="1" stop-color="#c99583"/></linearGradient>
+ <linearGradient id="hair" x2="0" y2="1"><stop stop-color="#f4f2eb"/><stop offset=".5" stop-color="#c6c9c7"/><stop offset="1" stop-color="#858d90"/></linearGradient>
+ <linearGradient id="beard" x2="0" y2="1"><stop stop-color="#f6f4ed"/><stop offset=".65" stop-color="#d6d6d0"/><stop offset="1" stop-color="#a7aaa7"/></linearGradient>
+ <style><![CDATA[
+  .ink{stroke:#4c5154;stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+  .fine{fill:none;stroke:#9f8176;stroke-width:1.5;stroke-linecap:round;opacity:.72}
+  .hairline{fill:none;stroke:#f7f5ee;stroke-width:2;stroke-linecap:round;opacity:.85}
+  .eyeline{fill:none;stroke:#8e8580;stroke-width:1.6;stroke-linecap:round}
+  .collar{fill:#1e5593;stroke:#163b68;stroke-width:2.5;stroke-linejoin:round}
+ ]]></style>
+</defs>
+<rect width="760" height="420" fill="#fff"/>
+<text x="35" y="34" font-family="Arial,sans-serif" font-size="17" font-weight="700" fill="#24476d">Фронтальный вид</text>
+<text x="420" y="34" font-family="Arial,sans-serif" font-size="17" font-weight="700" fill="#24476d">Профиль</text>
+<g id="front-head">
+ <path id="front-neck" d="M168 256 L248 256 L256 327 Q210 350 160 327Z" fill="url(#skin)" class="ink"/>
+ <path id="front-jacket" d="M85 410 Q101 350 158 322 L180 302 Q210 319 239 302 L262 322 Q321 348 335 410Z" class="collar"/>
+ <path id="front-check-shirt" d="M176 300 L210 333 L244 300 L236 350 L210 370 L184 350Z" fill="#f4f0e7" stroke="#173c65" stroke-width="2"/>
+ <g id="front-shirt-check" stroke="#6484a6" stroke-width="1.7" opacity=".9"><path d="M188 311 V358 M199 321 V365 M222 321 V365 M233 311 V358 M179 323 H241 M184 337 H236 M191 350 H229"/></g>
+ <path id="front-ear-left" d="M139 151 Q113 132 115 166 Q119 194 145 199Z" fill="url(#skin)" class="ink"/>
+ <path id="front-ear-right" d="M281 151 Q307 132 305 166 Q301 194 275 199Z" fill="url(#skin)" class="ink"/>
+ <path id="front-face" d="M146 111 Q151 67 183 54 Q210 43 238 54 Q270 67 275 111 L270 189 Q263 239 236 267 Q211 286 185 267 Q157 239 151 189Z" fill="url(#skin)" class="ink"/>
+ <g id="front-age-lines" class="fine"><path d="M160 137 Q170 132 180 137 M241 137 Q252 132 261 137"/><path d="M158 171 Q164 178 171 179 M249 179 Q258 178 265 171"/><path d="M173 211 Q181 216 189 214 M231 214 Q239 216 247 211"/><path d="M184 244 Q210 251 236 244"/></g>
+ <g id="front-eyes">
+  <path d="M165 155 Q181 147 196 155 Q182 161 166 158Z" fill="#f5ede6" stroke="#8f8179" stroke-width="1.6"/>
+  <path d="M224 155 Q239 147 255 155 Q240 161 225 158Z" fill="#f5ede6" stroke="#8f8179" stroke-width="1.6"/>
+  <ellipse cx="181" cy="155" rx="3.2" ry="4.1" fill="#68716f"/><ellipse cx="239" cy="155" rx="3.2" ry="4.1" fill="#68716f"/>
+  <path d="M164 151 Q181 145 197 151 M223 151 Q239 145 256 151" class="eyeline"/>
+  <path d="M165 164 Q181 168 195 163 M225 163 Q240 168 255 164" fill="none" stroke="#b58f82" stroke-width="1.2"/>
+ </g>
+ <g id="front-brows" fill="none" stroke="#aaa9a1" stroke-width="2.3" stroke-linecap="round"><path d="M164 145 Q180 139 196 145 M224 145 Q240 139 256 145"/></g>
+ <g id="front-nose"><path d="M210 157 Q207 177 201 196 Q208 201 216 197" fill="none" stroke="#a87f72" stroke-width="2.2" stroke-linecap="round"/><path d="M202 197 Q210 201 218 196" fill="none" stroke="#8d6c64" stroke-width="1.6"/><path d="M204 190 Q210 194 216 190" fill="none" stroke="#d2a895" stroke-width="1.2"/></g>
+ <g id="front-moustache"><path d="M185 210 Q197 205 207 210 Q211 212 214 210 Q226 205 237 210 Q231 218 217 217 Q211 215 205 217 Q192 219 185 210Z" fill="#c6c8c2" stroke="#9da09c" stroke-width="1.3"/><path d="M190 211 Q199 208 206 213 M216 213 Q224 208 232 211" fill="none" stroke="#f6f4ec" stroke-width="1.6" stroke-linecap="round"/></g>
+ <path id="front-mouth" d="M201 224 Q210 226 219 224" fill="none" stroke="#916c63" stroke-width="1.6" stroke-linecap="round"/>
+ <g id="front-goatee"><path d="M194 225 Q202 230 210 230 Q219 230 226 225 Q225 247 210 267 Q196 249 194 225Z" fill="url(#beard)" stroke="#999c98" stroke-width="1.5"/><path d="M201 232 Q204 249 210 263 M210 232 Q211 251 210 267 M219 232 Q216 249 210 263" fill="none" stroke="#f9f7f0" stroke-width="1.6" stroke-linecap="round"/></g>
+ <g id="front-hair"><path d="M144 139 Q134 105 151 78 Q170 49 203 46 Q239 42 264 68 Q283 89 275 133 Q265 111 251 96 Q230 77 205 78 Q171 79 151 113Z" fill="url(#hair)" class="ink"/><path d="M151 112 Q169 76 204 66 Q233 60 259 87" class="hairline"/><path d="M158 100 Q177 65 210 58 M174 89 Q193 58 225 61 M195 80 Q221 58 248 73 M218 82 Q244 71 262 94" fill="none" stroke="#858d90" stroke-width="1.7" stroke-linecap="round"/><path d="M149 133 Q144 112 158 91 M266 122 Q272 103 260 88" class="hairline"/></g>
+</g>
+<g id="profile-head">
+ <path id="profile-neck" d="M502 249 L559 238 L572 328 Q537 348 488 327Z" fill="url(#skin)" class="ink"/>
+ <path id="profile-jacket" d="M413 410 Q433 350 494 322 L526 300 L572 314 Q625 341 651 410Z" class="collar"/>
+ <path id="profile-check-shirt" d="M514 300 L550 294 L567 336 L530 353 L509 326Z" fill="#f4f0e7" stroke="#173c65" stroke-width="2"/>
+ <g id="profile-shirt-check" stroke="#6484a6" stroke-width="1.6" opacity=".9"><path d="M516 306 L538 344 M526 302 L549 339 M535 300 L559 331 M512 318 L555 335"/></g>
+ <path id="profile-ear" d="M475 145 Q448 128 450 160 Q452 191 482 197Z" fill="url(#skin)" class="ink"/>
+ <path id="profile-face" d="M477 94 Q510 60 546 78 Q567 88 567 120 L571 147 Q579 157 590 168 Q594 174 583 180 L570 183 Q575 192 568 202 Q561 207 553 207 Q551 232 530 255 Q510 271 488 252 Q475 236 474 210 L470 162Z" fill="url(#skin)" class="ink"/>
+ <g id="profile-age-lines" class="fine"><path d="M502 139 Q518 132 531 137 M500 150 Q511 154 522 151"/><path d="M555 183 Q562 186 568 183 M533 228 Q543 229 551 223"/><path d="M488 104 Q502 92 517 92"/></g>
+ <g id="profile-eye"><path d="M514 145 Q528 138 539 145 Q528 151 515 148Z" fill="#f5ede6" stroke="#8f8179" stroke-width="1.5"/><ellipse cx="529" cy="145" rx="3" ry="4" fill="#68716f"/><path d="M513 141 Q527 135 540 141" fill="none" stroke="#aaa9a1" stroke-width="2.2" stroke-linecap="round"/></g>
+ <g id="profile-nose"><path d="M543 145 Q550 154 560 166 Q573 177 590 169 Q586 179 570 183 Q564 185 559 180" fill="none" stroke="#9e766b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M558 182 Q565 185 570 182" fill="none" stroke="#8d6c64" stroke-width="1.6"/></g>
+ <g id="profile-moustache"><path d="M548 193 Q557 187 569 190 Q574 194 583 190 Q579 199 566 199 Q555 199 548 193Z" fill="#c6c8c2" stroke="#9da09c" stroke-width="1.2"/></g>
+ <path id="profile-mouth" d="M560 207 Q570 209 579 205" fill="none" stroke="#916c63" stroke-width="1.6" stroke-linecap="round"/>
+ <g id="profile-goatee"><path d="M552 211 Q562 215 575 209 Q574 238 553 260 Q543 244 552 211Z" fill="url(#beard)" stroke="#999c98" stroke-width="1.4"/><path d="M558 218 Q558 241 553 256 M567 216 Q564 242 553 260" fill="none" stroke="#f9f7f0" stroke-width="1.5" stroke-linecap="round"/></g>
+ <g id="profile-hair"><path d="M469 151 Q458 120 469 90 Q481 61 513 51 Q545 43 567 69 Q583 90 573 135 Q569 112 553 91 Q532 73 507 81 Q483 89 476 119Z" fill="url(#hair)" class="ink"/><path d="M474 117 Q487 78 518 67 Q544 62 563 84" class="hairline"/><path d="M480 106 Q499 69 530 64 M495 94 Q514 65 545 69 M520 84 Q545 72 563 94" fill="none" stroke="#858d90" stroke-width="1.7" stroke-linecap="round"/></g>
+</g>
+<text x="210" y="399" font-family="Arial,sans-serif" font-size="13" text-anchor="middle" fill="#496886">слои разнесены по id</text>
+<text x="535" y="399" font-family="Arial,sans-serif" font-size="13" text-anchor="middle" fill="#496886">profile pivot / head turn guide</text>
+</svg>
