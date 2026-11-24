@@ -1,0 +1,68 @@
+{
+  "version": "1.24.0",
+  "library_assets_checked": [
+    {
+      "name": "Gurnov_2D_prototype_v0.1.zip",
+      "status": "FOUND_AND_EXTRACTED",
+      "reuse": "Checked front full-body concept, pose sheet, 8-frame arm warm-up GIF and 4.88-second H.264 animation test."
+    },
+    {
+      "name": "Gurnov_2D_character_front.png",
+      "status": "FOUND_AND_VISUALLY_REVIEWED",
+      "reuse": "Used as prior full-body style and blue-tracksuit silhouette reference; not copied as a flat final sprite."
+    },
+    {
+      "name": "Gurnov_2D_character_pose_sheet.png",
+      "status": "FOUND_AND_VISUALLY_REVIEWED",
+      "reuse": "Used to map stand, arms-up, march, side-bend and squat pose vocabulary."
+    },
+    {
+      "name": "Gurnov_2D_clean_pose_cycle_v0.5.zip",
+      "status": "FOUND_AND_EXTRACTED",
+      "reuse": "Six transparent full-body poses used as movement references, not as a substitute for movable layers."
+    },
+    {
+      "name": "Gurnov_2D_arm_warmup_demo.mp4",
+      "status": "FOUND_AND_INSPECTED",
+      "reuse": "Used only as a timing/reference check. Ghosted transitions are not used as production animation."
+    },
+    {
+      "name": "Gurnov_2D_rig_prototype_v0.3.zip",
+      "status": "FOUND_AND_INSPECTED",
+      "reuse": "Reused independent shoulder/elbow/hip/knee hierarchy as technical starting point; this SVG is separately redrawn."
+    },
+    {
+      "name": "1000076531.jpg",
+      "status": "FOUND_AND_VISUALLY_REVIEWED",
+      "reuse": "Primary frontal face and upper-body photo reference."
+    },
+    {
+      "name": "1000076563.jpg",
+      "status": "FOUND_AND_VISUALLY_REVIEWED",
+      "reuse": "Primary left-profile face, hairline, nose and goatee reference; not yet rigged."
+    },
+    {
+      "name": "1000075557.jpg",
+      "status": "FOUND_AND_VISUALLY_REVIEWED",
+      "reuse": "Supplementary portrait reference."
+    },
+    {
+      "name": "1000077198.mp4",
+      "status": "FOUND_AND_INSPECTED_EXCLUDED",
+      "reuse": "Stylized AI-generated preview with Alice AI watermark; not treated as genuine motion capture."
+    },
+    {
+      "name": "Gurnov_2D_character_turnaround.png",
+      "status": "FOUND_AND_VISUALLY_REVIEWED",
+      "reuse": "Used only for prior full-body pose/clothing continuity; face not treated as photo-verified."
+    }
+  ],
+  "not_found_in_library": [
+    "IMG_0073.rar"
+  ],
+  "external_archive": {
+    "url": "https://disk.yandex.ru/d/M5zjAlBoND3PRA",
+    "status": "NOT_ACCESSIBLE_IN_CURRENT_RUN",
+    "impact": "No verified full-body original-photo set in Library; full-body anatomical proportions remain NOT PROVEN."
+  }
+}
