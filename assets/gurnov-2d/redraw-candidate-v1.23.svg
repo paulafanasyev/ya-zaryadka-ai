@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="900" viewBox="0 0 1500 900" role="img" aria-labelledby="title desc">
+<title id="title">Gurnov 2D redraw candidate v1.23 — front and left profile</title>
+<desc id="desc">A hand-built layered vector study based on the provided front and left-profile reference photographs. Draft for likeness review, not approved production artwork.</desc>
+<defs>
+<linearGradient id="skin" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f5d5c4"/><stop offset=".46" stop-color="#e8bba8"/><stop offset="1" stop-color="#c98f7d"/></linearGradient>
+<linearGradient id="skinLight" x1="0" y1="0" x2=".8" y2="1"><stop offset="0" stop-color="#f7dfd1"/><stop offset="1" stop-color="#d6a18e"/></linearGradient>
+<linearGradient id="hair" x1="0" y1="0" x2=".9" y2="1"><stop offset="0" stop-color="#f3f1e9"/><stop offset=".42" stop-color="#b9b9b5"/><stop offset="1" stop-color="#777d80"/></linearGradient>
+<linearGradient id="beard" x1="0" y1="0" x2=".3" y2="1"><stop offset="0" stop-color="#f5f3e9"/><stop offset=".52" stop-color="#d5d5ce"/><stop offset="1" stop-color="#a9aaa7"/></linearGradient>
+<linearGradient id="jacket" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#28569b"/><stop offset=".5" stop-color="#17447f"/><stop offset="1" stop-color="#092e62"/></linearGradient>
+<linearGradient id="collar" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3568a9"/><stop offset="1" stop-color="#102f5c"/></linearGradient>
+<radialGradient id="cheek"><stop offset="0" stop-color="#d78f87" stop-opacity=".38"/><stop offset="1" stop-color="#d78f87" stop-opacity="0"/></radialGradient>
+<filter id="softShadow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="8"/></filter>
+<style>
+.ink{stroke:#665b58;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.fine{fill:none;stroke:#8c7772;stroke-width:2;stroke-linecap:round;opacity:.62}
+.hairline{fill:none;stroke:#777c7d;stroke-width:2;stroke-linecap:round;opacity:.75}
+.whitehair{fill:none;stroke:#f2f0e8;stroke-width:3;stroke-linecap:round;opacity:.85}
+.label{font:600 22px system-ui,sans-serif;letter-spacing:2px;fill:#39434f}
+.note{font:15px system-ui,sans-serif;fill:#68717b}
+</style></defs>
+<rect width="1500" height="900" fill="#f4f6f7"/>
+<text x="750" y="58" text-anchor="middle" class="label" style="font-size:29px">ГУРНОВ · ВЕКТОРНЫЙ ЧЕРНОВОЙ РЕДРАФТ</text>
+<text x="750" y="88" text-anchor="middle" class="note">v1.23 · фронтальный ракурс и левый профиль · для проверки пропорций, не production</text>
+<path d="M750 125V830" stroke="#d5dce1" stroke-width="2" stroke-dasharray="7 9"/>
+<text x="375" y="145" text-anchor="middle" class="label">FRONT</text><text x="1125" y="145" text-anchor="middle" class="label">LEFT PROFILE</text>
+<g id="front-view">
+<ellipse cx="375" cy="800" rx="245" ry="28" fill="#293746" opacity=".10" filter="url(#softShadow)"/>
+<path d="M155 850 Q170 725 245 684 Q290 661 323 658 L432 658 Q485 665 529 694 Q589 740 604 850Z" fill="url(#jacket)" stroke="#102e5b" stroke-width="4"/>
+<path d="M300 640 L450 640 L482 736 Q426 770 376 770 Q325 760 270 729Z" fill="#e7ddd3" opacity=".85"/>
+<path d="M286 650 Q324 685 370 697 Q414 688 457 650 L475 719 Q424 748 370 750 Q317 741 265 715Z" fill="url(#collar)" stroke="#102e5b" stroke-width="4"/>
+<path d="M286 657 Q308 710 370 733 Q432 710 457 657" fill="none" stroke="#d8e0e8" stroke-width="5"/><path d="M370 706 L370 850" stroke="#d7e0ea" stroke-width="4" opacity=".65"/>
+<path d="M328 574 Q335 632 319 680 Q368 715 430 680 Q409 622 419 572Z" fill="url(#skin)" class="ink"/><path d="M337 625 Q373 649 410 624" fill="none" stroke="#b98275" stroke-width="4" opacity=".5"/>
+<path d="M260 342 Q225 320 220 358 Q216 414 260 425 Q280 417 276 375Z" fill="url(#skin)" class="ink"/><path d="M476 342 Q512 319 519 359 Q526 411 482 428 Q461 418 465 375Z" fill="url(#skin)" class="ink"/>
+<path d="M241 368 Q254 349 264 377 Q260 397 245 401 M496 370 Q483 351 474 379 Q480 400 495 404" class="fine"/>
+<path d="M263 244 Q278 185 326 165 Q369 146 410 164 Q465 175 487 233 Q500 280 493 362 Q488 445 454 510 Q425 558 375 566 Q321 560 291 512 Q257 452 250 370 Q245 296 263 244Z" fill="url(#skin)" class="ink"/>
+<ellipse cx="286" cy="421" rx="54" ry="82" fill="url(#cheek)"/><ellipse cx="462" cy="421" rx="49" ry="78" fill="url(#cheek)"/>
+<path d="M275 331 Q291 319 308 327 M441 326 Q463 315 482 329" class="fine" opacity=".4"/>
+<path d="M314 228 Q365 215 425 227 M324 244 Q366 234 414 242" fill="none" stroke="#bd8f82" stroke-width="2" opacity=".38"/>
+<path d="M286 337 Q313 316 344 334 Q326 352 297 349Z" fill="#c99b8e" opacity=".45"/><path d="M402 333 Q434 313 465 335 Q448 352 416 350Z" fill="#c99b8e" opacity=".42"/>
+<path d="M286 341 Q314 322 345 340 Q319 357 290 345" fill="#f1e7df" stroke="#82736f" stroke-width="2.6"/><path d="M402 340 Q433 321 465 340 Q438 357 405 345" fill="#f1e7df" stroke="#82736f" stroke-width="2.6"/>
+<ellipse cx="316" cy="342" rx="7.2" ry="9.2" fill="#64716d"/><ellipse cx="436" cy="342" rx="7.2" ry="9.2" fill="#64716d"/><ellipse cx="316" cy="342" rx="3.2" ry="6.8" fill="#252b2b"/><ellipse cx="436" cy="342" rx="3.2" ry="6.8" fill="#252b2b"/><circle cx="319" cy="338" r="2.5" fill="#fff"/><circle cx="439" cy="338" r="2.5" fill="#fff"/>
+<path d="M282 326 Q312 308 347 327 M399 326 Q434 306 469 329" fill="none" stroke="#a7a19a" stroke-width="7" stroke-linecap="round"/><path d="M286 328 Q313 315 344 330 M403 330 Q433 315 465 331" fill="none" stroke="#777674" stroke-width="2.3" stroke-linecap="round"/>
+<path d="M374 347 Q365 390 353 418 Q351 430 366 433 Q382 437 397 427" fill="none" stroke="#ad7d72" stroke-width="3" stroke-linecap="round"/><path d="M351 428 Q362 438 376 435 Q391 438 401 426" fill="none" stroke="#916d66" stroke-width="2.2"/><ellipse cx="356" cy="432" rx="8" ry="4" fill="#9f726a" opacity=".6"/><ellipse cx="394" cy="431" rx="8" ry="4" fill="#9f726a" opacity=".55"/>
+<path d="M286 365 Q274 404 291 441 M457 366 Q472 405 457 441" class="fine" opacity=".55"/><path d="M293 449 Q306 466 321 469 M448 449 Q435 466 420 469" class="fine" opacity=".42"/>
+<path d="M328 463 Q351 450 376 456 Q401 451 423 463 Q403 475 378 472 Q352 477 328 463Z" fill="#9e716c" opacity=".62"/><path d="M333 463 Q354 454 376 460 Q400 454 419 463" fill="none" stroke="#6f5c58" stroke-width="3" stroke-linecap="round"/>
+<path d="M341 453 Q355 441 371 448 Q378 451 382 447 Q399 439 413 452" fill="none" stroke="#b9b9ad" stroke-width="8" stroke-linecap="round"/><path d="M343 451 l-7 7 M350 448 l-5 9 M359 446 l-3 9 M394 446 l4 9 M402 448 l6 8" class="whitehair" stroke-width="1.5"/>
+<path d="M323 477 Q341 479 354 486 Q375 482 397 485 Q418 481 433 477 Q431 524 408 557 Q392 579 376 589 Q357 578 341 555 Q326 530 323 477Z" fill="url(#beard)" stroke="#8c8d88" stroke-width="2.6"/>
+<path d="M330 491 Q346 500 351 531 Q355 552 374 575 M345 487 Q363 504 363 544 Q365 566 376 584 M365 487 Q380 506 379 546 Q380 567 378 584 M390 489 Q398 506 392 542 Q390 565 378 584 M413 488 Q400 505 402 538 Q398 560 379 584" class="whitehair" stroke-width="2.6"/><path d="M328 500 Q340 515 344 535 M420 499 Q411 522 405 541" class="hairline"/>
+<path d="M254 304 Q244 249 265 206 Q288 158 345 144 Q388 130 431 145 Q485 159 506 212 Q517 246 500 304 Q489 251 467 221 Q442 188 409 185 Q374 181 341 195 Q300 210 276 259Z" fill="url(#hair)" stroke="#737879" stroke-width="3"/>
+<path d="M269 270 Q280 211 335 174 Q379 146 431 167 Q463 179 486 215" class="whitehair" stroke-width="4"/>
+<path d="M272 291 Q292 223 350 190 M286 302 Q311 229 369 185 M302 300 Q330 220 391 181 M324 295 Q352 215 413 183 M350 286 Q382 214 437 190 M383 278 Q413 217 461 212 M413 276 Q442 234 481 236" class="hairline"/>
+<path d="M280 247 Q331 180 389 163 M297 226 Q351 166 420 164 M338 203 Q396 166 456 195" class="whitehair" stroke-width="2.2"/>
+<path d="M267 386 Q276 394 282 406 M473 387 Q466 397 461 407" class="fine"/><path d="M295 294 Q305 289 315 292 M426 291 Q439 287 450 294" class="fine" opacity=".5"/>
+<text x="375" y="875" text-anchor="middle" class="note">слегка вытянутое лицо · спокойный взгляд · длинная клиновидная борода</text></g>
+<g id="left-profile-view">
+<ellipse cx="1125" cy="800" rx="245" ry="28" fill="#293746" opacity=".10" filter="url(#softShadow)"/><path d="M900 850 Q915 724 989 687 Q1040 660 1103 660 L1228 660 Q1290 684 1335 737 L1360 850Z" fill="url(#jacket)" stroke="#102e5b" stroke-width="4"/>
+<path d="M1053 535 Q1057 612 1020 677 Q1060 716 1137 690 Q1116 635 1130 545Z" fill="url(#skin)" class="ink"/>
+<path d="M1057 218 Q1090 169 1155 169 Q1222 170 1254 229 Q1276 284 1261 379 Q1251 465 1206 522 Q1167 568 1102 568 Q1070 550 1058 513 Q1039 464 1038 414 Q1016 374 1006 342 Q1000 314 1016 294 Q1026 276 1029 254 Q1034 236 1057 218Z" fill="url(#skin)" class="ink"/>
+<path d="M1030 282 Q1010 322 1003 350 Q997 373 975 389 Q963 399 974 407 Q991 416 1015 409" fill="url(#skinLight)" stroke="#856b65" stroke-width="2.6" stroke-linejoin="round"/><path d="M972 401 Q987 413 1014 407" fill="none" stroke="#8e6962" stroke-width="2.4"/><path d="M1005 409 Q1009 414 1016 414" fill="none" stroke="#9f7168" stroke-width="2"/>
+<path d="M1016 302 Q1038 281 1061 298 Q1041 311 1021 310Z" fill="#b58b80" opacity=".5"/><path d="M1019 307 Q1039 293 1057 305 Q1041 316 1023 312Z" fill="#eee2d8" stroke="#87716b" stroke-width="2"/><ellipse cx="1038" cy="306" rx="5.2" ry="7.2" fill="#66716c"/><ellipse cx="1038" cy="306" rx="2.5" ry="5.2" fill="#252b2b"/><path d="M1014 298 Q1036 282 1060 298" fill="none" stroke="#9f9a91" stroke-width="6" stroke-linecap="round"/><path d="M1019 291 Q1036 285 1056 295" fill="none" stroke="#7f7972" stroke-width="2.3"/>
+<path d="M988 422 Q1005 414 1019 419 Q1029 427 1042 424" fill="none" stroke="#9a7770" stroke-width="3"/><path d="M983 414 Q996 402 1007 412 Q1017 418 1027 412" fill="none" stroke="#bcbcb2" stroke-width="7" stroke-linecap="round"/><path d="M982 415 l-6 7 M990 411 l-4 8 M1000 410 l-3 8 M1012 414 l1 7" class="whitehair" stroke-width="1.5"/>
+<path d="M980 424 Q1001 430 1020 426 Q1035 434 1040 455 Q1046 490 1029 533 Q1015 564 990 574 Q970 568 956 548 Q944 526 951 488 Q958 451 980 424Z" fill="url(#beard)" stroke="#858781" stroke-width="2.8"/><path d="M970 435 Q959 470 963 513 Q964 545 990 570 M986 432 Q977 468 981 518 Q982 549 992 574 M1002 431 Q997 471 1000 513 Q1002 547 992 571 M1017 432 Q1014 467 1012 504 Q1010 542 993 570" class="whitehair" stroke-width="2.6"/><path d="M961 473 Q967 452 977 443 M1027 462 Q1023 483 1018 504" class="hairline"/>
+<path d="M1190 291 Q1210 269 1232 292 Q1253 316 1247 365 Q1242 405 1214 413 Q1187 409 1180 376 Q1173 333 1190 291Z" fill="url(#skin)" class="ink"/><path d="M1196 316 Q1215 293 1230 320 Q1238 341 1222 365 Q1211 381 1201 367 Q1217 347 1212 333 Q1208 322 1196 337" class="fine"/>
+<path d="M1018 295 Q1007 254 1031 212 Q1061 169 1124 154 Q1182 144 1230 173 Q1276 200 1298 261 Q1308 293 1296 353 Q1287 286 1254 243 Q1221 204 1170 199 Q1118 194 1074 218 Q1040 242 1018 295Z" fill="url(#hair)" stroke="#737879" stroke-width="3"/>
+<path d="M1035 258 Q1077 188 1154 173 Q1216 165 1264 217" class="whitehair" stroke-width="4"/><path d="M1041 279 Q1090 194 1170 178 M1054 287 Q1109 204 1191 185 M1070 287 Q1133 209 1210 198 M1090 279 Q1152 211 1230 218 M1113 268 Q1170 216 1250 237 M1140 259 Q1190 222 1262 255" class="hairline"/><path d="M1060 239 Q1124 174 1190 176 M1087 220 Q1153 165 1223 197" class="whitehair" stroke-width="2.3"/>
+<path d="M1034 354 Q1045 378 1038 395 M1045 369 Q1053 387 1047 402 M1045 433 Q1064 450 1073 452" class="fine" opacity=".5"/><path d="M1070 320 Q1081 333 1075 347 M1069 390 Q1082 401 1096 402" class="fine" opacity=".36"/>
+<path d="M1014 660 Q1056 626 1074 588 Q1116 618 1173 625 Q1226 618 1277 583 L1314 632 Q1250 691 1172 713 Q1082 711 1014 660Z" fill="url(#collar)" stroke="#0c2d59" stroke-width="4"/><path d="M1073 590 Q1115 626 1173 633 Q1224 626 1277 590" fill="none" stroke="#d8e2eb" stroke-width="5"/><path d="M1015 661 Q1080 710 1172 714" fill="none" stroke="#8ba7c6" stroke-width="3" opacity=".75"/>
+<text x="1125" y="875" text-anchor="middle" class="note">характерный выступ носа · низкая линия виска · выступающее ухо и борода</text></g>
+<rect x="56" y="165" width="638" height="690" rx="16" fill="none" stroke="#cbd3d9" stroke-width="2"/><rect x="806" y="165" width="638" height="690" rx="16" fill="none" stroke="#cbd3d9" stroke-width="2"/>
+</svg>
