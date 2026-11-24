@@ -28,16 +28,25 @@ button:focus-visible{outline:3px solid #f0b84b;outline-offset:2px}
 <button data-mode="squat" aria-pressed="false">Полуприсед</button>
 <button id="pause" aria-pressed="false">Пауза</button>
 </div>
-<p class="note" id="status" aria-live="polite">Черновой риг v1.24. Сходство лица и полная анатомическая точность ещё не утверждены.</p>
+<p class="note" id="status" aria-live="polite">Утверждённый рисунок Гурнова в синем костюме. Выберите движение.</p>
 </main>
 <script>
 const object=document.querySelector('#puppet');
 const buttons=[...document.querySelectorAll('[data-mode]')];
 const pause=document.querySelector('#pause');
-let svg=null, paused=false, mode='idle';
-const allowedModes=new Set(['idle','arms','warmup','march','sidebend','squat']);
+const status=document.querySelector('#status');
+const labels={idle:'Спокойная поза',arms:'Руки вверх',warmup:'Разминка рук',march:'Марш на месте',sidebend:'Наклон',squat:'Полуприсед'};
+const oneShot=new Set(['arms','squat']);
+const allowedModes=new Set(Object.keys(labels));
 const queryMode=new URLSearchParams(location.search).get('mode');
-if(allowedModes.has(queryMode))mode=queryMode;
+let svg=null,paused=false,mode=allowedModes.has(queryMode)?queryMode:'idle';
+let returnTimer=null,returnAt=0,remaining=0;
+function clearReturn(){if(returnTimer!==null)clearTimeout(returnTimer);returnTimer=null;}
+function syncButtons(){
+  buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
+  pause.setAttribute('aria-pressed',String(paused));
+  pause.textContent=paused?'Продолжить':'Пауза';
+}
 function apply(){
   if(!svg)return;
   const root=svg.documentElement;
@@ -45,11 +54,46 @@ function apply(){
   root.classList.add('mode-'+mode);
   if(paused)root.classList.add('paused');
 }
-object.addEventListener('load',()=>{svg=object.contentDocument;apply();document.querySelector('#status').textContent='SVG загружен. Выберите позу; переходы выполняются внутри векторного рига.';});
-buttons.forEach(button=>button.addEventListener('click',()=>{
-  mode=button.dataset.mode;buttons.forEach(b=>b.setAttribute('aria-pressed',String(b===button)));apply();
-}));
-buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
-pause.addEventListener('click',()=>{paused=!paused;pause.setAttribute('aria-pressed',String(paused));pause.textContent=paused?'Продолжить':'Пауза';apply();});
+function announce(message){
+  status.textContent=message;
+}
+function scheduleReturn(delay=1600){
+  clearReturn();
+  if(!oneShot.has(mode)||paused)return;
+  remaining=delay;
+  returnAt=Date.now()+delay;
+  returnTimer=setTimeout(()=>setMode('idle',{announce:true}),delay);
+}
+function setMode(next,{announce:shouldAnnounce=true}={}){
+  if(!allowedModes.has(next))return;
+  clearReturn();
+  mode=next;
+  remaining=0;
+  apply();
+  syncButtons();
+  if(shouldAnnounce)announce('Активное движение: '+labels[mode]+(oneShot.has(mode)?'. Возврат в спокойную позу через короткую фиксацию.':'. Режим выполняется циклически.'));
+  if(oneShot.has(mode))scheduleReturn();
+}
+object.addEventListener('load',()=>{
+  svg=object.contentDocument;
+  apply();
+  announce('Персонаж загружен. Выберите упражнение.');
+  if(oneShot.has(mode))scheduleReturn();
+});
+buttons.forEach(button=>button.addEventListener('click',()=>setMode(button.dataset.mode)));
+pause.addEventListener('click',()=>{
+  paused=!paused;
+  if(paused){
+    if(returnTimer!==null){remaining=Math.max(0,returnAt-Date.now());clearReturn();}
+    apply();
+    announce('Анимация на паузе: '+labels[mode]+'.');
+  }else{
+    apply();
+    announce('Продолжено: '+labels[mode]+'.');
+    if(oneShot.has(mode))scheduleReturn(remaining||1600);
+  }
+  syncButtons();
+});
+syncButtons();
 </script>
 </body></html>
