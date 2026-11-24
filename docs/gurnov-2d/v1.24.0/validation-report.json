@@ -4,11 +4,15 @@
   "artifacts": {
     "svg": "assets/gurnov-2d/gurnov-fullbody-puppet-v1.24.svg",
     "preview": "docs/gurnov-2d/v1.24.0/preview.html",
-    "fullbody_png": "docs/gurnov-2d/v1.24.0/preview-fullbody-v1.24.png",
-    "pose_contact_sheet": "docs/gurnov-2d/v1.24.0/preview-poses-v1.24.png",
     "rig": "docs/gurnov-2d/v1.24.0/rig.json",
     "motion_presets": "docs/gurnov-2d/v1.24.0/motion-presets.json",
-    "source_manifest": "docs/gurnov-2d/v1.24.0/source-manifest.json"
+    "source_manifest": "docs/gurnov-2d/v1.24.0/source-manifest.json",
+    "validation_report": "docs/gurnov-2d/v1.24.0/validation-report.json",
+    "test_script": "docs/gurnov-2d/v1.24.0/test_gurnov_puppet_v1_24.py"
+  },
+  "local_preview_outputs": {
+    "fullbody_png": "generated locally; not committed to repository",
+    "pose_contact_sheet_png": "generated locally; not committed to repository"
   },
   "checks": {
     "svg_xml_parse": "PASS",
@@ -28,7 +32,9 @@
     "android_runtime": "NOT_PROVEN",
     "one_to_one_face_likeness": "NOT_PROVEN",
     "full_body_photo_proportions": "NOT_PROVEN",
-    "profile_view_rig": "NOT_DONE"
+    "profile_view_rig": "NOT_DONE",
+    "github_actions_run_45362499455": "FAILED_NOT_PROVEN_NO_STEPS_OR_LOGS",
+    "github_actions_run_45362604229": "FAILED_NOT_PROVEN_NO_STEPS_OR_LOGS"
   },
   "evidence": {
     "svg_id_count": 38,
@@ -48,13 +54,15 @@
       "1000076563.jpg",
       "1000075557.jpg"
     ],
-    "excluded_reference": "1000077198.mp4 is a watermarked stylized AI preview, not trusted as original motion footage."
+    "excluded_reference": "1000077198.mp4 is a watermarked stylized AI preview, not trusted as original motion footage.",
+    "github_actions": "Both new workflow runs created a job, but GitHub returned steps=null and the job-log download returned 404; no step-level test result can be inferred."
   },
   "blockers": [
     "IMG_0073.rar is not present in the searched Library listing.",
     "The remembered Yandex Disk full-body archive link was not accessible through the available retrieval path in this run.",
     "Available original photos provide frontal and left-profile portrait/upper-body references, not a verified full-body anatomical reference.",
-    "Headless Chromium did not complete within the available runtime; browser/device animation behavior remains unverified."
+    "Headless Chromium did not complete within the available runtime; browser/device animation behavior remains unverified.",
+    "GitHub Actions jobs failed before exposing steps or logs; local structural and render checks passed, but CI remains NOT PROVEN."
   ],
   "release_gates": {
     "user_likeness_approval": "PENDING",
