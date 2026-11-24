@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Гурнов — 2D-кукла v1.24</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eaf0f5;color:#1c2e43;font:16px/1.45 system-ui,sans-serif;min-height:100vh;display:grid;place-items:center;padding:18px}
+.app{width:min(100%,900px);background:#fff;border:1px solid #d9e1e9;border-radius:18px;box-shadow:0 14px 42px #142c4618;padding:18px}
+h1{font-size:22px;margin:0 0 4px}.sub{color:#64748b;font-size:13px;margin:0 0 14px}
+.stage{height:min(72vh,760px);min-height:540px;display:grid;place-items:center;background:linear-gradient(#f8fafc,#e8eef5);border-radius:14px;overflow:hidden}
+object{height:98%;max-width:100%;width:auto;aspect-ratio:420/800}
+.controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+button{border:1px solid #cbd5e1;border-radius:10px;padding:10px 13px;background:#f8fafc;color:#1e3a5f;font:600 14px system-ui;cursor:pointer}
+button[aria-pressed=true]{background:#174b86;border-color:#174b86;color:#fff}
+button:focus-visible{outline:3px solid #f0b84b;outline-offset:2px}
+.note{font-size:12px;color:#64748b;margin:12px 2px 0}
+</style></head>
+<body><main class="app">
+<h1>Гурнов — рисованная 2D-кукла v1.24</h1>
+<p class="sub">Полный рост · отдельные шарниры · плавные переходы · без 3D и без видеоклипа</p>
+<div class="stage"><object id="puppet" type="image/svg+xml" data="../../../assets/gurnov-2d/gurnov-fullbody-puppet-v1.24.svg" aria-label="Полнофигурный рисованный персонаж Гурнова"></object></div>
+<div class="controls" role="group" aria-label="Положения персонажа">
+<button data-mode="idle" aria-pressed="true">Спокойная поза</button>
+<button data-mode="arms" aria-pressed="false">Руки вверх</button>
+<button data-mode="warmup" aria-pressed="false">Разминка рук</button>
+<button data-mode="march" aria-pressed="false">Марш на месте</button>
+<button data-mode="sidebend" aria-pressed="false">Наклон</button>
+<button data-mode="squat" aria-pressed="false">Полуприсед</button>
+<button id="pause" aria-pressed="false">Пауза</button>
+</div>
+<p class="note" id="status" aria-live="polite">Черновой риг v1.24. Сходство лица и полная анатомическая точность ещё не утверждены.</p>
+</main>
+<script>
+const object=document.querySelector('#puppet');
+const buttons=[...document.querySelectorAll('[data-mode]')];
+const pause=document.querySelector('#pause');
+let svg=null, paused=false, mode='idle';
+const allowedModes=new Set(['idle','arms','warmup','march','sidebend','squat']);
+const queryMode=new URLSearchParams(location.search).get('mode');
+if(allowedModes.has(queryMode))mode=queryMode;
+function apply(){
+  if(!svg)return;
+  const root=svg.documentElement;
+  root.classList.remove('mode-idle','mode-arms','mode-warmup','mode-march','mode-sidebend','mode-squat','paused');
+  root.classList.add('mode-'+mode);
+  if(paused)root.classList.add('paused');
+}
+object.addEventListener('load',()=>{svg=object.contentDocument;apply();document.querySelector('#status').textContent='SVG загружен. Выберите позу; переходы выполняются внутри векторного рига.';});
+buttons.forEach(button=>button.addEventListener('click',()=>{
+  mode=button.dataset.mode;buttons.forEach(b=>b.setAttribute('aria-pressed',String(b===button)));apply();
+}));
+buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
+pause.addEventListener('click',()=>{paused=!paused;pause.setAttribute('aria-pressed',String(paused));pause.textContent=paused?'Продолжить':'Пауза';apply();});
+</script>
+</body></html>
