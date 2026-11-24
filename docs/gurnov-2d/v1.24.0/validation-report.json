@@ -1,0 +1,67 @@
+{
+  "version": "1.24.0",
+  "status": "TECHNICAL_DRAFT_PASS_LIKENESS_NOT_PROVEN",
+  "artifacts": {
+    "svg": "assets/gurnov-2d/gurnov-fullbody-puppet-v1.24.svg",
+    "preview": "docs/gurnov-2d/v1.24.0/preview.html",
+    "fullbody_png": "docs/gurnov-2d/v1.24.0/preview-fullbody-v1.24.png",
+    "pose_contact_sheet": "docs/gurnov-2d/v1.24.0/preview-poses-v1.24.png",
+    "rig": "docs/gurnov-2d/v1.24.0/rig.json",
+    "motion_presets": "docs/gurnov-2d/v1.24.0/motion-presets.json",
+    "source_manifest": "docs/gurnov-2d/v1.24.0/source-manifest.json"
+  },
+  "checks": {
+    "svg_xml_parse": "PASS",
+    "svg_unique_ids": "PASS",
+    "independent_layers": "PASS",
+    "joint_pivot_declarations": "PASS",
+    "six_motion_modes_declared": "PASS",
+    "motion_keyframes_declared": "PASS",
+    "pause_and_reduced_motion": "PASS",
+    "no_video_embedding": "PASS",
+    "no_3d_runtime": "PASS",
+    "cairosvg_fullbody_render": "PASS",
+    "static_pose_transform_renders": "PASS",
+    "static_pose_contact_sheet_visual_review": "PASS",
+    "headless_chromium_preview": "NOT_PROVEN",
+    "browser_animation_runtime": "NOT_PROVEN",
+    "android_runtime": "NOT_PROVEN",
+    "one_to_one_face_likeness": "NOT_PROVEN",
+    "full_body_photo_proportions": "NOT_PROVEN",
+    "profile_view_rig": "NOT_DONE"
+  },
+  "evidence": {
+    "svg_id_count": 38,
+    "static_pose_checks": [
+      "arms",
+      "march",
+      "sidebend",
+      "squat"
+    ],
+    "source_assets_reused": [
+      "Gurnov_2D_character_front.png",
+      "Gurnov_2D_character_pose_sheet.png",
+      "Gurnov_2D_clean_pose_cycle_v0.5.zip",
+      "Gurnov_2D_arm_warmup_demo.mp4",
+      "Gurnov_2D_rig_prototype_v0.3.zip",
+      "1000076531.jpg",
+      "1000076563.jpg",
+      "1000075557.jpg"
+    ],
+    "excluded_reference": "1000077198.mp4 is a watermarked stylized AI preview, not trusted as original motion footage."
+  },
+  "blockers": [
+    "IMG_0073.rar is not present in the searched Library listing.",
+    "The remembered Yandex Disk full-body archive link was not accessible through the available retrieval path in this run.",
+    "Available original photos provide frontal and left-profile portrait/upper-body references, not a verified full-body anatomical reference.",
+    "Headless Chromium did not complete within the available runtime; browser/device animation behavior remains unverified."
+  ],
+  "release_gates": {
+    "user_likeness_approval": "PENDING",
+    "production_integration": false,
+    "pr_created": false,
+    "merged": false,
+    "main_modified": false,
+    "apk_built": false
+  }
+}
