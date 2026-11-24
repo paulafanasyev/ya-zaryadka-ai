@@ -33,6 +33,17 @@
     shoulder_roll: { arm_left_upper: 22, arm_left_forearm: -16, arm_right_upper: -22, arm_right_forearm: 16 }
   };
   const REQUIRED = Object.keys(PARENTS);
+  // Runtime guardrails: keep user- or AI-authored poses inside the same safe
+  // articulation envelope used by the reviewed choreography presets.
+  const JOINT_LIMITS = {
+    pelvis: 10, torso: 18, neck: 10, head: 12,
+    arm_left_upper: 110, arm_right_upper: 110,
+    arm_left_forearm: 25, arm_right_forearm: 25,
+    hand_left: 15, hand_right: 15,
+    leg_left_thigh: 35, leg_right_thigh: 35,
+    leg_left_shin: 35, leg_right_shin: 35,
+    foot_left: 15, foot_right: 15, static_detail: 0
+  };
   let doc = null, nodes = new Map(), pivots = new Map(), current = {}, raf = 0, sequenceToken = 0;
   let activePoseResolve = null, holdTimer = 0, holdResolve = null;
 
@@ -118,8 +129,22 @@
     });
   }
   function normalizePose(target) {
-    if (!POSES[target] && typeof target !== 'object') throw new Error(`Неизвестная поза: ${target}`);
-    return typeof target === 'string' ? POSES[target] : target;
+    if (typeof target === 'string') {
+      if (!Object.prototype.hasOwnProperty.call(POSES, target)) throw new Error(`Неизвестная поза: ${target}`);
+      return POSES[target];
+    }
+    if (!target || typeof target !== 'object' || Array.isArray(target)) {
+      throw new Error('Поза должна быть именем или объектом суставов');
+    }
+    const safe = {};
+    for (const [id, raw] of Object.entries(target)) {
+      if (!Object.prototype.hasOwnProperty.call(PARENTS, id)) throw new Error(`Неизвестный сустав: ${id}`);
+      const angle = Number(raw);
+      if (!Number.isFinite(angle)) throw new Error(`Некорректный угол сустава: ${id}`);
+      const limit = JOINT_LIMITS[id];
+      safe[id] = Math.max(-limit, Math.min(limit, angle));
+    }
+    return safe;
   }
   function animateTo(target, duration = 460) {
     if (!doc) return Promise.reject(new Error('SVG ещё не загружен'));
