@@ -8,6 +8,10 @@
 - Separate facial construction for each view: head silhouette, silver hair, eyes/brows, nose, light moustache, pointed white goatee, neck and blue tracksuit collar.
 - The study uses the supplied front reference photo `1000076531.jpg` and left-profile photo `1000076563.jpg` as visual references. It is not a photo cutout and does not reuse the rejected segmentation experiments.
 
+
+## Layering limitation
+The SVG currently has two view-level groups (`front-view` and `left-profile-view`). Facial features are separate vector elements, but they are **not yet isolated into independently transformable puppet layers**. Joint pivots and deformable mouth/eyelid shapes are not included in this model sheet.
+
 ## Current assessment
 - The previous generic character is not replaced.
 - The new SVG is a static model-sheet study, not a production avatar and not an animated turn.
