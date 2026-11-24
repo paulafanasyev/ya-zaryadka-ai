@@ -178,39 +178,39 @@
   <path d="M188 202 Q210 219 232 202" fill="none" stroke="#b78778" stroke-width="2" opacity=".6"/>
 </g>
 <!-- Head: narrow mature face, receding swept silver hair, small relaxed eyes, thin moustache and pointed goatee. -->
-<g id="headArt" transform="translate(52.5 42.5) scale(.75)">
+<g id="headArt" data-reference-basis="user-photo-archive-2026-11-04" transform="translate(52.5 42.5) scale(.75)">
 <g id="head">
   <g id="face">
-  <path d="M153 91 Q157 51 190 43 Q222 36 250 56 Q268 71 267 111 L260 157 Q251 185 229 198 Q210 208 191 198 Q169 186 160 157Z" fill="url(#skin)" stroke="#8b665d" stroke-width="2.8"/>
+  <path d="M157 91 Q160 52 191 44 Q222 37 247 56 Q264 72 263 111 L257 157 Q249 184 228 197 Q210 207 193 197 Q172 185 163 157Z" fill="url(#skin)" stroke="#8b665d" stroke-width="2.8"/>
   <path d="M154 104 Q144 96 145 116 Q147 133 161 137 L164 111Z M266 103 Q278 96 277 116 Q275 133 260 137 L258 111Z" fill="url(#skin)" stroke="#8b665d" stroke-width="2.2"/>
   <path d="M160 103 Q166 75 191 66 Q220 54 250 72" fill="none" stroke="#d6a696" stroke-width="2" opacity=".45"/>
-  <path d="M168 124 Q184 116 199 124 M222 124 Q237 116 252 124" fill="none" stroke="#a78d84" stroke-width="4.2" stroke-linecap="round"/>
+  <path d="M174 124 Q187 119 199 124 M222 124 Q235 119 247 124" fill="none" stroke="#aaa69e" stroke-width="2.1" stroke-linecap="round"/>
   <g id="eyes">
-    <path d="M176 130 Q190 123 201 131 Q190 137 177 133Z" fill="#f2e8df" stroke="#89736d" stroke-width="1.6"/>
-    <path d="M219 131 Q231 123 244 130 Q243 135 231 137Z" fill="#f2e8df" stroke="#89736d" stroke-width="1.6"/>
+    <path d="M178 130 Q190 125 200 131 Q190 136 179 133Z" fill="#f2e8df" stroke="#89736d" stroke-width="1.6"/>
+    <path d="M221 131 Q232 125 242 130 Q241 135 231 136Z" fill="#f2e8df" stroke="#89736d" stroke-width="1.6"/>
     <ellipse cx="190" cy="131" rx="3.3" ry="4.6" fill="#5e6b6a"/><ellipse cx="231" cy="131" rx="3.3" ry="4.6" fill="#5e6b6a"/>
     <ellipse cx="190" cy="131" rx="1.6" ry="3.6" fill="#242c2d"/><ellipse cx="231" cy="131" rx="1.6" ry="3.6" fill="#242c2d"/>
     <circle cx="191" cy="129" r="1.2" fill="#fff"/><circle cx="232" cy="129" r="1.2" fill="#fff"/>
     <path d="M176 127 Q190 121 201 128 M219 128 Q231 121 244 127" fill="none" stroke="#9a9690" stroke-width="1.9" stroke-linecap="round"/>
   </g>
   <g id="nose">
-    <path d="M211 132 Q208 151 203 162 Q210 166 218 162" fill="none" stroke="#a77b70" stroke-width="2.3" stroke-linecap="round"/>
+    <path d="M211 132 Q208 151 202 165 Q210 169 219 163" fill="none" stroke="#a77b70" stroke-width="2.3" stroke-linecap="round"/>
     <path d="M204 162 Q211 166 219 161" fill="none" stroke="#8c6d66" stroke-width="1.7"/>
   </g>
   <g id="moustache">
-    <path d="M188 170 Q198 164 207 169 Q211 172 214 169 Q225 164 234 170 Q229 179 216 177 Q210 175 205 177 Q194 179 188 170Z" fill="#c9c9c1" opacity=".88"/>
+    <path d="M190 171 Q199 166 207 170 Q211 172 214 170 Q224 166 232 171 Q227 177 216 176 Q210 175 205 176 Q196 178 190 171Z" fill="#c9c9c1" opacity=".88"/>
     <path d="M191 170 Q199 167 206 172 M216 172 Q225 167 231 170" fill="none" stroke="#f2f0e8" stroke-width="2" stroke-linecap="round"/>
   </g>
   <g id="mouth"><path d="M201 181 Q210 184 220 181" fill="none" stroke="#8e6962" stroke-width="2" stroke-linecap="round"/></g>
   <g id="goatee">
-    <path d="M193 181 Q200 185 210 185 Q220 185 227 181 Q227 197 210 213 Q193 197 193 181Z" fill="url(#goateeFill)" stroke="#999b96" stroke-width="1.8"/>
+    <path d="M198 182 Q204 186 210 186 Q217 186 222 182 Q221 199 210 214 Q199 199 198 182Z" fill="url(#goateeFill)" stroke="#999b96" stroke-width="1.8"/>
     <path d="M198 185 Q201 197 210 208 M205 185 Q207 199 210 211 M217 185 Q216 198 210 211" fill="none" stroke="#f7f5ed" stroke-width="1.8" stroke-linecap="round"/>
   </g>
   <path d="M164 145 Q170 154 177 156 M246 155 Q253 151 257 143" class="skin-line"/>
   <path d="M180 190 Q188 197 196 199 M225 199 Q235 196 241 190" fill="none" stroke="#b88678" stroke-width="1.6" opacity=".55"/>
   </g> <!-- face -->
   <g id="hairLayer">
-    <path d="M158 88 Q151 63 171 42 Q190 22 219 24 Q247 24 264 47 Q273 61 268 91 Q259 75 248 67 Q231 54 210 54 Q183 53 166 83Z" fill="url(#hair)" stroke="#777e80" stroke-width="2.6"/>
+    <path d="M158 88 Q151 63 171 42 Q190 22 219 24 Q247 24 264 47 Q273 61 268 91 Q258 76 246 67 Q229 54 208 55 Q181 55 166 83Z" fill="url(#hair)" stroke="#777e80" stroke-width="2.6"/>
     <path d="M160 79 Q175 45 208 36 Q236 30 257 55" class="hair-line"/>
     <path d="M165 68 Q184 35 217 31 M177 60 Q197 31 231 34 M196 52 Q220 32 246 45 M221 53 Q241 43 258 62" fill="none" stroke="#888f91" stroke-width="1.8" stroke-linecap="round"/>
     <path d="M157 95 Q154 75 168 60 M261 83 Q264 70 255 57" fill="none" stroke="#f7f5ef" stroke-width="2.2" stroke-linecap="round"/>
