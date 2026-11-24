@@ -1,0 +1,29 @@
+{
+  "version": "1.23.0",
+  "status": "DRAFT_REVIEW_REQUIRED",
+  "artifact": "assets/gurnov-2d/redraw-candidate-v1.23.svg",
+  "sources": [
+    "source_photos/1000076531.jpg (front)",
+    "source_photos/1000076563.jpg (left profile)"
+  ],
+  "checks": {
+    "svg_xml_parse": "PASS",
+    "cairo_svg_png_render": "PASS",
+    "front_view_group": "PASS",
+    "left_profile_view_group": "PASS",
+    "unique_svg_ids": "PASS",
+    "browser_render": "NOT_RUN",
+    "android_runtime": "NOT_RUN",
+    "one_to_one_likeness": "NOT_PROVEN",
+    "full_body_model": "NOT_DONE",
+    "animation_and_rig": "NOT_DONE"
+  },
+  "release_gates": {
+    "user_likeness_acceptance": "PENDING",
+    "production_approval": "NOT_APPROVED",
+    "pr_created": false,
+    "merged": false,
+    "main_modified": false,
+    "apk_built": false
+  }
+}
