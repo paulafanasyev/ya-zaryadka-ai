@@ -1,0 +1,69 @@
+{
+  "version": "1.24.0",
+  "presets": {
+    "idle": {
+      "label_ru": "Спокойная поза",
+      "loop": true,
+      "duration_ms": 3400,
+      "channels": {
+        "torso_breath": "scaleY 1.000-1.012",
+        "head_settle": "rotate 0-1.2deg",
+        "blink": "5.8s interval"
+      }
+    },
+    "arms": {
+      "label_ru": "Руки вверх",
+      "loop": false,
+      "transition_ms": 680,
+      "channels": {
+        "armL": 150,
+        "armR": -150,
+        "forearmL": -6,
+        "forearmR": 6
+      }
+    },
+    "warmup": {
+      "label_ru": "Разминка рук",
+      "loop": true,
+      "duration_ms": 2800,
+      "channels": {
+        "armL": "0..150deg",
+        "armR": "0..-150deg",
+        "forearmL": "-7..-23deg",
+        "forearmR": "7..23deg"
+      }
+    },
+    "march": {
+      "label_ru": "Марш на месте",
+      "loop": true,
+      "duration_ms": 1150,
+      "channels": {
+        "legL": "alternate translateY(0..-18px) rotate(0..-5deg)",
+        "legR": "alternate translateY(0..-18px) rotate(0..5deg)",
+        "shinL": "0..25deg",
+        "shinR": "0..-25deg"
+      }
+    },
+    "sidebend": {
+      "label_ru": "Наклон",
+      "loop": true,
+      "duration_ms": 3000,
+      "channels": {
+        "upperBody": "rotate 0..6deg around [210,426]"
+      }
+    },
+    "squat": {
+      "label_ru": "Полуприсед",
+      "loop": false,
+      "transition_ms": 680,
+      "channels": {
+        "legL": 8,
+        "legR": -8,
+        "shinL": -18,
+        "shinR": 18,
+        "upperBody": "translateY(8px) rotate(3deg)"
+      }
+    }
+  },
+  "reduced_motion": "prefers-reduced-motion disables animation and transitions"
+}
