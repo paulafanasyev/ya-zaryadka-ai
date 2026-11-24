@@ -228,3 +228,28 @@ test('runtime interpolates neck motion, completes sequences and resolves interru
   await held;
   assert.equal(clock.timerCount, 0, 'stopSequence should clear a pending hold');
 });
+
+
+test('runtime clamps external poses to joint limits and rejects malformed joint input', async () => {
+  const clock = createClock();
+  const sandbox = {
+    window: {},
+    performance: { now: clock.now },
+    requestAnimationFrame: clock.requestAnimationFrame,
+    cancelAnimationFrame: clock.cancelAnimationFrame,
+    setTimeout: clock.setTimeout,
+    clearTimeout: clock.clearTimeout
+  };
+  runInNewContext(runtimeSource, sandbox, { filename: 'gurny-2d-puppet.js' });
+  const rig = sandbox.window.Gurnov2D;
+  rig.attach(createFakeSvg());
+
+  const clamped = rig.setPose({ arm_left_upper: 999, leg_right_shin: -999 }, 0);
+  await clamped;
+  assert.equal(rig.getState().pose.arm_left_upper, 110, 'arm must clamp at its upper limit');
+  assert.equal(rig.getState().pose.leg_right_shin, -35, 'shin must clamp at its lower limit');
+
+  await assert.rejects(rig.setPose({ unknown_joint: 12 }, 0), /Неизвестный сустав/);
+  await assert.rejects(rig.setPose({ neck: Number.NaN }, 0), /Некорректный угол/);
+  await assert.rejects(rig.setPose(null, 0), /Поза должна быть/);
+});
