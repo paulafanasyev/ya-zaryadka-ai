@@ -21,6 +21,8 @@ on:
       - "web-app/gurnov-2d-preview.html"
       - "web-app/scripts/test-gurnov-2d-puppet.mjs"
       - "web-app/scripts/test-gurnov-2d-motion-continuity.mjs"
+      - "assets/gurnov-2d/gurnov-fullbody-puppet-v1.24.svg"
+      - "docs/gurnov-2d/v1.24.0/**"
       - ".github/workflows/gurnov-2d-smoke.yml"
   workflow_dispatch:
 
@@ -54,3 +56,50 @@ jobs:
       - name: Validate smooth choreography, pose limits and interrupted sequences
         working-directory: web-app
         run: node --test scripts/test-gurnov-2d-motion-continuity.mjs
+
+  v1-24-vector-validation:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout working branch
+        uses: actions/checkout@v4
+        with:
+          ref: feat/gurny-2d-puppet-animation
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Validate SVG layers, pivots and preview controls
+        run: python docs/gurnov-2d/v1.24.0/test_gurnov_puppet_v1_24.py
+      - name: Validate rig, motion and source JSON
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          root = Path("docs/gurnov-2d/v1.24.0")
+          for name in ("rig.json", "motion-presets.json", "source-manifest.json", "validation-report.json"):
+              json.loads((root / name).read_text(encoding="utf-8"))
+              print("PASS", name)
+          PY
+      - name: Install SVG renderer
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libcairo2
+          python -m pip install --disable-pip-version-check cairosvg pillow
+      - name: Render full-body vector preview
+        run: |
+          python - <<'PY'
+          import cairosvg
+          from pathlib import Path
+          source = "assets/gurnov-2d/gurnov-fullbody-puppet-v1.24.svg"
+          output = Path("${{ runner.temp }}/gurnov-fullbody-puppet-v1.24.png")
+          cairosvg.svg2png(url=source, write_to=str(output), output_width=630, output_height=1200)
+          assert output.exists() and output.stat().st_size > 10000
+          print("PASS", output, output.stat().st_size)
+          PY
+      - name: Upload rendered preview
+        uses: actions/upload-artifact@v4
+        with:
+          name: gurnov-2d-v1.24-preview
+          path: ${{ runner.temp }}/gurnov-fullbody-puppet-v1.24.png
+          if-no-files-found: error
+          retention-days: 7
