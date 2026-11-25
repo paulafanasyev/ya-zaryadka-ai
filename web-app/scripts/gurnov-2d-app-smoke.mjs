@@ -34,6 +34,13 @@ if (!styleText.includes(".champion-head-view-controls") || !styleText.includes("
 if (app.includes('<canvas id="championCoachAvatar"') || app.includes("трёхмерный") || app.includes("3D-модель") || app.includes("data-avatar-view-toggle")) fail("Legacy 3D canvas or view control remains in the Champion session");
 if (!stage.includes("querySelectorAll('[data-champion-avatar]')") || !stage.includes("window.Gurnov2D.attach")) fail("2D adapter does not mount the 2D placeholder and rig");
 if (!runtime.includes("pauseSequence") || !runtime.includes("resumeSequence") || !stage.includes("playbackAction") || !stage.includes("window.Gurnov2D.pauseSequence()") || !stage.includes("window.Gurnov2D.resumeSequence()")) fail("2D playback pause/resume must preserve the current animation and respect visibility");
+if (!stage.includes("function initialPlaybackState(") ||
+    !stage.includes("stage.dataset.avatarPaused = canvas.dataset.avatarPaused || 'false'") ||
+    !stage.includes("stage.dataset.avatarVisible = canvas.dataset.avatarVisible || 'true'") ||
+    !stage.includes("stage.dataset.avatarPaused = paused ? 'true' : 'false'") ||
+    !stage.includes("stage.dataset.avatarVisible = visible ? 'true' : 'false'")) {
+  fail("2D stage must preserve pre-mount pause/visibility state across mounting and remounting");
+}
 const armsStart = stage.indexOf("case 'arms'");
 const armsEnd = stage.indexOf("case 'trunkside'", armsStart);
 if (armsStart < 0 || armsEnd < 0) fail("2D stage has no arm-raise choreography");
