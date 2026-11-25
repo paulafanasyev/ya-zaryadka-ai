@@ -110,7 +110,7 @@ test('approved production head is split into addressable sub-layers without chan
   const sourceShapes = shapes(productionHead);
   const candidateShapes = shapes(productionLayeredSvg);
   assert.equal(sourceShapes.length, 45, 'production head must contain 45 vector elements');
-  assert.equal((productionHead.match(/<path\\b/g) || []).length, 41, 'production head path count');
+  assert.equal((productionHead.match(/<path\b/g) || []).length, 41, 'production head path count');
   assert.deepEqual(candidateShapes, sourceShapes, 'all original shape markup and paint order must remain byte-for-byte identical');
 
   const required = {
@@ -120,8 +120,7 @@ test('approved production head is split into addressable sub-layers without chan
     static_detail: '383,130'
   };
   for (const [id, pivot] of Object.entries(required)) {
-    const escapedId = id.replace(/[.*+?^${\\]\\]/g, '\\$&');
-    const match = productionLayeredSvg.match(new RegExp('<g id="' + escapedId + '"([^>]*)>([\\s\\S]*?)</g>'));
+    const match = productionLayeredSvg.match(new RegExp('<g id="' + id + '"([^>]*)>([\\s\\S]*?)</g>'));
     assert.ok(match, 'missing production sub-layer ' + id);
     assert.match(match[1], /data-rig-layer="true"/);
     assert.match(match[1], /data-rig-parent="head"/);
@@ -131,13 +130,13 @@ test('approved production head is split into addressable sub-layers without chan
   for (const id of ['hair','brows','eyes','moustache','mouth','beard']) {
     assert.ok(productionLayeredSvg.includes('id="' + id + '"'), 'expression runtime layer ' + id);
   }
-  assert.match(productionLayeredSvg, /data-face-revision="1\\.15\\.0"/);
-  assert.match(productionLayeredSvg, /data-sub-layer-revision="1\\.20\\.1"/);
-  assert.match(productionLayeredSvg, /data-source-photo="PHOTO-2026-11-04-10-09-49-13\\.jpg"/);
-  assert.doesNotMatch(productionLayeredSvg, /<image\\b|<video\\b|<foreignObject\\b/i);
+  assert.match(productionLayeredSvg, /data-face-revision="1\.15\.0"/);
+  assert.match(productionLayeredSvg, /data-sub-layer-revision="1\.20\.1"/);
+  assert.match(productionLayeredSvg, /data-source-photo="PHOTO-2026-11-04-10-09-49-13\.jpg"/);
+  assert.doesNotMatch(productionLayeredSvg, /<image\b|<video\b|<foreignObject\b/i);
 
-  assert.match(productionPreview, /gurnov-puppet-head-layered-v1\\.20\\.1\\.svg/);
-  assert.match(productionPreview, /GurnovFaceExpression\\.attach/);
+  assert.match(productionPreview, /gurnov-puppet-head-layered-v1\.20\.1\.svg/);
+  assert.match(productionPreview, /GurnovFaceExpression\.attach/);
   assert.match(productionPreview, /45 исходных SVG-элементов сохранены без изменения геометрии/);
-  assert.doesNotMatch(productionPreview, /<video\\b|\\.mp4\\b|three\\.js|WebGL/i);
+  assert.doesNotMatch(productionPreview, /<video\b|\.mp4\b|three\.js|WebGL/i);
 });
