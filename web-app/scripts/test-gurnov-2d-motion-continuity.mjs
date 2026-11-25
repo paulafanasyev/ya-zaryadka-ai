@@ -324,6 +324,36 @@ test('runtime pause preserves the remaining hold duration before advancing to th
   assert.equal(clock.timerCount, 0);
 });
 
+test('runtime starts a queued next pose at the correct time when the sequence advances while paused', async () => {
+  const clock = createClock();
+  const sandbox = {
+    window: {},
+    performance: { now: clock.now },
+    requestAnimationFrame: clock.requestAnimationFrame,
+    cancelAnimationFrame: clock.cancelAnimationFrame,
+    setTimeout: clock.setTimeout,
+    clearTimeout: clock.clearTimeout
+  };
+  runInNewContext(runtimeSource, sandbox, { filename: 'gurny-2d-puppet.js' });
+  const rig = sandbox.window.Gurnov2D;
+  rig.attach(createFakeSvg());
+
+  const sequence = rig.playSequence([
+    { pose:'neck_left', duration:0 },
+    { pose:'neck_right', duration:100 }
+  ], false);
+  rig.pauseSequence();
+  clock.advance(50);
+  for (let flush = 0; flush < 4; flush++) await Promise.resolve();
+  assert.equal(clock.frameCount, 0, 'the next transition must remain dormant while paused');
+
+  clock.advance(50);
+  rig.resumeSequence();
+  clock.advance(100);
+  await sequence;
+  assert.equal(rig.getState().pose.neck, 7, 'time before the next pose was created must not be added to its paused duration');
+});
+
 test('stopSequence clears a paused transition and settles its promise', async () => {
   const clock = createClock();
   const sandbox = {

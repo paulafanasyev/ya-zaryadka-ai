@@ -217,12 +217,13 @@
   }
   function resumeSequence() {
     if (!paused) return;
+    const pauseStartedAt = pausedAt;
     const now = performance.now();
-    const elapsed = Math.max(0, now - pausedAt);
     paused = false;
     pausedAt = 0;
     if (activeAnimation) {
-      activeAnimation.start += elapsed;
+      const pausedFrom = Math.max(pauseStartedAt, activeAnimation.start);
+      activeAnimation.start += Math.max(0, now - pausedFrom);
       raf = requestAnimationFrame(activeAnimation.tick);
     }
     if (holdResolve) {
