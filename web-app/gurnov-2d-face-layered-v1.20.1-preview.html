@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Гурнов — 2D-мимика: точные слои утверждённой головы v1.20.1</title>
+  <style>
+    :root{font-family:system-ui,sans-serif;color:#1c3145;background:#eef3f7}
+    body{margin:0;padding:20px}main{max-width:900px;margin:auto}
+    .layout{display:grid;grid-template-columns:minmax(260px,420px) minmax(240px,1fr);gap:20px;align-items:start}
+    .stage,.controls{background:#fff;border:1px solid #d8e2e9;border-radius:16px;padding:16px}
+    #faceStage{height:540px;display:flex;align-items:center;justify-content:center;overflow:hidden;background:linear-gradient(180deg,#f8fafb,#edf2f5);border-radius:12px}
+    #faceStage svg{width:100%;height:100%;max-width:380px;overflow:visible}
+    .buttons{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+    button{min-height:46px;border:1px solid #c8d6e0;border-radius:10px;background:#f6fafc;color:#173b5a;font:inherit;padding:9px;cursor:pointer}
+    button:focus-visible{outline:3px solid #8ab9da;outline-offset:2px}
+    p{line-height:1.55}.note{font-size:13px;color:#566c7e}
+    #status{min-height:1.5em;font-size:13px;color:#34556d}
+    @media(max-width:700px){body{padding:12px}.layout{grid-template-columns:1fr}#faceStage{height:460px}}
+  </style>
+</head>
+<body>
+<main>
+  <h1>Гурнов — рисованная 2D-голова: точная группировка слоёв</h1>
+  <p>Изолированный кандидат v1.20.1 построен из текущего production-head v1.15.0. Все 45 исходных SVG-элементов сохранены без изменения геометрии и в прежнем порядке; добавлены только группировка и метаданные. Это отдельный стенд — full-body production stage не переключён на него.</p>
+  <div class="layout">
+    <section class="stage"><div id="faceStage" role="img" aria-label="Векторная голова Гурнова с управляемыми слоями"></div><p id="status" aria-live="polite">Загрузка векторной головы…</p></section>
+    <section class="controls">
+      <h2>Выражение лица</h2>
+      <div class="buttons">
+        <button type="button" data-expression="neutral">Спокойное</button>
+        <button type="button" data-expression="friendly">Доброжелательное</button>
+        <button type="button" data-expression="attentive">Внимательное</button>
+        <button type="button" data-blink>Моргание</button>
+      </div>
+      <p class="note">Движения небольшие и предназначены для проверки самой группировки. Внутренние pivots пока предварительные; это не финальная мимика персонажа.</p>
+      <p class="note">Стенд не подменяет full-body 2D-куклу, не использует исходный MP4 и не подключает 3D.</p>
+      <a href="gurnov-2d-preview.html">Назад к стенду полного персонажа</a>
+    </section>
+  </div>
+</main>
+<script src="assets/champions/gurnov-2d-face-expression.js"></script>
+<script>
+  (async () => {
+    const stage = document.getElementById('faceStage');
+    const status = document.getElementById('status');
+    try {
+      const response = await fetch('assets/champions/gurnov-puppet-head-layered-v1.20.1.svg', { credentials:'same-origin', cache:'no-store' });
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+      stage.innerHTML = await response.text();
+      const svg = stage.querySelector('svg');
+      const rig = window.GurnovFaceExpression.attach(svg);
+      document.querySelectorAll('[data-expression]').forEach(button => button.addEventListener('click', async () => {
+        try { await rig.setExpression(button.dataset.expression, 360); status.textContent = 'Выражение: ' + button.textContent; }
+        catch (error) { status.textContent = 'Ошибка: ' + (error.message || error); }
+      }));
+      document.querySelector('[data-blink]').addEventListener('click', async () => {
+        try { await rig.blink(170); status.textContent = 'Моргание завершено'; }
+        catch (error) { status.textContent = 'Ошибка: ' + (error.message || error); }
+      });
+      status.textContent = 'Векторная голова v1.20.1 загружена; слоёв мимики: ' + rig.getState().layers;
+    } catch (error) { status.textContent = 'Не удалось загрузить стенд: ' + (error.message || error); }
+  })();
+</script>
+</body>
+</html>
