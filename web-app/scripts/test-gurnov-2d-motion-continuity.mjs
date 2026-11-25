@@ -254,36 +254,108 @@ test('runtime clamps external poses to joint limits and rejects malformed joint 
   await assert.rejects(rig.setPose(null, 0), /Поза должна быть/);
 });
 
-const playbackFlagBody = extractBalanced(stageSource, 'function updatePlaybackFlag(');
-const updatePlaybackFlag = runInNewContext('(function updatePlaybackFlag(current, value, stop, play) ' + playbackFlagBody + ')');
+test('runtime pause freezes an in-flight transition and resumes the remaining duration', async () => {
+  const clock = createClock();
+  const sandbox = {
+    window: {},
+    performance: { now: clock.now },
+    requestAnimationFrame: clock.requestAnimationFrame,
+    cancelAnimationFrame: clock.cancelAnimationFrame,
+    setTimeout: clock.setTimeout,
+    clearTimeout: clock.clearTimeout
+  };
+  runInNewContext(runtimeSource, sandbox, { filename: 'gurny-2d-puppet.js' });
+  const rig = sandbox.window.Gurnov2D;
+  rig.attach(createFakeSvg());
 
-test('stage pause and visibility flags are idempotent and do not restart an active cycle twice', () => {
-  const events = [];
-  const stop = () => events.push('stop');
-  const play = () => events.push('play');
-  let paused = false;
-  paused = updatePlaybackFlag(paused, false, stop, play);
-  assert.equal(paused, false);
-  assert.deepEqual(events, [], 'setting an already-clear pause flag must not restart playback');
-  paused = updatePlaybackFlag(paused, true, stop, play);
-  assert.equal(paused, true);
-  assert.deepEqual(events, ['stop']);
-  paused = updatePlaybackFlag(paused, true, stop, play);
-  assert.equal(paused, true);
-  assert.deepEqual(events, ['stop'], 'repeated pause must not stop the rig twice');
-  paused = updatePlaybackFlag(paused, false, stop, play);
-  assert.equal(paused, false);
-  assert.deepEqual(events, ['stop', 'play']);
+  const transition = rig.setPose('neck_right', 100);
+  clock.advance(25);
+  const frozenNeck = rig.getState().pose.neck;
+  rig.pauseSequence();
+  assert.equal(rig.getState().paused, true);
+  assert.equal(clock.frameCount, 0, 'pause must cancel the pending animation frame');
 
-  let visible = true;
-  visible = updatePlaybackFlag(visible, true, stop, play);
-  assert.equal(visible, true);
-  assert.deepEqual(events, ['stop', 'play'], 'setting an already-visible stage must be a no-op');
-  visible = updatePlaybackFlag(visible, false, stop, play);
-  assert.equal(visible, false);
-  visible = updatePlaybackFlag(visible, false, stop, play);
-  assert.equal(visible, false);
-  visible = updatePlaybackFlag(visible, true, stop, play);
-  assert.equal(visible, true);
-  assert.deepEqual(events, ['stop', 'play', 'stop', 'play']);
+  clock.advance(500);
+  assert.equal(rig.getState().pose.neck, frozenNeck, 'pose must not advance while paused');
+
+  rig.resumeSequence();
+  assert.equal(rig.getState().paused, false);
+  clock.advance(75);
+  await transition;
+  assert.equal(rig.getState().pose.neck, 7, 'resume must finish only the remaining transition time');
+});
+
+test('runtime pause preserves the remaining hold duration before advancing to the next pose', async () => {
+  const clock = createClock();
+  const sandbox = {
+    window: {},
+    performance: { now: clock.now },
+    requestAnimationFrame: clock.requestAnimationFrame,
+    cancelAnimationFrame: clock.cancelAnimationFrame,
+    setTimeout: clock.setTimeout,
+    clearTimeout: clock.clearTimeout
+  };
+  runInNewContext(runtimeSource, sandbox, { filename: 'gurny-2d-puppet.js' });
+  const rig = sandbox.window.Gurnov2D;
+  rig.attach(createFakeSvg());
+
+  const sequence = rig.playSequence([
+    { pose:'neck_left', duration:0, hold:1000 },
+    { pose:'neck_right', duration:0 }
+  ], false);
+  for (let flush = 0; flush < 4; flush++) await Promise.resolve();
+  assert.equal(clock.timerCount, 1, 'sequence should be waiting on its first hold');
+
+  clock.advance(400);
+  rig.pauseSequence();
+  assert.equal(clock.timerCount, 0, 'pause must suspend the hold timer');
+  clock.advance(500);
+  assert.equal(rig.getState().pose.neck, -7, 'the held pose must remain visible');
+
+  rig.resumeSequence();
+  assert.equal(clock.timerCount, 1, 'resume must schedule only the unelapsed hold time');
+  clock.advance(599);
+  for (let flush = 0; flush < 3; flush++) await Promise.resolve();
+  assert.equal(rig.getState().pose.neck, -7, 'the next pose must not start before the remaining hold elapses');
+  clock.advance(1);
+  for (let flush = 0; flush < 5; flush++) await Promise.resolve();
+  await sequence;
+  assert.equal(rig.getState().pose.neck, 7);
+  assert.equal(clock.timerCount, 0);
+});
+
+test('stopSequence clears a paused transition and settles its promise', async () => {
+  const clock = createClock();
+  const sandbox = {
+    window: {},
+    performance: { now: clock.now },
+    requestAnimationFrame: clock.requestAnimationFrame,
+    cancelAnimationFrame: clock.cancelAnimationFrame,
+    setTimeout: clock.setTimeout,
+    clearTimeout: clock.clearTimeout
+  };
+  runInNewContext(runtimeSource, sandbox, { filename: 'gurny-2d-puppet.js' });
+  const rig = sandbox.window.Gurnov2D;
+  rig.attach(createFakeSvg());
+
+  const sequence = rig.playSequence([{ pose:'neck_left', duration:200, hold:800 }], true);
+  clock.advance(40);
+  rig.pauseSequence();
+  rig.stopSequence();
+  await sequence;
+  assert.equal(rig.getState().paused, false);
+  assert.equal(rig.getState().sequenceActive, false);
+  assert.equal(clock.frameCount, 0);
+  assert.equal(clock.timerCount, 0);
+});
+
+const playbackActionBody = extractBalanced(stageSource, 'function playbackAction(');
+const playbackAction = runInNewContext('(function playbackAction(paused, visible, restartPending) ' + playbackActionBody + ')');
+
+test('stage playback waits for both pause and visibility gates and restarts only after a new pose', () => {
+  assert.equal(playbackAction(false, true, true), 'play', 'a new pose should start a fresh choreography');
+  assert.equal(playbackAction(false, true, false), 'resume', 'an unchanged choreography should resume in place');
+  assert.equal(playbackAction(true, true, false), 'pause', 'explicit pause must win over visibility');
+  assert.equal(playbackAction(false, false, false), 'pause', 'hidden stage must remain paused');
+  assert.equal(playbackAction(true, false, true), 'pause', 'one open gate must not resume while the other is closed');
 });

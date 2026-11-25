@@ -263,40 +263,55 @@
     };
   }
 
-  function updatePlaybackFlag(current, value, stop, play) {
-    const next = !!value;
-    if (next === current) return current;
-    if (next) stop(); else play();
-    return next;
+  function playbackAction(paused, visible, restartPending) {
+    if (paused || !visible) return 'pause';
+    return restartPending ? 'play' : 'resume';
   }
 
   function createApi(stage, statusId) {
     let activePose = stage.dataset.avatarPose || 'idle';
-    let paused = false, visible = true, loaded = false, destroyed = false, headController = null;
+    let paused = false, visible = true, loaded = false, destroyed = false, headController = null, restartPending = true;
     function stop() {
       if (window.Gurnov2D) window.Gurnov2D.stopSequence();
     }
-    function play() {
-      if (!loaded || destroyed || paused || !visible || !window.Gurnov2D) return;
-      stop();
-      window.Gurnov2D.playSequence(choreography(activePose), true).catch(error => {
-        setStatus(statusId, 'Ошибка анимации: ' + (error.message || error));
-      });
+    function syncPlayback() {
+      if (!loaded || destroyed || !window.Gurnov2D) return;
+      const action = playbackAction(paused, visible, restartPending);
+      if (action === 'pause') {
+        window.Gurnov2D.pauseSequence();
+        return;
+      }
+      if (action === 'play') {
+        restartPending = false;
+        stop();
+        window.Gurnov2D.playSequence(choreography(activePose), true).catch(error => {
+          setStatus(statusId, 'Ошибка анимации: ' + (error.message || error));
+        });
+        return;
+      }
+      window.Gurnov2D.resumeSequence();
     }
     const api = {
       setPose(kind) {
         activePose = String(kind || 'idle');
-        if (loaded) play();
+        restartPending = true;
+        syncPlayback();
       },
       setHeadView(view, duration) {
         if (!headController) return Promise.reject(new Error('Голова ещё загружается'));
         return headController.setHeadView(view, duration);
       },
       setPaused(value) {
-        paused = updatePlaybackFlag(paused, value, stop, play);
+        const next = !!value;
+        if (next === paused) return;
+        paused = next;
+        syncPlayback();
       },
       setVisible(value) {
-        visible = updatePlaybackFlag(visible, value, stop, play);
+        const next = !!value;
+        if (next === visible) return;
+        visible = next;
+        syncPlayback();
       },
       dispose() {
         destroyed = true;
@@ -305,7 +320,7 @@
         active.delete(stage);
         mounted.delete(stage);
       },
-      getState() { return {loaded,activePose,paused,visible,headView:headController ? headController.getState() : {view:'front',transitioning:false}}; }
+      getState() { return {loaded,activePose,paused,visible,restartPending,headView:headController ? headController.getState() : {view:'front',transitioning:false}}; }
     };
     Promise.all([
       fetch(SCRIPT_URL, {credentials:'same-origin',cache:'force-cache'})
@@ -375,11 +390,11 @@
           throw new Error('Структура 2D-рига или замена головы не прошла проверку');
         }
         loaded = true;
-        stage.dataset.avatarMotionRevision = '1.18.0';
+        stage.dataset.avatarMotionRevision = '1.19.0';
         stage.dataset.avatarReady = 'true';
         stage.dataset.avatarFaceRevision = '1.15.0';
         setStatus(statusId, '2D-аватар загружен: ' + report.pathCount + ' контуров; лицо v1.15.0, три 2D-ракурса');
-        play();
+        syncPlayback();
       })
       .catch(error => {
         const errorNode = document.createElement('div');
@@ -425,7 +440,7 @@
     document.querySelectorAll('[data-champion-avatar]').forEach(upgrade);
   }
   window.YZChampionAvatar = {
-    profile: 'gurnov-svg-rig-v1.18.0',
+    profile: 'gurnov-svg-rig-v1.19.0',
     setPose(target, kind) {
       const element = typeof target === 'string' ? document.getElementById(target) : target;
       const api = element && mounted.get(element);

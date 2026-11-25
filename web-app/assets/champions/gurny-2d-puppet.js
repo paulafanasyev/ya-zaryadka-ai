@@ -1,4 +1,4 @@
-/* Gurnov 2D SVG puppet runtime v1.8.0 — vector-only, no sprite/video dependencies. */
+/* Gurnov 2D SVG puppet runtime v1.9.0 — vector-only, no sprite/video dependencies. */
 (() => {
   'use strict';
   const PARENTS = {
@@ -45,7 +45,9 @@
     foot_left: 15, foot_right: 15, static_detail: 0
   };
   let doc = null, nodes = new Map(), pivots = new Map(), current = {}, raf = 0, sequenceToken = 0;
-  let activePoseResolve = null, holdTimer = 0, holdResolve = null;
+  let activePoseResolve = null, activeAnimation = null;
+  let holdTimer = 0, holdResolve = null, holdStartedAt = 0, holdRemaining = 0;
+  let paused = false, pausedAt = 0, sequenceRunning = false;
 
   function readPivot(el, id) {
     const raw = el.getAttribute('data-pivot');
@@ -83,28 +85,51 @@
   }
   function stopMotion() {
     if (raf) cancelAnimationFrame(raf);
-    raf = 0; sequenceToken++;
-    if (activePoseResolve) { const resolve = activePoseResolve; activePoseResolve = null; resolve(); }
+    raf = 0;
+    sequenceToken++;
+    sequenceRunning = false;
+    paused = false;
+    pausedAt = 0;
+    activeAnimation = null;
+    if (activePoseResolve) {
+      const resolve = activePoseResolve;
+      activePoseResolve = null;
+      resolve();
+    }
     if (holdTimer) clearTimeout(holdTimer);
     holdTimer = 0;
-    if (holdResolve) { const resolve = holdResolve; holdResolve = null; resolve(); }
+    holdStartedAt = 0;
+    holdRemaining = 0;
+    if (holdResolve) {
+      const resolve = holdResolve;
+      holdResolve = null;
+      resolve();
+    }
+  }
+  function startHoldTimer() {
+    if (!holdResolve || paused || holdTimer || holdRemaining <= 0) return;
+    holdStartedAt = performance.now();
+    holdTimer = setTimeout(() => {
+      holdTimer = 0;
+      holdStartedAt = 0;
+      holdRemaining = 0;
+      const resolve = holdResolve;
+      holdResolve = null;
+      if (resolve) resolve();
+    }, holdRemaining);
   }
   function waitHold(ms, token) {
     const duration = Math.max(0, Number(ms) || 0);
     if (!duration || token !== sequenceToken) return Promise.resolve();
     return new Promise(resolve => {
       holdResolve = resolve;
-      holdTimer = setTimeout(() => {
-        holdTimer = 0;
-        if (holdResolve === resolve) holdResolve = null;
-        resolve();
-      }, duration);
+      holdRemaining = duration;
+      startHoldTimer();
     });
   }
   function runPose(values, duration, token) {
     const from = { ...current }, to = {};
     for (const id of REQUIRED) to[id] = Number(values[id] || 0);
-    const start = performance.now();
     const ms = Math.max(0, Number(duration) || 0);
     if (!ms) { current = to; render(); return Promise.resolve(); }
     return new Promise(resolve => {
@@ -113,19 +138,24 @@
         if (settled) return;
         settled = true;
         if (activePoseResolve === finish) activePoseResolve = null;
+        if (activeAnimation && activeAnimation.finish === finish) activeAnimation = null;
         resolve();
       };
-      activePoseResolve = finish;
+      const animation = { from, to, start: performance.now(), duration: ms, tick: null, finish };
       const tick = now => {
         if (token !== sequenceToken) { finish(); return; }
-        const t = Math.min(1, (now - start) / ms);
+        if (paused) { raf = 0; return; }
+        const t = Math.min(1, (now - animation.start) / animation.duration);
         const eased = t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3)/2;
         for (const id of REQUIRED) current[id] = (from[id] || 0) + (to[id] - (from[id] || 0)) * eased;
         render();
         if (t < 1) raf = requestAnimationFrame(tick);
         else { raf = 0; current = to; render(); finish(); }
       };
-      raf = requestAnimationFrame(tick);
+      animation.tick = tick;
+      activeAnimation = animation;
+      activePoseResolve = finish;
+      if (!paused) raf = requestAnimationFrame(tick);
     });
   }
   function normalizePose(target) {
@@ -157,15 +187,51 @@
     if (!Array.isArray(steps) || !steps.length) throw new Error('Пустая последовательность');
     stopMotion();
     const token = sequenceToken;
-    do {
-      for (const step of steps) {
-        if (token !== sequenceToken) return;
-        const values = normalizePose(step.pose);
-        await runPose(values, step.duration ?? 420, token);
-        if (token !== sequenceToken) return;
-        if (step.hold) await waitHold(step.hold, token);
-      }
-    } while (loop && token === sequenceToken);
+    sequenceRunning = true;
+    try {
+      do {
+        for (const step of steps) {
+          if (token !== sequenceToken) return;
+          const values = normalizePose(step.pose);
+          await runPose(values, step.duration ?? 420, token);
+          if (token !== sequenceToken) return;
+          if (step.hold) await waitHold(step.hold, token);
+        }
+      } while (loop && token === sequenceToken);
+    } finally {
+      if (token === sequenceToken) sequenceRunning = false;
+    }
+  }
+  function pauseSequence() {
+    if (paused) return;
+    paused = true;
+    pausedAt = performance.now();
+    if (raf) cancelAnimationFrame(raf);
+    raf = 0;
+    if (holdTimer) {
+      holdRemaining = Math.max(0, holdRemaining - (performance.now() - holdStartedAt));
+      clearTimeout(holdTimer);
+      holdTimer = 0;
+      holdStartedAt = 0;
+    }
+  }
+  function resumeSequence() {
+    if (!paused) return;
+    const now = performance.now();
+    const elapsed = Math.max(0, now - pausedAt);
+    paused = false;
+    pausedAt = 0;
+    if (activeAnimation) {
+      activeAnimation.start += elapsed;
+      raf = requestAnimationFrame(activeAnimation.tick);
+    }
+    if (holdResolve) {
+      if (holdRemaining <= 0) {
+        const resolve = holdResolve;
+        holdResolve = null;
+        resolve();
+      } else startHoldTimer();
+    }
   }
   function attach(svgDocument) {
     doc = svgDocument;
@@ -195,7 +261,9 @@
     attach,
     setPose(name, duration) { return animateTo(name, duration); },
     playSequence,
+    pauseSequence,
+    resumeSequence,
     stopSequence: stopMotion,
-    getState() { return { loaded: !!doc, pose: { ...current }, layers: nodes.size }; }
+    getState() { return { loaded: !!doc, pose: { ...current }, layers: nodes.size, paused, sequenceActive: sequenceRunning }; }
   };
 })();

@@ -33,6 +33,7 @@ if (!app.includes("YZChampionAvatar.setHeadView")) fail("Champion workout does n
 if (!styleText.includes(".champion-head-view-controls") || !styleText.includes("aria-pressed")) fail("Champion head-view controls are not styled");
 if (app.includes('<canvas id="championCoachAvatar"') || app.includes("трёхмерный") || app.includes("3D-модель") || app.includes("data-avatar-view-toggle")) fail("Legacy 3D canvas or view control remains in the Champion session");
 if (!stage.includes("querySelectorAll('[data-champion-avatar]')") || !stage.includes("window.Gurnov2D.attach")) fail("2D adapter does not mount the 2D placeholder and rig");
+if (!runtime.includes("pauseSequence") || !runtime.includes("resumeSequence") || !stage.includes("playbackAction") || !stage.includes("window.Gurnov2D.pauseSequence()") || !stage.includes("window.Gurnov2D.resumeSequence()")) fail("2D playback pause/resume must preserve the current animation and respect visibility");
 const armsStart = stage.indexOf("case 'arms'");
 const armsEnd = stage.indexOf("case 'trunkside'", armsStart);
 if (armsStart < 0 || armsEnd < 0) fail("2D stage has no arm-raise choreography");
@@ -64,7 +65,7 @@ if (previewCheck.status !== 0) {
 if (!stage.includes("fetch(SCRIPT_URL") || !stage.includes("gurnov-puppet.svg.gz.b64")) fail("2D adapter does not load the local vector puppet");
 if (!stage.includes("HEAD_URL") || !stage.includes("gurnov-puppet-head.svg") || !stage.includes("currentHead.replaceWith(importedHead)")) fail("2D adapter does not replace the head with the photo-reference vector overlay");
 if (pkg.dependencies.three) fail("Three.js remains a runtime dependency");
-if (!serviceWorker.includes("yz-v26")) fail("PWA cache version was not advanced");
+if (!serviceWorker.includes("yz-v27")) fail("PWA cache version was not advanced");
 for (const profile of ["gurnov-puppet-head-profile-left.svg", "gurnov-puppet-head-profile-right.svg"]) {
   if (!serviceWorker.includes(profile)) fail("PWA offline shell is missing " + profile);
 }
