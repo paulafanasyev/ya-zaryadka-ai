@@ -6,6 +6,9 @@ import { runInNewContext } from 'node:vm';
 const runtimeSource = readFileSync('assets/champions/gurnov-2d-face-expression.js', 'utf8');
 const previewSource = readFileSync('gurnov-2d-face-layered-preview.html', 'utf8');
 const layeredSvg = readFileSync('assets/champions/gurnov-puppet-head-layered-v1.19.0.svg', 'utf8');
+const productionHead = readFileSync('assets/champions/gurnov-puppet-head.svg', 'utf8');
+const productionLayeredSvg = readFileSync('assets/champions/gurnov-puppet-head-layered-v1.20.1.svg', 'utf8');
+const productionPreview = readFileSync('gurnov-2d-face-layered-v1.20.1-preview.html', 'utf8');
 
 function makeClock() {
   let now = 0;
@@ -100,4 +103,41 @@ test('preview loads the layered SVG and does not use a video or 3D runtime', () 
   assert.doesNotMatch(previewSource, /<video\b|\.mp4\b|three\.js|WebGL/i);
   assert.match(layeredSvg, /id="hair"/);
   assert.match(layeredSvg, /id="eyes"/);
+});
+
+
+test('approved production head is split into addressable sub-layers without changing any vector geometry or paint order', () => {
+  const sourceShapes = shapes(productionHead);
+  const candidateShapes = shapes(productionLayeredSvg);
+  assert.equal(sourceShapes.length, 45, 'production head must contain 45 vector elements');
+  assert.equal((productionHead.match(/<path\\b/g) || []).length, 41, 'production head path count');
+  assert.deepEqual(candidateShapes, sourceShapes, 'all original shape markup and paint order must remain byte-for-byte identical');
+
+  const required = {
+    ears: '381,126', hair: '382,69', face_skin: '384,124',
+    brows: '383,107', eyes: '383,117', nose: '385,132',
+    moustache: '388,157', mouth: '387,167', beard: '387,187',
+    static_detail: '383,130'
+  };
+  for (const [id, pivot] of Object.entries(required)) {
+    const escapedId = id.replace(/[.*+?^${\\]\\]/g, '\\$&');
+    const match = productionLayeredSvg.match(new RegExp('<g id="' + escapedId + '"([^>]*)>([\\s\\S]*?)</g>'));
+    assert.ok(match, 'missing production sub-layer ' + id);
+    assert.match(match[1], /data-rig-layer="true"/);
+    assert.match(match[1], /data-rig-parent="head"/);
+    assert.ok(match[1].includes('data-pivot="' + pivot + '"'), id + ' pivot');
+    assert.ok(match[2].trim().length > 0, id + ' artwork');
+  }
+  for (const id of ['hair','brows','eyes','moustache','mouth','beard']) {
+    assert.ok(productionLayeredSvg.includes('id="' + id + '"'), 'expression runtime layer ' + id);
+  }
+  assert.match(productionLayeredSvg, /data-face-revision="1\\.15\\.0"/);
+  assert.match(productionLayeredSvg, /data-sub-layer-revision="1\\.20\\.1"/);
+  assert.match(productionLayeredSvg, /data-source-photo="PHOTO-2026-11-04-10-09-49-13\\.jpg"/);
+  assert.doesNotMatch(productionLayeredSvg, /<image\\b|<video\\b|<foreignObject\\b/i);
+
+  assert.match(productionPreview, /gurnov-puppet-head-layered-v1\\.20\\.1\\.svg/);
+  assert.match(productionPreview, /GurnovFaceExpression\\.attach/);
+  assert.match(productionPreview, /45 исходных SVG-элементов сохранены без изменения геометрии/);
+  assert.doesNotMatch(productionPreview, /<video\\b|\\.mp4\\b|three\\.js|WebGL/i);
 });
