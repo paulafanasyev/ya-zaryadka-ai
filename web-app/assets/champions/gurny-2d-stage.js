@@ -268,9 +268,19 @@
     return restartPending ? 'play' : 'resume';
   }
 
+  function initialPlaybackState(dataset) {
+    const data = dataset || {};
+    return {
+      activePose: data.avatarPose || 'idle',
+      paused: data.avatarPaused === 'true',
+      visible: data.avatarVisible !== 'false'
+    };
+  }
+
   function createApi(stage, statusId) {
-    let activePose = stage.dataset.avatarPose || 'idle';
-    let paused = false, visible = true, loaded = false, destroyed = false, headController = null, restartPending = true;
+    const initial = initialPlaybackState(stage.dataset);
+    let activePose = initial.activePose;
+    let paused = initial.paused, visible = initial.visible, loaded = false, destroyed = false, headController = null, restartPending = true;
     function stop() {
       if (window.Gurnov2D) window.Gurnov2D.stopSequence();
     }
@@ -294,6 +304,7 @@
     const api = {
       setPose(kind) {
         activePose = String(kind || 'idle');
+        stage.dataset.avatarPose = activePose;
         restartPending = true;
         syncPlayback();
       },
@@ -305,12 +316,14 @@
         const next = !!value;
         if (next === paused) return;
         paused = next;
+        stage.dataset.avatarPaused = paused ? 'true' : 'false';
         syncPlayback();
       },
       setVisible(value) {
         const next = !!value;
         if (next === visible) return;
         visible = next;
+        stage.dataset.avatarVisible = visible ? 'true' : 'false';
         syncPlayback();
       },
       dispose() {
@@ -423,6 +436,8 @@
     stage.dataset.championAvatar = '';
     stage.dataset.avatarView = 'coach';
     stage.dataset.avatarPose = canvas.dataset.avatarPose || 'idle';
+    stage.dataset.avatarPaused = canvas.dataset.avatarPaused || 'false';
+    stage.dataset.avatarVisible = canvas.dataset.avatarVisible || 'true';
     stage.setAttribute('role','img');
     stage.setAttribute('aria-label','Векторный 2D-аватар Владимира Борисовича Гурного');
     const art = document.createElement('div');
