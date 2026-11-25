@@ -253,3 +253,37 @@ test('runtime clamps external poses to joint limits and rejects malformed joint 
   await assert.rejects(rig.setPose({ neck: Number.NaN }, 0), /Некорректный угол/);
   await assert.rejects(rig.setPose(null, 0), /Поза должна быть/);
 });
+
+const playbackFlagBody = extractBalanced(stageSource, 'function updatePlaybackFlag(');
+const updatePlaybackFlag = runInNewContext('(function updatePlaybackFlag(current, value, stop, play) ' + playbackFlagBody + ')');
+
+test('stage pause and visibility flags are idempotent and do not restart an active cycle twice', () => {
+  const events = [];
+  const stop = () => events.push('stop');
+  const play = () => events.push('play');
+  let paused = false;
+  paused = updatePlaybackFlag(paused, false, stop, play);
+  assert.equal(paused, false);
+  assert.deepEqual(events, [], 'setting an already-clear pause flag must not restart playback');
+  paused = updatePlaybackFlag(paused, true, stop, play);
+  assert.equal(paused, true);
+  assert.deepEqual(events, ['stop']);
+  paused = updatePlaybackFlag(paused, true, stop, play);
+  assert.equal(paused, true);
+  assert.deepEqual(events, ['stop'], 'repeated pause must not stop the rig twice');
+  paused = updatePlaybackFlag(paused, false, stop, play);
+  assert.equal(paused, false);
+  assert.deepEqual(events, ['stop', 'play']);
+
+  let visible = true;
+  visible = updatePlaybackFlag(visible, true, stop, play);
+  assert.equal(visible, true);
+  assert.deepEqual(events, ['stop', 'play'], 'setting an already-visible stage must be a no-op');
+  visible = updatePlaybackFlag(visible, false, stop, play);
+  assert.equal(visible, false);
+  visible = updatePlaybackFlag(visible, false, stop, play);
+  assert.equal(visible, false);
+  visible = updatePlaybackFlag(visible, true, stop, play);
+  assert.equal(visible, true);
+  assert.deepEqual(events, ['stop', 'play', 'stop', 'play']);
+});
