@@ -45,6 +45,17 @@
 - Проверка интеграционного smoke: commit `03f0579f820a9ec2c7bda2295d3373d7cc6cd707`
 - Runtime/CI: **PENDING** — GitHub Actions задания завершаются без runner и без шагов; локальный браузерный прогон ещё не выполнен.
 
+## Кандидат подслоёв утверждённой головы v1.20.1
+
+Создан отдельный файл `web-app/assets/champions/gurnov-puppet-head-layered-v1.20.1.svg` на основе текущего production-head `gurnov-puppet-head.svg` (лицо v1.15.0, источник `PHOTO-2026-11-04-10-09-49-13.jpg`).
+
+- 45 исходных SVG-элементов сохранены побайтно и в исходном paint order: 41 path, 2 ellipse, 2 circle.
+- Добавлены только десять адресуемых групп: ears, hair, face_skin, brows, eyes, nose, moustache, mouth, beard, static_detail.
+- Координаты контуров, цвета, градиенты и исходное лицо не перерисовывались.
+- Для изолированной проверки добавлен `web-app/gurnov-2d-face-layered-v1.20.1-preview.html`; он использует уже имеющийся `gurnov-2d-face-expression.js` для спокойного/доброжелательного/внимательного выражения и моргания.
+- Production-stage не переключён на этот кандидат. Внешний вид и корректность pivots при реальном рендере остаются **PENDING VISUAL REVIEW**.
+- Тест точного сохранения SVG-элементов добавлен в `test-gurnov-2d-face-expression.mjs`; workflow smoke подписан на новый SVG и preview.
+
 ## Следующие технические проверки
 
 1. Проверить стыки плеч/локтей, таза/бедра и коленей на крайних углах и во всех циклах.
