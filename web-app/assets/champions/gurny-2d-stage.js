@@ -263,6 +263,13 @@
     };
   }
 
+  function updatePlaybackFlag(current, value, stop, play) {
+    const next = !!value;
+    if (next === current) return current;
+    if (next) stop(); else play();
+    return next;
+  }
+
   function createApi(stage, statusId) {
     let activePose = stage.dataset.avatarPose || 'idle';
     let paused = false, visible = true, loaded = false, destroyed = false, headController = null;
@@ -286,12 +293,10 @@
         return headController.setHeadView(view, duration);
       },
       setPaused(value) {
-        paused = !!value;
-        if (paused) stop(); else play();
+        paused = updatePlaybackFlag(paused, value, stop, play);
       },
       setVisible(value) {
-        visible = !!value;
-        if (visible) play(); else stop();
+        visible = updatePlaybackFlag(visible, value, stop, play);
       },
       dispose() {
         destroyed = true;
@@ -370,7 +375,7 @@
           throw new Error('Структура 2D-рига или замена головы не прошла проверку');
         }
         loaded = true;
-        stage.dataset.avatarMotionRevision = '1.17.0';
+        stage.dataset.avatarMotionRevision = '1.18.0';
         stage.dataset.avatarReady = 'true';
         stage.dataset.avatarFaceRevision = '1.15.0';
         setStatus(statusId, '2D-аватар загружен: ' + report.pathCount + ' контуров; лицо v1.15.0, три 2D-ракурса');
@@ -420,7 +425,7 @@
     document.querySelectorAll('[data-champion-avatar]').forEach(upgrade);
   }
   window.YZChampionAvatar = {
-    profile: 'gurnov-svg-rig-v1.17.0',
+    profile: 'gurnov-svg-rig-v1.18.0',
     setPose(target, kind) {
       const element = typeof target === 'string' ? document.getElementById(target) : target;
       const api = element && mounted.get(element);
