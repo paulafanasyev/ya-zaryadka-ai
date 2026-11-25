@@ -379,6 +379,26 @@ test('stopSequence clears a paused transition and settles its promise', async ()
   assert.equal(clock.timerCount, 0);
 });
 
+const initialPlaybackStateBody = extractBalanced(stageSource, 'function initialPlaybackState(');
+const initialPlaybackState = runInNewContext('(function initialPlaybackState(dataset) ' + initialPlaybackStateBody + ')');
+
+test('stage preserves pose, pause and visibility state set before the module mounts', () => {
+  const paused = initialPlaybackState({ avatarPose: 'squat', avatarPaused: 'true' });
+  assert.equal(paused.activePose, 'squat');
+  assert.equal(paused.paused, true, 'a paused session must not start animating when the stage mounts');
+  assert.equal(paused.visible, true);
+
+  const hidden = initialPlaybackState({ avatarPose: 'march', avatarVisible: 'false' });
+  assert.equal(hidden.activePose, 'march');
+  assert.equal(hidden.paused, false);
+  assert.equal(hidden.visible, false, 'a hidden stage must remain hidden after remount');
+
+  const defaults = initialPlaybackState({});
+  assert.equal(defaults.activePose, 'idle');
+  assert.equal(defaults.paused, false);
+  assert.equal(defaults.visible, true);
+});
+
 const playbackActionBody = extractBalanced(stageSource, 'function playbackAction(');
 const playbackAction = runInNewContext('(function playbackAction(paused, visible, restartPending) ' + playbackActionBody + ')');
 
