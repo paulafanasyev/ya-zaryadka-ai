@@ -9,6 +9,8 @@ const layeredSvg = readFileSync('assets/champions/gurnov-puppet-head-layered-v1.
 const productionHead = readFileSync('assets/champions/gurnov-puppet-head.svg', 'utf8');
 const productionLayeredSvg = readFileSync('assets/champions/gurnov-puppet-head-layered-v1.20.1.svg', 'utf8');
 const productionPreview = readFileSync('gurnov-2d-face-layered-v1.20.1-preview.html', 'utf8');
+const shapePattern = /<(path|ellipse|circle)\b[^>]*\/>/g;
+const shapes = svg => [...svg.matchAll(shapePattern)].map(match => match[0]);
 
 function makeClock() {
   let now = 0;
