@@ -432,6 +432,7 @@
         svgRoot.setAttribute('data-face-revision','v1.15.0');
         stage.querySelector('[data-gurny-svg]').replaceChildren(svgRoot);
         const report = window.Gurnov2D.attach(svgRoot);
+        if (!attachFaceExpression()) throw new Error('Не удалось подключить анимированные слои лица Гурнова');
         if (report.layers !== 17 || report.pathCount !== expectedRuntimePathCount) {
           throw new Error('Структура 2D-рига или замена головы не прошла проверку');
         }
