@@ -21,7 +21,7 @@
     <path d="M416 56 C426 68 428 85 423 102 L419 117 C421 95 418 75 409 62Z" fill="#9fa6a9"/>
     <path d="M338 82 C340 66 351 52 365 44 C355 55 348 69 345 84Z" fill="#d5d7d6"/>
   </g>
-  <g id="face_skin" data-rig-layer="true" data-rig-parent="head" data-pivot="384,124" data-rig-motion="fixed" data-rig-role="face-silhouette-and-shading" data-calibration-transform="translate(384 0) scale(1.12 1) translate(-384 0)">
+  <g id="face_skin" data-rig-layer="true" data-rig-parent="head" data-pivot="384,124" data-rig-motion="fixed" data-rig-role="face-silhouette-and-shading" data-calibration-transform="translate(384 0) scale(1.12 1) translate(-384 0)" transform="translate(384 0) scale(1.12 1) translate(-384 0)">
     <path d="M351 86 C359 73 372 66 385 66 C399 66 411 74 417 89 C421 107 418 132 412 151 C407 168 398 180 386 184 C375 182 364 174 358 160 C350 142 347 108 351 86Z" fill="url(#gurnov-v112-skin)" stroke="#a47d6c" stroke-width="1.25"/>
     <path d="M354 100 C359 86 369 76 381 73 C371 81 364 92 361 108 C358 126 361 149 369 166 C359 155 354 135 353 116Z" fill="#f4d5c0" opacity=".76"/>
     <path d="M411 91 C418 111 413 145 400 164 C408 142 411 116 407 95Z" fill="#c58e78" opacity=".48"/>
@@ -45,7 +45,7 @@
     <path d="M357 121 C363 123 370 123 375 120 M397 120 C403 123 410 122 414 120" fill="none" stroke="#bd9584" stroke-width="1"/>
     <path d="M359 126 C364 129 370 129 374 127 M398 127 C404 129 409 128 412 126" fill="none" stroke="#ddb59e" stroke-width="1"/>
   </g>
-  <g id="nose" data-rig-layer="true" data-rig-parent="head" data-pivot="385,132" data-rig-motion="fixed" data-rig-role="nose-contours" data-calibration-transform="translate(385 0) scale(1.08 1) translate(-385 0)">
+  <g id="nose" data-rig-layer="true" data-rig-parent="head" data-pivot="385,132" data-rig-motion="fixed" data-rig-role="nose-contours" data-calibration-transform="translate(385 0) scale(1.08 1) translate(-385 0)" transform="translate(385 0) scale(1.08 1) translate(-385 0)">
     <path d="M385 112 C383 124 380 137 377 147 C379 152 384 154 390 152" fill="none" stroke="#b9826e" stroke-width="1.65"/>
     <path d="M382 147 C385 150 390 151 393 148" fill="none" stroke="#a97868" stroke-width="1.5"/>
     <path d="M378 151 C381 154 385 155 389 153" fill="none" stroke="#d59f88" stroke-width="1.1"/>
