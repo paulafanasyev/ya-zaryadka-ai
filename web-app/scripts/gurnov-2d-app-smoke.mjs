@@ -14,7 +14,7 @@ const [html, app, serviceWorker, packageText, stage, runtime, champions, encoded
   readFile("assets/champions/gurny-2d-puppet.js", "utf8"),
   readFile("assets/champions/champions.js", "utf8"),
   readFile("assets/champions/gurnov-puppet.svg.gz.b64", "utf8"),
-  readFile("assets/champions/gurnov-puppet-head.svg", "utf8"),
+  readFile("assets/champions/gurnov-puppet-head-layered-v1.20.1.svg", "utf8"),
   readFile("assets/champions/gurnov-puppet-head-profile-left.svg", "utf8"),
   readFile("assets/champions/gurnov-puppet-head-profile-right.svg", "utf8"),
   readFile("style.css", "utf8"),
@@ -23,7 +23,8 @@ const [html, app, serviceWorker, packageText, stage, runtime, champions, encoded
 const pkg = JSON.parse(packageText);
 const puppetTag = html.indexOf('src="assets/champions/gurny-2d-puppet.js"');
 const stageTag = html.indexOf('src="assets/champions/gurny-2d-stage.js"');
-if (puppetTag < 0 || stageTag < 0 || puppetTag > stageTag) fail("2D runtime must load before the module stage adapter");
+const faceTag = html.indexOf('src="assets/champions/gurnov-2d-face-expression.js"');
+if (puppetTag < 0 || faceTag < 0 || stageTag < 0 || puppetTag > faceTag || faceTag > stageTag) fail("2D runtime must load before the module stage adapter");
 if (html.includes("avatar-stage.js") || html.includes("three.module.js")) fail("3D/WebGL stage must not be loaded");
 if (!app.includes('id="championCoachAvatar" data-champion-avatar') || !app.includes("Рисованный 2D-образ")) fail("Champion workout must create the drawn 2D mount");
 for (const view of ["front", "left_profile", "right_profile"]) {
@@ -70,13 +71,13 @@ if (previewCheck.status !== 0) {
 }
 
 if (!stage.includes("fetch(SCRIPT_URL") || !stage.includes("gurnov-puppet.svg.gz.b64")) fail("2D adapter does not load the local vector puppet");
-if (!stage.includes("HEAD_URL") || !stage.includes("gurnov-puppet-head.svg") || !stage.includes("currentHead.replaceWith(importedHead)")) fail("2D adapter does not replace the head with the photo-reference vector overlay");
+if (!stage.includes("HEAD_URL") || !stage.includes("gurnov-puppet-head-layered-v1.20.1.svg") || !stage.includes("currentHead.replaceWith(importedHead)")) fail("2D adapter does not replace the head with the photo-reference vector overlay");
 if (pkg.dependencies.three) fail("Three.js remains a runtime dependency");
-if (!serviceWorker.includes("yz-v27")) fail("PWA cache version was not advanced");
+if (!serviceWorker.includes("yz-v28")) fail("PWA cache version was not advanced");
 for (const profile of ["gurnov-puppet-head-profile-left.svg", "gurnov-puppet-head-profile-right.svg"]) {
   if (!serviceWorker.includes(profile)) fail("PWA offline shell is missing " + profile);
 }
-for (const asset of ["assets/champions/gurny-2d-puppet.js", "assets/champions/gurny-2d-stage.js", "assets/champions/gurnov-puppet.svg.gz.b64", "assets/champions/gurnov-puppet-head.svg"]) {
+for (const asset of ["assets/champions/gurny-2d-puppet.js", "assets/champions/gurnov-2d-face-expression.js", "assets/champions/gurny-2d-stage.js", "assets/champions/gurnov-puppet.svg.gz.b64", "assets/champions/gurnov-puppet-head.svg", "assets/champions/gurnov-puppet-head-layered-v1.20.1.svg"]) {
   if (!serviceWorker.includes(asset)) fail("PWA offline shell is missing " + asset);
 }
 if (serviceWorker.includes("avatar-stage.js") || serviceWorker.includes("vendor/three")) fail("PWA offline shell still references the 3D stage");
@@ -106,7 +107,7 @@ if (!stage.includes("basePathCount - oldHeadPathCount + overlayPathCount") || !s
 if (!stage.includes("data-joint-cap") || !stage.includes("elbow-left") || !stage.includes("elbow-right")) {
   fail("Stage is missing the two vector elbow joint caps");
 }
-if (!stage.includes("setHeadView") || !stage.includes("HEAD_LEFT_URL") || !stage.includes("HEAD_RIGHT_URL")) {
+if (!stage.includes("setHeadView") || !stage.includes("HEAD_LEFT_URL") || !stage.includes("HEAD_RIGHT_URL") || !stage.includes("window.GurnovFaceExpression.attach") || !stage.includes("setExpression(name, duration)") || !stage.includes("faceExpressionRig.blink(duration)")) {
   fail("Stage does not load and expose the two independent profile head views");
 }
 for (const [name, asset, view, source, expected] of [
