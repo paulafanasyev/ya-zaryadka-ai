@@ -51,10 +51,12 @@
       case 'warmup':
         return [
           {pose:'neutral',duration:420,hold:100},
-          {pose:'arms_out',duration:700,hold:180},
-          {pose:'arms_up',duration:820,hold:220},
-          {pose:'arms_out',duration:700,hold:180},
-          {pose:'neutral',duration:620,hold:360}
+          {pose:'arms_out',duration:520,hold:120},
+          {pose:'arms_high_v',duration:520,hold:100},
+          {pose:'arms_up',duration:620,hold:220},
+          {pose:'arms_out',duration:620,hold:140},
+          {pose:'arms_down_soft',duration:460,hold:100},
+          {pose:'neutral',duration:520,hold:320}
         ];
       case 'trunkside':
       case 'trunk':
