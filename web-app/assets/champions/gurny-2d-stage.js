@@ -284,11 +284,13 @@
   function createApi(stage, statusId) {
     const initial = initialPlaybackState(stage.dataset);
     let activePose = initial.activePose;
-    let paused = initial.paused, visible = initial.visible, loaded = false, destroyed = false, headController = null, faceExpressionRig = null, restartPending = true;
+    let paused = initial.paused, visible = initial.visible, loaded = false, destroyed = false, headController = null, faceExpressionRig = null, faceBlinkTimer = 0, restartPending = true;
     function stop() {
       if (window.Gurnov2D) window.Gurnov2D.stopSequence();
     }
     function attachFaceExpression() {
+      if (faceBlinkTimer) clearTimeout(faceBlinkTimer);
+      faceBlinkTimer = 0;
       if (faceExpressionRig) faceExpressionRig.dispose();
       faceExpressionRig = null;
       if (!window.GurnovFaceExpression || !headController || headController.getState().view !== 'front') return false;
@@ -297,6 +299,16 @@
       faceExpressionRig = window.GurnovFaceExpression.attach({
         getElementById(id) { return layer.querySelector('[id="' + id + '"]'); }
       });
+      faceExpressionRig.setExpression(activePose === 'idle' ? 'friendly' : 'attentive', 260).catch(() => {});
+      const scheduleBlink = () => {
+        if (!faceExpressionRig || destroyed || headController.getState().view !== 'front') return;
+        faceBlinkTimer = setTimeout(() => {
+          faceBlinkTimer = 0;
+          if (!faceExpressionRig) return;
+          faceExpressionRig.blink(180).finally(scheduleBlink);
+        }, 4800);
+      };
+      scheduleBlink();
       return true;
     }
     function syncPlayback() {
@@ -320,11 +332,14 @@
       setPose(kind) {
         activePose = String(kind || 'idle');
         stage.dataset.avatarPose = activePose;
+        if (faceExpressionRig) faceExpressionRig.setExpression(activePose === 'idle' ? 'friendly' : 'attentive', 300).catch(() => {});
         restartPending = true;
         syncPlayback();
       },
       setHeadView(view, duration) {
         if (!headController) return Promise.reject(new Error('Голова ещё загружается'));
+        if (faceBlinkTimer) clearTimeout(faceBlinkTimer);
+        faceBlinkTimer = 0;
         if (faceExpressionRig) { faceExpressionRig.dispose(); faceExpressionRig = null; }
         return headController.setHeadView(view, duration).then(changed => {
           if (headController.getState().view === 'front') attachFaceExpression();
@@ -360,6 +375,8 @@
       dispose() {
         destroyed = true;
         if (headController) headController.dispose();
+        if (faceBlinkTimer) clearTimeout(faceBlinkTimer);
+        faceBlinkTimer = 0;
         if (faceExpressionRig) faceExpressionRig.dispose();
         faceExpressionRig = null;
         stop();
@@ -499,6 +516,16 @@
       const element = typeof target === 'string' ? document.getElementById(target) : target;
       const api = element && mounted.get(element);
       return api ? api.setHeadView(view, duration) : Promise.reject(new Error('2D-аватар не найден'));
+    },
+    setExpression(target, name, duration) {
+      const element = typeof target === 'string' ? document.getElementById(target) : target;
+      const api = element && mounted.get(element);
+      return api ? api.setExpression(name, duration) : Promise.reject(new Error('2D-аватар не найден'));
+    },
+    blink(target, duration) {
+      const element = typeof target === 'string' ? document.getElementById(target) : target;
+      const api = element && mounted.get(element);
+      return api ? api.blink(duration) : Promise.reject(new Error('2D-аватар не найден'));
     },
     setPaused(target, value) {
       const element = typeof target === 'string' ? document.getElementById(target) : target;
