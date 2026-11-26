@@ -3,7 +3,7 @@
   'use strict';
   const STAGE_ID = 'championCoachAvatar';
   const SCRIPT_URL = new URL('gurnov-puppet.svg.gz.b64', import.meta.url);
-  const HEAD_URL = new URL('gurnov-puppet-head-layered-v1.20.1.svg', import.meta.url);
+  const HEAD_URL = new URL('gurnov-puppet-head-layered-v1.21.0.svg', import.meta.url);
   const HEAD_LEFT_URL = new URL('gurnov-puppet-head-profile-left.svg', import.meta.url);
   const HEAD_RIGHT_URL = new URL('gurnov-puppet-head-profile-right.svg', import.meta.url);
   const SVG_NS = 'http://www.w3.org/2000/svg';
