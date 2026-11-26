@@ -118,6 +118,21 @@ test('twists are named, bounded and symmetric', () => {
   assert.deepEqual(poseNames('twist'), ['twist_left','twist_right','arms_out','neutral']);
 });
 
+test('arm warm-up follows the supplied 8-frame reference with smooth intermediate poses', () => {
+  assert.deepEqual(poseNames('arms'), [
+    'neutral','arms_out','arms_high_v','arms_up','arms_out','arms_down_soft','neutral'
+  ]);
+  assert.equal(poses.arms_high_v.arm_left_upper, 80);
+  assert.equal(poses.arms_high_v.arm_right_upper, -80);
+  assert.equal(poses.arms_high_v.arm_left_forearm, 12);
+  assert.equal(poses.arms_high_v.arm_right_forearm, -12);
+  assert.equal(poses.arms_down_soft.arm_left_upper, 25);
+  assert.equal(poses.arms_down_soft.arm_right_upper, -25);
+  const steps = choreography('arms');
+  assert.ok(steps.every(step => step.duration >= 420), 'all arm transitions must remain gradual');
+  assert.equal(steps.at(-1).pose, 'neutral');
+});
+
 test('march alternates legs without an abrupt neutral pause between sides', () => {
   const steps = choreography('march');
   assert.deepEqual(Array.from(steps, step => step.pose), ['march_left','march_right','neutral']);
