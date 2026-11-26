@@ -96,6 +96,10 @@ const headPathCount = (headSvg.match(/<path\b/g) || []).length;
 if (!headMatch || !/data-pivot="381,194"/.test(headMatch[1]) || headPathCount !== 41) {
   fail("Photo-reference head overlay must have pivot 381,194 and exactly 41 vector paths");
 }
+for (const [id, transform] of [["face_skin", "scale(1.12 1)"], ["nose", "scale(1.08 1)"]]) {
+  const layer = headSvg.match(new RegExp('<g id="' + id + '"[^>]*>'));
+  if (!layer || !layer[0].includes('transform="') || !layer[0].includes(transform)) fail("Missing static calibration on " + id);
+}
 const calibrationLayers = ["face_skin", "brows", "eyes", "nose", "moustache", "mouth", "beard"];
 for (const id of calibrationLayers) {
   const layer = headSvg.match(new RegExp('<g id="' + id + '"[^>]*>'));
