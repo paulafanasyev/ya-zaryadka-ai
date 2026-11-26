@@ -90,8 +90,8 @@ if (moduleCheck.status !== 0) {
 const svg = gunzipSync(Buffer.from(encoded.trim(), "base64")).toString("utf8");
 const pathCount = svg.split("<path").length - 1;
 if (pathCount !== 393) fail("Expected 393 authored body SVG paths, got " + pathCount);
-const headMatch = headSvg.match(/<g\b(?=[^>]*\bid="head")([^>]*)>([\s\S]*?)<\/g>/);
-const headPathCount = (headMatch?.[2].match(/<path\b/g) || []).length;
+const headMatch = headSvg.match(/<g\b(?=[^>]*\bid="head")([^>]*)>/);
+const headPathCount = (headSvg.match(/<path\b/g) || []).length;
 if (!headMatch || !/data-pivot="381,194"/.test(headMatch[1]) || headPathCount !== 41) {
   fail("Photo-reference head overlay must have pivot 381,194 and exactly 41 vector paths");
 }
