@@ -54,7 +54,7 @@ for (const alias of ["case 'armraise'", "case 'arm_raise'", "case 'warmup'"]) {
 }
 const previewControls = ["idle", "arms", "march", "squat", "neck", "twist", "trunk", "toes"];
 if (!preview.includes('id="championCoachAvatar"') || !preview.includes("data-champion-avatar")) fail("2D preview has no champion avatar mount");
-if (!preview.includes("assets/champions/gurny-2d-puppet.js") || !preview.includes("assets/champions/gurnov-2d-face-expression.js") || !preview.includes("assets/champions/gurny-2d-stage.js")) fail("2D preview does not load the vector rig and stage");
+if (!preview.includes("assets/champions/gurny-2d-puppet.js") || !preview.includes("assets/champions/gurnov-2d-face-expression.js") || !preview.includes("assets/champions/gurny-2d-stage.js") || !preview.includes('data-expression="friendly"') || !preview.includes('id="faceBlink"')) fail("2D preview does not load the vector rig and stage");
 for (const pose of previewControls) {
   if (!preview.includes('data-pose="' + pose + '"')) fail("2D preview is missing the " + pose + " control");
 }
@@ -107,7 +107,7 @@ if (!stage.includes("basePathCount - oldHeadPathCount + overlayPathCount") || !s
 if (!stage.includes("data-joint-cap") || !stage.includes("elbow-left") || !stage.includes("elbow-right")) {
   fail("Stage is missing the two vector elbow joint caps");
 }
-if (!stage.includes("setHeadView") || !stage.includes("HEAD_LEFT_URL") || !stage.includes("HEAD_RIGHT_URL") || !stage.includes("window.GurnovFaceExpression.attach") || !stage.includes("setExpression(name, duration)") || !stage.includes("faceExpressionRig.blink(duration)")) {
+if (!stage.includes("setHeadView") || !stage.includes("HEAD_LEFT_URL") || !stage.includes("HEAD_RIGHT_URL") || !stage.includes("window.GurnovFaceExpression.attach") || !stage.includes("setExpression(name, duration)") || !stage.includes("faceExpressionRig.blink(duration)") || !stage.includes("setExpression(target, name, duration)") || !stage.includes("blink(target, duration)") || !stage.includes("scheduleBlink")) {
   fail("Stage does not load and expose the two independent profile head views");
 }
 for (const [name, asset, view, source, expected] of [
