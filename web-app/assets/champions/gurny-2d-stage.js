@@ -54,6 +54,7 @@
           {pose:'arms_out',duration:520,hold:120},
           {pose:'arms_high_v',duration:520,hold:100},
           {pose:'arms_up',duration:620,hold:220},
+          {pose:'arms_high_v_release',duration:520,hold:120},
           {pose:'arms_out',duration:620,hold:140},
           {pose:'arms_down_soft',duration:460,hold:100},
           {pose:'neutral',duration:520,hold:320}
