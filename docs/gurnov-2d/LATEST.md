@@ -1,14 +1,34 @@
-# Latest Gurnov 2D stage
+# Последний этап Гурнов 2D
 
-Current stage: **v1.24.0 — full-body layered 2D puppet (TECHNICAL_DRAFT / LIKENESS_NOT_PROVEN)**
+Текущая инженерная основа: **17-слойный SVG-риг полного роста**, stage adapter `gurnov-svg-rig-v1.19.0`, фронтальная голова `v1.15.0`, векторные циклы упражнений и спокойная поза ведущего.
 
-- [v1.24.0 Russian stage notes](v1.24.0/README_RU.md)
-- [Interactive HTML preview](v1.24.0/preview.html)
-- [Rig and joint map](v1.24.0/rig.json)
+Общий статус сходства 1:1 и полнофигурных пропорций: **NOT PROVEN**. Это рабочая техническая версия, не финальная приёмка.
+
+## Последние рабочие материалы
+
+- [Аудит повторно полученного фотоархива и привязок головы — v1.27.0](v1.27.0/PHOTO_REFERENCE_AUDIT_RU.md)
+- [Цикл разминки рук по 8 исходным кадрам — v1.26.0](v1.26.0/ARM_WARMUP_CYCLE_RU.md)
+- [Аудит повторного использования исходников — v1.26.0](v1.26.0/SOURCE_REUSE_AUDIT_RU.md)
+- [Полнофигурная 2D-кукла и технические проверки — v1.24.0](v1.24.0/README_RU.md)
+- [Интерактивный HTML preview](v1.24.0/preview.html)
+- [Rig и карта суставов](v1.24.0/rig.json)
 - [Motion presets](v1.24.0/motion-presets.json)
-- [Source asset audit](v1.24.0/source-manifest.json)
-- [Validation report](v1.24.0/validation-report.json)
-- [SVG full-body puppet](../../assets/gurnov-2d/gurnov-fullbody-puppet-v1.24.svg)
-- [v1.24.0 test script](v1.24.0/test_gurnov_puppet_v1_24.py)
+- [SVG полного роста](../../assets/gurnov-2d/gurnov-fullbody-puppet-v1.24.svg)
 
-The new SVG is a front-view cutout puppet with independently addressable upper/lower arms, hands, thighs, shins, shoes, torso and head features. It includes six preliminary motion modes. Face likeness, full-body photo proportions, browser/device animation and profile rig are **NOT PROVEN / NOT DONE**. No PR, merge, production change or APK build.
+## Проверенный объём
+
+- 17 подвижных/статических SVG-слоёв и плавная матричная интерполяция.
+- Отдельные фронтальный, левый и правый SVG-ракурсы головы.
+- Отдельные циклы: руки, марш, приседание, наклоны, повороты и шея.
+- Спокойная циклическая поза ведущего.
+- Ограничения углов суставов, отмена последовательностей и пауза/возобновление с сохранением оставшегося времени.
+- Исходные 2D PNG/GIF/MP4 найдены в Library; MP4 и GIF не подменяют production-куклу.
+
+## Открытые доказательные блокеры
+
+- Фото №13, указано как источник фронтальной головы, нужно отдельно визуально сопоставить с SVG.
+- Полнофигурный архив `IMG_0073.rar` (~1,9 ГБ) ещё не распакован; пропорции тела по нему **NOT PROVEN**.
+- GitHub Actions jobs на последнем повторном запуске завершились с `runner_id=0`, без шагов и логов; выполнение CI-тестов **NOT PROVEN**.
+- Браузерная визуальная проверка и Android runtime **NOT PROVEN**.
+
+Утверждённый рисунок в синем костюме не заменялся. `main` не менялся, PR не сливался, APK не собирался.
