@@ -54,7 +54,7 @@ for (const alias of ["case 'armraise'", "case 'arm_raise'", "case 'warmup'"]) {
 }
 const previewControls = ["idle", "arms", "march", "squat", "neck", "twist", "trunk", "toes"];
 if (!preview.includes('id="championCoachAvatar"') || !preview.includes("data-champion-avatar")) fail("2D preview has no champion avatar mount");
-if (!preview.includes("assets/champions/gurny-2d-puppet.js") || !preview.includes("assets/champions/gurny-2d-stage.js")) fail("2D preview does not load the vector rig and stage");
+if (!preview.includes("assets/champions/gurny-2d-puppet.js") || !preview.includes("assets/champions/gurnov-2d-face-expression.js") || !preview.includes("assets/champions/gurny-2d-stage.js")) fail("2D preview does not load the vector rig and stage");
 for (const pose of previewControls) {
   if (!preview.includes('data-pose="' + pose + '"')) fail("2D preview is missing the " + pose + " control");
 }
