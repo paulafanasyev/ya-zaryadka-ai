@@ -5,13 +5,14 @@ import { runInNewContext } from "node:vm";
 import { spawnSync } from "node:child_process";
 
 const fail = (message) => { throw new Error(message); };
-const [html, app, serviceWorker, packageText, stage, runtime, champions, encoded, headSvg, profileLeft, profileRight, styleText, preview] = await Promise.all([
+const [html, app, serviceWorker, packageText, stage, runtime, faceRuntime, champions, encoded, headSvg, profileLeft, profileRight, styleText, preview] = await Promise.all([
   readFile("index.html", "utf8"),
   readFile("app.js", "utf8"),
   readFile("sw.js", "utf8"),
   readFile("package.json", "utf8"),
   readFile("assets/champions/gurny-2d-stage.js", "utf8"),
   readFile("assets/champions/gurny-2d-puppet.js", "utf8"),
+  readFile("assets/champions/gurnov-2d-face-expression.js", "utf8"),
   readFile("assets/champions/champions.js", "utf8"),
   readFile("assets/champions/gurnov-puppet.svg.gz.b64", "utf8"),
   readFile("assets/champions/gurnov-puppet-head-layered-v1.21.0.svg", "utf8"),
@@ -195,4 +196,28 @@ for (const pose of Object.keys(rig.poses)) await rig.setPose(pose, 0);
 await rig.playSequence([{ pose: "march_left", duration: 0 }, { pose: "neutral", duration: 0 }], false);
 if (Math.abs(rig.getState().pose.leg_left_thigh) > 0.001) fail("Sequence did not return to neutral");
 if (!rig.getState().loaded || rig.getState().layers !== 17) fail("2D rig state is not ready");
+const faceLayerIds = ["hair", "brows", "eyes", "moustache", "mouth", "beard"];
+const faceCalibration = {
+  hair: "",
+  brows: "translate(385 0) scale(.82 1) translate(-385 0)",
+  eyes: "translate(386 0) scale(.78 1) translate(-386 0)",
+  moustache: "translate(386.5 0) scale(1.42 1) translate(-386.5 0)",
+  mouth: "translate(386 0) scale(1.22 1) translate(-386 0)",
+  beard: "translate(386 0) scale(1.55 1) translate(-386 0)"
+};
+const faceNodes = new Map(faceLayerIds.map((id) => [id, {
+  attrs: { "data-calibration-transform": faceCalibration[id] },
+  getAttribute(name) { return this.attrs[name] ?? null; },
+  setAttribute(name, value) { this.attrs[name] = value; }
+}]));
+const faceSandbox = { window: {}, performance: { now: () => 0 }, requestAnimationFrame: () => 0, cancelAnimationFrame: () => {} };
+runInNewContext(faceRuntime, faceSandbox, { filename: "gurnov-2d-face-expression.js" });
+const faceRig = faceSandbox.window.GurnovFaceExpression.attach({ getElementById(id) { return faceNodes.get(id) || null; } });
+await faceRig.setExpression("friendly", 0);
+for (const id of faceLayerIds) {
+  const transform = faceNodes.get(id).getAttribute("transform") || "";
+  if (faceCalibration[id] && !transform.includes(faceCalibration[id])) fail("Facial expression overwrote the calibrated geometry of " + id);
+}
+if (!faceNodes.get("beard").getAttribute("transform").includes("scale(1.55 1)")) fail("Goatee calibration is not preserved during expression changes");
+faceRig.dispose();
 console.log("Gurnov 2D app smoke: PASS (17 rig layers, 393 authored body paths, 2 dynamic elbow caps, 41/30/30 head-view sources, three-way app controls, safe arm angles, 17 named poses including isolated neck/twist/forward-bend/squat staging, offline profile assets; no 3D runtime)");
