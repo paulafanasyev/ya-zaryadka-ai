@@ -94,6 +94,9 @@ const headPathCount = (headMatch?.[2].match(/<path\b/g) || []).length;
 if (!headMatch || !/data-pivot="381,194"/.test(headMatch[1]) || headPathCount !== 41) {
   fail("Photo-reference head overlay must have pivot 381,194 and exactly 41 vector paths");
 }
+if (!headMatch[1].includes('data-source-photo="PHOTO-2026-11-04-10-09-49-13.jpg"')) {
+  fail("Front head overlay must remain anchored to its registered frontal photo reference");
+}
 if (/<(image|video|foreignObject)\b/i.test(headSvg) || /(?:href|xlink:href)="https?:/i.test(headSvg)) {
   fail("Head overlay must contain local vector paths only, with no raster/video/remote assets");
 }
