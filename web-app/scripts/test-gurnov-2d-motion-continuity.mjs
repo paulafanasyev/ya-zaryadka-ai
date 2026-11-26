@@ -120,12 +120,16 @@ test('twists are named, bounded and symmetric', () => {
 
 test('arm warm-up follows the supplied 8-frame reference with smooth intermediate poses', () => {
   assert.deepEqual(poseNames('arms'), [
-    'neutral','arms_out','arms_high_v','arms_up','arms_out','arms_down_soft','neutral'
+    'neutral','arms_out','arms_high_v','arms_up','arms_high_v_release','arms_out','arms_down_soft','neutral'
   ]);
   assert.equal(poses.arms_high_v.arm_left_upper, 80);
   assert.equal(poses.arms_high_v.arm_right_upper, -80);
   assert.equal(poses.arms_high_v.arm_left_forearm, 12);
   assert.equal(poses.arms_high_v.arm_right_forearm, -12);
+  assert.equal(poses.arms_high_v_release.arm_left_upper, 76);
+  assert.equal(poses.arms_high_v_release.arm_right_upper, -76);
+  assert.equal(poses.arms_high_v_release.arm_left_forearm, 14);
+  assert.equal(poses.arms_high_v_release.arm_right_forearm, -14);
   assert.equal(poses.arms_down_soft.arm_left_upper, 25);
   assert.equal(poses.arms_down_soft.arm_right_upper, -25);
   const steps = choreography('arms');
