@@ -14,7 +14,7 @@ const [html, app, serviceWorker, packageText, stage, runtime, champions, encoded
   readFile("assets/champions/gurny-2d-puppet.js", "utf8"),
   readFile("assets/champions/champions.js", "utf8"),
   readFile("assets/champions/gurnov-puppet.svg.gz.b64", "utf8"),
-  readFile("assets/champions/gurnov-puppet-head-layered-v1.20.1.svg", "utf8"),
+  readFile("assets/champions/gurnov-puppet-head-layered-v1.21.0.svg", "utf8"),
   readFile("assets/champions/gurnov-puppet-head-profile-left.svg", "utf8"),
   readFile("assets/champions/gurnov-puppet-head-profile-right.svg", "utf8"),
   readFile("style.css", "utf8"),
@@ -73,7 +73,7 @@ if (previewCheck.status !== 0) {
 if (!stage.includes("fetch(SCRIPT_URL") || !stage.includes("gurnov-puppet.svg.gz.b64")) fail("2D adapter does not load the local vector puppet");
 if (!stage.includes("HEAD_URL") || !stage.includes("gurnov-puppet-head-layered-v1.20.1.svg") || !stage.includes("currentHead.replaceWith(importedHead)")) fail("2D adapter does not replace the head with the photo-reference vector overlay");
 if (pkg.dependencies.three) fail("Three.js remains a runtime dependency");
-if (!serviceWorker.includes("yz-v28")) fail("PWA cache version was not advanced");
+if (!serviceWorker.includes("yz-v29")) fail("PWA cache version was not advanced");
 for (const profile of ["gurnov-puppet-head-profile-left.svg", "gurnov-puppet-head-profile-right.svg"]) {
   if (!serviceWorker.includes(profile)) fail("PWA offline shell is missing " + profile);
 }
@@ -94,6 +94,15 @@ const headMatch = headSvg.match(/<g\b(?=[^>]*\bid="head")([^>]*)>/);
 const headPathCount = (headSvg.match(/<path\b/g) || []).length;
 if (!headMatch || !/data-pivot="381,194"/.test(headMatch[1]) || headPathCount !== 41) {
   fail("Photo-reference head overlay must have pivot 381,194 and exactly 41 vector paths");
+}
+const calibrationLayers = ["face_skin", "brows", "eyes", "nose", "moustache", "mouth", "beard"];
+for (const id of calibrationLayers) {
+  const layer = headSvg.match(new RegExp('<g id="' + id + '"[^>]*>'));
+  if (!layer || !layer[0].includes("data-calibration-transform=")) fail("Missing calibrated transform on face layer " + id);
+}
+if (!headMatch[1].includes('data-calibration-reference="1000076531.jpg"') ||
+    !headMatch[1].includes('data-calibration-status="provisional-independent-frontal-reference"')) {
+  fail("Front head must retain the provenance and provisional status of its independent calibration reference");
 }
 if (!headMatch[1].includes('data-source-photo="PHOTO-2026-11-04-10-09-49-13.jpg"')) {
   fail("Front head overlay must remain anchored to its registered frontal photo reference");
