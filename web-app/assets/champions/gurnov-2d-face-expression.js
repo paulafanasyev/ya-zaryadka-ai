@@ -1,4 +1,4 @@
-/* Gurnov 2D facial expression controller v1.20.0 — isolated candidate runtime. */
+/* Gurnov 2D facial expression controller v1.21.0 — calibrated layer transforms. */
 (() => {
   'use strict';
   const REQUIRED = ['hair', 'brows', 'eyes', 'moustache', 'mouth', 'beard'];
@@ -20,13 +20,18 @@
     let token = 0;
     let activeResolve = null;
     let disposed = false;
+    function setLayerTransform(id, motionTransform) {
+      const node = layers.get(id);
+      const calibration = node.getAttribute('data-calibration-transform') || '';
+      node.setAttribute('transform', [calibration, motionTransform].filter(Boolean).join(' '));
+    }
     function render() {
-      layers.get('hair').setAttribute('transform', 'translate(0 ' + current.hair.toFixed(4) + ')');
-      layers.get('brows').setAttribute('transform', 'rotate(' + current.brow.toFixed(4) + ' 383 107)');
-      layers.get('eyes').setAttribute('transform', 'translate(383 117) scale(1 ' + current.eyes.toFixed(4) + ') translate(-383 -117)');
-      layers.get('moustache').setAttribute('transform', 'rotate(' + current.moustache.toFixed(4) + ' 388 157)');
-      layers.get('mouth').setAttribute('transform', 'translate(387 167) scale(1 ' + current.mouth.toFixed(4) + ') translate(-387 -167)');
-      layers.get('beard').setAttribute('transform', 'rotate(' + current.beard.toFixed(4) + ' 387 187)');
+      setLayerTransform('hair', 'translate(0 ' + current.hair.toFixed(4) + ')');
+      setLayerTransform('brows', 'rotate(' + current.brow.toFixed(4) + ' 383 107)');
+      setLayerTransform('eyes', 'translate(383 117) scale(1 ' + current.eyes.toFixed(4) + ') translate(-383 -117)');
+      setLayerTransform('moustache', 'rotate(' + current.moustache.toFixed(4) + ' 388 157)');
+      setLayerTransform('mouth', 'translate(387 167) scale(1 ' + current.mouth.toFixed(4) + ') translate(-387 -167)');
+      setLayerTransform('beard', 'rotate(' + current.beard.toFixed(4) + ' 387 187)');
     }
     function cancel() {
       token += 1;
