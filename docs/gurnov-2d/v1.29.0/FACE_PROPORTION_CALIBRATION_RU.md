@@ -38,7 +38,7 @@
 - Новый SVG и метаданные калибровки в ветке — **VERIFIED**.
 - Подключение v1.21.0 в сцене и offline cache v29 — **VERIFIED (static)**.
 - Проверка сохранения calibration transform в smoke-коде — **IMPLEMENTED, NOT EXECUTED**.
-- Vercel status последнего commit — **SUCCESS**.
+- Vercel status предыдущего кода-коммита `ff8803d7` — **SUCCESS**; статус текущего HEAD `c1ee3bae` — **PENDING**.
 - GitHub Actions — **NOT PROVEN**: job завершился с `runner_id=0`, нулём шагов; тестовый код не исполнялся.
 - Визуальный runtime на Android — **PENDING**.
 - Точное пиксельное совпадение с фото №13 — **PENDING**.
