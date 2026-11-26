@@ -3,7 +3,7 @@
   'use strict';
   const STAGE_ID = 'championCoachAvatar';
   const SCRIPT_URL = new URL('gurnov-puppet.svg.gz.b64', import.meta.url);
-  const HEAD_URL = new URL('gurnov-puppet-head.svg', import.meta.url);
+  const HEAD_URL = new URL('gurnov-puppet-head-layered-v1.20.1.svg', import.meta.url);
   const HEAD_LEFT_URL = new URL('gurnov-puppet-head-profile-left.svg', import.meta.url);
   const HEAD_RIGHT_URL = new URL('gurnov-puppet-head-profile-right.svg', import.meta.url);
   const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -254,6 +254,7 @@
     return {
       setHeadView,
       getState() { return {view: currentView, transitioning: !!transition}; },
+      getActiveLayer() { return activeLayer; },
       dispose() {
         disposed = true;
         if (frame) cancelAnimationFrame(frame);
@@ -283,9 +284,20 @@
   function createApi(stage, statusId) {
     const initial = initialPlaybackState(stage.dataset);
     let activePose = initial.activePose;
-    let paused = initial.paused, visible = initial.visible, loaded = false, destroyed = false, headController = null, restartPending = true;
+    let paused = initial.paused, visible = initial.visible, loaded = false, destroyed = false, headController = null, faceExpressionRig = null, restartPending = true;
     function stop() {
       if (window.Gurnov2D) window.Gurnov2D.stopSequence();
+    }
+    function attachFaceExpression() {
+      if (faceExpressionRig) faceExpressionRig.dispose();
+      faceExpressionRig = null;
+      if (!window.GurnovFaceExpression || !headController || headController.getState().view !== 'front') return false;
+      const layer = headController.getActiveLayer();
+      if (!layer) return false;
+      faceExpressionRig = window.GurnovFaceExpression.attach({
+        getElementById(id) { return layer.querySelector('[id="' + id + '"]'); }
+      });
+      return true;
     }
     function syncPlayback() {
       if (!loaded || destroyed || !window.Gurnov2D) return;
@@ -313,7 +325,23 @@
       },
       setHeadView(view, duration) {
         if (!headController) return Promise.reject(new Error('Голова ещё загружается'));
-        return headController.setHeadView(view, duration);
+        if (faceExpressionRig) { faceExpressionRig.dispose(); faceExpressionRig = null; }
+        return headController.setHeadView(view, duration).then(changed => {
+          if (headController.getState().view === 'front') attachFaceExpression();
+          return changed;
+        });
+      },
+      setExpression(name, duration) {
+        if (headController && headController.getState().view !== 'front') return Promise.resolve(false);
+        if (!faceExpressionRig) attachFaceExpression();
+        if (!faceExpressionRig) return Promise.reject(new Error('Контроллер мимики не загружен'));
+        return faceExpressionRig.setExpression(name, duration);
+      },
+      blink(duration) {
+        if (headController && headController.getState().view !== 'front') return Promise.resolve(false);
+        if (!faceExpressionRig) attachFaceExpression();
+        if (!faceExpressionRig) return Promise.reject(new Error('Контроллер мимики не загружен'));
+        return faceExpressionRig.blink(duration);
       },
       setPaused(value) {
         const next = !!value;
@@ -332,11 +360,13 @@
       dispose() {
         destroyed = true;
         if (headController) headController.dispose();
+        if (faceExpressionRig) faceExpressionRig.dispose();
+        faceExpressionRig = null;
         stop();
         active.delete(stage);
         mounted.delete(stage);
       },
-      getState() { return {loaded,activePose,paused,visible,restartPending,headView:headController ? headController.getState() : {view:'front',transitioning:false}}; }
+      getState() { return {loaded,activePose,paused,visible,restartPending,faceExpression: !!faceExpressionRig,headView:headController ? headController.getState() : {view:'front',transitioning:false}}; }
     };
     Promise.all([
       fetch(SCRIPT_URL, {credentials:'same-origin',cache:'force-cache'})
