@@ -26,6 +26,7 @@
     arms_out: { arm_left_upper: 50, arm_right_upper: -50 },
     arms_high_v: { arm_left_upper: 80, arm_left_forearm: 12, arm_right_upper: -80, arm_right_forearm: -12 },
     arms_up: { arm_left_upper: 110, arm_left_forearm: 20, arm_right_upper: -110, arm_right_forearm: -20 },
+    arms_high_v_release: { arm_left_upper: 76, arm_left_forearm: 14, arm_right_upper: -76, arm_right_forearm: -14 },
     arms_down_soft: { arm_left_upper: 25, arm_right_upper: -25 },
     march_left: { leg_left_thigh: 32, leg_left_shin: -32, foot_left: 0, arm_left_upper: -16, arm_right_upper: 16 },
     march_right: { leg_right_thigh: -32, leg_right_shin: 32, foot_right: 0, arm_left_upper: 16, arm_right_upper: -16 },
