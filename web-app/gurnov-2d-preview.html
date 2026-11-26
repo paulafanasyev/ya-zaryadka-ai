@@ -56,6 +56,13 @@
         <button type="button" data-head-view="right_profile" aria-pressed="false">Вправо</button>
       </div>
       <p class="note head-view-note">Голова переключается между тремя самостоятельными векторными рисунками. Корпус остаётся фронтальным.</p>
+      <h2>Мимика лица</h2>
+      <div class="pose-grid">
+        <button type="button" data-expression="neutral">Спокойное лицо</button>
+        <button type="button" data-expression="friendly">Доброжелательное</button>
+        <button type="button" data-expression="attentive">Внимательное</button>
+        <button type="button" id="faceBlink">Моргание</button>
+      </div>
       <h2>Циклы упражнений</h2>
       <div class="pose-grid">
         <button type="button" data-pose="idle" aria-pressed="true">Спокойный ведущий</button>
@@ -104,6 +111,15 @@
     window.YZChampionAvatar.setPose(target, button.dataset.pose);
     buttons.forEach((item) => item.setAttribute("aria-pressed", String(item === button)));
   }));
+  const expressionButtons = [...document.querySelectorAll("[data-expression]")];
+  expressionButtons.forEach((button) => button.addEventListener("click", async () => {
+    try { await window.YZChampionAvatar.setExpression(target, button.dataset.expression, 320); }
+    catch (error) { document.getElementById("avatarStatus").textContent = "Мимика недоступна: " + (error.message || error); }
+  }));
+  document.getElementById("faceBlink").addEventListener("click", async () => {
+    try { await window.YZChampionAvatar.blink(target, 180); }
+    catch (error) { document.getElementById("avatarStatus").textContent = "Моргание недоступно: " + (error.message || error); }
+  });
   const headViewButtons = [...document.querySelectorAll("[data-head-view]")];
   headViewButtons.forEach((button) => button.addEventListener("click", async () => {
     if (!window.YZChampionAvatar) {
