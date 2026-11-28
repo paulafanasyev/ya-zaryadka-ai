@@ -6,33 +6,15 @@ on:
       - feat/gurny-2d-puppet-animation
     paths:
       - "web-app/assets/champions/gurnov-puppet.svg.gz.b64"
-      - "web-app/assets/champions/gurnov-puppet-head.svg"
-      - "web-app/assets/champions/gurnov-puppet-head-profile-left.svg"
-      - "web-app/assets/champions/gurnov-puppet-head-profile-right.svg"
-      - "web-app/assets/champions/gurnov-puppet-head-v1.18.0-candidate.svg"
-      - "web-app/assets/champions/gurnov-puppet-head-layered-v1.19.0.svg"
-      - "web-app/assets/champions/gurnov-puppet-head-layered-v1.20.1.svg"
-      - "web-app/assets/champions/gurnov-puppet-head-layered-v1.21.0.svg"
-      - "web-app/assets/champions/gurnov-puppet-head-layered-v1.22.0.svg"
-      - "web-app/sw.js"
-      - "web-app/scripts/gurnov-2d-app-smoke.mjs"
-      - "web-app/scripts/test-gurnov-2d-head-v1.22.mjs"
-      - "web-app/scripts/test-gurnov-2d-puppet.mjs"
-      - "web-app/gurnov-2d-preview.html"
-      - "docs/gurnov-2d/v1.31.0/**"
-      - "web-app/scripts/test-gurnov-2d-head-layering.mjs"
+      - "web-app/assets/champions/gurnov-puppet-head*.svg"
+      - "web-app/assets/champions/gurny-2d-*.js"
       - "web-app/assets/champions/gurnov-2d-face-expression.js"
-      - "web-app/gurnov-2d-face-layered-preview.html"
-      - "web-app/gurnov-2d-face-layered-v1.20.1-preview.html"
-      - "web-app/scripts/test-gurnov-2d-face-expression.mjs"
-      - "web-app/scripts/test-gurnov-2d-face-candidate.mjs"
-      - "web-app/assets/champions/gurny-2d-puppet.js"
-      - "web-app/assets/champions/gurny-2d-stage.js"
-      - "web-app/gurnov-2d-preview.html"
-      - "web-app/scripts/test-gurnov-2d-puppet.mjs"
-      - "web-app/scripts/test-gurnov-2d-motion-continuity.mjs"
-      - "assets/gurnov-2d/gurnov-fullbody-puppet-v1.24.svg"
-      - "docs/gurnov-2d/v1.24.0/**"
+      - "web-app/sw.js"
+      - "web-app/scripts/gurnov-2d-*.mjs"
+      - "web-app/scripts/test-gurnov-2d-*.mjs"
+      - "web-app/gurnov-2d-*.html"
+      - "assets/gurnov-2d/**"
+      - "docs/gurnov-2d/**"
       - ".github/workflows/gurnov-2d-smoke.yml"
   workflow_dispatch:
 
@@ -50,25 +32,28 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: "22"
       - name: Validate photo-anchor face candidate
         working-directory: web-app
         run: node --test scripts/test-gurnov-2d-face-candidate.mjs
-      - name: Validate face expression runtime and layered preview
+      - name: Validate face expression runtime
         working-directory: web-app
         run: node --test scripts/test-gurnov-2d-face-expression.mjs
-      - name: Validate independently addressable facial sub-layers
+      - name: Validate independently addressable facial layers
         working-directory: web-app
         run: node --test scripts/test-gurnov-2d-head-layering.mjs
-      - name: Validate SVG rig, face overlay and preview wiring
-      - name: Validate photo-guided face candidate v1.22
+      - name: Validate photo-guided head candidate v1.22
         working-directory: web-app
         run: node --test scripts/test-gurnov-2d-head-v1.22.mjs
+      - name: Validate 17-layer puppet and three head views
         working-directory: web-app
         run: node --test scripts/test-gurnov-2d-puppet.mjs
-      - name: Validate smooth choreography, pose limits and interrupted sequences
+      - name: Validate smooth choreography and interrupted sequences
         working-directory: web-app
         run: node --test scripts/test-gurnov-2d-motion-continuity.mjs
+      - name: Run Champion integration smoke
+        working-directory: web-app
+        run: node scripts/gurnov-2d-app-smoke.mjs
 
   v1-24-vector-validation:
     runs-on: ubuntu-latest
