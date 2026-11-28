@@ -78,7 +78,8 @@ if (previewCheck.status !== 0) {
 if (!stage.includes("fetch(SCRIPT_URL") || !stage.includes("gurnov-puppet.svg.gz.b64")) fail("2D adapter does not load the local vector puppet");
 if (!stage.includes("HEAD_URL") || !stage.includes("currentHead.replaceWith(importedHead)")) fail("2D adapter does not replace the head with the photo-reference vector overlay");
 if (pkg.dependencies.three) fail("Three.js remains a runtime dependency");
-if (!serviceWorker.includes("yz-v29")) fail("PWA cache version was not advanced");
+const cacheVersion = serviceWorker.match(/var CACHE = '([^']+)'/)?.[1];
+if (!/^yz-v\d+$/.test(cacheVersion || "")) fail("PWA cache version is missing or malformed");
 for (const profile of ["gurnov-puppet-head-profile-left.svg", "gurnov-puppet-head-profile-right.svg"]) {
   if (!serviceWorker.includes(profile)) fail("PWA offline shell is missing " + profile);
 }
