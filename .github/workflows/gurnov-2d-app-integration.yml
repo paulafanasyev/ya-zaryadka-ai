@@ -8,14 +8,13 @@ on:
       - "web-app/index.html"
       - "web-app/app.js"
       - "web-app/assets/champions/gurny-2d-*.js"
+      - "web-app/assets/champions/gurnov-2d-face-expression.js"
       - "web-app/assets/champions/gurnov-puppet.svg.gz.b64"
-      - "web-app/assets/champions/gurnov-puppet-head.svg"
-      - "web-app/assets/champions/gurnov-puppet-head-layered-v*.svg"
-      - "web-app/scripts/test-gurnov-2d-head-v1.22.mjs"
+      - "web-app/assets/champions/gurnov-puppet-head*.svg"
       - "web-app/sw.js"
-      - "web-app/package.json"
+      - "web-app/scripts/gurnov-2d-*.mjs"
+      - "web-app/scripts/test-gurnov-2d-*.mjs"
       - "web-app/scripts/release-smoke.mjs"
-      - "web-app/scripts/gurnov-2d-app-smoke.mjs"
       - "web-app/gurnov-2d-preview.html"
       - ".github/workflows/gurnov-2d-app-integration.yml"
   workflow_dispatch:
@@ -27,14 +26,16 @@ jobs:
   integration-smoke:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - name: Checkout working branch
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Run 2D puppet and Champion integration smoke
       - name: Validate photo-guided head candidate v1.22
         working-directory: web-app
         run: node --test scripts/test-gurnov-2d-head-v1.22.mjs
+      - name: Run 2D puppet and Champion integration smoke
         working-directory: web-app
         run: node scripts/gurnov-2d-app-smoke.mjs
       - name: Run complete web release smoke
