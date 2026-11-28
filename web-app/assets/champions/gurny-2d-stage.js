@@ -3,7 +3,7 @@
   'use strict';
   const STAGE_ID = 'championCoachAvatar';
   const SCRIPT_URL = new URL('gurnov-puppet.svg.gz.b64', import.meta.url);
-  const HEAD_URL = new URL('gurnov-puppet-head-layered-v1.21.0.svg', import.meta.url);
+  const HEAD_URL = new URL('gurnov-puppet-head-layered-v1.22.0.svg', import.meta.url);
   const HEAD_LEFT_URL = new URL('gurnov-puppet-head-profile-left.svg', import.meta.url);
   const HEAD_RIGHT_URL = new URL('gurnov-puppet-head-profile-right.svg', import.meta.url);
   const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -192,6 +192,7 @@
       chosen.setAttribute('opacity', '1');
       activeLayer = chosen;
       currentView = chosen.getAttribute('data-head-view-layer');
+      headGroup.setAttribute('data-active-head-view', currentView);
       transition = null;
       pending.resolve(false);
     }
@@ -433,7 +434,7 @@
         const svgRoot = document.importNode(sourceSvg, true);
         const currentHead = svgRoot.querySelector('[id="head"]');
         const importedHead = document.importNode(frontView, true);
-        importedHead.setAttribute('data-face-revision', 'v1.15.0');
+        importedHead.setAttribute('data-face-revision', 'v1.16.0');
         const expectedPathCount = basePathCount - oldHeadPathCount + overlayPathCount;
         currentHead.replaceWith(importedHead);
         headController = createHeadViewController(importedHead, {
@@ -446,7 +447,7 @@
         svgRoot.classList.add('gurny-2d-character');
         svgRoot.setAttribute('role','img');
         svgRoot.setAttribute('aria-label','Рисованный 2D-персонаж Владимира Борисовича Гурного');
-        svgRoot.setAttribute('data-face-revision','v1.15.0');
+        svgRoot.setAttribute('data-face-revision','v1.16.0');
         stage.querySelector('[data-gurny-svg]').replaceChildren(svgRoot);
         const report = window.Gurnov2D.attach(svgRoot);
         if (!attachFaceExpression()) throw new Error('Не удалось подключить анимированные слои лица Гурнова');

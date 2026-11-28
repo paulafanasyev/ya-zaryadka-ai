@@ -100,7 +100,7 @@ const headPathCount = (headSvg.match(/<path\b/g) || []).length;
 if (!headMatch || !/data-pivot="381,194"/.test(headMatch[1]) || headPathCount !== 41) {
   fail("Photo-reference head overlay must have pivot 381,194 and exactly 41 vector paths");
 }
-for (const [id, transform] of [["face_skin", "scale(1.12 1)"], ["nose", "scale(1.08 1)"]]) {
+for (const [id, transform] of [["face_skin", "scale(1.18 1)"], ["nose", "scale(1.16 1)"]]) {
   const layer = headSvg.match(new RegExp('<g id="' + id + '"[^>]*>'));
   if (!layer || !layer[0].includes('transform="') || !layer[0].includes(transform)) fail("Missing static calibration on " + id);
 }
@@ -109,8 +109,10 @@ for (const id of calibrationLayers) {
   const layer = headSvg.match(new RegExp('<g id="' + id + '"[^>]*>'));
   if (!layer || !layer[0].includes("data-calibration-transform=")) fail("Missing calibrated transform on face layer " + id);
 }
+if (!headMatch[1].includes('data-face-revision="1.16.0"') || !headMatch[1].includes('data-sub-layer-revision="1.22.0"')) fail("Front head revision metadata is stale");
 if (!headMatch[1].includes('data-calibration-reference="1000076531.jpg"') ||
-    !headMatch[1].includes('data-calibration-status="provisional-independent-frontal-reference"')) {
+    !headMatch[1].includes('data-calibration-secondary-reference="1000075557.jpg"') ||
+    !headMatch[1].includes('data-calibration-status="provisional-multi-photo-visual-candidate"')) {
   fail("Front head must retain the provenance and provisional status of its independent calibration reference");
 }
 if (!headMatch[1].includes('data-source-photo="PHOTO-2026-11-04-10-09-49-13.jpg"')) {
@@ -211,7 +213,7 @@ const faceCalibration = {
   eyes: "translate(386 0) scale(.78 1) translate(-386 0)",
   moustache: "translate(386.5 0) scale(1.42 1) translate(-386.5 0)",
   mouth: "translate(386 0) scale(1.22 1) translate(-386 0)",
-  beard: "translate(386 0) scale(1.55 1) translate(-386 0)"
+  beard: "translate(386 0) scale(1.62 1.08) translate(-386 0)"
 };
 const faceNodes = new Map(faceLayerIds.map((id) => [id, {
   attrs: { "data-calibration-transform": faceCalibration[id] },
@@ -226,6 +228,6 @@ for (const id of faceLayerIds) {
   const transform = faceNodes.get(id).getAttribute("transform") || "";
   if (faceCalibration[id] && !transform.includes(faceCalibration[id])) fail("Facial expression overwrote the calibrated geometry of " + id);
 }
-if (!faceNodes.get("beard").getAttribute("transform").includes("scale(1.55 1)")) fail("Goatee calibration is not preserved during expression changes");
+if (!faceNodes.get("beard").getAttribute("transform").includes("scale(1.62 1.08)")) fail("Goatee calibration is not preserved during expression changes");
 faceRig.dispose();
 console.log("Gurnov 2D app smoke: PASS (17 rig layers, 393 authored body paths, 2 dynamic elbow caps, 41/30/30 head-view sources, three-way app controls, safe arm angles, 17 named poses including isolated neck/twist/forward-bend/squat staging, offline profile assets; no 3D runtime)");

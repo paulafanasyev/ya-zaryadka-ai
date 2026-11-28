@@ -10,6 +10,8 @@ on:
       - "web-app/assets/champions/gurny-2d-*.js"
       - "web-app/assets/champions/gurnov-puppet.svg.gz.b64"
       - "web-app/assets/champions/gurnov-puppet-head.svg"
+      - "web-app/assets/champions/gurnov-puppet-head-layered-v*.svg"
+      - "web-app/scripts/test-gurnov-2d-head-v1.22.mjs"
       - "web-app/sw.js"
       - "web-app/package.json"
       - "web-app/scripts/release-smoke.mjs"
@@ -30,6 +32,9 @@ jobs:
         with:
           node-version: "22"
       - name: Run 2D puppet and Champion integration smoke
+      - name: Validate photo-guided head candidate v1.22
+        working-directory: web-app
+        run: node --test scripts/test-gurnov-2d-head-v1.22.mjs
         working-directory: web-app
         run: node scripts/gurnov-2d-app-smoke.mjs
       - name: Run complete web release smoke

@@ -6,7 +6,7 @@ import { gunzipSync } from 'node:zlib';
 const read = (path) => readFileSync(path, 'utf8');
 const base64Svg = read('assets/champions/gurnov-puppet.svg.gz.b64').trim();
 const puppetSvg = gunzipSync(Buffer.from(base64Svg, 'base64')).toString('utf8');
-const headSvg = read('assets/champions/gurnov-puppet-head.svg');
+const headSvg = read('assets/champions/gurnov-puppet-head-layered-v1.22.0.svg');
 const profileLeft = read('assets/champions/gurnov-puppet-head-profile-left.svg');
 const profileRight = read('assets/champions/gurnov-puppet-head-profile-right.svg');
 const runtime = read('assets/champions/gurny-2d-puppet.js');
@@ -39,8 +39,11 @@ test('face overlay uses the expected anchor and refined 41 vector paths', () => 
   assert.match(headSvg, /<svg\b/);
   assert.match(headSvg, /<g\b[^>]*id="head"[^>]*data-pivot="381,194"/);
   assert.equal((headSvg.match(/<path\b/g) ?? []).length, 41);
-  assert.ok(headSvg.includes('data-face-revision="1.15.0"'));
+  assert.ok(headSvg.includes('data-face-revision="1.16.0"'));
   assert.ok(headSvg.includes('data-source-photo="PHOTO-2026-11-04-10-09-49-13.jpg"'));
+  assert.ok(headSvg.includes('data-calibration-reference="1000076531.jpg"'));
+  assert.ok(headSvg.includes('data-calibration-secondary-reference="1000075557.jpg"'));
+  assert.ok(headSvg.includes('data-calibration-status="provisional-multi-photo-visual-candidate"'));
   assert.doesNotMatch(headSvg, /<(?:image|video|foreignObject)\b/i);
   for (const id of ['gurnov-v112-skin', 'gurnov-v112-hair', 'gurnov-v112-beard']) {
     assert.ok(headSvg.includes('id="' + id + '"'), 'missing gradient ' + id);
@@ -82,7 +85,15 @@ test('stage adds two explicit elbow caps without modifying the compressed base S
   assert.equal((puppetSvg.match(/<path\b/g) ?? []).length, 393);
 });
 
-test('active 2D stage loads and crossfades three independent head views', () => {
+test('active 2D stage loads and crossfades three independent head views', () => {test('active front head revision and interrupted head-view state stay synchronized', () => {
+  assert.match(stage, /HEAD_URL = new URL\('gurnov-puppet-head-layered-v1\.22\.0\.svg'/);
+  const settle = stage.match(/function settleTransition\(\) \{([\s\S]*?)\n    \}/)?.[1] ?? '';
+  assert.ok(settle, 'settleTransition must exist');
+  assert.match(settle, /headGroup\.setAttribute\('data-active-head-view', currentView\)/);
+  assert.match(settle, /pending\.resolve\(false\)/);
+});
+
+
   for (const token of [
     'HEAD_LEFT_URL', 'HEAD_RIGHT_URL', 'left_profile', 'right_profile',
     'createHeadViewController', 'setHeadView', 'requestAnimationFrame',
@@ -98,8 +109,8 @@ test('stage adapter and puppet runtime agree on the 17-layer skeleton and face c
   assert.deepEqual(runtimeLayers.sort(), [...requiredLayers].sort());
   assert.match(stage, /overlayPathCount !== expectedPathCount|overlayPathCount/);
   assert.match(stage, /data-pivot.*381,194|381,194/);
-  assert.match(stage, /v1\.15\.0/);
-  assert.match(stage, /stage\.dataset\.avatarFaceRevision = '1\.15\.0'/);
+  assert.match(stage, /v1\.16\.0/);
+  assert.match(stage, /stage\.dataset\.avatarFaceRevision = '1\.16\.0'/);
   assert.match(stage, /window\.Gurnov2D\.attach/);
   assert.match(stage, /headController\.setHeadView/);
   assert.match(stage, /report.pathCount !== expectedRuntimePathCount/);

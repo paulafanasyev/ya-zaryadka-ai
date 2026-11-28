@@ -1,0 +1,40 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+const svg = readFileSync('assets/champions/gurnov-puppet-head-layered-v1.22.0.svg', 'utf8');
+const head = svg.match(/<g\b(?=[^>]*\bid="head")([^>]*)>/)?.[1] ?? '';
+const layer = (id) => svg.match(new RegExp('<g\\b(?=[^>]*\\bid="' + id + '")([^>]*)>'))?.[1] ?? '';
+
+test('v1.22.0 is a local vector-only head candidate with stable rig anchor', () => {
+  assert.ok(head, 'head group is required');
+  assert.match(head, /data-pivot="381,194"/);
+  assert.match(head, /data-face-revision="1\.16\.0"/);
+  assert.match(head, /data-sub-layer-revision="1\.22\.0"/);
+  assert.match(head, /data-calibration-reference="1000076531\.jpg"/);
+  assert.match(head, /data-calibration-secondary-reference="1000075557\.jpg"/);
+  assert.match(head, /data-calibration-status="provisional-multi-photo-visual-candidate"/);
+  assert.equal((svg.match(/<path\b/g) ?? []).length, 41);
+  assert.equal((svg.match(/<(?:path|ellipse|circle)\b/g) ?? []).length, 45);
+  assert.doesNotMatch(svg, /<(?:image|video|foreignObject)\b/i);
+  assert.doesNotMatch(svg, /(?:href|xlink:href)="https?:/i);
+});
+
+test('all facial rig layers remain addressable and calibrated', () => {
+  const pivots = {
+    ears:'381,126', hair:'382,69', face_skin:'384,124', brows:'383,107', eyes:'383,117',
+    nose:'385,132', moustache:'388,157', mouth:'387,167', beard:'387,187', static_detail:'383,130'
+  };
+  for (const [id, pivot] of Object.entries(pivots)) {
+    const attrs = layer(id);
+    assert.ok(attrs, 'missing ' + id);
+    assert.match(attrs, /data-rig-layer="true"/);
+    assert.ok(attrs.includes('data-pivot="' + pivot + '"'), id + ' pivot');
+  }
+  for (const [id, scale] of Object.entries({face_skin:'scale(1.18 1)',eyes:'scale(.74 1)',nose:'scale(1.16 1)',beard:'scale(1.62 1.08)'})) {
+    assert.ok(layer(id).includes('data-calibration-transform='), id + ' needs calibration metadata');
+    assert.ok(layer(id).includes(scale), id + ' calibration mismatch');
+  }
+  const ids = [...svg.matchAll(/\bid="([^"]+)"/g)].map(m => m[1]);
+  assert.equal(new Set(ids).size, ids.length, 'SVG IDs must be unique');
+});
