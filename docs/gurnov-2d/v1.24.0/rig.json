@@ -11,8 +11,31 @@
     "units": "SVG user units",
     "origin": "top-left"
   },
-  "root": "upperBody",
+  "root": "root",
   "layers": {
+    "root": [
+      "legL",
+      "legR",
+      "upperBody"
+    ],
+    "legL": [
+      "shinL",
+      "thighL"
+    ],
+    "shinL": [
+      "shoeL"
+    ],
+    "shoeL": [],
+    "thighL": [],
+    "legR": [
+      "shinR",
+      "thighR"
+    ],
+    "shinR": [
+      "shoeR"
+    ],
+    "shoeR": [],
+    "thighR": [],
     "upperBody": [
       "armL",
       "armR",
@@ -22,33 +45,47 @@
     ],
     "armL": [
       "upperArmL",
-      "forearmL",
+      "forearmL"
+    ],
+    "upperArmL": [],
+    "forearmL": [
       "handL"
     ],
+    "handL": [],
     "armR": [
       "upperArmR",
-      "forearmR",
+      "forearmR"
+    ],
+    "upperArmR": [],
+    "forearmR": [
       "handR"
     ],
-    "legL": [
-      "thighL",
-      "shinL",
-      "shoeL"
+    "handR": [],
+    "torso": [
+      "badge"
     ],
-    "legR": [
-      "thighR",
-      "shinR",
-      "shoeR"
+    "badge": [],
+    "neck": [],
+    "headArt": [
+      "head"
     ],
     "head": [
       "face",
+      "hairLayer"
+    ],
+    "face": [
       "eyes",
       "nose",
       "moustache",
       "mouth",
-      "goatee",
-      "hairLayer"
-    ]
+      "goatee"
+    ],
+    "eyes": [],
+    "nose": [],
+    "moustache": [],
+    "mouth": [],
+    "goatee": [],
+    "hairLayer": []
   },
   "joints": {
     "shoulder_left": {
@@ -133,9 +170,11 @@
     }
   },
   "notes": [
+    "The root node is synthetic; its children match the three top-level SVG groups: legL, legR and upperBody.",
+    "The layer map mirrors the actual SVG DOM nesting, including forearm-to-hand, shin-to-shoe and face-to-feature relationships.",
     "Front-view cutout puppet draft; profile art is not yet rigged.",
-    "Head artwork is scaled as a parent group to improve head-to-body ratio.",
+    "Head artwork is scaled as a parent group to improve the head-to-body ratio.",
     "Joint pivots are hand-set anchors and require visual correction after browser/device playback.",
-    "No 3D model, video texture, or original video playback is used."
+    "No 3D model, video texture or original video playback is used."
   ]
 }

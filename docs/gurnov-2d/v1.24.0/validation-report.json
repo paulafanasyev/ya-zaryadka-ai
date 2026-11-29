@@ -34,7 +34,14 @@
     "full_body_photo_proportions": "NOT_PROVEN",
     "profile_view_rig": "NOT_DONE",
     "github_actions_run_45362499455": "FAILED_NOT_PROVEN_NO_STEPS_OR_LOGS",
-    "github_actions_run_45362604229": "FAILED_NOT_PROVEN_NO_STEPS_OR_LOGS"
+    "github_actions_run_45362604229": "FAILED_NOT_PROVEN_NO_STEPS_OR_LOGS",
+    "rig_root_declared": "PASS",
+    "rig_layer_graph_complete": "PASS",
+    "rig_parentage_matches_svg_dom": "PASS",
+    "rig_graph_acyclic": "PASS",
+    "rig_joint_references_valid": "PASS",
+    "rig_joint_pivots_match_svg": "PASS",
+    "python_regression_test": "PENDING_GITHUB_ACTIONS"
   },
   "evidence": {
     "svg_id_count": 38,
@@ -55,14 +62,69 @@
       "1000075557.jpg"
     ],
     "excluded_reference": "1000077198.mp4 is a watermarked stylized AI preview, not trusted as original motion footage.",
-    "github_actions": "Both new workflow runs created a job, but GitHub returned steps=null and the job-log download returned 404; no step-level test result can be inferred."
+    "github_actions": "Both new workflow runs created a job, but GitHub returned steps=null and the job-log download returned 404; no step-level test result can be inferred.",
+    "rig_graph": {
+      "svgGroups": 29,
+      "rigGroups": 29,
+      "mappedGroups": 29,
+      "joints": 10,
+      "duplicateChildren": [],
+      "parentMismatches": [],
+      "rootChildren": [
+        "legL",
+        "legR",
+        "upperBody"
+      ],
+      "topLevelSvgGroups": [
+        "legL",
+        "legR",
+        "upperBody"
+      ],
+      "cycleErrors": [],
+      "pivotErrors": []
+    },
+    "library_recheck": {
+      "library_items_reviewed": 195,
+      "prototype_zip": {
+        "bytes": 4194315,
+        "sha256": "ecf2cfd67b4c560a79a4ed98af3daf33da4c9db9342af29ccf96e23e9d68dcdd",
+        "crc": "PASS"
+      },
+      "rig_prototype_zip": {
+        "bytes": 4854,
+        "sha256": "591e932dea9faf81687e5a6f24dcd906c09fe557158984d1a3c6ffbf3bf1da8c",
+        "crc": "PASS"
+      },
+      "clean_pose_cycle_zip": {
+        "bytes": 621429,
+        "sha256": "5f858820e9416a3ab20687ec20a0c390b06f80e693836fdbb858bf849ef45d0b",
+        "crc": "PASS"
+      },
+      "photo_dimensions": {
+        "1000076531.jpg": [
+          1152,
+          1536
+        ],
+        "1000075557.jpg": [
+          1025,
+          1536
+        ],
+        "1000076563.jpg": [
+          1152,
+          1536
+        ]
+      },
+      "fullbody_source_archive": "IMG_0073.rar not found in complete 195-item Library listing"
+    }
   },
   "blockers": [
-    "IMG_0073.rar is not present in the searched Library listing.",
     "The remembered Yandex Disk full-body archive link was not accessible through the available retrieval path in this run.",
     "Available original photos provide frontal and left-profile portrait/upper-body references, not a verified full-body anatomical reference.",
     "Headless Chromium did not complete within the available runtime; browser/device animation behavior remains unverified.",
-    "GitHub Actions jobs failed before exposing steps or logs; local structural and render checks passed, but CI remains NOT PROVEN."
+    "GitHub Actions jobs failed before exposing steps or logs; local structural and render checks passed, but CI remains NOT PROVEN.",
+    "IMG_0073.rar (~2.044 GB) is absent from the complete 195-item Library listing; the original full-body proportions remain NOT PROVEN.",
+    "Left/right profile head SVGs have 30 paths each but only one top-level group; facial-feature sublayers for profile animation are NOT DONE.",
+    "The active front head candidate remains provisional; 1:1 likeness has not been accepted."
   ],
   "release_gates": {
     "user_likeness_approval": "PENDING",
