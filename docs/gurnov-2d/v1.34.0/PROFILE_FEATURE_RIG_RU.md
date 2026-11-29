@@ -45,3 +45,16 @@
 - GitHub Actions после этого коммита и Vercel/browser preview ожидают фактического ответа платформы.
 
 Только 2D SVG. Исходный MP4 не встроен в сцену и не заменяет куклу. `main` не менялся, PR не сливался, APK не собирался.
+
+
+## Фактический CI после push
+
+Коммит `93fdad72924aa24aae849e5d67f0c6e6aee992e0` запустил три workflow:
+
+- `46240072000` — Gurnov 2D puppet smoke;
+- `46240072004` — Gurnov 2D v1.2.0 validation;
+- `46240072024` — Gurnov 2D app integration.
+
+После одного повторного запуска все три завершились с `failure`. У каждого job GitHub вернул `steps: null`; у smoke-job список шагов отдельно запрошен и оказался пустым. Скачивание логов вернуло `404 BlobNotFound`. Это отказ runner до первого шага, а не ошибка утверждения теста. Выполнение Node regression test в GitHub Actions поэтому **NOT PROVEN**.
+
+Vercel status check для коммита — **SUCCESS**. Это не подтверждает браузерную анимацию или Android runtime.
