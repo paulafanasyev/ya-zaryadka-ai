@@ -128,8 +128,8 @@ if (!stage.includes("basePathCount - oldHeadPathCount + overlayPathCount") || !s
 if (!stage.includes("data-joint-cap") || !stage.includes("elbow-left") || !stage.includes("elbow-right")) {
   fail("Stage is missing the two vector elbow joint caps");
 }
-if (!stage.includes("setHeadView") || !stage.includes("HEAD_LEFT_URL") || !stage.includes("HEAD_RIGHT_URL") || !stage.includes("window.GurnovFaceExpression.attach") || !stage.includes("setExpression(name, duration)") || !stage.includes("faceExpressionRig.blink(duration)") || !stage.includes("setExpression(target, name, duration)") || !stage.includes("blink(target, duration)") || !stage.includes("scheduleBlink")) {
-  fail("Stage does not load and expose the two independent profile head views");
+if (!stage.includes("setHeadView") || !stage.includes("HEAD_LEFT_URL") || !stage.includes("HEAD_RIGHT_URL") || !stage.includes("window.GurnovFaceExpression.attach") || !stage.includes("setExpression(name, duration)") || !stage.includes("faceExpressionRig.blink(duration)") || !stage.includes("setExpression(target, name, duration)") || !stage.includes("blink(target, duration)") || !stage.includes("scheduleBlink") || !stage.includes("const view = headController.getState().view") || !stage.includes("}, {view});") || !faceRuntime.includes("goatee") || !faceRuntime.includes("data-pivot")) {
+  fail("Stage does not expose profile expression and blink control");
 }
 for (const [name, asset, view, source, expected] of [
   ["left profile", profileLeft, "true-left-profile", "PHOTO-2026-11-04-10-09-49-4.jpg", 30],
@@ -231,4 +231,23 @@ for (const id of faceLayerIds) {
 }
 if (!faceNodes.get("beard").getAttribute("transform").includes("scale(1.62 1.08)")) fail("Goatee calibration is not preserved during expression changes");
 faceRig.dispose();
+
+const profileFaceLayerIds = ["hair", "brows", "eyes", "moustache", "mouth", "goatee"];
+const profileFacePivots = { brows:"358,104", eyes:"358,114", moustache:"344,147", mouth:"348,154", goatee:"353,173" };
+const profileFaceNodes = new Map(profileFaceLayerIds.map((id) => [id, {
+  attrs: {},
+  getAttribute(name) { return name === "data-pivot" ? profileFacePivots[id] ?? null : this.attrs[name] ?? null; },
+  setAttribute(name, value) { this.attrs[name] = value; }
+}]));
+const profileFaceSandbox = { window: {}, performance: { now: () => 0 }, requestAnimationFrame: () => 0, cancelAnimationFrame: () => {} };
+runInNewContext(faceRuntime, profileFaceSandbox, { filename: "gurnov-2d-face-expression-profile.js" });
+const profileFaceRig = profileFaceSandbox.window.GurnovFaceExpression.attach({
+  getElementById(id) { return profileFaceNodes.get(id) || null; }
+}, { view: "left_profile" });
+await profileFaceRig.setExpression("friendly", 0);
+if (!profileFaceNodes.get("eyes").getAttribute("transform").includes("translate(358 114) scale(1 1.0200)")) fail("Left profile eye pivot is not applied");
+if (!profileFaceNodes.get("goatee").getAttribute("transform").includes("rotate(-0.2500 353 173)")) fail("Left profile goatee layer is not animated");
+await profileFaceRig.blink(0);
+if (!profileFaceNodes.get("eyes").getAttribute("transform").includes("scale(1 1.0200)")) fail("Left profile blink did not restore the eye layer");
+profileFaceRig.dispose();
 console.log("Gurnov 2D app smoke: PASS (17 rig layers, 393 authored body paths, 2 dynamic elbow caps, 41/30/30 head-view sources, three-way app controls, safe arm angles, 17 named poses including isolated neck/twist/forward-bend/squat staging, offline profile assets; no 3D runtime)");

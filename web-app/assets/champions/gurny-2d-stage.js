@@ -294,15 +294,17 @@
       faceBlinkTimer = 0;
       if (faceExpressionRig) faceExpressionRig.dispose();
       faceExpressionRig = null;
-      if (!window.GurnovFaceExpression || !headController || headController.getState().view !== 'front') return false;
+      if (!window.GurnovFaceExpression || !headController) return false;
+      const view = headController.getState().view;
+      if (!['front', 'left_profile', 'right_profile'].includes(view)) return false;
       const layer = headController.getActiveLayer();
       if (!layer) return false;
       faceExpressionRig = window.GurnovFaceExpression.attach({
         getElementById(id) { return layer.querySelector('[id="' + id + '"]'); }
-      });
+      }, {view});
       faceExpressionRig.setExpression(activePose === 'idle' ? 'friendly' : 'attentive', 260).catch(() => {});
       const scheduleBlink = () => {
-        if (!faceExpressionRig || destroyed || headController.getState().view !== 'front') return;
+        if (!faceExpressionRig || destroyed || headController.getState().view !== view) return;
         faceBlinkTimer = setTimeout(() => {
           faceBlinkTimer = 0;
           if (!faceExpressionRig) return;
@@ -343,18 +345,18 @@
         faceBlinkTimer = 0;
         if (faceExpressionRig) { faceExpressionRig.dispose(); faceExpressionRig = null; }
         return headController.setHeadView(view, duration).then(changed => {
-          if (headController.getState().view === 'front') attachFaceExpression();
+          attachFaceExpression();
           return changed;
         });
       },
       setExpression(name, duration) {
-        if (headController && headController.getState().view !== 'front') return Promise.resolve(false);
+        if (headController && !['front', 'left_profile', 'right_profile'].includes(headController.getState().view)) return Promise.resolve(false);
         if (!faceExpressionRig) attachFaceExpression();
         if (!faceExpressionRig) return Promise.reject(new Error('Контроллер мимики не загружен'));
         return faceExpressionRig.setExpression(name, duration);
       },
       blink(duration) {
-        if (headController && headController.getState().view !== 'front') return Promise.resolve(false);
+        if (headController && !['front', 'left_profile', 'right_profile'].includes(headController.getState().view)) return Promise.resolve(false);
         if (!faceExpressionRig) attachFaceExpression();
         if (!faceExpressionRig) return Promise.reject(new Error('Контроллер мимики не загружен'));
         return faceExpressionRig.blink(duration);
@@ -458,7 +460,8 @@
         stage.dataset.avatarMotionRevision = '1.19.0';
         stage.dataset.avatarReady = 'true';
         stage.dataset.avatarFaceRevision = '1.16.0';
-        setStatus(statusId, '2D-аватар загружен: ' + report.pathCount + ' контуров; лицо v1.16.0, три 2D-ракурса');
+        stage.dataset.avatarExpressionRevision = '1.22.0';
+        setStatus(statusId, '2D-аватар загружен: ' + report.pathCount + ' контуров; лицо v1.16.0, мимика трёх 2D-ракурсов v1.22.0');
         syncPlayback();
       })
       .catch(error => {

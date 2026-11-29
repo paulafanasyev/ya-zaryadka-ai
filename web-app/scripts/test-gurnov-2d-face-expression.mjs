@@ -25,8 +25,13 @@ function makeClock() {
   };
 }
 
-function makeSvgDocument(ids = ['hair','brows','eyes','moustache','mouth','beard']) {
-  const nodes = new Map(ids.map(id => [id, { id, attributes: {}, setAttribute(name, value) { this.attributes[name] = value; }, getAttribute(name) { return this.attributes[name] ?? null; } }]));
+function makeSvgDocument(ids = ['hair','brows','eyes','moustache','mouth','beard'], pivots = {}) {
+  const nodes = new Map(ids.map(id => [id, {
+    id,
+    attributes: {},
+    setAttribute(name, value) { this.attributes[name] = value; },
+    getAttribute(name) { return name === 'data-pivot' ? (pivots[id] ?? null) : (this.attributes[name] ?? null); }
+  }]));
   return { getElementById(id) { return nodes.get(id) ?? null; }, nodes };
 }
 
@@ -96,6 +101,43 @@ test('unknown expressions and interrupted animations fail safely', async () => {
   await rig.setExpression('attentive', 0);
   assert.equal(await interrupted, false);
   assert.equal(clock.pending, 0);
+});
+
+test('left profile animates eye, mouth, moustache and goatee around its own SVG pivots', async () => {
+  const clock = makeClock();
+  const pivots = { brows:'358,104', eyes:'358,114', moustache:'344,147', mouth:'348,154', goatee:'353,173' };
+  const doc = makeSvgDocument(['hair','brows','eyes','moustache','mouth','goatee'], pivots);
+  const rig = loadRuntime(clock).attach(doc, { view:'left_profile' });
+  assert.equal(rig.getState().view, 'left_profile');
+  assert.equal(rig.getState().chinLayer, 'goatee');
+  await rig.setExpression('friendly', 0);
+  assert.match(doc.nodes.get('brows').getAttribute('transform'), /rotate\(-1\.8000 358 104\)/);
+  assert.match(doc.nodes.get('eyes').getAttribute('transform'), /translate\(358 114\) scale\(1 1\.0200\) translate\(-358 -114\)/);
+  assert.match(doc.nodes.get('moustache').getAttribute('transform'), /rotate\(-0\.4500 344 147\)/);
+  assert.match(doc.nodes.get('mouth').getAttribute('transform'), /translate\(348 154\) scale\(1 1\.1200\)/);
+  assert.match(doc.nodes.get('goatee').getAttribute('transform'), /rotate\(-0\.2500 353 173\)/);
+  await rig.blink(0);
+  assert.match(doc.nodes.get('eyes').getAttribute('transform'), /scale\(1 1\.0200\)/);
+});
+
+test('right profile uses mirrored pivots and the same expression contract', async () => {
+  const clock = makeClock();
+  const pivots = { brows:'410,104', eyes:'410,114', moustache:'430,147', mouth:'418,158', goatee:'405,176' };
+  const doc = makeSvgDocument(['hair','brows','eyes','moustache','mouth','goatee'], pivots);
+  const rig = loadRuntime(clock).attach(doc, { view:'right_profile' });
+  assert.equal(rig.getState().view, 'right_profile');
+  await rig.setExpression('attentive', 0);
+  assert.match(doc.nodes.get('brows').getAttribute('transform'), /rotate\(2\.4000 410 104\)/);
+  assert.match(doc.nodes.get('eyes').getAttribute('transform'), /translate\(410 114\) scale\(1 0\.9300\)/);
+  assert.match(doc.nodes.get('moustache').getAttribute('transform'), /rotate\(0\.2000 430 147\)/);
+  assert.match(doc.nodes.get('mouth').getAttribute('transform'), /translate\(418 158\) scale\(1 0\.9000\)/);
+  assert.match(doc.nodes.get('goatee').getAttribute('transform'), /rotate\(0\.0000 405 176\)/);
+});
+
+test('profile mode refuses to attach without its separate goatee layer', () => {
+  const api = loadRuntime(makeClock());
+  const doc = makeSvgDocument(['hair','brows','eyes','moustache','mouth']);
+  assert.throws(() => api.attach(doc, { view:'left_profile' }), /Не найден слой лица: goatee/);
 });
 
 test('preview loads the layered SVG and does not use a video or 3D runtime', () => {
