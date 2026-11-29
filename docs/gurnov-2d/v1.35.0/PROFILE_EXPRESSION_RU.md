@@ -28,3 +28,11 @@
 - Браузерный crossfade и Android runtime — **NOT PROVEN**.
 
 Геометрия двух профильных SVG не менялась в этой итерации. Только 2D SVG, без 3D и без видео в production-сцене. `main` не менялся; PR не сливался; APK не собирался.
+
+
+## Результаты после push
+
+- Локальный Node harness запущен против точного файла runtime из коммита (Git blob SHA совпал): **5/5 PASS** — фронтальная мимика, левый профиль, правый профиль, fail-closed при отсутствии goatee, отмена прерванного перехода.
+- GitHub Actions: runs `46240647778` (puppet smoke), `46240647707` (app integration), `46240647674` (v1.2 validation). Все завершились с `failure`; у job `steps: null`, отдельный запрос шагов вернул пустой список, скачивание логов — `404 BlobNotFound`. CI не дошёл до Node/Python тестов; это **runner failure**, а не доказанный тестовый провал.
+- Vercel deployment `dpl_9ebKHvFRZe7ptcsngCQKHyffokuS` — **READY**, commit `d56f3dcd2cb3dd5581f01cc48867b83b2f2e63e2`. Preview: https://ya-zaryadka-8w6wtv8zo-xongphavietnam-8810.vercel.app/web-app/gurnov-2d-preview.html
+- Саму страницу preview в браузере этой среды открыть не удалось; реальная визуальная анимация в браузере и Android runtime остаются **NOT PROVEN**.
