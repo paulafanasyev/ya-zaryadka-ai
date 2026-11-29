@@ -1,0 +1,271 @@
+{
+  "schema": "gurnov.profile-head-rig/v1",
+  "version": "1.0.0",
+  "root": {
+    "id": "head",
+    "pivot": [
+      381,
+      194
+    ]
+  },
+  "views": {
+    "left_profile": {
+      "asset": "gurnov-puppet-head-profile-left-layered-v1.0.svg",
+      "sourcePhoto": "PHOTO-2026-11-04-10-09-49-4.jpg",
+      "calibrationReference": "1000076563.jpg",
+      "calibrationStatus": "independent-reference-not-pixel-matched",
+      "layers": [
+        {
+          "id": "ear_back",
+          "parent": "head",
+          "pivot": [
+            405,
+            126
+          ],
+          "motion": "fixed",
+          "role": "outer-ear-base",
+          "sourceShapeCount": 2
+        },
+        {
+          "id": "hair",
+          "parent": "head",
+          "pivot": [
+            390,
+            69
+          ],
+          "motion": "micro",
+          "role": "swept-back-hair-mass",
+          "sourceShapeCount": 7
+        },
+        {
+          "id": "face_skin",
+          "parent": "head",
+          "pivot": [
+            381,
+            124
+          ],
+          "motion": "fixed",
+          "role": "profile-face-silhouette",
+          "sourceShapeCount": 3
+        },
+        {
+          "id": "ear_front_detail",
+          "parent": "head",
+          "pivot": [
+            411,
+            126
+          ],
+          "motion": "fixed",
+          "role": "ear-inner-detail",
+          "sourceShapeCount": 2
+        },
+        {
+          "id": "brows",
+          "parent": "head",
+          "pivot": [
+            358,
+            104
+          ],
+          "motion": "expression",
+          "role": "profile-brow",
+          "sourceShapeCount": 1
+        },
+        {
+          "id": "eyes",
+          "parent": "head",
+          "pivot": [
+            358,
+            114
+          ],
+          "motion": "expression",
+          "role": "profile-eye-and-lids",
+          "sourceShapeCount": 5
+        },
+        {
+          "id": "nose",
+          "parent": "head",
+          "pivot": [
+            339,
+            140
+          ],
+          "motion": "fixed",
+          "role": "nose-bridge-and-tip",
+          "sourceShapeCount": 3
+        },
+        {
+          "id": "moustache",
+          "parent": "head",
+          "pivot": [
+            344,
+            147
+          ],
+          "motion": "expression",
+          "role": "upper-lip-moustache",
+          "sourceShapeCount": 2
+        },
+        {
+          "id": "mouth",
+          "parent": "head",
+          "pivot": [
+            348,
+            154
+          ],
+          "motion": "expression",
+          "role": "mouth-line",
+          "sourceShapeCount": 1
+        },
+        {
+          "id": "goatee",
+          "parent": "head",
+          "pivot": [
+            353,
+            173
+          ],
+          "motion": "expression",
+          "role": "chin-goatee",
+          "sourceShapeCount": 3
+        },
+        {
+          "id": "static_detail",
+          "parent": "head",
+          "pivot": [
+            365,
+            130
+          ],
+          "motion": "fixed",
+          "role": "profile-highlights-and-contours",
+          "sourceShapeCount": 3
+        }
+      ]
+    },
+    "right_profile": {
+      "asset": "gurnov-puppet-head-profile-right-layered-v1.0.svg",
+      "sourcePhoto": "PHOTO-2026-11-04-10-09-49-12.jpg",
+      "calibrationReference": null,
+      "calibrationStatus": "source-archive-not-revalidated",
+      "layers": [
+        {
+          "id": "ear_back",
+          "parent": "head",
+          "pivot": [
+            358,
+            126
+          ],
+          "motion": "fixed",
+          "role": "outer-ear-base",
+          "sourceShapeCount": 2
+        },
+        {
+          "id": "hair",
+          "parent": "head",
+          "pivot": [
+            395,
+            69
+          ],
+          "motion": "micro",
+          "role": "swept-back-hair-mass",
+          "sourceShapeCount": 7
+        },
+        {
+          "id": "face_skin",
+          "parent": "head",
+          "pivot": [
+            405,
+            124
+          ],
+          "motion": "fixed",
+          "role": "profile-face-silhouette",
+          "sourceShapeCount": 3
+        },
+        {
+          "id": "face_highlights",
+          "parent": "head",
+          "pivot": [
+            395,
+            110
+          ],
+          "motion": "fixed",
+          "role": "face-highlights",
+          "sourceShapeCount": 2
+        },
+        {
+          "id": "brows",
+          "parent": "head",
+          "pivot": [
+            410,
+            104
+          ],
+          "motion": "expression",
+          "role": "profile-brow",
+          "sourceShapeCount": 1
+        },
+        {
+          "id": "eyes",
+          "parent": "head",
+          "pivot": [
+            410,
+            114
+          ],
+          "motion": "expression",
+          "role": "profile-eye-and-lids",
+          "sourceShapeCount": 5
+        },
+        {
+          "id": "nose",
+          "parent": "head",
+          "pivot": [
+            438,
+            141
+          ],
+          "motion": "fixed",
+          "role": "nose-bridge-and-tip",
+          "sourceShapeCount": 3
+        },
+        {
+          "id": "moustache",
+          "parent": "head",
+          "pivot": [
+            430,
+            147
+          ],
+          "motion": "expression",
+          "role": "upper-lip-moustache",
+          "sourceShapeCount": 2
+        },
+        {
+          "id": "mouth",
+          "parent": "head",
+          "pivot": [
+            418,
+            158
+          ],
+          "motion": "expression",
+          "role": "mouth-line",
+          "sourceShapeCount": 1
+        },
+        {
+          "id": "goatee",
+          "parent": "head",
+          "pivot": [
+            405,
+            176
+          ],
+          "motion": "expression",
+          "role": "chin-goatee",
+          "sourceShapeCount": 3
+        },
+        {
+          "id": "static_detail",
+          "parent": "head",
+          "pivot": [
+            405,
+            130
+          ],
+          "motion": "fixed",
+          "role": "profile-highlights-and-contours",
+          "sourceShapeCount": 3
+        }
+      ]
+    }
+  }
+}

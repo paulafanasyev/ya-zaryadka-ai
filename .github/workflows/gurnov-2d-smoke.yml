@@ -42,6 +42,9 @@ jobs:
       - name: Validate independently addressable facial layers
         working-directory: web-app
         run: node --test scripts/test-gurnov-2d-head-layering.mjs
+      - name: Validate independently layered left/right profiles
+        working-directory: web-app
+        run: node --test scripts/test-gurnov-2d-profile-layering.mjs
       - name: Validate photo-guided head candidate v1.22
         working-directory: web-app
         run: node --test scripts/test-gurnov-2d-head-v1.22.mjs

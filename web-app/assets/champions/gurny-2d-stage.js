@@ -4,8 +4,8 @@
   const STAGE_ID = 'championCoachAvatar';
   const SCRIPT_URL = new URL('gurnov-puppet.svg.gz.b64', import.meta.url);
   const HEAD_URL = new URL('gurnov-puppet-head-layered-v1.22.0.svg', import.meta.url);
-  const HEAD_LEFT_URL = new URL('gurnov-puppet-head-profile-left.svg', import.meta.url);
-  const HEAD_RIGHT_URL = new URL('gurnov-puppet-head-profile-right.svg', import.meta.url);
+  const HEAD_LEFT_URL = new URL('gurnov-puppet-head-profile-left-layered-v1.0.svg', import.meta.url);
+  const HEAD_RIGHT_URL = new URL('gurnov-puppet-head-profile-right-layered-v1.0.svg', import.meta.url);
   const SVG_NS = 'http://www.w3.org/2000/svg';
   const mounted = new WeakMap();
   const active = new Map();
@@ -457,8 +457,8 @@
         loaded = true;
         stage.dataset.avatarMotionRevision = '1.19.0';
         stage.dataset.avatarReady = 'true';
-        stage.dataset.avatarFaceRevision = '1.15.0';
-        setStatus(statusId, '2D-аватар загружен: ' + report.pathCount + ' контуров; лицо v1.15.0, три 2D-ракурса');
+        stage.dataset.avatarFaceRevision = '1.16.0';
+        setStatus(statusId, '2D-аватар загружен: ' + report.pathCount + ' контуров; лицо v1.16.0, три 2D-ракурса');
         syncPlayback();
       })
       .catch(error => {

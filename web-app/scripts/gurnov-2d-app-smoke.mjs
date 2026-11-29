@@ -15,8 +15,8 @@ const [html, app, serviceWorker, packageText, stage, runtime, faceRuntime, champ
   readFile("assets/champions/gurnov-2d-face-expression.js", "utf8"),
   readFile("assets/champions/champions.js", "utf8"),
   readFile("assets/champions/gurnov-puppet.svg.gz.b64", "utf8"),
-  readFile("assets/champions/gurnov-puppet-head-profile-left.svg", "utf8"),
-  readFile("assets/champions/gurnov-puppet-head-profile-right.svg", "utf8"),
+  readFile("assets/champions/gurnov-puppet-head-profile-left-layered-v1.0.svg", "utf8"),
+  readFile("assets/champions/gurnov-puppet-head-profile-right-layered-v1.0.svg", "utf8"),
   readFile("style.css", "utf8"),
   readFile("gurnov-2d-preview.html", "utf8")
 ]);
@@ -80,7 +80,7 @@ if (!stage.includes("HEAD_URL") || !stage.includes("currentHead.replaceWith(impo
 if (pkg.dependencies.three) fail("Three.js remains a runtime dependency");
 const cacheVersion = serviceWorker.match(/var CACHE = '([^']+)'/)?.[1];
 if (!/^yz-v\d+$/.test(cacheVersion || "")) fail("PWA cache version is missing or malformed");
-for (const profile of ["gurnov-puppet-head-profile-left.svg", "gurnov-puppet-head-profile-right.svg"]) {
+for (const profile of ["gurnov-puppet-head-profile-left-layered-v1.0.svg", "gurnov-puppet-head-profile-right-layered-v1.0.svg"]) {
   if (!serviceWorker.includes(profile)) fail("PWA offline shell is missing " + profile);
 }
 for (const asset of ["assets/champions/gurny-2d-puppet.js", "assets/champions/gurnov-2d-face-expression.js", "assets/champions/gurny-2d-stage.js", "assets/champions/gurnov-puppet.svg.gz.b64", "assets/champions/gurnov-puppet-head.svg", "assets/champions/" + headAssetName]) {
@@ -135,15 +135,15 @@ for (const [name, asset, view, source, expected] of [
   ["left profile", profileLeft, "true-left-profile", "PHOTO-2026-11-04-10-09-49-4.jpg", 30],
   ["right profile", profileRight, "true-right-profile", "PHOTO-2026-11-04-10-09-49-12.jpg", 30]
 ]) {
-  const groupStart = asset.indexOf('<g id="head"');
-  const groupEnd = asset.indexOf('</g>', groupStart);
-  const group = asset.slice(groupStart, groupEnd);
-  const pathCount = group.split("<path").length - 1;
-  if (groupStart < 0 || !group.includes('data-view="' + view + '"') ||
-      !group.includes('data-source-photo="' + source + '"') ||
-      pathCount !== expected ||
-      group.includes("<image") || group.includes("<video") || group.includes("<foreignObject")) {
-    fail("Invalid independent " + name + " SVG source");
+  const group = asset.match(/<g id="head"([^>]*)>/);
+  const pathCount = (asset.match(/<path\b/g) || []).length;
+  const featureLayerCount = (asset.match(/data-rig-layer="true"/g) || []).length;
+  if (!group || !group[1].includes('data-view="' + view + '"') ||
+      !group[1].includes('data-source-photo="' + source + '"') ||
+      pathCount !== expected || featureLayerCount !== 11 ||
+      !group[1].includes('data-rig-version="1.0.0"') ||
+      asset.includes("<image") || asset.includes("<video") || asset.includes("<foreignObject")) {
+    fail("Invalid independently layered " + name + " SVG source");
   }
 }
 const layerIds = [
