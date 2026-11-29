@@ -41,7 +41,9 @@
     "rig_graph_acyclic": "PASS",
     "rig_joint_references_valid": "PASS",
     "rig_joint_pivots_match_svg": "PASS",
-    "python_regression_test": "PENDING_GITHUB_ACTIONS"
+    "python_regression_test": "NOT_PROVEN_RUNNER_NO_STEPS",
+    "github_actions_after_push": "NOT_PROVEN_RUNNER_NO_STEPS",
+    "vercel_deployment": "SUCCESS"
   },
   "evidence": {
     "svg_id_count": 38,
@@ -62,7 +64,27 @@
       "1000075557.jpg"
     ],
     "excluded_reference": "1000077198.mp4 is a watermarked stylized AI preview, not trusted as original motion footage.",
-    "github_actions": "Both new workflow runs created a job, but GitHub returned steps=null and the job-log download returned 404; no step-level test result can be inferred.",
+    "github_actions": {
+      "runs": [
+        {
+          "id": 46238339029,
+          "attempt": 2,
+          "conclusion": "failure",
+          "jobs": 1,
+          "steps": 0,
+          "logs": "404 BlobNotFound"
+        },
+        {
+          "id": 46238339011,
+          "attempt": 2,
+          "conclusion": "failure",
+          "jobs": 2,
+          "steps": 0,
+          "logs": "404 BlobNotFound"
+        }
+      ],
+      "interpretation": "Both workflows failed before exposing any step; the runner/test result is NOT PROVEN, not a test assertion failure."
+    },
     "rig_graph": {
       "svgGroups": 29,
       "rigGroups": 29,
@@ -114,7 +136,36 @@
           1536
         ]
       },
-      "fullbody_source_archive": "IMG_0073.rar not found in complete 195-item Library listing"
+      "fullbody_source_archive": "IMG_0073.rar not found in complete 195-item Library listing",
+      "excluded_assets": {
+        "1000071054.jpg": "Not accepted as a Gurnov body-proportion reference because it does not match the established blue-suit reference set.",
+        "1000073638.jpg": "Group photo; not a clean single-subject full-body reference.",
+        "1000076475.jpg": "Screenshot of the old 3D prototype inside the app.",
+        "1000076618.jpg": "Screenshot of the old 3D prototype inside the app.",
+        "1000077754.jpg": "Screenshot of the old 3D avatar; not 2D source art."
+      }
+    },
+    "motion_reference": {
+      "gif": {
+        "frames": 8,
+        "frame_duration_ms": 220,
+        "sequence": [
+          "stand",
+          "arms_out",
+          "arms_v",
+          "arms_overhead",
+          "arms_v_release",
+          "arms_out",
+          "arms_down_soft",
+          "neutral"
+        ]
+      },
+      "mp4": {
+        "fps": 25,
+        "frames": 122,
+        "duration_seconds": 4.88
+      },
+      "production_use": "Pose order and timing reference only; MP4 is not embedded in the 2D runtime."
     }
   },
   "blockers": [
@@ -124,7 +175,9 @@
     "GitHub Actions jobs failed before exposing steps or logs; local structural and render checks passed, but CI remains NOT PROVEN.",
     "IMG_0073.rar (~2.044 GB) is absent from the complete 195-item Library listing; the original full-body proportions remain NOT PROVEN.",
     "Left/right profile head SVGs have 30 paths each but only one top-level group; facial-feature sublayers for profile animation are NOT DONE.",
-    "The active front head candidate remains provisional; 1:1 likeness has not been accepted."
+    "The active front head candidate remains provisional; 1:1 likeness has not been accepted.",
+    "GitHub Actions v1.33.0 runs failed before the first step; retry attempt 2 still had zero steps and log downloads returned 404 BlobNotFound. Remote test execution remains NOT PROVEN.",
+    "Vercel status check is SUCCESS, but that does not prove browser animation, visual likeness or Android runtime."
   ],
   "release_gates": {
     "user_likeness_approval": "PENDING",
