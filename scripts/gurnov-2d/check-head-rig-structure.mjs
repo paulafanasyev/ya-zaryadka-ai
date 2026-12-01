@@ -41,8 +41,8 @@ for (const [view, filename, viewMap] of views) {
       assert.ok(attrs, `${view}: mapped layer missing: ${layer.id}`);
       const pivot = attrs.match(/data-pivot="([^"]+)"/)?.[1];
       assert.equal(pivot, layer.pivot.join(","), `${view}: pivot mismatch for ${layer.id}`);
-      assert.equal(Number(attrs.match(/data-rig-order="(\d+)"/)?.[1]), layer.order, `${view}: order mismatch for ${layer.id}`);
-      orders.push(layer.order);
+      assert.equal(Number(attrs.match(/data-rig-order="(\d+)"/)?.[1]), viewMap.layers.indexOf(layer), `${view}: order mismatch for ${layer.id}`);
+      orders.push(viewMap.layers.indexOf(layer));
     }
     assert.deepEqual([...orders].sort((a,b)=>a-b), Array.from({length:groups.length},(_,i)=>i), `${view}: rig order must be contiguous`);
   }
