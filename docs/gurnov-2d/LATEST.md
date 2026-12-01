@@ -8,6 +8,8 @@
 
 ## Последняя итерация
 
+- [Аудит реальных Library-материалов и production-маршрута SVG 2D — v1.37.0](v1.37.0/PRODUCTION_ROUTE_AND_SOURCE_AUDIT_RU.md)
+
 - [Мимика и моргание в обоих профильных ракурсах — v1.35.0](v1.35.0/PROFILE_EXPRESSION_RU.md)
 - [Feature-level rig обоих профильных ракурсов — v1.34.0](v1.34.0/PROFILE_FEATURE_RIG_RU.md)
 - [Сверка дерева слоёв и суставов с фактическим SVG DOM — v1.33.0](v1.33.0/RIG_GRAPH_ALIGNMENT_RU.md)
