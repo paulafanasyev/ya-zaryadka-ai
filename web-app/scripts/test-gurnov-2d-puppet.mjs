@@ -39,7 +39,7 @@ test('face overlay uses the expected anchor and refined 41 vector paths', () => 
   assert.match(headSvg, /<svg\b/);
   assert.match(headSvg, /<g\b[^>]*id="head"[^>]*data-pivot="381,194"/);
   assert.equal((headSvg.match(/<path\b/g) ?? []).length, 41);
-  assert.ok(headSvg.includes('data-face-revision="1.17.0"'));
+  assert.ok(headSvg.includes('data-face-revision="1.18.0"'));
   assert.ok(headSvg.includes('data-source-photo="PHOTO-2026-11-04-10-09-49-13.jpg"'));
   assert.ok(headSvg.includes('data-calibration-reference="1000076531.jpg"'));
   assert.ok(headSvg.includes('data-calibration-secondary-reference="1000075557.jpg"'));
