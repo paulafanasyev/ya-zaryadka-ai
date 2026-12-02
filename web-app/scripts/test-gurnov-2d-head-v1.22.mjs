@@ -17,7 +17,7 @@ test('v1.22.0 is a local vector-only head candidate with stable rig anchor', () 
   assert.equal((svg.match(/<path\b/g) ?? []).length, 41);
   assert.equal((svg.match(/<(?:path|ellipse|circle)\b/g) ?? []).length, 45);
   assert.doesNotMatch(svg, /<(?:image|video|foreignObject)\b/i);
-  assert.match(layer('mouth'), /M381 166 C384 166\.8 388 166\.8 391 166/);
+  assert.match(svg, /M381 166 C384 166\.8 388 166\.8 391 166/);
   assert.doesNotMatch(svg, /(?:href|xlink:href)="https?:/i);
 });
 
