@@ -54,6 +54,7 @@ jobs:
           print("PASS", output, output.stat().st_size)
           PY
       - name: Upload rendered preview
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: gurnov-2d-v1.24-preview
