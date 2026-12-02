@@ -101,7 +101,7 @@ const headPathCount = (headSvg.match(/<path\b/g) || []).length;
 if (!headMatch || !/data-pivot="381,194"/.test(headMatch[1]) || headPathCount !== 41) {
   fail("Photo-reference head overlay must have pivot 381,194 and exactly 41 vector paths");
 }
-for (const [id, transform] of [["face_skin", "scale(1.18 1)"], ["nose", "scale(1.16 1)"]]) {
+for (const [id, transform] of [["face_skin", "scale(1.08 1)"], ["nose", "scale(1.08 1)"]]) {
   const layer = headSvg.match(new RegExp('<g id="' + id + '"[^>]*>'));
   if (!layer || !layer[0].includes('transform="') || !layer[0].includes(transform)) fail("Missing static calibration on " + id);
 }
@@ -110,7 +110,7 @@ for (const id of calibrationLayers) {
   const layer = headSvg.match(new RegExp('<g id="' + id + '"[^>]*>'));
   if (!layer || !layer[0].includes("data-calibration-transform=")) fail("Missing calibrated transform on face layer " + id);
 }
-if (!headMatch[1].includes('data-face-revision="1.16.0"') || !headMatch[1].includes('data-sub-layer-revision="1.22.0"')) fail("Front head revision metadata is stale");
+if (!headMatch[1].includes('data-face-revision="1.17.0"') || !headMatch[1].includes('data-sub-layer-revision="1.22.0"')) fail("Front head revision metadata is stale");
 if (!headMatch[1].includes('data-calibration-reference="1000076531.jpg"') ||
     !headMatch[1].includes('data-calibration-secondary-reference="1000075557.jpg"') ||
     !headMatch[1].includes('data-calibration-status="provisional-multi-photo-visual-candidate"')) {
@@ -210,11 +210,11 @@ if (!rig.getState().loaded || rig.getState().layers !== 17) fail("2D rig state i
 const faceLayerIds = ["hair", "brows", "eyes", "moustache", "mouth", "beard"];
 const faceCalibration = {
   hair: "",
-  brows: "translate(385 0) scale(.82 1) translate(-385 0)",
+  brows: "translate(385 0) scale(.9 1) translate(-385 0)",
   eyes: "translate(386 0) scale(.78 1) translate(-386 0)",
-  moustache: "translate(386.5 0) scale(1.42 1) translate(-386.5 0)",
-  mouth: "translate(386 0) scale(1.22 1) translate(-386 0)",
-  beard: "translate(386 0) scale(1.62 1.08) translate(-386 0)"
+  moustache: "translate(386.5 0) scale(1.32 1) translate(-386.5 0)",
+  mouth: "translate(386 0) scale(1.05 1) translate(-386 0)",
+  beard: "translate(386 0) scale(1.82 1.08) translate(-386 0)"
 };
 const faceNodes = new Map(faceLayerIds.map((id) => [id, {
   attrs: { "data-calibration-transform": faceCalibration[id] },
@@ -225,11 +225,13 @@ const faceSandbox = { window: {}, performance: { now: () => 0 }, requestAnimatio
 runInNewContext(faceRuntime, faceSandbox, { filename: "gurnov-2d-face-expression.js" });
 const faceRig = faceSandbox.window.GurnovFaceExpression.attach({ getElementById(id) { return faceNodes.get(id) || null; } });
 await faceRig.setExpression("friendly", 0);
+await faceRig.setExpression("speaking", 0);
+if (!faceNodes.get("mouth").getAttribute("transform").includes("scale(1 1.6500)")) fail("Speaking expression did not open the vector mouth layer");
 for (const id of faceLayerIds) {
   const transform = faceNodes.get(id).getAttribute("transform") || "";
   if (faceCalibration[id] && !transform.includes(faceCalibration[id])) fail("Facial expression overwrote the calibrated geometry of " + id);
 }
-if (!faceNodes.get("beard").getAttribute("transform").includes("scale(1.62 1.08)")) fail("Goatee calibration is not preserved during expression changes");
+if (!faceNodes.get("beard").getAttribute("transform").includes("scale(1.82 1.08)")) fail("Goatee calibration is not preserved during expression changes");
 faceRig.dispose();
 
 const profileFaceLayerIds = ["hair", "brows", "eyes", "moustache", "mouth", "goatee"];
