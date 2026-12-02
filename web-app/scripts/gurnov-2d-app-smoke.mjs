@@ -226,11 +226,11 @@ runInNewContext(faceRuntime, faceSandbox, { filename: "gurnov-2d-face-expression
 const faceRig = faceSandbox.window.GurnovFaceExpression.attach({ getElementById(id) { return faceNodes.get(id) || null; } });
 await faceRig.setExpression("friendly", 0);
 await faceRig.setExpression("speaking", 0);
+if (!faceNodes.get("mouth").getAttribute("transform").includes("scale(1 1.6500)")) fail("Speaking expression did not open the vector mouth layer");
+await faceRig.setExpression("neutral", 0);
 if (!faceRig.startSpeaking() || !faceRig.getState().isSpeaking) fail("Speaking-mouth loop did not start");
 await faceRig.stopSpeaking(0);
 if (faceRig.getState().isSpeaking || faceRig.getState().mouth !== 1) fail("Speaking-mouth loop did not stop at neutral");
-
-if (!faceNodes.get("mouth").getAttribute("transform").includes("scale(1 1.6500)")) fail("Speaking expression did not open the vector mouth layer");
 for (const id of faceLayerIds) {
   const transform = faceNodes.get(id).getAttribute("transform") || "";
   if (faceCalibration[id] && !transform.includes(faceCalibration[id])) fail("Facial expression overwrote the calibrated geometry of " + id);
