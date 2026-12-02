@@ -101,7 +101,7 @@ const headPathCount = (headSvg.match(/<path\b/g) || []).length;
 if (!headMatch || !/data-pivot="381,194"/.test(headMatch[1]) || headPathCount !== 41) {
   fail("Photo-reference head overlay must have pivot 381,194 and exactly 41 vector paths");
 }
-for (const [id, transform] of [["face_skin", "scale(1.08 1)"], ["nose", "scale(1.08 1)"]]) {
+for (const [id, transform] of [["face_skin", "scale(1.08 1)"], ["nose", "scale(.96 1)"]]) {
   const layer = headSvg.match(new RegExp('<g id="' + id + '"[^>]*>'));
   if (!layer || !layer[0].includes('transform="') || !layer[0].includes(transform)) fail("Missing static calibration on " + id);
 }
@@ -110,7 +110,7 @@ for (const id of calibrationLayers) {
   const layer = headSvg.match(new RegExp('<g id="' + id + '"[^>]*>'));
   if (!layer || !layer[0].includes("data-calibration-transform=")) fail("Missing calibrated transform on face layer " + id);
 }
-if (!headMatch[1].includes('data-face-revision="1.17.0"') || !headMatch[1].includes('data-sub-layer-revision="1.22.0"')) fail("Front head revision metadata is stale");
+if (!headMatch[1].includes('data-face-revision="1.18.0"') || !headMatch[1].includes('data-sub-layer-revision="1.22.0"')) fail("Front head revision metadata is stale");
 if (!headMatch[1].includes('data-calibration-reference="1000076531.jpg"') ||
     !headMatch[1].includes('data-calibration-secondary-reference="1000075557.jpg"') ||
     !headMatch[1].includes('data-calibration-status="provisional-multi-photo-visual-candidate"')) {
@@ -214,7 +214,7 @@ const faceCalibration = {
   eyes: "translate(386 0) scale(.78 1) translate(-386 0)",
   moustache: "translate(386.5 0) scale(1.32 1) translate(-386.5 0)",
   mouth: "translate(386 0) scale(1.05 1) translate(-386 0)",
-  beard: "translate(386 187) scale(1.82 1.08) translate(-386 -187)"
+  beard: "translate(386 187) scale(1.45 1.05) translate(-386 -187)"
 };
 const faceNodes = new Map(faceLayerIds.map((id) => [id, {
   attrs: { "data-calibration-transform": faceCalibration[id] },
@@ -235,7 +235,7 @@ for (const id of faceLayerIds) {
   const transform = faceNodes.get(id).getAttribute("transform") || "";
   if (faceCalibration[id] && !transform.includes(faceCalibration[id])) fail("Facial expression overwrote the calibrated geometry of " + id);
 }
-if (!faceNodes.get("beard").getAttribute("transform").includes("scale(1.82 1.08)")) fail("Goatee calibration is not preserved during expression changes");
+if (!faceNodes.get("beard").getAttribute("transform").includes("scale(1.45 1.05)")) fail("Goatee calibration is not preserved during expression changes");
 faceRig.dispose();
 
 const profileFaceLayerIds = ["hair", "brows", "eyes", "moustache", "mouth", "goatee"];
