@@ -302,7 +302,7 @@
       faceExpressionRig = window.GurnovFaceExpression.attach({
         getElementById(id) { return layer.querySelector('[id="' + id + '"]'); }
       }, {view});
-      faceExpressionRig.setExpression(activePose === 'idle' ? 'friendly' : 'attentive', 260).catch(() => {});
+      faceExpressionRig.setExpression(activePose === 'idle' ? 'neutral' : 'attentive', 260).catch(() => {});
       const scheduleBlink = () => {
         if (!faceExpressionRig || destroyed || headController.getState().view !== view) return;
         faceBlinkTimer = setTimeout(() => {
@@ -335,7 +335,7 @@
       setPose(kind) {
         activePose = String(kind || 'idle');
         stage.dataset.avatarPose = activePose;
-        if (faceExpressionRig) faceExpressionRig.setExpression(activePose === 'idle' ? 'friendly' : 'attentive', 300).catch(() => {});
+        if (faceExpressionRig) faceExpressionRig.setExpression(activePose === 'idle' ? 'neutral' : 'attentive', 300).catch(() => {});
         restartPending = true;
         syncPlayback();
       },
