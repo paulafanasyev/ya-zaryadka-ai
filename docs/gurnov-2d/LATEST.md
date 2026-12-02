@@ -4,37 +4,37 @@
 
 ## Текущее состояние
 
-Активная production-сцена остаётся рисованной 2D-куклой: **17-слойный полнофигурный SVG-риг**, 393 базовых векторных контура тела, матричные преобразования вокруг точек суставов; передняя голова — 41 path / 45 SVG-фигур и 10 адресуемых подслоёв, независимые левый и правый профильные SVG — по 30 path. MP4/GIF — только референсы движения, не runtime-персонаж.
+Активная production-сцена — рисованная **2D SVG-кукла**, не 3D и не видеоклип: полнофигурный 17-слойный риг, 393 базовых векторных контура, отдельные поворотные узлы суставов; фронтальная голова — 41 path / 45 фигур / 10 адресуемых слоёв, независимые профили — по 30 path каждый.
 
-Фронтальная голова получила provisional face revision **1.17.0**: уже овал лица, скорректированы горизонтальные масштабы бровей/глаз/носа/усов, рот сделан спокойнее, отдельная белая борода сохранена широкой. Добавлено выражение `speaking` с управляемым открытием векторного рта. Это инженерная корректировка, не доказательство портретного сходства 1:1.
+Фронтальное лицо имеет provisional revision **1.17.0**: уточнены ширина овала, глаза/нос/усы, спокойная линия рта, отдельная белая борода закреплена на pivot подбородка `(386,187)`. Добавлен отдельный кодовый цикл речи ртом.
 
-## Последняя итерация — v1.39.0
+## Последняя итерация — v1.40.0
 
-- [Калибровка лица и CI — v1.39.0](v1.39.0/PHOTO_CALIBRATION_AND_CI_RU.md)
+- [Цикл речи, chin pivot и проверка источников — v1.40.0](v1.40.0/PROCEDURAL_MOUTH_LOOP_AND_CHIN_PIVOT_RU.md)
+- [Калибровка лица и исходные CI-исправления — v1.39.0](v1.39.0/PHOTO_CALIBRATION_AND_CI_RU.md)
 - [Исправление контракта 2D-тестов и CI smoke — v1.38.0](v1.38.0/TEST_CONTRACT_AND_CI_RU.md)
-- [Аудит реальных Library-материалов и production-маршрута SVG 2D — v1.37.0](v1.37.0/PRODUCTION_ROUTE_AND_SOURCE_AUDIT_RU.md)
-- [Мимика и моргание в обоих профильных ракурсах — v1.35.0](v1.35.0/PROFILE_EXPRESSION_RU.md)
-- [Feature-level rig обоих профильных ракурсов — v1.34.0](v1.34.0/PROFILE_FEATURE_RIG_RU.md)
-- [Полнофигурная 2D-кукла, rig и карта суставов — v1.24.0](v1.24.0/README_RU.md)
+- [Аудит production-маршрута SVG 2D — v1.37.0](v1.37.0/PRODUCTION_ROUTE_AND_SOURCE_AUDIT_RU.md)
+- [Профильная мимика и моргание — v1.35.0](v1.35.0/PROFILE_EXPRESSION_RU.md)
+- [Feature-level rig профилей — v1.34.0](v1.34.0/PROFILE_FEATURE_RIG_RU.md)
+- [Полнофигурный 2D-риг и карта суставов — v1.24.0](v1.24.0/README_RU.md)
 - [Интерактивный preview рига](v1.24.0/preview.html)
 
 ## VERIFIED
 
-- GitHub Actions puppet smoke run **#121**: все шаги PASS, включая head anchor, expression runtime, слои лица, независимые профили, 17-слойный риг, три ракурса, continuity/interruption tests и Champion integration. [Run #121](https://github.com/paulafanasyev/ya-zaryadka-ai/actions/runs/46837413801)
-- GitHub Actions app integration run **#84**: PASS, включая photo-guided head validation, puppet/Champion integration smoke и complete web release smoke. [Run #84](https://github.com/paulafanasyev/ya-zaryadka-ai/actions/runs/46837413679)
-- Отдельная SVG/vector validation: проверка слоёв, pivots, rig/motion/JSON и рендер полнофигурного preview завершились успешно в run #121.
-- Источники Library уже найдены и визуально проверены: `1000076531.jpg` (фронт), `1000075557.jpg` (3/4), `1000076563.jpg` (профиль), `Gurnov_2D_character_front.png`, pose sheet, prototype ZIP и warm-up MP4/GIF.
-- `speaking` — доступное состояние face-expression API; профильные ракурсы продолжают использовать отдельные SVG-слои и pivots.
-- Спокойная idle-поза теперь использует нейтральную мимику; тест требует это поведение.
+- Puppet smoke **#136**: vector-puppet-smoke 14/14 и v1-24-vector-validation 11/11 PASS. [Run #136](https://github.com/paulafanasyev/ya-zaryadka-ai/actions/runs/46839925710)
+- App integration **#96**: 9/9 PASS. [Run #96](https://github.com/paulafanasyev/ya-zaryadka-ai/actions/runs/46839925629)
+- Legacy validation **#77**: app integration 12/12, Python pipeline 9/9, puppet runtime 8/8 PASS. [Run #77](https://github.com/paulafanasyev/ya-zaryadka-ai/actions/runs/46839917280)
+- Проверен актуальный SVG головы после chin-pivot fix. Проверочный PNG локально получен в текущей рабочей сессии.
+- Исходные фотографии, pose sheet, turnaround, prototype v0.1, animation MP4/GIF и rig prototype v0.3 найдены в Library. Исходные видео используются только как reference; production runtime остаётся SVG rig.
 
 ## NOT PROVEN / BLOCKED
 
-- Сходство лица 1:1 и точные пропорции корпуса/ног не доказаны. Нужны визуальная сравнительная приёмка фронта и обоих профилей, а также калибровка полного роста по референсам.
-- Реальная синхронизация `speaking` с отдельным мужским TTS не доказана. Глобальная речь Пико — отдельный контур приложения; не подменять её движением рта Гурнова.
-- Desktop/mobile browser runtime и Android runtime не проверены визуально в реальном устройстве.
-- SVG preview **создаётся успешно на GitHub runner**, однако GitHub artifact upload возвращает `Failed to CreateArtifact: Artifact storage quota has been hit`. Шаг выгрузки помечен неблокирующим, поэтому тестовый CI остаётся PASS; список артефактов run #121 пуст. **Скачиваемого PNG-артефакта нет.**
-- На сохранённой Yandex Disk-ссылке `M5zjAlBoND3PRA` публичная страница подтверждает наличие `IMG_0073.rar`, размер **2,044,170,991 байт (~1.9 ГБ)**. Архив пока не скачан и не распакован. Вторая ссылка `orTQpmbLngXa8A` содержит отдельный ZIP размером **2,374,300 байт (~2.26 МБ)**; его внутреннее содержимое ещё не исследовано.
+- Сходство лица 1:1 и точные пропорции полного роста пока не доказаны; требуется отдельная визуальная калибровка корпуса, ног, рук и головы на полном росте.
+- Speech loop реализован и покрыт тестами, но реальный lipsync с мужским TTS ещё не подключён.
+- Визуальная приёмка на реальном Android-устройстве и проверка суставов без швов не выполнены.
+- Render PNG на GitHub runner проходит, но загрузка Actions artifact блокируется квотой GitHub (`Artifact storage quota has been hit`). Upload шаги неблокирующие; доступного Actions PNG нет.
+- `IMG_0073.rar` найден в сохранённой папке Яндекс.Диска (2,044,170,991 байт), но не скачан/распакован; малый ZIP от 05.11.2026 (2,374,300 байт) также найден, содержимое ещё не извлечено.
 
-## Ограничения изменений
+## Контроль изменений
 
 `main` не менялся. PR не сливался. APK не собирался.
