@@ -91,6 +91,37 @@ test('blink closes and reopens the eye layer without changing other expression s
   assert.match(doc.nodes.get('eyes').getAttribute('transform'), /scale\(1 1\.0200\)/);
 });
 
+test('speaking mouth loops smoothly, stays independent from blink, and stops cleanly', async () => {
+  const clock = makeClock();
+  const doc = makeSvgDocument();
+  const rig = loadRuntime(clock).attach(doc);
+  assert.equal(rig.startSpeaking(), true);
+  assert.equal(rig.getState().isSpeaking, true);
+  clock.advance(55);
+  const firstMouthScale = rig.getState().mouth;
+  assert.ok(firstMouthScale > 1.1 && firstMouthScale < 1.55, 'mouth should ease into the first syllable');
+  await rig.blink(0);
+  assert.equal(rig.getState().isSpeaking, true, 'blinking must not cancel the mouth loop');
+  clock.advance(130);
+  assert.notEqual(rig.getState().mouth, firstMouthScale, 'mouth should continue through the speech rhythm');
+  const stopped = rig.stopSpeaking(0);
+  assert.equal(await stopped, true);
+  assert.equal(rig.getState().isSpeaking, false);
+  assert.equal(rig.getState().mouth, 1, 'mouth should return to the neutral baseline');
+  assert.equal(clock.pending, 0, 'speech and expression animation frames must be released');
+});
+
+test('setting a new expression interrupts the speech loop safely', async () => {
+  const clock = makeClock();
+  const rig = loadRuntime(clock).attach(makeSvgDocument());
+  rig.startSpeaking();
+  clock.advance(45);
+  await rig.setExpression('attentive', 0);
+  assert.equal(rig.getState().isSpeaking, false);
+  assert.equal(rig.getState().mouth, 0.9);
+  assert.equal(clock.pending, 0);
+});
+
 test('unknown expressions and interrupted animations fail safely', async () => {
   const clock = makeClock();
   const doc = makeSvgDocument();
