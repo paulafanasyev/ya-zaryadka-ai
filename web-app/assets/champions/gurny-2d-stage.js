@@ -355,6 +355,16 @@
         if (!faceExpressionRig) return Promise.reject(new Error('Контроллер мимики не загружен'));
         return faceExpressionRig.setExpression(name, duration);
       },
+      startSpeaking() {
+        if (headController && !['front', 'left_profile', 'right_profile'].includes(headController.getState().view)) return false;
+        if (!faceExpressionRig) attachFaceExpression();
+        if (!faceExpressionRig) throw new Error('Контроллер мимики не загружен');
+        return faceExpressionRig.startSpeaking();
+      },
+      stopSpeaking(duration) {
+        if (!faceExpressionRig) return Promise.resolve(false);
+        return faceExpressionRig.stopSpeaking(duration);
+      },
       blink(duration) {
         if (headController && !['front', 'left_profile', 'right_profile'].includes(headController.getState().view)) return Promise.resolve(false);
         if (!faceExpressionRig) attachFaceExpression();
@@ -525,6 +535,16 @@
       const element = typeof target === 'string' ? document.getElementById(target) : target;
       const api = element && mounted.get(element);
       return api ? api.setExpression(name, duration) : Promise.reject(new Error('2D-аватар не найден'));
+    },
+    startSpeaking(target) {
+      const element = typeof target === 'string' ? document.getElementById(target) : target;
+      const api = element && mounted.get(element);
+      return api ? api.startSpeaking() : false;
+    },
+    stopSpeaking(target, duration) {
+      const element = typeof target === 'string' ? document.getElementById(target) : target;
+      const api = element && mounted.get(element);
+      return api ? api.stopSpeaking(duration) : Promise.reject(new Error('2D-аватар не найден'));
     },
     blink(target, duration) {
       const element = typeof target === 'string' ? document.getElementById(target) : target;
