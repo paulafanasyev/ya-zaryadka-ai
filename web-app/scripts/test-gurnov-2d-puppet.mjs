@@ -116,7 +116,7 @@ test('stage adapter and puppet runtime agree on the 17-layer skeleton and face c
   const marchBlock = stage.match(/case 'march':[\s\S]*?case 'idle':/)?.[0] ?? '';
   assert.match(marchBlock, /march_left/);
   assert.match(marchBlock, /march_right/);
-  assert.equal((marchBlock.match(/pose:'neutral'/g) ?? []).length, 2);
+  assert.equal((marchBlock.match(/pose:'neutral'/g) ?? []).length, 1, 'march choreography must finish with one neutral recovery step');
 
 });
 
