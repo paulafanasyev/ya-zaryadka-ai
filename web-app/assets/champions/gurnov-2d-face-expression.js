@@ -5,7 +5,8 @@
   const EXPRESSIONS = {
     neutral:  { brow: 0, eyes: 1, moustache: 0, mouth: 1, beard: 0, hair: 0 },
     friendly: { brow: -1.8, eyes: 1.02, moustache: -0.45, mouth: 1.12, beard: -0.25, hair: 0.15 },
-    attentive:{ brow: 2.4, eyes: 0.93, moustache: 0.2, mouth: 0.9, beard: 0, hair: 0 }
+    attentive:{ brow: 2.4, eyes: 0.93, moustache: 0.2, mouth: 0.9, beard: 0, hair: 0 },
+    speaking: { brow: 0.6, eyes: 0.98, moustache: 0, mouth: 1.65, beard: 0, hair: 0 }
   };
   const FALLBACK_PIVOTS = {
     brow: { x: 383, y: 107 },
