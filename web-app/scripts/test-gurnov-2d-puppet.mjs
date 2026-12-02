@@ -113,6 +113,7 @@ test('stage adapter and puppet runtime agree on the 17-layer skeleton and face c
   assert.match(stage, /headController\.setHeadView/);
   assert.match(stage, /report.pathCount !== expectedRuntimePathCount/);
   assert.match(stage, /window\.Gurnov2D\.playSequence/);
+  assert.equal((stage.match(/activePose === 'idle' \? 'neutral' : 'attentive'/g) ?? []).length, 2, 'idle presenter must keep a calm neutral expression');
   const marchBlock = stage.match(/case 'march':[\s\S]*?case 'idle':/)?.[0] ?? '';
   assert.match(marchBlock, /march_left/);
   assert.match(marchBlock, /march_right/);
