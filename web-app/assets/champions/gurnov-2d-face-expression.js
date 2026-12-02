@@ -45,6 +45,7 @@
     let token = 0;
     let activeResolve = null;
     let disposed = false;
+    let speechFrame = 0, speechToken = 0, speechActive = false, speechRestoreMouth = 1;
     function setLayerTransform(id, motionTransform) {
       const node = layers.get(id);
       const calibration = node.getAttribute('data-calibration-transform') || '';
@@ -72,16 +73,21 @@
       if (disposed) return Promise.reject(new Error('Контроллер мимики уже закрыт'));
       const ms = Math.max(0, Number(duration) || 0);
       const target = { ...current };
-      for (const key of Object.keys(target)) {
-        if (Object.prototype.hasOwnProperty.call(values, key)) {
-          const value = Number(values[key]);
-          if (!Number.isFinite(value)) return Promise.reject(new Error('Некорректное значение слоя: ' + key));
-          target[key] = value;
-        }
+      const animatedKeys = [];
+      for (const key of Object.keys(values)) {
+        if (!Object.prototype.hasOwnProperty.call(target, key)) continue;
+        const value = Number(values[key]);
+        if (!Number.isFinite(value)) return Promise.reject(new Error('Некорректное значение слоя: ' + key));
+        target[key] = value;
+        animatedKeys.push(key);
       }
       cancel();
       const from = { ...current };
-      if (!ms) { current = target; render(); return Promise.resolve(true); }
+      if (!ms) {
+        for (const key of animatedKeys) current[key] = target[key];
+        render();
+        return Promise.resolve(true);
+      }
       const runToken = token;
       const start = performance.now();
       return new Promise(resolve => {
@@ -90,12 +96,12 @@
           if (runToken !== token || disposed) return;
           const t = Math.min(1, Math.max(0, (now - start) / ms));
           const eased = t * t * (3 - 2 * t);
-          for (const key of Object.keys(target)) current[key] = from[key] + (target[key] - from[key]) * eased;
+          for (const key of animatedKeys) current[key] = from[key] + (target[key] - from[key]) * eased;
           render();
           if (t < 1) { frame = requestAnimationFrame(tick); }
           else {
             frame = 0;
-            current = target;
+            for (const key of animatedKeys) current[key] = target[key];
             render();
             const done = activeResolve;
             activeResolve = null;
@@ -105,11 +111,60 @@
         frame = requestAnimationFrame(tick);
       });
     }
+    function stopSpeakingLoop() {
+      speechToken += 1;
+      speechActive = false;
+      if (speechFrame) cancelAnimationFrame(speechFrame);
+      speechFrame = 0;
+    }
     render();
     return {
       setExpression(name, duration = 320) {
         if (!Object.prototype.hasOwnProperty.call(EXPRESSIONS, name)) return Promise.reject(new Error('Неизвестное выражение лица: ' + name));
+        stopSpeakingLoop();
         return animate(EXPRESSIONS[name], duration);
+      },
+      startSpeaking() {
+        if (disposed) throw new Error('Контроллер мимики уже закрыт');
+        stopSpeakingLoop();
+        speechRestoreMouth = current.mouth;
+        const run = speechToken;
+        const rhythm = [
+          { mouth: 1.55, duration: 105 },
+          { mouth: 0.92, duration: 90 },
+          { mouth: 1.28, duration: 78 },
+          { mouth: 0.94, duration: 118 },
+          { mouth: 1.66, duration: 112 },
+          { mouth: 0.88, duration: 142 }
+        ];
+        let index = 0;
+        let segmentStart = performance.now();
+        let segmentFrom = current.mouth;
+        speechActive = true;
+        const tick = now => {
+          if (disposed || !speechActive || run !== speechToken) return;
+          let step = rhythm[index];
+          let elapsed = now - segmentStart;
+          while (elapsed >= step.duration) {
+            segmentFrom = step.mouth;
+            segmentStart += step.duration;
+            index = (index + 1) % rhythm.length;
+            step = rhythm[index];
+            elapsed = now - segmentStart;
+          }
+          const progress = Math.min(1, Math.max(0, elapsed / step.duration));
+          const eased = progress * progress * (3 - 2 * progress);
+          current.mouth = segmentFrom + (step.mouth - segmentFrom) * eased;
+          render();
+          speechFrame = requestAnimationFrame(tick);
+        };
+        speechFrame = requestAnimationFrame(tick);
+        return true;
+      },
+      stopSpeaking(duration = 120) {
+        if (disposed) return Promise.reject(new Error('Контроллер мимики уже закрыт'));
+        stopSpeakingLoop();
+        return animate({ mouth: speechRestoreMouth }, duration);
       },
       blink(duration = 150) {
         const half = Math.max(0, Number(duration) || 0) / 2;
@@ -119,9 +174,9 @@
           return animate({ eyes: restoreEyeScale }, half);
         });
       },
-      stop() { cancel(); },
-      dispose() { cancel(); disposed = true; },
-      getState() { return { ...current, view, chinLayer, disposed, layers: layers.size }; }
+      stop() { stopSpeakingLoop(); cancel(); },
+      dispose() { stopSpeakingLoop(); cancel(); disposed = true; },
+      getState() { return { ...current, view, chinLayer, disposed, isSpeaking: speechActive, layers: layers.size }; }
     };
   }
   window.GurnovFaceExpression = { expressions: EXPRESSIONS, attach };
