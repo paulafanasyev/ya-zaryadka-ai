@@ -91,8 +91,6 @@ test('active 2D stage loads and crossfades three independent head views', () => 
   assert.ok(settle, 'settleTransition must exist');
   assert.match(settle, /headGroup\.setAttribute\('data-active-head-view', currentView\)/);
   assert.match(settle, /pending\.resolve\(false\)/);
-});
-
 
   for (const token of [
     'HEAD_LEFT_URL', 'HEAD_RIGHT_URL', 'left_profile', 'right_profile',
