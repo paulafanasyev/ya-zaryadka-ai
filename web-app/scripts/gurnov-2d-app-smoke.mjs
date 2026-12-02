@@ -214,7 +214,7 @@ const faceCalibration = {
   eyes: "translate(386 0) scale(.78 1) translate(-386 0)",
   moustache: "translate(386.5 0) scale(1.32 1) translate(-386.5 0)",
   mouth: "translate(386 0) scale(1.05 1) translate(-386 0)",
-  beard: "translate(386 0) scale(1.82 1.08) translate(-386 0)"
+  beard: "translate(386 187) scale(1.82 1.08) translate(-386 -187)"
 };
 const faceNodes = new Map(faceLayerIds.map((id) => [id, {
   attrs: { "data-calibration-transform": faceCalibration[id] },
