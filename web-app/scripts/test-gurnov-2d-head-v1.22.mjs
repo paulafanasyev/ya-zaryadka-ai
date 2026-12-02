@@ -9,7 +9,7 @@ const layer = (id) => svg.match(new RegExp('<g\\b(?=[^>]*\\bid="' + id + '")([^>
 test('v1.22.0 is a local vector-only head candidate with stable rig anchor', () => {
   assert.ok(head, 'head group is required');
   assert.match(head, /data-pivot="381,194"/);
-  assert.match(head, /data-face-revision="1\.17\.0"/);
+  assert.match(head, /data-face-revision="1\.18\.0"/);
   assert.match(head, /data-sub-layer-revision="1\.22\.0"/);
   assert.match(head, /data-calibration-reference="1000076531\.jpg"/);
   assert.match(head, /data-calibration-secondary-reference="1000075557\.jpg"/);
@@ -18,6 +18,8 @@ test('v1.22.0 is a local vector-only head candidate with stable rig anchor', () 
   assert.equal((svg.match(/<(?:path|ellipse|circle)\b/g) ?? []).length, 45);
   assert.doesNotMatch(svg, /<(?:image|video|foreignObject)\b/i);
   assert.match(svg, /M381 166 C384 166\.8 388 166\.8 391 166/);
+  assert.match(svg, /M385 112 C384 123 383 135 382 144/);
+  assert.match(svg, /M373 176 C378 172 394 172 399 176 C398 187 394 196 388 200/);
   assert.doesNotMatch(svg, /(?:href|xlink:href)="https?:/i);
 });
 
@@ -32,7 +34,7 @@ test('all facial rig layers remain addressable and calibrated', () => {
     assert.match(attrs, /data-rig-layer="true"/);
     assert.ok(attrs.includes('data-pivot="' + pivot + '"'), id + ' pivot');
   }
-  for (const [id, scale] of Object.entries({face_skin:'scale(1.08 1)',eyes:'scale(.78 1)',nose:'scale(1.08 1)',beard:'translate(386 187) scale(1.82 1.08) translate(-386 -187)'})) {
+  for (const [id, scale] of Object.entries({face_skin:'scale(1.08 1)',eyes:'scale(.78 1)',nose:'scale(.96 1)',beard:'translate(386 187) scale(1.45 1.05) translate(-386 -187)'})) {
     assert.ok(layer(id).includes('data-calibration-transform='), id + ' needs calibration metadata');
     assert.ok(layer(id).includes(scale), id + ' calibration mismatch');
   }
