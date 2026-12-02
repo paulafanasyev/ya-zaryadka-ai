@@ -8,6 +8,8 @@
 
 ## Последняя итерация
 
+- [Исправление контракта 2D-тестов и CI smoke — v1.38.0](v1.38.0/TEST_CONTRACT_AND_CI_RU.md)
+
 - [Аудит реальных Library-материалов и production-маршрута SVG 2D — v1.37.0](v1.37.0/PRODUCTION_ROUTE_AND_SOURCE_AUDIT_RU.md)
 
 - [Мимика и моргание в обоих профильных ракурсах — v1.35.0](v1.35.0/PROFILE_EXPRESSION_RU.md)
