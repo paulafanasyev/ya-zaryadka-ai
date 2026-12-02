@@ -7,8 +7,8 @@ const read = (path) => readFileSync(path, 'utf8');
 const base64Svg = read('assets/champions/gurnov-puppet.svg.gz.b64').trim();
 const puppetSvg = gunzipSync(Buffer.from(base64Svg, 'base64')).toString('utf8');
 const headSvg = read('assets/champions/gurnov-puppet-head-layered-v1.22.0.svg');
-const profileLeft = read('assets/champions/gurnov-puppet-head-profile-left.svg');
-const profileRight = read('assets/champions/gurnov-puppet-head-profile-right.svg');
+const profileLeft = read('assets/champions/gurnov-puppet-head-profile-left-layered-v1.0.svg');
+const profileRight = read('assets/champions/gurnov-puppet-head-profile-right-layered-v1.0.svg');
 const runtime = read('assets/champions/gurny-2d-puppet.js');
 const stage = read('assets/champions/gurny-2d-stage.js');
 const preview = read('gurnov-2d-preview.html');
@@ -85,7 +85,7 @@ test('stage adds two explicit elbow caps without modifying the compressed base S
   assert.equal((puppetSvg.match(/<path\b/g) ?? []).length, 393);
 });
 
-test('active 2D stage loads and crossfades three independent head views', () => {test('active front head revision and interrupted head-view state stay synchronized', () => {
+test('active 2D stage loads and crossfades three independent head views', () => {
   assert.match(stage, /HEAD_URL = new URL\('gurnov-puppet-head-layered-v1\.22\.0\.svg'/);
   const settle = stage.match(/function settleTransition\(\) \{([\s\S]*?)\n    \}/)?.[1] ?? '';
   assert.ok(settle, 'settleTransition must exist');
