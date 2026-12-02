@@ -60,7 +60,7 @@
     <path d="M381 170 C384 170.8 388 170.8 391 170" fill="none" stroke="#956a60" stroke-width="1.2"/>
     <path d="M383 173 C385 173.5 388 173.5 390 173" fill="none" stroke="#bd8979" stroke-width=".9"/>
   </g>
-  <g id="beard" data-rig-layer="true" data-rig-parent="head" data-pivot="387,187" data-rig-motion="expression" data-rig-role="beard-mass-and-highlights" data-calibration-transform="translate(386 0) scale(1.82 1.08) translate(-386 0)">
+  <g id="beard" data-rig-layer="true" data-rig-parent="head" data-pivot="387,187" data-rig-motion="expression" data-rig-role="beard-mass-and-highlights" data-calibration-transform="translate(386 187) scale(1.82 1.08) translate(-386 -187)">
     <path d="M374 176 C379 172 393 172 398 176 C397 188 393 199 386 204 C379 199 375 188 374 176Z" fill="url(#gurnov-v112-beard)" stroke="#a7aaa8" stroke-width="1.1"/>
     <path d="M378 179 C381 184 384 190 386 195 C389 190 392 184 395 179 C393 191 390 198 386 201 C381 197 379 190 378 179Z" fill="#f5f3ed"/>
     <path d="M380 181 C382 189 384 193 386 195 M392 181 C390 189 388 193 386 195" fill="none" stroke="#c3c6c3" stroke-width=".9"/>
