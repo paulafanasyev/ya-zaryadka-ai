@@ -122,7 +122,7 @@ if (!headMatch[1].includes('data-source-photo="PHOTO-2026-11-04-10-09-49-13.jpg"
 if (/<(image|video|foreignObject)\b/i.test(headSvg) || /(?:href|xlink:href)="https?:/i.test(headSvg)) {
   fail("Head overlay must contain local vector paths only, with no raster/video/remote assets");
 }
-if (!stage.includes("basePathCount - oldHeadPathCount + overlayPathCount") || !stage.includes("expectedRuntimePathCount") || !stage.includes("data-face-revision")) {
+if (!stage.includes("startSpeaking()") || !stage.includes("stopSpeaking(duration)") || !stage.includes("basePathCount - oldHeadPathCount + overlayPathCount") || !stage.includes("expectedRuntimePathCount") || !stage.includes("data-face-revision")) {
   fail("Stage does not verify the replacement head's path count and revision");
 }
 if (!stage.includes("data-joint-cap") || !stage.includes("elbow-left") || !stage.includes("elbow-right")) {
@@ -226,6 +226,10 @@ runInNewContext(faceRuntime, faceSandbox, { filename: "gurnov-2d-face-expression
 const faceRig = faceSandbox.window.GurnovFaceExpression.attach({ getElementById(id) { return faceNodes.get(id) || null; } });
 await faceRig.setExpression("friendly", 0);
 await faceRig.setExpression("speaking", 0);
+if (!faceRig.startSpeaking() || !faceRig.getState().isSpeaking) fail("Speaking-mouth loop did not start");
+await faceRig.stopSpeaking(0);
+if (faceRig.getState().isSpeaking || faceRig.getState().mouth !== 1) fail("Speaking-mouth loop did not stop at neutral");
+
 if (!faceNodes.get("mouth").getAttribute("transform").includes("scale(1 1.6500)")) fail("Speaking expression did not open the vector mouth layer");
 for (const id of faceLayerIds) {
   const transform = faceNodes.get(id).getAttribute("transform") || "";
