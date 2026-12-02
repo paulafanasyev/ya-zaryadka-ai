@@ -32,7 +32,7 @@ test('all facial rig layers remain addressable and calibrated', () => {
     assert.match(attrs, /data-rig-layer="true"/);
     assert.ok(attrs.includes('data-pivot="' + pivot + '"'), id + ' pivot');
   }
-  for (const [id, scale] of Object.entries({face_skin:'scale(1.08 1)',eyes:'scale(.78 1)',nose:'scale(1.08 1)',beard:'scale(1.82 1.08)'})) {
+  for (const [id, scale] of Object.entries({face_skin:'scale(1.08 1)',eyes:'scale(.78 1)',nose:'scale(1.08 1)',beard:'translate(386 187) scale(1.82 1.08) translate(-386 -187)'})) {
     assert.ok(layer(id).includes('data-calibration-transform='), id + ' needs calibration metadata');
     assert.ok(layer(id).includes(scale), id + ' calibration mismatch');
   }
