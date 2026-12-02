@@ -45,7 +45,7 @@
     <path d="M357 121 C363 123 370 123 375 120 M397 120 C403 123 410 122 414 120" fill="none" stroke="#bd9584" stroke-width="1"/>
     <path d="M359 126 C364 129 370 129 374 127 M398 127 C404 129 409 128 412 126" fill="none" stroke="#ddb59e" stroke-width="1"/>
   </g>
-  <g id="nose" data-rig-layer="true" data-rig-parent="head" data-pivot="385,132" data-rig-motion="fixed" data-rig-role="nose-contours" data-calibration-transform="translate(385 0) scale(1.08 1) translate(-385 0)" transform="translate(385 0) scale(.96 1) translate(-385 0)">
+  <g id="nose" data-rig-layer="true" data-rig-parent="head" data-pivot="385,132" data-rig-motion="fixed" data-rig-role="nose-contours" data-calibration-transform="translate(385 0) scale(.96 1) translate(-385 0)" transform="translate(385 0) scale(.96 1) translate(-385 0)">
     <path d="M385 112 C384 123 383 135 382 144" fill="none" stroke="#b9826e" stroke-width="1.65"/>
     <path d="M382 144 C383 148 386 150 388 150" fill="none" stroke="#a97868" stroke-width="1.5"/>
     <path d="M389 150 C392 149 394 147 395 144" fill="none" stroke="#d59f88" stroke-width="1.1"/>
