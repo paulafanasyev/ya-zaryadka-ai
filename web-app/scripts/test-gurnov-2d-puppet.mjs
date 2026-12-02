@@ -39,7 +39,7 @@ test('face overlay uses the expected anchor and refined 41 vector paths', () => 
   assert.match(headSvg, /<svg\b/);
   assert.match(headSvg, /<g\b[^>]*id="head"[^>]*data-pivot="381,194"/);
   assert.equal((headSvg.match(/<path\b/g) ?? []).length, 41);
-  assert.ok(headSvg.includes('data-face-revision="1.16.0"'));
+  assert.ok(headSvg.includes('data-face-revision="1.17.0"'));
   assert.ok(headSvg.includes('data-source-photo="PHOTO-2026-11-04-10-09-49-13.jpg"'));
   assert.ok(headSvg.includes('data-calibration-reference="1000076531.jpg"'));
   assert.ok(headSvg.includes('data-calibration-secondary-reference="1000075557.jpg"'));
@@ -107,7 +107,7 @@ test('stage adapter and puppet runtime agree on the 17-layer skeleton and face c
   assert.deepEqual(runtimeLayers.sort(), [...requiredLayers].sort());
   assert.match(stage, /overlayPathCount !== expectedPathCount|overlayPathCount/);
   assert.match(stage, /data-pivot.*381,194|381,194/);
-  assert.match(stage, /v1\.16\.0/);
+  assert.match(stage, /v1\.17\.0/);
   assert.match(stage, /stage\.dataset\.avatarFaceRevision = '1\.16\.0'/);
   assert.match(stage, /window\.Gurnov2D\.attach/);
   assert.match(stage, /headController\.setHeadView/);
