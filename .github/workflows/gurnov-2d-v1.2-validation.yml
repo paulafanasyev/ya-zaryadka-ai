@@ -71,6 +71,7 @@ jobs:
         working-directory: web-app
         run: python scripts/render_gurnov_2d_preview.py --input assets/champions/gurnov-puppet.svg.gz.b64 --output "$RUNNER_TEMP/gurnov-2d-preview"
       - name: Upload 2D vector previews for visual review
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: gurnov-2d-v1.11-preview
