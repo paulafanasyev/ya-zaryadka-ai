@@ -37,5 +37,24 @@
  <g id="front-goatee"><path d="M184 222 Q197 228 210 228 Q224 228 236 222 Q233 246 224 264 Q217 278 210 281 Q201 277 195 264 Q187 246 184 222Z" fill="url(#beard)" stroke="#999c98" stroke-width="1.5"/><path d="M193 230 Q197 252 205 272 M202 231 Q205 255 210 279 M210 231 Q212 256 210 281 M219 231 Q216 255 210 279 M228 230 Q223 252 215 272" fill="none" stroke="#f9f7f0" stroke-width="1.6" stroke-linecap="round"/><path d="M190 242 Q196 247 201 246 M230 242 Q224 247 219 246" fill="none" stroke="#b7bab5" stroke-width="1.2" stroke-linecap="round"/></g>
  <g id="front-hair"><path d="M144 139 Q134 105 151 78 Q170 49 203 46 Q239 42 264 68 Q283 89 275 133 Q265 111 251 96 Q230 77 205 78 Q171 79 151 113Z" fill="url(#hair)" stroke="#4c5154" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M151 112 Q169 76 204 66 Q233 60 259 87" fill="none" stroke="#f7f5ee" stroke-width="2" stroke-linecap="round" opacity=".85"/><path d="M158 100 Q177 65 210 58 M174 89 Q193 58 225 61 M195 80 Q221 58 248 73 M218 82 Q244 71 262 94" fill="none" stroke="#858d90" stroke-width="1.7" stroke-linecap="round"/><path d="M149 133 Q144 112 158 91 M266 122 Q272 103 260 88" fill="none" stroke="#f7f5ee" stroke-width="2" stroke-linecap="round" opacity=".85"/></g>
 </g>
+<g id="headProfileLeft" display="none" data-view="left-profile-study">
+<path id="profile-left-ear" d="M143 151 Q124 143 126 166 Q130 187 146 192Z" fill="url(#skin)" stroke="#4c5154" stroke-width="2.2"/>
+<path id="profile-left-silhouette" d="M151 112 Q151 75 177 57 Q201 43 230 57 Q258 71 260 111 Q258 128 251 143 Q247 151 253 160 Q257 166 249 171 Q254 178 247 184 Q249 193 241 201 Q236 219 225 239 Q214 260 194 270 Q174 258 163 239 Q151 217 148 190Z" fill="url(#skin)" stroke="#4c5154" stroke-width="2.2" stroke-linejoin="round"/>
+<path id="profile-left-nose" d="M251 143 Q267 151 277 166 Q281 172 272 174 L248 171" fill="none" stroke="#a87f72" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path id="profile-left-jaw" d="M247 184 Q239 215 225 239 Q214 260 194 270" fill="none" stroke="#8f6d61" stroke-width="1.6"/>
+<path id="profile-left-hair" d="M150 139 Q137 103 158 76 Q180 46 217 49 Q249 52 264 83 Q273 105 260 137 Q250 108 228 91 Q194 69 163 106Z" fill="url(#hair)" stroke="#4c5154" stroke-width="2.2"/>
+<path id="profile-left-goatee" d="M224 211 Q237 215 246 205 Q243 237 222 260 Q211 272 198 269 Q211 249 217 231Z" fill="url(#beard)" stroke="#999c98" stroke-width="1.5"/>
+<path id="profile-left-moustache" d="M239 195 Q252 189 261 195 Q254 204 239 202Z" fill="#c6c8c2" stroke="#9da09c" stroke-width="1.2"/>
+</g>
+<g id="headProfileRight" display="none" data-view="right-profile-study">
+<path id="profile-right-ear" d="M277 151 Q296 143 294 166 Q290 187 274 192Z" fill="url(#skin)" stroke="#4c5154" stroke-width="2.2"/>
+<path id="profile-right-silhouette" d="M269 112 Q269 75 243 57 Q219 43 190 57 Q162 71 160 111 Q162 128 169 143 Q173 151 167 160 Q163 166 171 171 Q166 178 173 184 Q171 193 179 201 Q184 219 195 239 Q206 260 226 270 Q246 258 257 239 Q269 217 272 190Z" fill="url(#skin)" stroke="#4c5154" stroke-width="2.2" stroke-linejoin="round"/>
+<path id="profile-right-nose" d="M169 143 Q153 151 143 166 Q139 172 148 174 L172 171" fill="none" stroke="#a87f72" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path id="profile-right-jaw" d="M173 184 Q181 215 195 239 Q206 260 226 270" fill="none" stroke="#8f6d61" stroke-width="1.6"/>
+<path id="profile-right-hair" d="M270 139 Q283 103 262 76 Q240 46 203 49 Q171 52 156 83 Q147 105 160 137 Q170 108 192 91 Q226 69 257 106Z" fill="url(#hair)" stroke="#4c5154" stroke-width="2.2"/>
+<path id="profile-right-goatee" d="M196 211 Q183 215 174 205 Q177 237 198 260 Q209 272 222 269 Q209 249 203 231Z" fill="url(#beard)" stroke="#999c98" stroke-width="1.5"/>
+<path id="profile-right-moustache" d="M181 195 Q168 189 159 195 Q166 204 181 202Z" fill="#c6c8c2" stroke="#9da09c" stroke-width="1.2"/>
+</g>
+
 </g>
 </svg>
