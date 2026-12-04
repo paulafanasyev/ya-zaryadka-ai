@@ -45,6 +45,13 @@
 <path id="profile-left-hair" d="M150 139 Q137 103 158 76 Q180 46 217 49 Q249 52 264 83 Q273 105 260 137 Q250 108 228 91 Q194 69 163 106Z" fill="url(#hair)" stroke="#4c5154" stroke-width="2.2"/>
 <path id="profile-left-goatee" d="M224 211 Q237 215 246 205 Q243 237 222 260 Q211 272 198 269 Q211 249 217 231Z" fill="url(#beard)" stroke="#999c98" stroke-width="1.5"/>
 <path id="profile-left-moustache" d="M239 195 Q252 189 261 195 Q254 204 239 202Z" fill="#c6c8c2" stroke="#9da09c" stroke-width="1.2"/>
+<g id="profile-left-expression" fill="none" stroke-linecap="round" stroke-linejoin="round">
+ <path id="profile-left-eye" d="M235 158 Q245 153 254 159 Q245 164 236 160Z" fill="#f5ede6" stroke="#8f8179" stroke-width="1.4"/>
+ <path id="profile-left-pupil" d="M247 157 Q250 158 249 161" stroke="#68716f" stroke-width="2"/>
+ <path id="profile-left-brow" d="M233 151 Q244 146 254 151" stroke="#aaa9a1" stroke-width="2.1"/>
+ <path id="profile-left-mouth" d="M255 183 Q264 185 271 181" stroke="#916c63" stroke-width="1.5"/>
+ <path id="profile-left-ear-fold" d="M132 161 Q141 153 143 166 Q139 174 136 180" stroke="#a87f72" stroke-width="1.5"/>
+</g>
 </g>
 <g id="headProfileRight" display="none" transform="translate(73.5 -2) scale(0.65)" data-view="right-profile-study">
 <path id="profile-right-ear" d="M277 151 Q296 143 294 166 Q290 187 274 192Z" fill="url(#skin)" stroke="#4c5154" stroke-width="2.2"/>
@@ -54,6 +61,13 @@
 <path id="profile-right-hair" d="M270 139 Q283 103 262 76 Q240 46 203 49 Q171 52 156 83 Q147 105 160 137 Q170 108 192 91 Q226 69 257 106Z" fill="url(#hair)" stroke="#4c5154" stroke-width="2.2"/>
 <path id="profile-right-goatee" d="M196 211 Q183 215 174 205 Q177 237 198 260 Q209 272 222 269 Q209 249 203 231Z" fill="url(#beard)" stroke="#999c98" stroke-width="1.5"/>
 <path id="profile-right-moustache" d="M181 195 Q168 189 159 195 Q166 204 181 202Z" fill="#c6c8c2" stroke="#9da09c" stroke-width="1.2"/>
+<g id="profile-right-expression" fill="none" stroke-linecap="round" stroke-linejoin="round">
+ <path id="profile-right-eye" d="M185 158 Q175 153 166 159 Q175 164 184 160Z" fill="#f5ede6" stroke="#8f8179" stroke-width="1.4"/>
+ <path id="profile-right-pupil" d="M173 157 Q170 158 171 161" stroke="#68716f" stroke-width="2"/>
+ <path id="profile-right-brow" d="M187 151 Q176 146 166 151" stroke="#aaa9a1" stroke-width="2.1"/>
+ <path id="profile-right-mouth" d="M165 183 Q156 185 149 181" stroke="#916c63" stroke-width="1.5"/>
+ <path id="profile-right-ear-fold" d="M288 161 Q279 153 277 166 Q281 174 284 180" stroke="#a87f72" stroke-width="1.5"/>
+</g>
 </g>
 
 </g>
