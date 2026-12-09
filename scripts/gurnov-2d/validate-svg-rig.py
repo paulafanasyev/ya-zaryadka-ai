@@ -111,8 +111,8 @@ if not isinstance(speech_timeline.get("cues"), list):
     fail("speech timeline cues must be an array")
 
 desc = next((node.text or "" for node in elements if local(node.tag) == "desc"), "")
-if 'data-scene="warm-up"' not in desc:
-    fail("SVG accessible description does not document warm-up selector")
+if any(selector not in desc for selector in ('data-scene="warm-up"', 'data-scene="arm-stretch"')):
+    fail("SVG accessible description does not document the warm-up and arm-stretch selectors")
 
 print(json.dumps({
     "status": "PASS",
