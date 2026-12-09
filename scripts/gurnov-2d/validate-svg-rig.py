@@ -6,7 +6,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 SVG_PATH = Path("assets/gurnov-2d/gurnov_2d_rig.svg")
-EXPECTED_SCENES = {"idle", "greeting", "encouragement", "pointing", "warm-up", "arm-stretch", "side-stretch", "victory", "goodbye"}
+EXPECTED_SCENES = {"idle", "greeting", "encouragement", "pointing", "warm-up", "arm-stretch", "side-stretch", "victory", "goodbye", "squat"}
 REQUIRED_GROUPS = {"head", "torso", "leftArm", "rightArm", "legs"}
 
 def fail(message: str) -> None:
@@ -106,6 +106,13 @@ if goodbye.get("durationMs") != 2200 or goodbye.get("loop") is not True:
 if goodbye.get("motions", {}).get("rightArm") != "raise-two-beat-wave-and-lower":
     fail("goodbye must use the dedicated single-arm wave")
 
+squat = next(scene for scene in scenes if scene["id"] == "squat")
+if squat.get("durationMs") != 2600 or squat.get("loop") is not True:
+    fail("squat must be a looping 2600 ms scene")
+if squat.get("timing", {}).get("thighDegrees") != [8, -8] or squat.get("timing", {}).get("shinDegrees") != [-18, 18]:
+    fail("squat hip/knee angles do not match the calibrated half-squat preset")
+
+
 
 
 style = next(
@@ -135,6 +142,16 @@ for token in (
     "@keyframes gurnov-victory-right-arm",
     'svg[data-scene="goodbye"] #rightArm',
     "@keyframes gurnov-goodbye-wave",
+    '#squatLegRig{display:none}',
+    'svg[data-scene="squat"] #legL',
+    'svg[data-scene="squat"] #legR',
+    'svg[data-scene="squat"] #shinL',
+    'svg[data-scene="squat"] #shinR',
+    "@keyframes gurnov-squat-left-thigh",
+    "@keyframes gurnov-squat-right-thigh",
+    "@keyframes gurnov-squat-left-shin",
+    "@keyframes gurnov-squat-right-shin",
+    "@keyframes gurnov-squat-torso",
     "prefers-reduced-motion:reduce",
 ):
     if token not in style:
@@ -146,7 +163,7 @@ if not isinstance(speech_timeline.get("cues"), list):
     fail("speech timeline cues must be an array")
 
 desc = next((node.text or "" for node in elements if local(node.tag) == "desc"), "")
-if any(selector not in desc for selector in ('data-scene="warm-up"', 'data-scene="arm-stretch"', 'data-scene="side-stretch"', 'data-scene="victory"', 'data-scene="goodbye"')):
+if any(selector not in desc for selector in ('data-scene="warm-up"', 'data-scene="arm-stretch"', 'data-scene="side-stretch"', 'data-scene="victory"', 'data-scene="goodbye"', 'data-scene="squat"')):
     fail("SVG accessible description does not document all exercise selectors")
 
 preview_path = Path("web-app/gurnov-editable-rig-preview.html")
@@ -177,6 +194,7 @@ print(json.dumps({
     "sideStretchDurationMs": side_stretch["durationMs"],
     "victoryDurationMs": victory["durationMs"],
     "goodbyeDurationMs": goodbye["durationMs"],
+    "squatDurationMs": squat["durationMs"],
     "speechCueCount": len(speech_timeline["cues"]),
     "renderer": "checked separately by the workflow's CairoSVG render step"
 }, ensure_ascii=False, indent=2))
