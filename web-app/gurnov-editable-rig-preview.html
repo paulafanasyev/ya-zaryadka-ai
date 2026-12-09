@@ -64,6 +64,7 @@
         <button type="button" data-scene="victory" aria-pressed="false">Победа / палец вверх</button>
         <button type="button" data-scene="goodbye" aria-pressed="false">Прощание</button>
         <button type="button" data-scene="squat" aria-pressed="false">Полуприсед</button>
+        <button type="button" data-scene="speaking" aria-pressed="false">Речь — демо</button>
       </div>
       <h2>Мимика и артикуляция</h2>
       <div class="expression-grid" role="group" aria-label="Выбор мимики">
@@ -95,8 +96,17 @@
 
   function setScene(scene) {
     if (!rootSvg) return;
+    const wasSpeaking = rootSvg.dataset.scene === "speaking";
     rootSvg.dataset.scene = scene;
     sceneButtons.forEach(button => button.setAttribute("aria-pressed", String(button.dataset.scene === scene)));
+    if (scene === "speaking") {
+      setExpression("talking");
+      status.textContent = "Речь: демонстрация артикуляции без аудио. Синхронизация не доказана.";
+      return;
+    }
+    if (wasSpeaking && rootSvg.dataset.expression === "talking") {
+      setExpression("neutral");
+    }
     status.textContent = "Сцена: " + scene + ".";
   }
 

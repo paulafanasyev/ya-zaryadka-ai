@@ -6,7 +6,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 SVG_PATH = Path("assets/gurnov-2d/gurnov_2d_rig.svg")
-EXPECTED_SCENES = {"idle", "greeting", "encouragement", "pointing", "warm-up", "arm-stretch", "side-stretch", "victory", "goodbye", "squat"}
+EXPECTED_SCENES = {"idle", "greeting", "encouragement", "pointing", "warm-up", "arm-stretch", "side-stretch", "victory", "goodbye", "squat", "speaking"}
 REQUIRED_GROUPS = {"head", "torso", "leftArm", "rightArm", "legs"}
 
 def fail(message: str) -> None:
@@ -112,6 +112,13 @@ if squat.get("durationMs") != 2600 or squat.get("loop") is not True:
 if squat.get("timing", {}).get("thighDegrees") != [8, -8] or squat.get("timing", {}).get("shinDegrees") != [-18, 18]:
     fail("squat hip/knee angles do not match the calibrated half-squat preset")
 
+speaking = next(scene for scene in scenes if scene["id"] == "speaking")
+if speaking.get("durationMs") != 580 or speaking.get("timing", {}).get("frameDurationMs") != 145:
+    fail("speaking demo timing must match the four-frame 145 ms loop")
+if speaking.get("audioSyncStatus") != "NOT_PROVEN-awaiting-original-audio-and-cue-analysis":
+    fail("speaking scene must disclose missing original audio and cue analysis")
+
+
 
 
 
@@ -163,7 +170,7 @@ if not isinstance(speech_timeline.get("cues"), list):
     fail("speech timeline cues must be an array")
 
 desc = next((node.text or "" for node in elements if local(node.tag) == "desc"), "")
-if any(selector not in desc for selector in ('data-scene="warm-up"', 'data-scene="arm-stretch"', 'data-scene="side-stretch"', 'data-scene="victory"', 'data-scene="goodbye"', 'data-scene="squat"')):
+if any(selector not in desc for selector in ('data-scene="warm-up"', 'data-scene="arm-stretch"', 'data-scene="side-stretch"', 'data-scene="victory"', 'data-scene="goodbye"', 'data-scene="squat"', 'data-scene="speaking"')):
     fail("SVG accessible description does not document all exercise selectors")
 
 preview_path = Path("web-app/gurnov-editable-rig-preview.html")
@@ -195,6 +202,7 @@ print(json.dumps({
     "victoryDurationMs": victory["durationMs"],
     "goodbyeDurationMs": goodbye["durationMs"],
     "squatDurationMs": squat["durationMs"],
+    "speakingDemoDurationMs": speaking["durationMs"],
     "speechCueCount": len(speech_timeline["cues"]),
     "renderer": "checked separately by the workflow's CairoSVG render step"
 }, ensure_ascii=False, indent=2))
