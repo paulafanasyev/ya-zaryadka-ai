@@ -1,0 +1,114 @@
+#!/usr/bin/env python3
+"""Validate the active editable Gurnov SVG rig and its scene-library contract."""
+import json
+import sys
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+SVG_PATH = Path("assets/gurnov-2d/gurnov_2d_rig.svg")
+EXPECTED_SCENES = {"idle", "greeting", "encouragement", "pointing", "warm-up"}
+REQUIRED_GROUPS = {"head", "torso", "leftArm", "rightArm", "legs"}
+
+def fail(message: str) -> None:
+    raise SystemExit(f"FAIL: {message}")
+
+if not SVG_PATH.is_file():
+    fail(f"missing SVG: {SVG_PATH}")
+
+try:
+    root = ET.parse(SVG_PATH).getroot()
+except ET.ParseError as exc:
+    fail(f"SVG is not well-formed XML: {exc}")
+
+local = lambda tag: tag.rsplit("}", 1)[-1]
+if local(root.tag) != "svg":
+    fail("document root is not <svg>")
+if root.get("viewBox") != "0 0 420 760":
+    fail(f"unexpected viewBox: {root.get('viewBox')!r}")
+if root.get("data-scene") != "idle":
+    fail("root default scene must remain idle")
+
+elements = list(root.iter())
+ids = [node.get("id") for node in elements if node.get("id")]
+duplicates = sorted({value for value in ids if ids.count(value) > 1})
+if duplicates:
+    fail("duplicate IDs: " + ", ".join(duplicates))
+
+groups = {
+    node.get("id")
+    for node in elements
+    if local(node.tag) == "g" and node.get("id")
+}
+missing_groups = sorted(REQUIRED_GROUPS - groups)
+if missing_groups:
+    fail("required rig groups missing: " + ", ".join(missing_groups))
+
+for forbidden in {"image", "foreignObject", "video", "iframe"}:
+    if any(local(node.tag).lower() == forbidden.lower() for node in elements):
+        fail(f"non-vector element is not allowed: {forbidden}")
+
+metadata = {
+    node.get("id"): node
+    for node in elements
+    if local(node.tag) == "metadata" and node.get("id")
+}
+if "gurnov-scene-library" not in metadata:
+    fail("scene-library metadata missing")
+if "speech-sync-timeline" not in metadata:
+    fail("speech-sync metadata missing")
+
+try:
+    scene_library = json.loads(metadata["gurnov-scene-library"].text or "")
+    speech_timeline = json.loads(metadata["speech-sync-timeline"].text or "")
+except json.JSONDecodeError as exc:
+    fail(f"metadata JSON is invalid: {exc}")
+
+scenes = scene_library.get("scenes", [])
+scene_ids = [scene.get("id") for scene in scenes]
+if len(scene_ids) != len(set(scene_ids)):
+    fail("duplicate scene IDs")
+if set(scene_ids) != EXPECTED_SCENES:
+    fail(f"scene set mismatch: {sorted(scene_ids)}")
+
+warmup = next(scene for scene in scenes if scene["id"] == "warm-up")
+if warmup.get("durationMs") != 2800 or warmup.get("loop") is not True:
+    fail("warm-up must be a looping 2800 ms scene")
+if warmup.get("timing", {}).get("phasesMs") != [0, 700, 1400, 2100, 2800]:
+    fail("warm-up timing phases are not aligned to the 2.8 s cycle")
+if warmup.get("timing", {}).get("amplitudeDegrees") != 14:
+    fail("warm-up amplitude contract changed unexpectedly")
+
+style = next(
+    (node.text or "")
+    for node in elements
+    if local(node.tag) == "style" and node.get("id") == "head-view-switch"
+)
+for token in (
+    'svg[data-scene="warm-up"] #leftArm',
+    'svg[data-scene="warm-up"] #rightArm',
+    "@keyframes gurnov-warmup-left",
+    "@keyframes gurnov-warmup-right",
+    "prefers-reduced-motion:reduce",
+):
+    if token not in style:
+        fail(f"warm-up CSS contract missing: {token}")
+
+if speech_timeline.get("timebase") != "milliseconds":
+    fail("speech timeline timebase must be milliseconds")
+if not isinstance(speech_timeline.get("cues"), list):
+    fail("speech timeline cues must be an array")
+
+desc = next((node.text or "" for node in elements if local(node.tag) == "desc"), "")
+if 'data-scene="warm-up"' not in desc:
+    fail("SVG accessible description does not document warm-up selector")
+
+print(json.dumps({
+    "status": "PASS",
+    "file": str(SVG_PATH),
+    "uniqueIds": len(ids),
+    "requiredGroups": sorted(REQUIRED_GROUPS),
+    "scenes": sorted(scene_ids),
+    "warmupDurationMs": warmup["durationMs"],
+    "speechCueCount": len(speech_timeline["cues"]),
+    "renderer": "checked separately by the workflow's CairoSVG render step"
+}, ensure_ascii=False, indent=2))
