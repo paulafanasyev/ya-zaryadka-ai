@@ -15,6 +15,7 @@ on:
       - "web-app/scripts/test-gurnov-2d-*.mjs"
       - "web-app/gurnov-2d-*.html"
       - "assets/gurnov-2d/**"
+      - "scripts/gurnov-2d/**"
       - "docs/gurnov-2d/**"
       - ".github/workflows/gurnov-2d-smoke.yml"
   workflow_dispatch:
@@ -82,6 +83,8 @@ jobs:
               json.loads((root / name).read_text(encoding="utf-8"))
               print("PASS", name)
           PY
+      - name: Validate editable SVG rig and scene timeline
+        run: python scripts/gurnov-2d/validate-svg-rig.py
       - name: Install SVG renderer
         run: |
           sudo apt-get update
@@ -96,6 +99,17 @@ jobs:
           output = Path("${{ runner.temp }}/gurnov-fullbody-puppet-v1.24.png")
           cairosvg.svg2png(url=source, write_to=str(output), output_width=630, output_height=1200)
           assert output.exists() and output.stat().st_size > 10000
+          print("PASS", output, output.stat().st_size)
+          PY
+      - name: Render active editable SVG rig
+        run: |
+          python - <<'PY'
+          import cairosvg
+          from pathlib import Path
+          source = "assets/gurnov-2d/gurnov_2d_rig.svg"
+          output = Path("${{ runner.temp }}/gurnov-editable-rig.png")
+          cairosvg.svg2png(url=source, write_to=str(output), output_width=420, output_height=760)
+          assert output.exists() and output.stat().st_size > 5000
           print("PASS", output, output.stat().st_size)
           PY
       - name: Upload rendered preview
