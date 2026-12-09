@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - feat/gurny-2d-puppet-animation
+      - feat/gurny-svg-rig-library-copy
     paths:
       - "web-app/assets/champions/gurnov-puppet.svg.gz.b64"
       - "web-app/assets/champions/gurnov-puppet-head*.svg"
@@ -28,7 +29,7 @@ jobs:
       - name: Checkout working branch
         uses: actions/checkout@v4
         with:
-          ref: feat/gurny-2d-puppet-animation
+          ref: ${{ github.ref }}
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
@@ -64,7 +65,7 @@ jobs:
       - name: Checkout working branch
         uses: actions/checkout@v4
         with:
-          ref: feat/gurny-2d-puppet-animation
+          ref: ${{ github.ref }}
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
