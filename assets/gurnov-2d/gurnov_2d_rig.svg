@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 760" data-head-view="front" data-expression="neutral" data-mouth-frame="closed" data-scene="idle" role="img" aria-labelledby="gurnov-svg-title" aria-describedby="gurnov-svg-description" aria-label="Рисованный 2D-персонаж тренера в синем спортивном костюме" focusable="false">
 <title id="gurnov-svg-title">Гурнов — двухмерный анимируемый персонаж тренера</title>
-<desc id="gurnov-svg-description">Пожилой тренер с седыми волосами, белыми усами и бородой в синем спортивном костюме. Голова поддерживает фронтальный, левый и правый профиль. Мимика поддерживает нейтральное выражение, улыбку и кадры артикуляции. Внешний проигрыватель переключает data-head-view, data-expression и data-mouth-frame. Сцены: idle, greeting, encouragement, pointing, warm-up, arm-stretch и side-stretch; для разминки задайте data-scene="warm-up", для растяжки рук — data-scene="arm-stretch", для боковой растяжки — data-scene="side-stretch".</desc>
+<desc id="gurnov-svg-description">Пожилой тренер с седыми волосами, белыми усами и бородой в синем спортивном костюме. Голова поддерживает фронтальный, левый и правый профиль. Мимика поддерживает нейтральное выражение, улыбку и кадры артикуляции. Внешний проигрыватель переключает data-head-view, data-expression и data-mouth-frame. Сцены: idle, greeting, encouragement, pointing, warm-up, arm-stretch, side-stretch и victory; для разминки задайте data-scene="warm-up", для растяжки рук — data-scene="arm-stretch", для боковой растяжки — data-scene="side-stretch", для победной позы — data-scene="victory".</desc>
 <defs><linearGradient id="blue" x2="0" y2="1"><stop stop-color="#1674d2"/><stop offset="1" stop-color="#073d91"/></linearGradient><linearGradient id="skin" x2="0" y2="1"><stop stop-color="#f5c39a"/><stop offset="1" stop-color="#d98e65"/></linearGradient><linearGradient id="hair" x2="0" y2="1"><stop stop-color="#f4f2eb"/><stop offset=".5" stop-color="#c6c9c7"/><stop offset="1" stop-color="#858d90"/></linearGradient><linearGradient id="beard" x2="0" y2="1"><stop stop-color="#f6f4ed"/><stop offset=".65" stop-color="#d6d6d0"/><stop offset="1" stop-color="#a7aaa7"/></linearGradient><style id="head-view-switch">#headProfileLeft,#headProfileRight{display:none}svg[data-head-view="front"] #photoCalibratedFrontHead{display:inline}svg[data-head-view="front"] #headProfileLeft,svg[data-head-view="front"] #headProfileRight{display:none}svg[data-head-view="left"] #photoCalibratedFrontHead,svg[data-head-view="left"] #headProfileRight{display:none}svg[data-head-view="left"] #headProfileLeft{display:inline}svg[data-head-view="right"] #photoCalibratedFrontHead,svg[data-head-view="right"] #headProfileLeft{display:none}svg[data-head-view="right"] #headProfileRight{display:inline}#front-mouth-smile,#front-mouth-talking,#profile-left-mouth-smile,#profile-left-mouth-talking,#profile-right-mouth-smile,#profile-right-mouth-talking{display:none}svg[data-expression="smile"] #front-mouth-neutral,svg[data-expression="smile"] #profile-left-mouth-neutral,svg[data-expression="smile"] #profile-right-mouth-neutral,svg[data-expression="talking"] #front-mouth-neutral,svg[data-expression="talking"] #profile-left-mouth-neutral,svg[data-expression="talking"] #profile-right-mouth-neutral{display:none}svg[data-expression="smile"] #front-mouth-smile,svg[data-expression="smile"] #profile-left-mouth-smile,svg[data-expression="smile"] #profile-right-mouth-smile{display:inline}#front-mouth-wide,#profile-left-mouth-wide,#profile-right-mouth-wide{display:none}svg[data-expression="talking"] #front-mouth-talking,svg[data-expression="talking"] #profile-left-mouth-talking,svg[data-expression="talking"] #profile-right-mouth-talking{display:none}svg[data-expression="talking"] #front-mouth-wide,svg[data-expression="talking"] #profile-left-mouth-wide,svg[data-expression="talking"] #profile-right-mouth-wide{display:none}svg[data-expression="talking"][data-mouth-frame="closed"] #front-mouth-neutral,svg[data-expression="talking"][data-mouth-frame="closed"] #profile-left-mouth-neutral,svg[data-expression="talking"][data-mouth-frame="closed"] #profile-right-mouth-neutral{display:inline}svg[data-expression="talking"][data-mouth-frame="open"] #front-mouth-talking,svg[data-expression="talking"][data-mouth-frame="open"] #profile-left-mouth-talking,svg[data-expression="talking"][data-mouth-frame="open"] #profile-right-mouth-talking{display:inline}svg[data-expression="talking"][data-mouth-frame="wide"] #front-mouth-wide,svg[data-expression="talking"][data-mouth-frame="wide"] #profile-left-mouth-wide,svg[data-expression="talking"][data-mouth-frame="wide"] #profile-right-mouth-wide{display:inline}svg[data-scene="greeting"] #leftArm{transform-box:fill-box;transform-origin:100% 3%;animation:gurnov-wave 1.15s ease-in-out infinite}svg[data-scene="greeting"] #rightArm{transform-box:fill-box;transform-origin:0% 3%;animation:gurnov-wave-mirror 1.15s ease-in-out infinite}@keyframes gurnov-wave{0%,100%{transform:rotate(-4deg)}25%,55%{transform:rotate(-68deg)}75%{transform:rotate(-54deg)}}@keyframes gurnov-wave-mirror{0%,100%{transform:rotate(4deg)}25%,55%{transform:rotate(68deg)}75%{transform:rotate(54deg)}}@media(prefers-reduced-motion:reduce){svg[data-scene="greeting"] #leftArm,svg[data-scene="greeting"] #rightArm{animation:none;transform:rotate(-55deg)}}svg[data-scene="encouragement"] #right-hand-neutral{display:none}svg[data-scene="encouragement"] #right-hand-encouragement{display:inline}svg[data-scene="encouragement"] #rightArm{transform-box:fill-box;transform-origin:0% 3%;animation:gurnov-encouragement-arm 1.8s ease-in-out infinite}svg[data-scene="encouragement"] #front-mouth-neutral,svg[data-scene="encouragement"] #profile-left-mouth-neutral,svg[data-scene="encouragement"] #profile-right-mouth-neutral{display:none}svg[data-scene="encouragement"] #front-mouth-smile,svg[data-scene="encouragement"] #profile-left-mouth-smile,svg[data-scene="encouragement"] #profile-right-mouth-smile{display:inline}@keyframes gurnov-encouragement-arm{0%,100%{transform:rotate(-126deg)}50%{transform:rotate(-132deg)}}@media(prefers-reduced-motion:reduce){svg[data-scene="encouragement"] #rightArm{animation:none;transform:rotate(-129deg)}}svg[data-scene="pointing"] #right-hand-neutral,svg[data-scene="pointing"] #right-hand-encouragement{display:none}svg[data-scene="pointing"] #right-hand-pointing{display:inline}svg[data-scene="pointing"] #rightArm{transform-box:fill-box;transform-origin:0% 3%;animation:gurnov-pointing-arm 2.4s ease-in-out infinite}svg[data-scene="pointing"] #front-mouth-neutral,svg[data-scene="pointing"] #profile-left-mouth-neutral,svg[data-scene="pointing"] #profile-right-mouth-neutral{display:none}svg[data-scene="pointing"] #front-mouth-smile,svg[data-scene="pointing"] #profile-left-mouth-smile,svg[data-scene="pointing"] #profile-right-mouth-smile{display:inline}@keyframes gurnov-pointing-arm{0%,100%{transform:rotate(-72deg)}35%,65%{transform:rotate(-86deg)}}@media(prefers-reduced-motion:reduce){svg[data-scene="pointing"] #rightArm{animation:none;transform:rotate(-80deg)}}
 svg[data-scene="warm-up"] #leftArm,svg[data-scene="warm-up"] #rightArm{transform-box:fill-box;animation-duration:2.8s;animation-timing-function:ease-in-out;animation-iteration-count:infinite}
 svg[data-scene="warm-up"] #leftArm{transform-origin:100% 3%;animation-name:gurnov-warmup-left}
@@ -28,6 +28,17 @@ svg[data-scene="side-stretch"] #head{transform-origin:50% 95%;animation-name:gur
 @keyframes gurnov-side-stretch-neck{0%,20%,100%{transform:rotate(0deg)}38%,45%{transform:rotate(-3.5deg)}50%,57%{transform:rotate(0deg)}72%,80%{transform:rotate(3.5deg)}}
 @keyframes gurnov-side-stretch-head{0%,20%,100%{transform:rotate(0deg)}38%,45%{transform:rotate(-3.5deg)}50%,57%{transform:rotate(0deg)}72%,80%{transform:rotate(3.5deg)}}
 @media(prefers-reduced-motion:reduce){svg[data-scene="side-stretch"] #leftArm,svg[data-scene="side-stretch"] #rightArm,svg[data-scene="side-stretch"] #torso,svg[data-scene="side-stretch"] #neck,svg[data-scene="side-stretch"] #head{animation:none;transform:rotate(0deg)}}
+
+svg[data-scene="victory"] #right-hand-neutral{display:none}
+svg[data-scene="victory"] #right-hand-encouragement{display:inline}
+svg[data-scene="victory"] #right-hand-pointing{display:none}
+svg[data-scene="victory"] #leftArm{transform-box:fill-box;transform-origin:100% 3%;animation:gurnov-victory-left-arm 2s ease-in-out infinite}
+svg[data-scene="victory"] #rightArm{transform-box:fill-box;transform-origin:0% 3%;animation:gurnov-victory-right-arm 2s ease-in-out infinite}
+svg[data-scene="victory"] #front-mouth-neutral,svg[data-scene="victory"] #profile-left-mouth-neutral,svg[data-scene="victory"] #profile-right-mouth-neutral{display:none}
+svg[data-scene="victory"] #front-mouth-smile,svg[data-scene="victory"] #profile-left-mouth-smile,svg[data-scene="victory"] #profile-right-mouth-smile{display:inline}
+@keyframes gurnov-victory-left-arm{0%,100%{transform:rotate(-58deg)}50%{transform:rotate(-64deg)}}
+@keyframes gurnov-victory-right-arm{0%,100%{transform:rotate(-126deg)}50%{transform:rotate(-132deg)}}
+@media(prefers-reduced-motion:reduce){svg[data-scene="victory"] #leftArm,svg[data-scene="victory"] #rightArm{animation:none}svg[data-scene="victory"] #leftArm{transform:rotate(-61deg)}svg[data-scene="victory"] #rightArm{transform:rotate(-129deg)}}
 </style></defs>
 <metadata id="speech-sync-timeline"><![CDATA[{
   "version": 1,
@@ -152,6 +163,29 @@ svg[data-scene="side-stretch"] #head{transform-origin:50% 95%;animation-name:gur
         "headFollowDegrees": 3.5
       },
       "reducedMotion": "neutral-rest-pose"
+    },
+    {
+      "id": "victory",
+      "durationMs": 2000,
+      "loop": true,
+      "pose": "standing-celebration",
+      "expression": "smile",
+      "motions": {
+        "leftArm": "raised-celebration-pulse",
+        "rightArm": "thumbs-up-raised-pulse"
+      },
+      "timing": {
+        "leftArmDegrees": [
+          -58,
+          -64
+        ],
+        "rightArmDegrees": [
+          -126,
+          -132
+        ],
+        "pulseDurationMs": 2000
+      },
+      "reducedMotion": "hold-static-victory-pose"
     }
   ]
 }]]></metadata>
