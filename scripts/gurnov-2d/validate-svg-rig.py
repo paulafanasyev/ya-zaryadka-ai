@@ -6,7 +6,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 SVG_PATH = Path("assets/gurnov-2d/gurnov_2d_rig.svg")
-EXPECTED_SCENES = {"idle", "greeting", "encouragement", "pointing", "warm-up", "arm-stretch", "side-stretch", "victory"}
+EXPECTED_SCENES = {"idle", "greeting", "encouragement", "pointing", "warm-up", "arm-stretch", "side-stretch", "victory", "goodbye"}
 REQUIRED_GROUPS = {"head", "torso", "leftArm", "rightArm", "legs"}
 
 def fail(message: str) -> None:
@@ -100,6 +100,13 @@ if victory.get("expression") != "smile":
 if victory.get("motions", {}).get("rightArm") != "thumbs-up-raised-pulse":
     fail("victory must use the existing thumbs-up hand pose")
 
+goodbye = next(scene for scene in scenes if scene["id"] == "goodbye")
+if goodbye.get("durationMs") != 2200 or goodbye.get("loop") is not True:
+    fail("goodbye must be a looping 2200 ms scene")
+if goodbye.get("motions", {}).get("rightArm") != "raise-two-beat-wave-and-lower":
+    fail("goodbye must use the dedicated single-arm wave")
+
+
 
 style = next(
     (node.text or "")
@@ -126,6 +133,8 @@ for token in (
     'svg[data-scene="victory"] #leftArm',
     "@keyframes gurnov-victory-left-arm",
     "@keyframes gurnov-victory-right-arm",
+    'svg[data-scene="goodbye"] #rightArm',
+    "@keyframes gurnov-goodbye-wave",
     "prefers-reduced-motion:reduce",
 ):
     if token not in style:
@@ -137,7 +146,7 @@ if not isinstance(speech_timeline.get("cues"), list):
     fail("speech timeline cues must be an array")
 
 desc = next((node.text or "" for node in elements if local(node.tag) == "desc"), "")
-if any(selector not in desc for selector in ('data-scene="warm-up"', 'data-scene="arm-stretch"', 'data-scene="side-stretch"', 'data-scene="victory"')):
+if any(selector not in desc for selector in ('data-scene="warm-up"', 'data-scene="arm-stretch"', 'data-scene="side-stretch"', 'data-scene="victory"', 'data-scene="goodbye"')):
     fail("SVG accessible description does not document all exercise selectors")
 
 preview_path = Path("web-app/gurnov-editable-rig-preview.html")
@@ -167,6 +176,7 @@ print(json.dumps({
     "armStretchDurationMs": arm_stretch["durationMs"],
     "sideStretchDurationMs": side_stretch["durationMs"],
     "victoryDurationMs": victory["durationMs"],
+    "goodbyeDurationMs": goodbye["durationMs"],
     "speechCueCount": len(speech_timeline["cues"]),
     "renderer": "checked separately by the workflow's CairoSVG render step"
 }, ensure_ascii=False, indent=2))
