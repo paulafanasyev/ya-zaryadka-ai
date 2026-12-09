@@ -127,6 +127,23 @@ desc = next((node.text or "" for node in elements if local(node.tag) == "desc"),
 if any(selector not in desc for selector in ('data-scene="warm-up"', 'data-scene="arm-stretch"', 'data-scene="side-stretch"')):
     fail("SVG accessible description does not document the warm-up, arm-stretch and side-stretch selectors")
 
+preview_path = Path("web-app/gurnov-editable-rig-preview.html")
+if not preview_path.is_file():
+    fail(f"editable-rig preview page is missing: {preview_path}")
+preview = preview_path.read_text(encoding="utf-8")
+if "../assets/gurnov-2d/gurnov_2d_rig.svg" not in preview:
+    fail("editable-rig preview does not load the canonical SVG source file")
+for scene_id in EXPECTED_SCENES:
+    if f'data-scene="{scene_id}"' not in preview:
+        fail(f"editable-rig preview is missing scene control: {scene_id}")
+if "clamp(160px,26vw,370px)" not in preview:
+    fail("editable-rig preview does not keep the avatar in the left quarter-screen column")
+if "Демонстрация артикуляции" not in preview or "не синхронизирована" not in preview:
+    fail("preview must disclose that speech demo is not audio-synchronized")
+if "three.js" in preview.lower() or "webgl" in preview.lower():
+    fail("editable-rig preview must remain strictly 2D")
+
+
 print(json.dumps({
     "status": "PASS",
     "file": str(SVG_PATH),

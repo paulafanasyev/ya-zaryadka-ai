@@ -16,6 +16,8 @@ on:
       - "web-app/gurnov-2d-*.html"
       - "assets/gurnov-2d/**"
       - "scripts/gurnov-2d/**"
+      - "web-app/gurnov-editable-rig-preview.html"
+      - "web-app/gurnov-2d-preview.html"
       - "docs/gurnov-2d/**"
       - ".github/workflows/gurnov-2d-smoke.yml"
   workflow_dispatch:

@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#eef3f6">
+  <title>Гурнов — основной editable SVG-риг</title>
+  <style>
+    :root{font-family:system-ui,sans-serif;color:#17304a;background:#eef3f6}
+    *{box-sizing:border-box}
+    body{margin:0;padding:clamp(12px,2vw,28px)}
+    main{max-width:1440px;margin:0 auto}
+    h1{margin:0 0 8px;font-size:clamp(23px,3vw,34px)}
+    p{line-height:1.5}
+    .note{color:#526b7e;font-size:13px}
+    .workspace{display:grid;grid-template-columns:clamp(160px,26vw,370px) minmax(0,1fr);gap:clamp(12px,2vw,24px);align-items:start}
+    .stage-card,.controls{background:#fff;border:1px solid #d5e0e7;border-radius:18px;padding:14px;min-width:0}
+    .avatar-stage{width:100%;height:min(86vh,760px);min-height:430px;display:grid;place-items:center;overflow:hidden;border-radius:14px;background:linear-gradient(160deg,#f5f7f3,#e8ece6)}
+    #rigMount{width:100%;height:100%;display:grid;place-items:center}
+    #rigMount svg{display:block;width:100%;height:100%;max-width:100%;max-height:100%;overflow:visible}
+    .controls{display:grid;gap:12px}
+    .controls h2{font-size:18px;margin:0}
+    .scene-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+    .expression-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+    button{min-height:44px;padding:8px 10px;border:1px solid #c5d6e2;border-radius:10px;background:#f8fbfd;color:#173b5a;font:inherit;cursor:pointer}
+    button[aria-pressed="true"]{background:#d8e9f4;border-color:#5f92b7;font-weight:700}
+    button:focus-visible{outline:3px solid #8ab9da;outline-offset:2px}
+    #status{min-height:1.5em;margin:0;color:#526b7e;font-size:13px}
+    .caveat{padding:10px 12px;border-left:3px solid #91a9bd;background:#f5f8fa;color:#526b7e;font-size:13px}
+    .links{display:flex;gap:16px;flex-wrap:wrap;font-size:14px}
+    @media(max-width:720px){
+      body{padding:10px}
+      .workspace{grid-template-columns:minmax(132px,36vw) minmax(0,1fr);gap:8px}
+      .stage-card,.controls{padding:8px;border-radius:12px}
+      .avatar-stage{height:72vh;min-height:400px}
+      .scene-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .expression-grid{grid-template-columns:1fr}
+      button{font-size:12px;padding:6px}
+      .controls h2{font-size:15px}
+    }
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important}}
+  </style>
+</head>
+<body>
+<main>
+  <h1>Гурнов — основной редактируемый 2D SVG-риг</h1>
+  <p class="note">Это отдельный стенд для приёмки файла <code>assets/gurnov-2d/gurnov_2d_rig.svg</code>. Персонаж размещён слева, область сцены занимает примерно четверть ширины экрана. Production-кукла приложения не заменяется этим стендом.</p>
+  <div class="workspace">
+    <section class="stage-card" aria-label="Предпросмотр персонажа">
+      <div class="avatar-stage">
+        <div id="rigMount" role="img" aria-label="Векторный 2D-аватар Гурнова"></div>
+      </div>
+    </section>
+    <aside class="controls" aria-label="Управление библиотекой сцен">
+      <h2>Сцены</h2>
+      <div class="scene-grid" role="group" aria-label="Выбор сцены">
+        <button type="button" data-scene="idle" aria-pressed="true">Спокойно</button>
+        <button type="button" data-scene="greeting" aria-pressed="false">Приветствие</button>
+        <button type="button" data-scene="encouragement" aria-pressed="false">Поддержка</button>
+        <button type="button" data-scene="pointing" aria-pressed="false">Указание</button>
+        <button type="button" data-scene="warm-up" aria-pressed="false">Разминка</button>
+        <button type="button" data-scene="arm-stretch" aria-pressed="false">Растяжка рук</button>
+        <button type="button" data-scene="side-stretch" aria-pressed="false">Боковая растяжка</button>
+      </div>
+      <h2>Мимика и артикуляция</h2>
+      <div class="expression-grid" role="group" aria-label="Выбор мимики">
+        <button type="button" data-expression="neutral" aria-pressed="true">Нейтрально</button>
+        <button type="button" data-expression="smile" aria-pressed="false">Улыбка</button>
+        <button type="button" data-expression="talking" aria-pressed="false">Речь — демонстрация</button>
+      </div>
+      <p class="caveat">Демонстрация артикуляции переключает векторные кадры рта. Она пока не синхронизирована с мужской аудиозаписью Гурнова; это не готовое видео и не доказательство lip-sync.</p>
+      <p id="status" role="status" aria-live="polite">Загрузка редактируемого SVG-рига…</p>
+      <div class="links">
+        <a href="gurnov-2d-preview.html">Сравнить с production-куклой (17 слоёв)</a>
+        <a href="index.html">Вернуться в Я-Зарядка AI</a>
+      </div>
+    </aside>
+  </div>
+</main>
+<script type="module">
+  const mount = document.getElementById("rigMount");
+  const status = document.getElementById("status");
+  const sceneButtons = [...document.querySelectorAll("button[data-scene]")];
+  const expressionButtons = [...document.querySelectorAll("button[data-expression]")];
+  let rootSvg = null;
+  let mouthTimer = 0;
+
+  function stopMouthDemo() {
+    if (mouthTimer) window.clearInterval(mouthTimer);
+    mouthTimer = 0;
+  }
+
+  function setScene(scene) {
+    if (!rootSvg) return;
+    rootSvg.dataset.scene = scene;
+    sceneButtons.forEach(button => button.setAttribute("aria-pressed", String(button.dataset.scene === scene)));
+    status.textContent = "Сцена: " + scene + ".";
+  }
+
+  function setExpression(expression) {
+    if (!rootSvg) return;
+    stopMouthDemo();
+    rootSvg.dataset.expression = expression;
+    expressionButtons.forEach(button => button.setAttribute("aria-pressed", String(button.dataset.expression === expression)));
+    if (expression === "talking") {
+      const frames = ["closed", "open", "wide", "open"];
+      let i = 0;
+      rootSvg.dataset.mouthFrame = frames[0];
+      if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        mouthTimer = window.setInterval(() => {
+          if (!rootSvg) return;
+          i = (i + 1) % frames.length;
+          rootSvg.dataset.mouthFrame = frames[i];
+        }, 145);
+      }
+      status.textContent = "Мимика talking: тестовый цикл без подключения аудио.";
+    } else {
+      rootSvg.dataset.mouthFrame = "closed";
+      status.textContent = "Мимика: " + expression + ".";
+    }
+  }
+
+  sceneButtons.forEach(button => button.addEventListener("click", () => setScene(button.dataset.scene)));
+  expressionButtons.forEach(button => button.addEventListener("click", () => setExpression(button.dataset.expression)));
+  window.addEventListener("pagehide", stopMouthDemo);
+
+  try {
+    const sourceUrl = new URL("../assets/gurnov-2d/gurnov_2d_rig.svg", window.location.href);
+    const response = await fetch(sourceUrl, {credentials:"same-origin",cache:"no-store"});
+    if (!response.ok) throw new Error("HTTP " + response.status);
+    const source = await response.text();
+    const parsed = new DOMParser().parseFromString(source,"image/svg+xml");
+    if (parsed.querySelector("parsererror") || parsed.documentElement.localName !== "svg") {
+      throw new Error("SVG не прошёл разбор XML");
+    }
+    if (parsed.documentElement.getAttribute("viewBox") !== "0 0 420 760") {
+      throw new Error("Неожиданный масштаб или viewBox SVG");
+    }
+    rootSvg = document.importNode(parsed.documentElement,true);
+    mount.replaceChildren(rootSvg);
+    setScene("idle");
+    setExpression("neutral");
+    status.textContent = "Редактируемый SVG загружен. Выберите сцену.";
+  } catch (error) {
+    status.textContent = "Не удалось загрузить SVG: " + (error.message || error);
+  }
+</script>
+</body>
+</html>
