@@ -6,7 +6,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 SVG_PATH = Path("assets/gurnov-2d/gurnov_2d_rig.svg")
-EXPECTED_SCENES = {"idle", "greeting", "encouragement", "pointing", "warm-up"}
+EXPECTED_SCENES = {"idle", "greeting", "encouragement", "pointing", "warm-up", "arm-stretch"}
 REQUIRED_GROUPS = {"head", "torso", "leftArm", "rightArm", "legs"}
 
 def fail(message: str) -> None:
@@ -78,6 +78,14 @@ if warmup.get("timing", {}).get("phasesMs") != [0, 700, 1400, 2100, 2800]:
 if warmup.get("timing", {}).get("amplitudeDegrees") != 14:
     fail("warm-up amplitude contract changed unexpectedly")
 
+arm_stretch = next(scene for scene in scenes if scene["id"] == "arm-stretch")
+if arm_stretch.get("durationMs") != 2400 or arm_stretch.get("loop") is not True:
+    fail("arm-stretch must be a looping 2400 ms scene")
+if arm_stretch.get("timing", {}).get("angleDegrees") != 58:
+    fail("arm-stretch angle contract changed unexpectedly")
+if arm_stretch.get("timing", {}).get("holdStartMs") >= arm_stretch.get("timing", {}).get("holdEndMs"):
+    fail("arm-stretch hold interval is invalid")
+
 style = next(
     (node.text or "")
     for node in elements
@@ -88,6 +96,10 @@ for token in (
     'svg[data-scene="warm-up"] #rightArm',
     "@keyframes gurnov-warmup-left",
     "@keyframes gurnov-warmup-right",
+    'svg[data-scene="arm-stretch"] #leftArm',
+    'svg[data-scene="arm-stretch"] #rightArm',
+    "@keyframes gurnov-arm-stretch-left",
+    "@keyframes gurnov-arm-stretch-right",
     "prefers-reduced-motion:reduce",
 ):
     if token not in style:
@@ -109,6 +121,7 @@ print(json.dumps({
     "requiredGroups": sorted(REQUIRED_GROUPS),
     "scenes": sorted(scene_ids),
     "warmupDurationMs": warmup["durationMs"],
+    "armStretchDurationMs": arm_stretch["durationMs"],
     "speechCueCount": len(speech_timeline["cues"]),
     "renderer": "checked separately by the workflow's CairoSVG render step"
 }, ensure_ascii=False, indent=2))
