@@ -6,7 +6,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 SVG_PATH = Path("assets/gurnov-2d/gurnov_2d_rig.svg")
-EXPECTED_SCENES = {"idle", "greeting", "encouragement", "pointing", "warm-up", "arm-stretch"}
+EXPECTED_SCENES = {"idle", "greeting", "encouragement", "pointing", "warm-up", "arm-stretch", "side-stretch"}
 REQUIRED_GROUPS = {"head", "torso", "leftArm", "rightArm", "legs"}
 
 def fail(message: str) -> None:
@@ -86,6 +86,12 @@ if arm_stretch.get("timing", {}).get("angleDegrees") != 58:
 if arm_stretch.get("timing", {}).get("holdStartMs") >= arm_stretch.get("timing", {}).get("holdEndMs"):
     fail("arm-stretch hold interval is invalid")
 
+side_stretch = next(scene for scene in scenes if scene["id"] == "side-stretch")
+if side_stretch.get("durationMs") != 3600 or side_stretch.get("loop") is not True:
+    fail("side-stretch must be a looping 3600 ms scene")
+if side_stretch.get("timing", {}).get("torsoAngleDegrees") != 7:
+    fail("side-stretch torso-angle contract changed unexpectedly")
+
 style = next(
     (node.text or "")
     for node in elements
@@ -100,6 +106,13 @@ for token in (
     'svg[data-scene="arm-stretch"] #rightArm',
     "@keyframes gurnov-arm-stretch-left",
     "@keyframes gurnov-arm-stretch-right",
+    'svg[data-scene="side-stretch"] #torso',
+    'svg[data-scene="side-stretch"] #head',
+    "@keyframes gurnov-side-stretch-left-arm",
+    "@keyframes gurnov-side-stretch-right-arm",
+    "@keyframes gurnov-side-stretch-torso",
+    "@keyframes gurnov-side-stretch-neck",
+    "@keyframes gurnov-side-stretch-head",
     "prefers-reduced-motion:reduce",
 ):
     if token not in style:
@@ -111,8 +124,8 @@ if not isinstance(speech_timeline.get("cues"), list):
     fail("speech timeline cues must be an array")
 
 desc = next((node.text or "" for node in elements if local(node.tag) == "desc"), "")
-if any(selector not in desc for selector in ('data-scene="warm-up"', 'data-scene="arm-stretch"')):
-    fail("SVG accessible description does not document the warm-up and arm-stretch selectors")
+if any(selector not in desc for selector in ('data-scene="warm-up"', 'data-scene="arm-stretch"', 'data-scene="side-stretch"')):
+    fail("SVG accessible description does not document the warm-up, arm-stretch and side-stretch selectors")
 
 print(json.dumps({
     "status": "PASS",
@@ -122,6 +135,7 @@ print(json.dumps({
     "scenes": sorted(scene_ids),
     "warmupDurationMs": warmup["durationMs"],
     "armStretchDurationMs": arm_stretch["durationMs"],
+    "sideStretchDurationMs": side_stretch["durationMs"],
     "speechCueCount": len(speech_timeline["cues"]),
     "renderer": "checked separately by the workflow's CairoSVG render step"
 }, ensure_ascii=False, indent=2))
