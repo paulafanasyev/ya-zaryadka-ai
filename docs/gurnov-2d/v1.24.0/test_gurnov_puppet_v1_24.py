@@ -28,16 +28,7 @@ missing=[name for name in required if name not in ids]
 checks={
     'svg_xml_parse':True,
 
-# Canonical user reference: fuller white beard, restrained zip collar, round red/gold/blue emblem.
-checks.update({
-    'full_white_beard_candidate': 'M181 183 Q194 197 210 197 Q226 197 239 183' in svg_text,
-    'head_scale_recalibrated': 'translate(42 38) scale(.8)' in svg_text,
-    'short_neck_transition': 'M194 178 Q210 184 226 178 L230 216' in svg_text,
-    'no_oversized_white_sailor_collar': 'M176 218 L210 254 L244 218' not in svg_text,
-    'round_colored_chest_emblem': 'fill="#d94d3d"' in svg_text and 'fill="#1d5d9b"' in svg_text,
-    'no_unrelated_badge_text': '>СССР<' not in svg_text,
-    'double_sleeve_piping': svg_text.count('class="piping"/>') >= 4
-})
+
 
     'unique_ids':len(ids)==len(set(ids)),
     'required_independent_layers':not missing,
@@ -57,6 +48,17 @@ checks.update({
     'no_video_embedding':'<video' not in html_text.lower() and '.mp4' not in html_text.lower(),
     'no_3d_runtime':all(token not in svg_text.lower() for token in ['three.js','webgl','<canvas'])
 }
+
+# Canonical user reference: fuller white beard, restrained zip collar, round red/gold/blue emblem.
+checks.update({
+    'full_white_beard_candidate': 'M181 183 Q194 197 210 197 Q226 197 239 183' in svg_text,
+    'head_scale_recalibrated': 'translate(42 38) scale(.8)' in svg_text,
+    'short_neck_transition': 'M194 178 Q210 184 226 178 L230 216' in svg_text,
+    'no_oversized_white_sailor_collar': 'M176 218 L210 254 L244 218' not in svg_text,
+    'round_colored_chest_emblem': 'fill="#d94d3d"' in svg_text and 'fill="#1d5d9b"' in svg_text,
+    'no_unrelated_badge_text': '>СССР<' not in svg_text,
+    'double_sleeve_piping': svg_text.count('class="piping"/>') >= 4
+})
 
 # Validate that the rig graph is a complete, acyclic mirror of the SVG DOM.
 rig_path=root/'rig.json'
