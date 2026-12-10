@@ -234,6 +234,19 @@ if "clamp(160px,26vw,370px)" not in preview:
     fail("editable-rig preview does not keep the avatar in the left quarter-screen column")
 if "Демонстрация артикуляции" not in preview or "не синхронизирована" not in preview:
     fail("preview must disclose that speech demo is not audio-synchronized")
+
+for scene_id in EXPECTED_SCENES - {"idle", "encouragement"}:
+    pattern = rf'<button[^>]*data-scene="{re.escape(scene_id)}"[^>]*disabled'
+    if not re.search(pattern, preview):
+        fail(f"unvalidated scene button must be visibly disabled: {scene_id}")
+for scene_id in ("idle", "encouragement"):
+    pattern = rf'<button[^>]*data-scene="{re.escape(scene_id)}"[^>]*>'
+    match = re.search(pattern, preview)
+    if not match or "disabled" in match.group(0):
+        fail(f"accepted scene must remain enabled: {scene_id}")
+if "Остальные сцены отключены" not in preview:
+    fail("preview must explain that unfinished scenes are disabled")
+
 if "three.js" in preview.lower() or "webgl" in preview.lower():
     fail("editable-rig preview must remain strictly 2D")
 

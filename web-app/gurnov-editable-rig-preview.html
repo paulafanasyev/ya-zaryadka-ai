@@ -25,6 +25,7 @@
     button{min-height:44px;padding:8px 10px;border:1px solid #c5d6e2;border-radius:10px;background:#f8fbfd;color:#173b5a;font:inherit;cursor:pointer}
     button[aria-pressed="true"]{background:#d8e9f4;border-color:#5f92b7;font-weight:700}
     button:focus-visible{outline:3px solid #8ab9da;outline-offset:2px}
+    button:disabled{opacity:.48;cursor:not-allowed;background:#eef2f4;color:#72818c;border-color:#d6dfe4}
     #status{min-height:1.5em;margin:0;color:#526b7e;font-size:13px}
     .caveat{padding:10px 12px;border-left:3px solid #91a9bd;background:#f5f8fa;color:#526b7e;font-size:13px}
     .links{display:flex;gap:16px;flex-wrap:wrap;font-size:14px}
@@ -44,7 +45,7 @@
 <body>
 <main>
   <h1>Гурнов — основной редактируемый 2D SVG-риг</h1>
-  <p class="note">Это отдельный стенд для приёмки файла <code>assets/gurnov-2d/gurnov_2d_rig.svg</code>. Персонаж размещён слева, область сцены занимает примерно четверть ширины экрана. Production-кукла приложения не заменяется этим стендом.</p>
+  <p class="note">Стенд проверки анатомии. Сейчас активны только «Спокойно» и «Поддержка» — это единственные позы, оставленные доступными до завершения новой суставной системы. Остальные сцены отключены и не считаются готовыми анимациями. Персонаж размещён слева, примерно на четверти ширины экрана.</p>
   <div class="workspace">
     <section class="stage-card" aria-label="Предпросмотр персонажа">
       <div class="avatar-stage">
@@ -55,16 +56,16 @@
       <h2>Сцены</h2>
       <div class="scene-grid" role="group" aria-label="Выбор сцены">
         <button type="button" data-scene="idle" aria-pressed="true">Спокойно</button>
-        <button type="button" data-scene="greeting" aria-pressed="false">Приветствие</button>
+        <button type="button" data-scene="greeting" aria-pressed="false" disabled title="Сцена будет включена после восстановления анатомического рига">Приветствие</button>
         <button type="button" data-scene="encouragement" aria-pressed="false">Поддержка</button>
-        <button type="button" data-scene="pointing" aria-pressed="false">Указание</button>
-        <button type="button" data-scene="warm-up" aria-pressed="false">Разминка</button>
-        <button type="button" data-scene="arm-stretch" aria-pressed="false">Растяжка рук</button>
-        <button type="button" data-scene="side-stretch" aria-pressed="false">Боковая растяжка</button>
-        <button type="button" data-scene="victory" aria-pressed="false">Победа / палец вверх</button>
-        <button type="button" data-scene="goodbye" aria-pressed="false">Прощание</button>
-        <button type="button" data-scene="squat" aria-pressed="false">Полуприсед</button>
-        <button type="button" data-scene="speaking" aria-pressed="false">Речь — демо</button>
+        <button type="button" data-scene="pointing" aria-pressed="false" disabled title="Сцена будет включена после восстановления анатомического рига">Указание</button>
+        <button type="button" data-scene="warm-up" aria-pressed="false" disabled title="Сцена будет включена после восстановления анатомического рига">Разминка</button>
+        <button type="button" data-scene="arm-stretch" aria-pressed="false" disabled title="Сцена будет включена после восстановления анатомического рига">Растяжка рук</button>
+        <button type="button" data-scene="side-stretch" aria-pressed="false" disabled title="Сцена будет включена после восстановления анатомического рига">Боковая растяжка</button>
+        <button type="button" data-scene="victory" aria-pressed="false" disabled title="Сцена будет включена после восстановления анатомического рига">Победа / палец вверх</button>
+        <button type="button" data-scene="goodbye" aria-pressed="false" disabled title="Сцена будет включена после восстановления анатомического рига">Прощание</button>
+        <button type="button" data-scene="squat" aria-pressed="false" disabled title="Сцена будет включена после восстановления анатомического рига">Полуприсед</button>
+        <button type="button" data-scene="speaking" aria-pressed="false" disabled title="Сцена будет включена после восстановления анатомического рига">Речь — демо</button>
       </div>
       <h2>Мимика и артикуляция</h2>
       <div class="expression-grid" role="group" aria-label="Выбор мимики">
