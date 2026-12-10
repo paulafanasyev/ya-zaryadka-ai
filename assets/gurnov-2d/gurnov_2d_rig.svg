@@ -70,6 +70,25 @@ svg[data-scene="squat"] #rightArm{transform-origin:0% 3%;animation-name:gurnov-s
 @keyframes gurnov-squat-left-arm{0%,100%{transform:rotate(0deg)}30%,70%{transform:rotate(48deg)}}
 @keyframes gurnov-squat-right-arm{0%,100%{transform:rotate(0deg)}30%,70%{transform:rotate(-48deg)}}
 @media(prefers-reduced-motion:reduce){svg[data-scene="squat"] #legL,svg[data-scene="squat"] #legR,svg[data-scene="squat"] #shinL,svg[data-scene="squat"] #shinR,svg[data-scene="squat"] #torso{animation:none}svg[data-scene="squat"] #legL{transform:rotate(8deg)}svg[data-scene="squat"] #legR{transform:rotate(-8deg)}svg[data-scene="squat"] #shinL{transform:rotate(-18deg)}svg[data-scene="squat"] #shinR{transform:rotate(18deg)}svg[data-scene="squat"] #torso{transform:translateY(8px) rotate(3deg)}}
+
+/* TEMPORARY ACCEPTANCE SAFETY: suppress unvalidated limb/body motion until the rig pivots are rebuilt. Keep the one user-approved encouragement pose. */
+svg[data-scene]:not([data-scene="encouragement"]) #leftArm,
+svg[data-scene]:not([data-scene="encouragement"]) #rightArm,
+svg[data-scene]:not([data-scene="encouragement"]) #torso,
+svg[data-scene]:not([data-scene="encouragement"]) #neck,
+svg[data-scene]:not([data-scene="encouragement"]) #head,
+svg[data-scene]:not([data-scene="encouragement"]) #legs,
+svg[data-scene]:not([data-scene="encouragement"]) #legL,
+svg[data-scene]:not([data-scene="encouragement"]) #legR,
+svg[data-scene]:not([data-scene="encouragement"]) #shinL,
+svg[data-scene]:not([data-scene="encouragement"]) #shinR,
+svg[data-scene]:not([data-scene="encouragement"]) #thighL,
+svg[data-scene]:not([data-scene="encouragement"]) #thighR{animation:none!important;transform:none!important}
+svg[data-scene]:not([data-scene="encouragement"]) #baseLegs{display:inline!important}
+svg[data-scene]:not([data-scene="encouragement"]) #squatLegRig{display:none!important}
+svg[data-scene]:not([data-scene="encouragement"]) #right-hand-neutral{display:inline!important}
+svg[data-scene]:not([data-scene="encouragement"]) #right-hand-encouragement,
+svg[data-scene]:not([data-scene="encouragement"]) #right-hand-pointing{display:none!important}
 </style></defs>
 <metadata id="speech-sync-timeline"><![CDATA[{
   "version": 1,
