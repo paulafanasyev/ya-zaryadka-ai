@@ -112,6 +112,35 @@ if squat.get("durationMs") != 2600 or squat.get("loop") is not True:
 if squat.get("timing", {}).get("thighDegrees") != [8, -8] or squat.get("timing", {}).get("shinDegrees") != [-18, 18]:
     fail("squat hip/knee angles do not match the calibrated half-squat preset")
 
+# Squat rig hierarchy and joint pivots are a release contract: each shin/foot must
+# remain attached to its thigh chain, and both sides must use the documented pivots.
+def child_ids(node):
+    return {child.get("id") for child in node.iter() if child.get("id")}
+
+by_id = {node.get("id"): node for node in elements if node.get("id")}
+squat_rig = by_id.get("squatLegRig")
+if squat_rig is None:
+    fail("dedicated squat leg rig is missing")
+for side, expected in (("legL", {"shinL", "thighL"}), ("legR", {"shinR", "thighR"})):
+    group = by_id.get(side)
+    if group is None or not expected.issubset(child_ids(group)):
+        fail(f"{side} must retain its own shin and thigh child groups")
+    if group not in list(squat_rig.iter()):
+        fail(f"{side} must remain inside the dedicated squat rig")
+if by_id["torso"] in list(squat_rig.iter()):
+    fail("torso must remain an independent pivot from the squat leg rig")
+
+squat_pivots = {
+    'svg[data-scene="squat"] #legL{transform-origin:175px 435px',
+    'svg[data-scene="squat"] #legR{transform-origin:245px 435px',
+    'svg[data-scene="squat"] #shinL{transform-origin:166px 552px',
+    'svg[data-scene="squat"] #shinR{transform-origin:256px 552px',
+    'svg[data-scene="squat"] #torso{transform-origin:210px 430px',
+}
+for pivot in squat_pivots:
+    if pivot not in style:
+        fail(f"squat joint pivot contract missing: {pivot}")
+
 speaking = next(scene for scene in scenes if scene["id"] == "speaking")
 if speaking.get("durationMs") != 580 or speaking.get("timing", {}).get("frameDurationMs") != 145:
     fail("speaking demo timing must match the four-frame 145 ms loop")
