@@ -326,7 +326,31 @@ svg[data-scene]:not([data-scene="encouragement"]) #right-hand-pointing{display:n
   ]
 }]]></metadata>
 <g id="legs">
-  <g id="baseLegs"><path d="M155 435 Q125 520 137 657 L185 657 Q202 555 211 470Z" fill="url(#blue)" stroke="#082c65" stroke-width="5"/><path d="M215 465 Q225 560 236 657 L284 657 Q292 530 259 435Z" fill="url(#blue)" stroke="#082c65" stroke-width="5"/><path d="M148 654 Q164 670 188 657 L194 696 Q176 711 130 696 L127 679Z M237 657 Q259 672 281 656 L296 683 Q284 708 236 699 L228 680Z" fill="#f2f4f7" stroke="#283c5b" stroke-width="5"/><path d="M136 682h49m50 0h52" stroke="#3972b4" stroke-width="5"/></g>
+  <g id="baseLegs">
+ <path id="left-trouser-leg" d="M150 438 Q176 446 208 442 Q201 470 195 500 Q191 535 191 568 L190 625 Q190 650 179 666 Q166 676 144 669 Q130 665 130 647 Q127 608 129 569 Q131 518 137 486 Q141 457 150 438Z" fill="url(#blue)" stroke="#082c65" stroke-width="5.2" stroke-linejoin="round"/>
+ <path id="right-trouser-leg" d="M212 442 Q244 446 270 438 Q279 457 283 486 Q289 518 291 569 Q293 608 290 647 Q290 665 276 669 Q254 676 241 666 Q230 650 230 625 L229 568 Q229 535 225 500 Q219 470 212 442Z" fill="url(#blue)" stroke="#082c65" stroke-width="5.2" stroke-linejoin="round"/>
+ <path id="left-pants-stripe" d="M143 467 Q135 510 134 562 Q132 612 137 648" fill="none" stroke="#edf3f9" stroke-width="4.4" stroke-linecap="round"/>
+ <path id="right-pants-stripe" d="M277 467 Q285 510 286 562 Q288 612 283 648" fill="none" stroke="#edf3f9" stroke-width="4.4" stroke-linecap="round"/>
+ <path id="pants-left-folds" d="M145 505 Q158 516 175 512 M139 548 Q154 560 172 554 M148 590 Q163 599 182 592 M143 632 Q158 639 177 633" fill="none" stroke="#0a3478" stroke-width="3.2" stroke-linecap="round" opacity=".72"/>
+ <path id="pants-right-folds" d="M275 505 Q262 516 245 512 M281 548 Q266 560 248 554 M272 590 Q257 599 238 592 M277 632 Q262 639 243 633" fill="none" stroke="#0a3478" stroke-width="3.2" stroke-linecap="round" opacity=".72"/>
+ <path id="pants-knee-highlights" d="M151 571 Q161 578 177 574 M269 571 Q259 578 243 574" fill="none" stroke="#4b95db" stroke-width="2.5" stroke-linecap="round" opacity=".78"/>
+ <g id="left-shoe">
+  <path id="left-shoe-upper" d="M139 652 Q151 660 174 655 L185 660 Q193 674 198 688 Q198 699 185 703 Q160 710 132 701 L121 693 Q119 685 126 674Z" fill="#f5f7fa" stroke="#1d477e" stroke-width="3.4" stroke-linejoin="round"/>
+  <path id="left-shoe-toe-cap" d="M123 685 Q143 690 164 689 Q181 689 195 684" fill="none" stroke="#c2ccd6" stroke-width="2.2" stroke-linecap="round"/>
+  <path id="left-shoe-sole" d="M122 693 Q156 706 190 698" fill="none" stroke="#244b7d" stroke-width="4" stroke-linecap="round"/>
+  <path id="left-shoe-side-panel" d="M137 670 Q154 675 175 668 L185 683 Q164 688 140 683Z" fill="#dce5ef" stroke="#849ab3" stroke-width="1.3"/>
+  <path id="left-shoe-mark" d="M144 677 Q155 684 169 676 Q163 688 150 687Z" fill="#1769bb"/>
+  <path id="left-shoe-laces" d="M166 661l-8 13m14-11-10 14m17-10-11 14" fill="none" stroke="#667b91" stroke-width="1.8" stroke-linecap="round"/>
+ </g>
+ <g id="right-shoe" transform="translate(420 0) scale(-1 1)">
+  <path id="right-shoe-upper" d="M139 652 Q151 660 174 655 L185 660 Q193 674 198 688 Q198 699 185 703 Q160 710 132 701 L121 693 Q119 685 126 674Z" fill="#f5f7fa" stroke="#1d477e" stroke-width="3.4" stroke-linejoin="round"/>
+  <path id="right-shoe-toe-cap" d="M123 685 Q143 690 164 689 Q181 689 195 684" fill="none" stroke="#c2ccd6" stroke-width="2.2" stroke-linecap="round"/>
+  <path id="right-shoe-sole" d="M122 693 Q156 706 190 698" fill="none" stroke="#244b7d" stroke-width="4" stroke-linecap="round"/>
+  <path id="right-shoe-side-panel" d="M137 670 Q154 675 175 668 L185 683 Q164 688 140 683Z" fill="#dce5ef" stroke="#849ab3" stroke-width="1.3"/>
+  <path id="right-shoe-mark" d="M144 677 Q155 684 169 676 Q163 688 150 687Z" fill="#1769bb"/>
+  <path id="right-shoe-laces" d="M166 661l-8 13m14-11-10 14m17-10-11 14" fill="none" stroke="#667b91" stroke-width="1.8" stroke-linecap="round"/>
+ </g>
+</g>
   <g id="squatLegRig" display="none">
     <g id="legL">
       <g id="shinL">
@@ -353,22 +377,63 @@ svg[data-scene]:not([data-scene="encouragement"]) #right-hand-pointing{display:n
   </g>
 </g>
 <g id="upperBody">
-<g id="neck"><path d="M184 170h52v57q-25 24-52 0Z" fill="url(#skin)" stroke="#754d3c" stroke-width="3"/></g>
-<g id="leftArm" class="arm"><path d="M143 224 Q104 218 91 272 L68 365 Q62 390 82 395 Q101 398 108 374 L145 297Z" fill="url(#blue)" stroke="#082c65" stroke-width="6"/><path d="M82 385q-10 24 8 41 15 11 29-5l-10-39Z" fill="url(#skin)" stroke="#754d3c" stroke-width="3"/><path d="M112 247l-24 116" stroke="#e8f0fa" stroke-width="5"/></g>
-<g id="rightArm" class="arm"><path d="M277 224 Q316 218 329 272 L352 365 Q358 390 338 395 Q319 398 312 374 L275 297Z" fill="url(#blue)" stroke="#082c65" stroke-width="6"/><path id="right-hand-neutral" d="M338 385q10 24-8 41-15 11-29-5l10-39Z" fill="url(#skin)" stroke="#754d3c" stroke-width="3"/><path d="M308 247l24 116" stroke="#e8f0fa" stroke-width="5"/><g id="right-hand-encouragement" display="none" transform="rotate(129 330 402)"><path id="right-hand-thumb-palm" d="M320 387 Q311 386 311 396 L311 408 Q312 422 326 425 L337 424 Q349 421 349 408 L348 396 Q347 387 338 384 L334 382 Q333 378 334 372 L334 359 Q333 352 327 352 Q321 352 320 359 L320 378 Q317 381 315 384Z" fill="url(#skin)" stroke="#754d3c" stroke-width="3" stroke-linejoin="round"/><path id="right-hand-thumb-highlight" d="M324 375 L324 360 Q325 355 328 356" fill="none" stroke="#f8d5b8" stroke-width="2" stroke-linecap="round"/><path id="right-hand-finger-creases" d="M316 400 Q324 404 333 400 M318 410 Q328 414 340 408" fill="none" stroke="#a96f59" stroke-width="1.6" stroke-linecap="round"/></g><g id="right-hand-pointing" display="none" transform="rotate(24 330 402)"><path id="right-hand-pointing-palm" d="M319 389 Q311 391 312 402 L314 416 Q317 426 329 427 L342 424 Q350 420 347 408 L342 398 L338 387 Q336 382 332 384 Q328 385 330 391 L333 399 L328 392 L311 371 Q307 366 303 370 Q300 374 305 380 L320 399 L311 392 Q306 389 303 394 Q301 398 307 403 L319 412Z" fill="url(#skin)" stroke="#754d3c" stroke-width="3" stroke-linejoin="round"/><path d="M308 376L322 396 M317 399Q328 405 339 400" fill="none" stroke="#f8d5b8" stroke-width="2" stroke-linecap="round"/></g></g>
-<g id="torso">
-<path d="M142 211 Q170 197 210 199 Q250 197 278 211 L307 426 Q214 463 113 426Z" fill="url(#blue)" stroke="#082c65" stroke-width="6"/>
-<path d="M174 198 Q188 190 210 199 Q232 190 246 198 L254 231 Q234 247 210 250 Q186 247 166 231Z" fill="#0a438f" stroke="#082c65" stroke-width="4"/>
-<path d="M174 201 L205 239 L190 251 L160 218Z M246 201 L215 239 L230 251 L260 218Z" fill="#1769bb" stroke="#dce9f5" stroke-width="3"/>
-<path d="M210 240V434" stroke="#dce9f5" stroke-width="4"/>
-<path d="M153 240L132 411 M267 240L288 411" stroke="#e8f0fa" stroke-width="5"/>
-<path d="M164 269Q178 263 190 269 M230 269Q242 263 256 269" fill="none" stroke="#0b3472" stroke-width="3"/>
-<g id="chestBadge" transform="translate(255 286)">
- <circle r="18" fill="#d94d36" stroke="#9e382d" stroke-width="2"/>
- <circle r="13.5" fill="#e8a54a" stroke="#f2d18a" stroke-width="1.5"/>
- <circle r="10.5" fill="#1767a9" stroke="#f2d18a" stroke-width="1.2"/>
- <path d="M0 -7L2.5 -2.5L7 -1L3.5 2L4.5 7L0 4.5L-4.5 7L-3.5 2L-7 -1L-2.5 -2.5Z" fill="#e8d6a4" stroke="#f8e8bd" stroke-width=".6"/>
+<g id="neck">
+ <path id="neck-skin" d="M184 164 Q196 174 210 173 Q224 174 236 164 L237 215 Q225 232 210 232 Q195 232 183 215Z" fill="url(#skin)" stroke="#754d3c" stroke-width="2.6"/>
+ <path id="neck-shadow" d="M188 190 Q210 202 232 190 L232 212 Q210 225 188 212Z" fill="#bc765d" opacity=".24"/>
 </g>
+<g id="leftArm" class="arm">
+ <path id="left-sleeve-shape" d="M145 211 Q124 207 108 222 Q91 238 87 269 Q83 299 72 329 L56 370 Q51 391 66 402 Q81 412 99 403 Q112 397 118 377 L148 293Z" fill="url(#blue)" stroke="#082c65" stroke-width="6" stroke-linejoin="round"/>
+ <path id="left-sleeve-shadow" d="M97 252 Q89 296 75 338 L63 374 Q61 389 72 395 Q80 399 88 393 Q82 382 88 363 L115 276Z" fill="#082f75" opacity=".38"/>
+ <path id="left-sleeve-stripe-outer" d="M104 246 Q95 292 80 337 L69 376" fill="none" stroke="#f1f5fa" stroke-width="5.2" stroke-linecap="round"/>
+ <path id="left-sleeve-stripe-inner" d="M121 237 Q112 284 98 326 L88 365" fill="none" stroke="#dce9f5" stroke-width="3.4" stroke-linecap="round"/>
+ <path id="left-cuff" d="M61 379 Q78 386 105 378 L99 403 Q81 414 66 402 Q58 394 61 379Z" fill="#0a438f" stroke="#082c65" stroke-width="4"/>
+ <path id="left-cuff-rib" d="M68 389 Q82 394 101 389" fill="none" stroke="#6fa6dc" stroke-width="2"/>
+ <g id="left-hand-neutral">
+  <path id="left-palm" d="M66 397 Q78 391 92 397 Q101 403 100 416 L97 433 Q93 443 82 444 Q70 443 65 432 L60 416 Q58 405 66 397Z" fill="url(#skin)" stroke="#754d3c" stroke-width="2.8" stroke-linejoin="round"/>
+  <path id="left-fingers" d="M67 423 Q68 435 75 438 M77 425 Q78 438 84 440 M87 423 Q89 435 94 434" fill="none" stroke="#a96f59" stroke-width="1.5" stroke-linecap="round"/>
+  <path id="left-thumb-line" d="M64 408 Q71 412 73 421" fill="none" stroke="#b77b62" stroke-width="1.4" stroke-linecap="round"/>
+ </g>
+</g>
+<g id="rightArm" class="arm">
+ <path id="right-sleeve-shape" d="M275 211 Q296 207 312 222 Q329 238 333 269 Q337 299 348 329 L364 370 Q369 391 354 402 Q339 412 321 403 Q308 397 302 377 L272 293Z" fill="url(#blue)" stroke="#082c65" stroke-width="6" stroke-linejoin="round"/>
+ <path id="right-sleeve-shadow" d="M323 252 Q331 296 345 338 L357 374 Q359 389 348 395 Q340 399 332 393 Q338 382 332 363 L305 276Z" fill="#082f75" opacity=".38"/>
+ <path id="right-sleeve-stripe-outer" d="M316 246 Q325 292 340 337 L351 376" fill="none" stroke="#f1f5fa" stroke-width="5.2" stroke-linecap="round"/>
+ <path id="right-sleeve-stripe-inner" d="M299 237 Q308 284 322 326 L332 365" fill="none" stroke="#dce9f5" stroke-width="3.4" stroke-linecap="round"/>
+ <path id="right-cuff" d="M359 379 Q342 386 315 378 L321 403 Q339 414 354 402 Q362 394 359 379Z" fill="#0a438f" stroke="#082c65" stroke-width="4"/>
+ <path id="right-cuff-rib" d="M352 389 Q338 394 319 389" fill="none" stroke="#6fa6dc" stroke-width="2"/>
+ <g id="right-hand-neutral">
+  <path id="right-hand-neutral-shape" d="M354 397 Q342 391 328 397 Q319 403 320 416 L323 433 Q327 443 338 444 Q350 443 355 432 L360 416 Q362 405 354 397Z" fill="url(#skin)" stroke="#754d3c" stroke-width="2.8" stroke-linejoin="round"/>
+  <path id="right-hand-neutral-fingers" d="M353 423 Q352 435 345 438 M343 425 Q342 438 336 440 M333 423 Q331 435 326 434" fill="none" stroke="#a96f59" stroke-width="1.5" stroke-linecap="round"/>
+  <path id="right-hand-neutral-thumb" d="M356 408 Q349 412 347 421" fill="none" stroke="#b77b62" stroke-width="1.4" stroke-linecap="round"/>
+ </g><g id="right-hand-encouragement" display="none" transform="rotate(129 330 402)"><path id="right-hand-thumb-palm" d="M320 387 Q311 386 311 396 L311 408 Q312 422 326 425 L337 424 Q349 421 349 408 L348 396 Q347 387 338 384 L334 382 Q333 378 334 372 L334 359 Q333 352 327 352 Q321 352 320 359 L320 378 Q317 381 315 384Z" fill="url(#skin)" stroke="#754d3c" stroke-width="3" stroke-linejoin="round"/><path id="right-hand-thumb-highlight" d="M324 375 L324 360 Q325 355 328 356" fill="none" stroke="#f8d5b8" stroke-width="2" stroke-linecap="round"/><path id="right-hand-finger-creases" d="M316 400 Q324 404 333 400 M318 410 Q328 414 340 408" fill="none" stroke="#a96f59" stroke-width="1.6" stroke-linecap="round"/></g><g id="right-hand-pointing" display="none" transform="rotate(24 330 402)"><path id="right-hand-pointing-palm" d="M319 389 Q311 391 312 402 L314 416 Q317 426 329 427 L342 424 Q350 420 347 408 L342 398 L338 387 Q336 382 332 384 Q328 385 330 391 L333 399 L328 392 L311 371 Q307 366 303 370 Q300 374 305 380 L320 399 L311 392 Q306 389 303 394 Q301 398 307 403 L319 412Z" fill="url(#skin)" stroke="#754d3c" stroke-width="3" stroke-linejoin="round"/><path d="M308 376L322 396 M317 399Q328 405 339 400" fill="none" stroke="#f8d5b8" stroke-width="2" stroke-linecap="round"/></g></g>
+<g id="torso">
+ <path id="jacket-body-shell" d="M138 211 Q166 193 194 198 Q210 193 226 198 Q254 193 282 211 Q299 222 302 250 L315 408 Q319 432 294 442 Q253 454 210 454 Q167 454 126 442 Q101 432 105 408 L118 250 Q121 222 138 211Z" fill="url(#blue)" stroke="#082c65" stroke-width="6" stroke-linejoin="round"/>
+ <path id="jacket-left-side-shading" d="M122 250 Q137 239 151 245 Q137 311 132 394 Q129 422 144 444 Q121 440 108 426 Q102 415 108 391Z" fill="#082f75" opacity=".35"/>
+ <path id="jacket-right-side-shading" d="M298 250 Q283 239 269 245 Q283 311 288 394 Q291 422 276 444 Q299 440 312 426 Q318 415 312 391Z" fill="#082f75" opacity=".35"/>
+ <path id="jacket-shoulder-highlight" d="M139 215 Q164 197 193 205 M227 205 Q256 197 281 215" fill="none" stroke="#75b3eb" stroke-width="3.3" stroke-linecap="round"/>
+ <path id="jacket-left-panel" d="M151 243 Q142 319 139 420" fill="none" stroke="#2d82d6" stroke-width="3" opacity=".78"/>
+ <path id="jacket-right-panel" d="M269 243 Q278 319 281 420" fill="none" stroke="#2d82d6" stroke-width="3" opacity=".78"/>
+ <path id="jacket-central-zipper" d="M210 224 L210 440" stroke="#e7edf2" stroke-width="3.2" stroke-linecap="round"/>
+ <path id="jacket-zipper-shadow" d="M214 226 L214 439" stroke="#052f72" stroke-width="1.2" opacity=".7"/>
+ <rect id="jacket-zip-pull" x="206" y="236" width="8" height="12" rx="2" fill="#c6d5df" stroke="#405a76" stroke-width="1"/>
+ <path id="jacket-hem-band" d="M111 419 Q160 446 210 447 Q260 446 309 419 L312 435 Q260 457 210 459 Q160 457 108 435Z" fill="#083b88" stroke="#082c65" stroke-width="3"/>
+ <path id="jacket-hem-highlight" d="M119 428 Q164 450 210 451 Q256 450 301 428" fill="none" stroke="#4f96d9" stroke-width="2.2"/>
+ <path id="jacket-folds-left" d="M145 282 Q158 291 170 286 M136 345 Q150 354 163 349 M151 395 Q165 389 177 399" fill="none" stroke="#0a3478" stroke-width="3.2" stroke-linecap="round" opacity=".75"/>
+ <path id="jacket-folds-right" d="M275 282 Q262 291 250 286 M284 345 Q270 354 257 349 M269 395 Q255 389 243 399" fill="none" stroke="#0a3478" stroke-width="3.2" stroke-linecap="round" opacity=".75"/>
+ <path id="jacket-fold-highlights" d="M158 300 Q166 306 178 303 M262 300 Q254 306 242 303 M172 371 Q183 376 193 372 M248 371 Q237 376 227 372" fill="none" stroke="#5ca0e0" stroke-width="2.2" stroke-linecap="round" opacity=".75"/>
+ <path id="jacket-collar-underlay" d="M178 195 Q190 190 199 198 L210 211 L221 198 Q230 190 242 195 L238 221 Q226 238 210 240 Q194 238 182 221Z" fill="#06377f" stroke="#082c65" stroke-width="3.2" stroke-linejoin="round"/>
+ <path id="jacket-collar-left" d="M177 199 L199 202 L210 218 L195 232 L166 211Z" fill="#1769bb" stroke="#dce9f5" stroke-width="2.8" stroke-linejoin="round"/>
+ <path id="jacket-collar-right" d="M243 199 L221 202 L210 218 L225 232 L254 211Z" fill="#1769bb" stroke="#dce9f5" stroke-width="2.8" stroke-linejoin="round"/>
+ <path id="jacket-inner-shirt" d="M201 202 L210 217 L219 202 L216 226 L210 232 L204 226Z" fill="#d9e1e8" stroke="#526980" stroke-width="1.3"/>
+ <path id="jacket-inner-shirt-checks" d="M205 211l10 9m-10-2 7 7m-5-19 12 11" stroke="#6e8296" stroke-width="1.2" opacity=".9"/>
+ <path id="jacket-shoulder-stripes-left" d="M134 216 Q149 207 164 207 L184 219" fill="none" stroke="#f0f4fa" stroke-width="4.1" stroke-linecap="round"/>
+ <path id="jacket-shoulder-stripes-right" d="M286 216 Q271 207 256 207 L236 219" fill="none" stroke="#f0f4fa" stroke-width="4.1" stroke-linecap="round"/>
+ <g id="chestBadge" transform="translate(260 285)">
+  <circle r="13.2" fill="#d94d36" stroke="#9e382d" stroke-width="2"/>
+  <circle r="9.8" fill="#e8a54a" stroke="#f2d18a" stroke-width="1.2"/>
+  <circle r="7.5" fill="#1767a9" stroke="#f2d18a" stroke-width="1.1"/>
+  <path d="M0 -5L2 -2L5 -1L2.5 1.5L3.5 5L0 3L-3.5 5L-2.5 1.5L-5 -1L-2 -2Z" fill="#e8d6a4" stroke="#f8e8bd" stroke-width=".5"/>
+ </g>
 </g>
 <g id="head">
 <g id="photoCalibratedFrontHead" transform="translate(73.5 -2) scale(0.65)">
@@ -390,7 +455,12 @@ svg[data-scene]:not([data-scene="encouragement"]) #right-hand-pointing{display:n
  <g id="front-nose"><path d="M210 157 Q207 176 202 192 Q197 199 202 204 Q210 209 218 204 Q224 199 219 192" fill="none" stroke="#9e7569" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M200 199 Q204 195 208 199 M212 199 Q216 195 220 199" fill="none" stroke="#795d56" stroke-width="1.7" stroke-linecap="round"/><path d="M204 187 Q210 192 216 187" fill="none" stroke="#d9aa94" stroke-width="1.45" stroke-linecap="round"/><path d="M208 164 Q206 181 205 190" fill="none" stroke="#f9d7bd" stroke-width="1.25" stroke-linecap="round" opacity=".8"/></g>
  <g id="front-moustache"><path d="M176 210 Q188 199 204 207 Q210 211 216 207 Q232 199 244 210 Q238 224 222 220 Q212 216 205 220 Q188 224 176 210Z" fill="#d6d7d1" stroke="#999c98" stroke-width="1.45"/><path d="M181 210 Q194 204 206 213 M214 213 Q229 204 239 210" fill="none" stroke="#faf8f0" stroke-width="2" stroke-linecap="round"/><path d="M184 215 Q197 219 205 216 M215 216 Q226 219 236 215" fill="none" stroke="#a9aaa5" stroke-width="1.1" stroke-linecap="round"/></g>
  <g id="front-mouth-variants"><path id="front-mouth-neutral" d="M201 224 Q210 226 219 224" fill="none" stroke="#916c63" stroke-width="1.6" stroke-linecap="round"/><path id="front-mouth-smile" d="M199 222 Q210 231 221 222" fill="none" stroke="#916c63" stroke-width="1.8" stroke-linecap="round"/><path id="front-mouth-talking" d="M202 222 Q210 219 218 222 Q217 232 210 233 Q203 232 202 222Z" fill="#754e49" stroke="#916c63" stroke-width="1.5"/><path id="front-mouth-wide" d="M197 222 Q210 218 223 222 Q220 230 210 230 Q200 230 197 222Z" fill="#754e49" stroke="#916c63" stroke-width="1.5"/></g>
- <g id="front-goatee"><path d="M181 222 Q195 229 210 229 Q226 229 239 222 Q236 245 224 267 Q216 282 210 284 Q202 280 194 267 Q183 246 181 222Z" fill="url(#beard)" stroke="#999c98" stroke-width="1.6"/><path d="M188 230 Q194 251 204 275 M198 231 Q204 259 210 282 M210 231 Q211 260 210 284 M222 231 Q216 259 210 282 M232 230 Q226 251 216 275" fill="none" stroke="#fffdf6" stroke-width="1.8" stroke-linecap="round"/><path d="M186 239 Q195 247 202 247 M234 239 Q225 247 218 247" fill="none" stroke="#b7bab5" stroke-width="1.3" stroke-linecap="round"/><path d="M193 255 Q201 264 210 267 Q220 263 227 255" fill="none" stroke="#c0c2bc" stroke-width="1.1" stroke-linecap="round"/></g>
+ <g id="front-goatee">
+ <path id="front-full-beard-silhouette" d="M177 225 Q190 235 210 235 Q230 235 243 225 Q240 246 231 263 Q221 281 210 286 Q199 281 189 263 Q180 246 177 225Z" fill="url(#beard)" stroke="#999c98" stroke-width="1.7" stroke-linejoin="round"/>
+ <path id="front-full-beard-locks" d="M184 235 Q190 258 204 278 M195 236 Q201 263 210 284 M210 236 Q213 264 210 286 M225 236 Q219 263 210 284 M236 235 Q230 258 216 278" fill="none" stroke="#fffdf6" stroke-width="1.7" stroke-linecap="round"/>
+ <path id="front-full-beard-shadow" d="M181 243 Q191 252 199 250 M239 243 Q229 252 221 250" fill="none" stroke="#b7bab5" stroke-width="1.25" stroke-linecap="round"/>
+ <path id="front-beard-tip" d="M199 269 Q205 279 210 281 Q216 278 221 269" fill="none" stroke="#c0c2bc" stroke-width="1.1" stroke-linecap="round"/>
+</g>
  <g id="front-hair"><path d="M143 141 Q132 115 139 88 Q144 63 163 49 Q177 38 195 42 Q205 34 219 40 Q246 39 264 61 Q283 83 278 113 Q276 129 271 143 Q268 119 259 101 Q251 84 238 75 Q226 67 216 69 Q199 63 184 71 Q164 80 154 103 Q147 120 143 141Z" fill="url(#hair)" stroke="#4c5154" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M147 112 Q153 77 183 57 Q201 43 220 50 Q244 49 263 83" fill="none" stroke="#f7f5ee" stroke-width="2.2" stroke-linecap="round" opacity=".92"/><path d="M151 94 Q163 61 194 48 M163 82 Q180 53 208 46 M181 73 Q202 52 228 54 M201 70 Q226 57 248 72 M225 77 Q251 72 267 96" fill="none" stroke="#858d90" stroke-width="1.75" stroke-linecap="round"/><path d="M155 100 Q168 77 191 66 M173 86 Q193 66 214 63 M194 78 Q218 64 240 75" fill="none" stroke="#f7f5ee" stroke-width="1.65" stroke-linecap="round" opacity=".9"/><path d="M147 136 Q142 110 158 83 M268 132 Q278 106 260 84" fill="none" stroke="#f7f5ee" stroke-width="2" stroke-linecap="round" opacity=".9"/><path d="M158 54 Q177 29 205 34 M211 39 Q239 30 259 54" fill="none" stroke="#c2c6c3" stroke-width="2" stroke-linecap="round"/></g>
 </g>
 <g id="headProfileLeft" display="none" transform="translate(73.5 -2) scale(0.65)" data-view="left-profile-study">
@@ -404,7 +474,7 @@ svg[data-scene]:not([data-scene="encouragement"]) #right-hand-pointing{display:n
  <path id="profile-left-hair-strand-b" d="M177 88 Q202 58 235 65" stroke="#858d90" stroke-width="1.5"/>
  <path id="profile-left-hair-strand-c" d="M199 78 Q230 65 252 86" stroke="#f7f5ee" stroke-width="1.5"/>
 </g>
-<path id="profile-left-goatee" d="M224 211 Q237 215 246 205 Q243 237 222 260 Q211 272 198 269 Q211 249 217 231Z" fill="url(#beard)" stroke="#999c98" stroke-width="1.5"/>
+<path id="profile-left-goatee" d="M218 207 Q235 213 249 200 Q250 229 234 253 Q219 274 197 271 Q209 250 214 230Z" fill="url(#beard)" stroke="#999c98" stroke-width="1.5"/>
 <g id="profile-left-beard-strands" fill="none" stroke="#f9f7f0" stroke-width="1.35" stroke-linecap="round">
  <path id="profile-left-beard-strand-a" d="M238 219 Q231 242 214 262"/>
  <path id="profile-left-beard-strand-b" d="M231 216 Q225 241 207 267"/>
@@ -436,7 +506,7 @@ svg[data-scene]:not([data-scene="encouragement"]) #right-hand-pointing{display:n
  <path id="profile-right-hair-strand-b" d="M243 88 Q218 58 185 65" stroke="#858d90" stroke-width="1.5"/>
  <path id="profile-right-hair-strand-c" d="M221 78 Q190 65 168 86" stroke="#f7f5ee" stroke-width="1.5"/>
 </g>
-<path id="profile-right-goatee" d="M196 211 Q183 215 174 205 Q177 237 198 260 Q209 272 222 269 Q209 249 203 231Z" fill="url(#beard)" stroke="#999c98" stroke-width="1.5"/>
+<path id="profile-right-goatee" d="M202 207 Q185 213 171 200 Q170 229 186 253 Q201 274 223 271 Q211 250 206 230Z" fill="url(#beard)" stroke="#999c98" stroke-width="1.5"/>
 <g id="profile-right-beard-strands" fill="none" stroke="#f9f7f0" stroke-width="1.35" stroke-linecap="round">
  <path id="profile-right-beard-strand-a" d="M182 219 Q189 242 206 262"/>
  <path id="profile-right-beard-strand-b" d="M189 216 Q195 241 213 267"/>

@@ -145,6 +145,21 @@ if upper_body_children != required_body_order:
     fail(f"upperBody draw order must be {required_body_order}, got {upper_body_children}")
 if 'transform="translate(73.5 -2) rotate(4 210 170) scale(0.65)"' in ET.tostring(root, encoding="unicode"):
     fail("head views must not retain the old four-degree tilt")
+
+# Canonical illustration rebuild: clothing, hands, footwear and beard must stay as authored vector layers.
+for required_visual_id in (
+    "jacket-body-shell", "jacket-central-zipper", "jacket-collar-left",
+    "jacket-collar-right", "jacket-hem-band", "jacket-shoulder-stripes-left",
+    "jacket-shoulder-stripes-right", "left-sleeve-stripe-outer",
+    "right-sleeve-stripe-outer", "left-hand-neutral", "left-fingers",
+    "right-hand-neutral", "right-hand-neutral-fingers",
+    "left-trouser-leg", "right-trouser-leg", "left-pants-stripe",
+    "right-pants-stripe", "left-shoe-upper", "right-shoe-upper",
+    "left-shoe-laces", "right-shoe-laces", "front-full-beard-silhouette",
+):
+    if required_visual_id not in by_id:
+        fail(f"canonical 2D anatomy/clothing layer missing: {required_visual_id}")
+
 for pivot in (
     "#leftArm{transform-origin:143px 224px!important}",
     "#rightArm{transform-origin:277px 224px!important}",
