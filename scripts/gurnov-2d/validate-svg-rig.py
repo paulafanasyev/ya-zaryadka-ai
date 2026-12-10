@@ -134,6 +134,24 @@ def child_ids(node):
     return {child.get("id") for child in node.iter() if child.get("id")}
 
 by_id = {node.get("id"): node for node in elements if node.get("id")}
+
+upper_body = by_id.get("upperBody")
+if upper_body is None:
+    fail("head, neck, arms and torso must share the upperBody assembly")
+upper_body_children = [child.get("id") for child in list(upper_body) if child.get("id")]
+required_body_order = ["neck", "leftArm", "rightArm", "torso", "head"]
+if upper_body_children != required_body_order:
+    fail(f"upperBody draw order must be {required_body_order}, got {upper_body_children}")
+if 'transform="translate(73.5 -2) rotate(4 210 170) scale(0.65)"' in ET.tostring(root, encoding="unicode"):
+    fail("head views must not retain the old four-degree tilt")
+for pivot in (
+    "#leftArm{transform-origin:143px 224px!important}",
+    "#rightArm{transform-origin:277px 224px!important}",
+    "#leftArm,#rightArm{transform-box:view-box!important}",
+):
+    if pivot not in style:
+        fail(f"anatomical shoulder pivot missing: {pivot}")
+
 squat_rig = by_id.get("squatLegRig")
 if squat_rig is None:
     fail("dedicated squat leg rig is missing")

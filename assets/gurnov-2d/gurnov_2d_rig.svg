@@ -89,6 +89,11 @@ svg[data-scene]:not([data-scene="encouragement"]) #squatLegRig{display:none!impo
 svg[data-scene]:not([data-scene="encouragement"]) #right-hand-neutral{display:inline!important}
 svg[data-scene]:not([data-scene="encouragement"]) #right-hand-encouragement,
 svg[data-scene]:not([data-scene="encouragement"]) #right-hand-pointing{display:none!important}
+
+/* Anatomical joint coordinates in the SVG viewBox; torso is drawn over sleeve roots. */
+#leftArm,#rightArm{transform-box:view-box!important}
+#leftArm{transform-origin:143px 224px!important}
+#rightArm{transform-origin:277px 224px!important}
 </style></defs>
 <metadata id="speech-sync-timeline"><![CDATA[{
   "version": 1,
@@ -347,7 +352,10 @@ svg[data-scene]:not([data-scene="encouragement"]) #right-hand-pointing{display:n
     </g>
   </g>
 </g>
+<g id="upperBody">
 <g id="neck"><path d="M184 170h52v57q-25 24-52 0Z" fill="url(#skin)" stroke="#754d3c" stroke-width="3"/></g>
+<g id="leftArm" class="arm"><path d="M143 224 Q104 218 91 272 L68 365 Q62 390 82 395 Q101 398 108 374 L145 297Z" fill="url(#blue)" stroke="#082c65" stroke-width="6"/><path d="M82 385q-10 24 8 41 15 11 29-5l-10-39Z" fill="url(#skin)" stroke="#754d3c" stroke-width="3"/><path d="M112 247l-24 116" stroke="#e8f0fa" stroke-width="5"/></g>
+<g id="rightArm" class="arm"><path d="M277 224 Q316 218 329 272 L352 365 Q358 390 338 395 Q319 398 312 374 L275 297Z" fill="url(#blue)" stroke="#082c65" stroke-width="6"/><path id="right-hand-neutral" d="M338 385q10 24-8 41-15 11-29-5l10-39Z" fill="url(#skin)" stroke="#754d3c" stroke-width="3"/><path d="M308 247l24 116" stroke="#e8f0fa" stroke-width="5"/><g id="right-hand-encouragement" display="none" transform="rotate(129 330 402)"><path id="right-hand-thumb-palm" d="M320 387 Q311 386 311 396 L311 408 Q312 422 326 425 L337 424 Q349 421 349 408 L348 396 Q347 387 338 384 L334 382 Q333 378 334 372 L334 359 Q333 352 327 352 Q321 352 320 359 L320 378 Q317 381 315 384Z" fill="url(#skin)" stroke="#754d3c" stroke-width="3" stroke-linejoin="round"/><path id="right-hand-thumb-highlight" d="M324 375 L324 360 Q325 355 328 356" fill="none" stroke="#f8d5b8" stroke-width="2" stroke-linecap="round"/><path id="right-hand-finger-creases" d="M316 400 Q324 404 333 400 M318 410 Q328 414 340 408" fill="none" stroke="#a96f59" stroke-width="1.6" stroke-linecap="round"/></g><g id="right-hand-pointing" display="none" transform="rotate(24 330 402)"><path id="right-hand-pointing-palm" d="M319 389 Q311 391 312 402 L314 416 Q317 426 329 427 L342 424 Q350 420 347 408 L342 398 L338 387 Q336 382 332 384 Q328 385 330 391 L333 399 L328 392 L311 371 Q307 366 303 370 Q300 374 305 380 L320 399 L311 392 Q306 389 303 394 Q301 398 307 403 L319 412Z" fill="url(#skin)" stroke="#754d3c" stroke-width="3" stroke-linejoin="round"/><path d="M308 376L322 396 M317 399Q328 405 339 400" fill="none" stroke="#f8d5b8" stroke-width="2" stroke-linecap="round"/></g></g>
 <g id="torso">
 <path d="M142 211 Q170 197 210 199 Q250 197 278 211 L307 426 Q214 463 113 426Z" fill="url(#blue)" stroke="#082c65" stroke-width="6"/>
 <path d="M174 198 Q188 190 210 199 Q232 190 246 198 L254 231 Q234 247 210 250 Q186 247 166 231Z" fill="#0a438f" stroke="#082c65" stroke-width="4"/>
@@ -362,10 +370,8 @@ svg[data-scene]:not([data-scene="encouragement"]) #right-hand-pointing{display:n
  <path d="M0 -7L2.5 -2.5L7 -1L3.5 2L4.5 7L0 4.5L-4.5 7L-3.5 2L-7 -1L-2.5 -2.5Z" fill="#e8d6a4" stroke="#f8e8bd" stroke-width=".6"/>
 </g>
 </g>
-<g id="leftArm" class="arm"><path d="M143 224 Q104 218 91 272 L68 365 Q62 390 82 395 Q101 398 108 374 L145 297Z" fill="url(#blue)" stroke="#082c65" stroke-width="6"/><path d="M82 385q-10 24 8 41 15 11 29-5l-10-39Z" fill="url(#skin)" stroke="#754d3c" stroke-width="3"/><path d="M112 247l-24 116" stroke="#e8f0fa" stroke-width="5"/></g>
-<g id="rightArm" class="arm"><path d="M277 224 Q316 218 329 272 L352 365 Q358 390 338 395 Q319 398 312 374 L275 297Z" fill="url(#blue)" stroke="#082c65" stroke-width="6"/><path id="right-hand-neutral" d="M338 385q10 24-8 41-15 11-29-5l10-39Z" fill="url(#skin)" stroke="#754d3c" stroke-width="3"/><path d="M308 247l24 116" stroke="#e8f0fa" stroke-width="5"/><g id="right-hand-encouragement" display="none" transform="rotate(129 330 402)"><path id="right-hand-thumb-palm" d="M320 387 Q311 386 311 396 L311 408 Q312 422 326 425 L337 424 Q349 421 349 408 L348 396 Q347 387 338 384 L334 382 Q333 378 334 372 L334 359 Q333 352 327 352 Q321 352 320 359 L320 378 Q317 381 315 384Z" fill="url(#skin)" stroke="#754d3c" stroke-width="3" stroke-linejoin="round"/><path id="right-hand-thumb-highlight" d="M324 375 L324 360 Q325 355 328 356" fill="none" stroke="#f8d5b8" stroke-width="2" stroke-linecap="round"/><path id="right-hand-finger-creases" d="M316 400 Q324 404 333 400 M318 410 Q328 414 340 408" fill="none" stroke="#a96f59" stroke-width="1.6" stroke-linecap="round"/></g><g id="right-hand-pointing" display="none" transform="rotate(24 330 402)"><path id="right-hand-pointing-palm" d="M319 389 Q311 391 312 402 L314 416 Q317 426 329 427 L342 424 Q350 420 347 408 L342 398 L338 387 Q336 382 332 384 Q328 385 330 391 L333 399 L328 392 L311 371 Q307 366 303 370 Q300 374 305 380 L320 399 L311 392 Q306 389 303 394 Q301 398 307 403 L319 412Z" fill="url(#skin)" stroke="#754d3c" stroke-width="3" stroke-linejoin="round"/><path d="M308 376L322 396 M317 399Q328 405 339 400" fill="none" stroke="#f8d5b8" stroke-width="2" stroke-linecap="round"/></g></g>
 <g id="head">
-<g id="photoCalibratedFrontHead" transform="translate(73.5 -2) rotate(4 210 170) scale(0.65)">
+<g id="photoCalibratedFrontHead" transform="translate(73.5 -2) scale(0.65)">
  <path id="front-ear-left" d="M139 151 Q113 132 115 166 Q119 194 145 199Z" fill="url(#skin)" stroke="#4c5154" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
  <path id="front-ear-right" d="M281 151 Q307 132 305 166 Q301 194 275 199Z" fill="url(#skin)" stroke="#4c5154" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
  <path id="front-face" d="M146 111 Q147 72 181 52 Q210 37 241 53 Q274 71 275 111 L272 180 Q269 222 244 251 Q228 274 210 280 Q192 274 176 251 Q151 222 148 180Z" fill="url(#skin)" stroke="#4c5154" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
@@ -387,7 +393,7 @@ svg[data-scene]:not([data-scene="encouragement"]) #right-hand-pointing{display:n
  <g id="front-goatee"><path d="M181 222 Q195 229 210 229 Q226 229 239 222 Q236 245 224 267 Q216 282 210 284 Q202 280 194 267 Q183 246 181 222Z" fill="url(#beard)" stroke="#999c98" stroke-width="1.6"/><path d="M188 230 Q194 251 204 275 M198 231 Q204 259 210 282 M210 231 Q211 260 210 284 M222 231 Q216 259 210 282 M232 230 Q226 251 216 275" fill="none" stroke="#fffdf6" stroke-width="1.8" stroke-linecap="round"/><path d="M186 239 Q195 247 202 247 M234 239 Q225 247 218 247" fill="none" stroke="#b7bab5" stroke-width="1.3" stroke-linecap="round"/><path d="M193 255 Q201 264 210 267 Q220 263 227 255" fill="none" stroke="#c0c2bc" stroke-width="1.1" stroke-linecap="round"/></g>
  <g id="front-hair"><path d="M143 141 Q132 115 139 88 Q144 63 163 49 Q177 38 195 42 Q205 34 219 40 Q246 39 264 61 Q283 83 278 113 Q276 129 271 143 Q268 119 259 101 Q251 84 238 75 Q226 67 216 69 Q199 63 184 71 Q164 80 154 103 Q147 120 143 141Z" fill="url(#hair)" stroke="#4c5154" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M147 112 Q153 77 183 57 Q201 43 220 50 Q244 49 263 83" fill="none" stroke="#f7f5ee" stroke-width="2.2" stroke-linecap="round" opacity=".92"/><path d="M151 94 Q163 61 194 48 M163 82 Q180 53 208 46 M181 73 Q202 52 228 54 M201 70 Q226 57 248 72 M225 77 Q251 72 267 96" fill="none" stroke="#858d90" stroke-width="1.75" stroke-linecap="round"/><path d="M155 100 Q168 77 191 66 M173 86 Q193 66 214 63 M194 78 Q218 64 240 75" fill="none" stroke="#f7f5ee" stroke-width="1.65" stroke-linecap="round" opacity=".9"/><path d="M147 136 Q142 110 158 83 M268 132 Q278 106 260 84" fill="none" stroke="#f7f5ee" stroke-width="2" stroke-linecap="round" opacity=".9"/><path d="M158 54 Q177 29 205 34 M211 39 Q239 30 259 54" fill="none" stroke="#c2c6c3" stroke-width="2" stroke-linecap="round"/></g>
 </g>
-<g id="headProfileLeft" display="none" transform="translate(73.5 -2) rotate(4 210 170) scale(0.65)" data-view="left-profile-study">
+<g id="headProfileLeft" display="none" transform="translate(73.5 -2) scale(0.65)" data-view="left-profile-study">
 <path id="profile-left-ear" d="M143 151 Q124 143 126 166 Q130 187 146 192Z" fill="url(#skin)" stroke="#4c5154" stroke-width="2.2"/>
 <path id="profile-left-silhouette" d="M151 112 Q151 75 177 57 Q201 43 230 57 Q258 71 260 111 Q258 128 251 143 Q247 151 253 160 Q257 166 249 171 Q254 178 247 184 Q249 193 241 201 Q236 219 225 239 Q214 260 194 270 Q174 258 163 239 Q151 217 148 190Z" fill="url(#skin)" stroke="#4c5154" stroke-width="2.2" stroke-linejoin="round"/>
 <path id="profile-left-nose" d="M250 145 Q258 150 264 158 Q268 163 262 166 Q256 169 248 167Z" fill="url(#skin)" stroke="#a87f72" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
@@ -419,7 +425,7 @@ svg[data-scene]:not([data-scene="encouragement"]) #right-hand-pointing{display:n
  </g>
 </g>
 </g>
-<g id="headProfileRight" display="none" transform="translate(73.5 -2) rotate(4 210 170) scale(0.65)" data-view="right-profile-study">
+<g id="headProfileRight" display="none" transform="translate(73.5 -2) scale(0.65)" data-view="right-profile-study">
 <path id="profile-right-ear" d="M277 151 Q296 143 294 166 Q290 187 274 192Z" fill="url(#skin)" stroke="#4c5154" stroke-width="2.2"/>
 <path id="profile-right-silhouette" d="M269 112 Q269 75 243 57 Q219 43 190 57 Q162 71 160 111 Q162 128 169 143 Q173 151 167 160 Q163 166 171 171 Q166 178 173 184 Q171 193 179 201 Q184 219 195 239 Q206 260 226 270 Q246 258 257 239 Q269 217 272 190Z" fill="url(#skin)" stroke="#4c5154" stroke-width="2.2" stroke-linejoin="round"/>
 <path id="profile-right-nose" d="M170 145 Q162 150 156 158 Q152 163 158 166 Q164 169 172 167Z" fill="url(#skin)" stroke="#a87f72" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
@@ -452,5 +458,6 @@ svg[data-scene]:not([data-scene="encouragement"]) #right-hand-pointing{display:n
 </g>
 </g>
 
+</g>
 </g>
 </svg>
