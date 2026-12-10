@@ -62,6 +62,13 @@ svg[data-scene="squat"] #torso{transform-origin:210px 430px;animation-name:gurno
 @keyframes gurnov-squat-left-shin{0%,100%{transform:rotate(0deg)}36%,70%{transform:rotate(-18deg)}}
 @keyframes gurnov-squat-right-shin{0%,100%{transform:rotate(0deg)}36%,70%{transform:rotate(18deg)}}
 @keyframes gurnov-squat-torso{0%,100%{transform:translateY(0) rotate(0deg)}36%,70%{transform:translateY(8px) rotate(3deg)}}
+
+/* Squat: arms reach forward/outward in sync with the hip and knee cycle. */
+svg[data-scene="squat"] #leftArm,svg[data-scene="squat"] #rightArm{transform-box:fill-box;animation-duration:2.6s;animation-timing-function:cubic-bezier(.4,0,.2,1);animation-iteration-count:infinite}
+svg[data-scene="squat"] #leftArm{transform-origin:100% 3%;animation-name:gurnov-squat-left-arm}
+svg[data-scene="squat"] #rightArm{transform-origin:0% 3%;animation-name:gurnov-squat-right-arm}
+@keyframes gurnov-squat-left-arm{0%,100%{transform:rotate(0deg)}30%,70%{transform:rotate(48deg)}}
+@keyframes gurnov-squat-right-arm{0%,100%{transform:rotate(0deg)}30%,70%{transform:rotate(-48deg)}}
 @media(prefers-reduced-motion:reduce){svg[data-scene="squat"] #legL,svg[data-scene="squat"] #legR,svg[data-scene="squat"] #shinL,svg[data-scene="squat"] #shinR,svg[data-scene="squat"] #torso{animation:none}svg[data-scene="squat"] #legL{transform:rotate(8deg)}svg[data-scene="squat"] #legR{transform:rotate(-8deg)}svg[data-scene="squat"] #shinL{transform:rotate(-18deg)}svg[data-scene="squat"] #shinR{transform:rotate(18deg)}svg[data-scene="squat"] #torso{transform:translateY(8px) rotate(3deg)}}
 </style></defs>
 <metadata id="speech-sync-timeline"><![CDATA[{
