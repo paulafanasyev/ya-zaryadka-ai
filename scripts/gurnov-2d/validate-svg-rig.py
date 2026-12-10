@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Validate the active editable Gurnov SVG rig and its scene-library contract."""
 import json
+import re
 import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
