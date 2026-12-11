@@ -1,0 +1,265 @@
+{
+  "schemaVersion": 1,
+  "purpose": "Runtime handoff contract for the Gurnov 2D SVG scene player. This is timing metadata, not a rendered-video claim.",
+  "source": "assets/gurnov-2d/gurnov_2d_rig.svg",
+  "rootAttributes": {
+    "scene": "data-scene",
+    "headView": "data-head-view",
+    "expression": "data-expression",
+    "mouthFrame": "data-mouth-frame"
+  },
+  "coordinateSystem": {
+    "viewBox": "0 0 420 760",
+    "characterPlacement": "left quarter of application viewport",
+    "preserveAspectRatio": "xMidYMid meet",
+    "doNotScalePerScene": true
+  },
+  "playback": {
+    "timebase": "milliseconds",
+    "clock": "monotonic",
+    "loopBoundary": "wrap exactly at durationMs",
+    "sceneSwitch": "reset scene clock to zero",
+    "reducedMotion": "use each scene's declared reducedMotion behavior",
+    "defaultScene": "idle"
+  },
+  "audio": {
+    "status": "NOT_PROVEN",
+    "requiredBeforeClaimingLipSync": [
+      "original audio asset",
+      "word/phoneme or mouth-cue timestamps",
+      "cue validation against audio duration"
+    ],
+    "mouthFrames": [
+      "closed",
+      "open",
+      "wide"
+    ],
+    "gapsDefaultTo": "closed"
+  },
+  "acceptance": {
+    "svgWellFormed": true,
+    "uniqueIds": true,
+    "requiredGroups": [
+      "head",
+      "torso",
+      "leftArm",
+      "rightArm",
+      "legs"
+    ],
+    "renderEveryScene": true,
+    "verifyNoClipping": true,
+    "verifyNoBlackFrames": true,
+    "verifyStableViewBox": true,
+    "compareCanonicalReference": true,
+    "videoMustBeRenderedAndInspected": true
+  },
+  "knownCurrentLimitations": [
+    "The SVG contains a temporary CSS safety override that suppresses most scene motion except encouragement until anatomical pivots are revalidated.",
+    "CSS scene declarations therefore do not prove that all scene animations are currently active.",
+    "The stored speaking scene is a preview timer, not audio-synchronized lip movement.",
+    "No rendered video is certified by this metadata file."
+  ],
+  "scenes": [
+    {
+      "id": "idle",
+      "durationMs": null,
+      "loop": true,
+      "pose": "neutral-rest"
+    },
+    {
+      "id": "greeting",
+      "durationMs": 1150,
+      "loop": true,
+      "motions": {
+        "leftArm": "wave",
+        "rightArm": "mirrored-wave"
+      }
+    },
+    {
+      "id": "encouragement",
+      "durationMs": 1800,
+      "loop": true,
+      "expression": "smile",
+      "motions": {
+        "rightArm": "raised-thumbs-up-pulse"
+      },
+      "reducedMotion": "hold-positive-pose"
+    },
+    {
+      "id": "pointing",
+      "durationMs": 2400,
+      "loop": true,
+      "expression": "smile",
+      "motions": {
+        "rightArm": "raise-and-point-index-finger"
+      },
+      "reducedMotion": "hold-instruction-pose"
+    },
+    {
+      "id": "warm-up",
+      "durationMs": 2800,
+      "loop": true,
+      "pose": "neutral-standing",
+      "motions": {
+        "leftArm": "gentle-shoulder-swing-counterphase",
+        "rightArm": "gentle-shoulder-swing-counterphase"
+      },
+      "reducedMotion": "hold-neutral-rest-pose",
+      "timing": {
+        "phasesMs": [
+          0,
+          700,
+          1400,
+          2100,
+          2800
+        ],
+        "amplitudeDegrees": 14,
+        "easing": "ease-in-out"
+      }
+    },
+    {
+      "id": "arm-stretch",
+      "durationMs": 2400,
+      "loop": true,
+      "pose": "standing-symmetric-extension",
+      "motions": {
+        "leftArm": "raise-and-hold-at-58-degrees",
+        "rightArm": "raise-and-hold-at-58-degrees"
+      },
+      "timing": {
+        "raiseStartMs": 432,
+        "holdStartMs": 1008,
+        "holdEndMs": 1728,
+        "returnEndMs": 2400,
+        "angleDegrees": 58
+      },
+      "reducedMotion": "hold-symmetric-extension"
+    },
+    {
+      "id": "side-stretch",
+      "durationMs": 3600,
+      "loop": true,
+      "pose": "standing-lateral-extension",
+      "motions": {
+        "leftArm": "raise-and-hold-52-degrees",
+        "rightArm": "raise-and-hold-52-degrees",
+        "torso": "alternating-lateral-bend",
+        "neck": "follow-torso-with-small-angle",
+        "head": "follow-torso-with-small-angle"
+      },
+      "timing": {
+        "leftBendStartMs": 1368,
+        "centerReturnMs": 1800,
+        "rightBendStartMs": 2592,
+        "cycleEndMs": 3600,
+        "torsoAngleDegrees": 7,
+        "headFollowDegrees": 3.5
+      },
+      "reducedMotion": "neutral-rest-pose"
+    },
+    {
+      "id": "victory",
+      "durationMs": 2000,
+      "loop": true,
+      "pose": "standing-celebration",
+      "expression": "smile",
+      "motions": {
+        "leftArm": "raised-celebration-pulse",
+        "rightArm": "thumbs-up-raised-pulse"
+      },
+      "timing": {
+        "leftArmDegrees": [
+          -58,
+          -64
+        ],
+        "rightArmDegrees": [
+          -126,
+          -132
+        ],
+        "pulseDurationMs": 2000
+      },
+      "reducedMotion": "hold-static-victory-pose"
+    },
+    {
+      "id": "goodbye",
+      "durationMs": 2200,
+      "loop": true,
+      "pose": "standing-single-arm-farewell",
+      "expression": "smile",
+      "motions": {
+        "rightArm": "raise-two-beat-wave-and-lower",
+        "leftArm": "neutral-rest"
+      },
+      "timing": {
+        "raiseMs": 440,
+        "waveBeats": [
+          836,
+          1232,
+          1628,
+          1936
+        ],
+        "lowerEndMs": 2200,
+        "rotationDegrees": [
+          4,
+          68,
+          54,
+          70,
+          56,
+          66
+        ]
+      },
+      "reducedMotion": "hold-raised-goodbye-pose"
+    },
+    {
+      "id": "squat",
+      "durationMs": 2600,
+      "loop": true,
+      "pose": "controlled-half-squat",
+      "motions": {
+        "thighL": "rotate-0-to-8-degrees",
+        "thighR": "rotate-0-to-minus-8-degrees",
+        "shinL": "rotate-0-to-minus-18-degrees",
+        "shinR": "rotate-0-to-18-degrees",
+        "torso": "translateY-8px-and-rotate-3-degrees"
+      },
+      "timing": {
+        "lowerStartMs": 936,
+        "holdEndMs": 1820,
+        "returnEndMs": 2600,
+        "thighDegrees": [
+          8,
+          -8
+        ],
+        "shinDegrees": [
+          -18,
+          18
+        ],
+        "torsoTranslateY": 8,
+        "torsoDegrees": 3
+      },
+      "reducedMotion": "hold-static-half-squat"
+    },
+    {
+      "id": "speaking",
+      "durationMs": 580,
+      "loop": true,
+      "pose": "standing-presenter",
+      "expression": "talking",
+      "motions": {
+        "mouth": "closed-open-wide-open",
+        "driver": "preview-timer-demo"
+      },
+      "timing": {
+        "frameDurationMs": 145,
+        "mouthFrames": [
+          "closed",
+          "open",
+          "wide",
+          "open"
+        ]
+      },
+      "audioSyncStatus": "NOT_PROVEN-awaiting-original-audio-and-cue-analysis",
+      "reducedMotion": "hold-closed-mouth"
+    }
+  ]
+}
