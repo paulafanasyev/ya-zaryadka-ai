@@ -92,6 +92,26 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y libcairo2
           python -m pip install --disable-pip-version-check cairosvg pillow
+      - name: Validate isolated three-view photo head review
+        run: python scripts/gurnov-2d/test-photo-head-review.py
+      - name: Render three-view photo head review sheet
+        run: |
+          python - <<'PY'
+          import base64, hashlib
+          from pathlib import Path
+          import cairosvg
+          source = "assets/gurnov-2d/gurnov-head-photo-review-v1.28.svg"
+          output = Path("${{ runner.temp }}/gurnov-head-photo-review-v1.28.png")
+          cairosvg.svg2png(url=source, write_to=str(output), output_width=900, output_height=350)
+          raw = output.read_bytes()
+          assert len(raw) > 10000
+          print("PHOTO_HEAD_REVIEW_SHA256", hashlib.sha256(raw).hexdigest(), "bytes", len(raw))
+          encoded = base64.b64encode(raw).decode("ascii")
+          print("GURNOV_PHOTO_HEAD_REVIEW_BASE64_BEGIN")
+          for offset in range(0, len(encoded), 4000):
+              print("GURNOV_PHOTO_HEAD_REVIEW_B64:" + encoded[offset:offset + 4000])
+          print("GURNOV_PHOTO_HEAD_REVIEW_BASE64_END")
+          PY
       - name: Render full-body vector preview
         run: |
           python - <<'PY'
