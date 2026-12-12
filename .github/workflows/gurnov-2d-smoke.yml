@@ -117,6 +117,29 @@ jobs:
       - name: Render sampled arm poses for visual joint review
         run: |
           python scripts/gurnov-2d/render-arm-pose-sheet.py "${{ runner.temp }}/gurnov-arm-pose-sheet.png"
+      - name: Set up Node.js for real-browser animation validation
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install Playwright Chromium
+        run: |
+          npm install --prefix "${{ runner.temp }}/gurnov-browser" --no-save --no-package-lock playwright@1.58.2
+          "${{ runner.temp }}/gurnov-browser/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Validate greeting CSS animation in Chromium
+        env:
+          PLAYWRIGHT_MODULE: "${{ runner.temp }}/gurnov-browser/node_modules/playwright"
+          PREVIEW_URL: "http://127.0.0.1:8765/web-app/gurnov-editable-rig-preview.html"
+          POSE_SCREENSHOT_DIR: "${{ runner.temp }}/gurnov-browser-poses"
+        run: |
+          python -m http.server 8765 --bind 127.0.0.1 > "${{ runner.temp }}/gurnov-preview-http.log" 2>&1 &
+          SERVER_PID=$!
+          trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 20); do
+            if curl -fsS "$PREVIEW_URL" >/dev/null; then break; fi
+            sleep 1
+          done
+          node scripts/gurnov-2d/test-greeting-animation.browser.cjs
+          python scripts/gurnov-2d/render-browser-review-sheet.py "${{ runner.temp }}/gurnov-browser-poses" "${{ runner.temp }}/gurnov-browser-review.png"
       - name: Upload rendered preview
         continue-on-error: true
         uses: actions/upload-artifact@v4
