@@ -45,7 +45,7 @@
 <body>
 <main>
   <h1>Гурнов — основной редактируемый 2D SVG-риг</h1>
-  <p class="note">Стенд проверки анатомии. Сейчас активны только «Спокойно» и «Поддержка» — это единственные позы, оставленные доступными до завершения новой суставной системы. Остальные сцены отключены и не считаются готовыми анимациями. Персонаж размещён слева, примерно на четверти ширины экрана.</p>
+  <p class="note">Стенд проверки анатомии. Сейчас активны «Спокойно», «Приветствие» и «Поддержка». Приветствие проверено в Chromium по ключевым моментам CSS-анимации и границам SVG. Остальные сцены отключены до завершения суставной проверки. Персонаж размещён слева, примерно на четверти ширины экрана.</p>
   <div class="workspace">
     <section class="stage-card" aria-label="Предпросмотр персонажа">
       <div class="avatar-stage">
@@ -56,7 +56,7 @@
       <h2>Сцены</h2>
       <div class="scene-grid" role="group" aria-label="Выбор сцены">
         <button type="button" data-scene="idle" aria-pressed="true">Спокойно</button>
-        <button type="button" data-scene="greeting" aria-pressed="false" disabled title="Сцена будет включена после восстановления анатомического рига">Приветствие</button>
+        <button type="button" data-scene="greeting" aria-pressed="false">Приветствие</button>
         <button type="button" data-scene="encouragement" aria-pressed="false">Поддержка</button>
         <button type="button" data-scene="pointing" aria-pressed="false" disabled title="Сцена будет включена после восстановления анатомического рига">Указание</button>
         <button type="button" data-scene="warm-up" aria-pressed="false" disabled title="Сцена будет включена после восстановления анатомического рига">Разминка</button>

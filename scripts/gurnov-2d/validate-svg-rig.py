@@ -345,15 +345,18 @@ if "clamp(160px,26vw,370px)" not in preview:
 if "Демонстрация артикуляции" not in preview or "не синхронизирована" not in preview:
     fail("preview must disclose that speech demo is not audio-synchronized")
 
-for scene_id in EXPECTED_SCENES - {"idle", "encouragement"}:
+active_scenes = {"idle", "encouragement", "greeting"}
+for scene_id in EXPECTED_SCENES - active_scenes:
     pattern = rf'<button[^>]*data-scene="{re.escape(scene_id)}"[^>]*disabled'
     if not re.search(pattern, preview):
         fail(f"unvalidated scene button must be visibly disabled: {scene_id}")
-for scene_id in ("idle", "encouragement"):
+for scene_id in active_scenes:
     pattern = rf'<button[^>]*data-scene="{re.escape(scene_id)}"[^>]*>'
     match = re.search(pattern, preview)
     if not match or "disabled" in match.group(0):
-        fail(f"accepted scene must remain enabled: {scene_id}")
+        fail(f"validated scene must remain enabled: {scene_id}")
+if "Приветствие проверено в Chromium" not in preview:
+    fail("preview must disclose the real-browser greeting validation")
 if "Остальные сцены отключены" not in preview:
     fail("preview must explain that unfinished scenes are disabled")
 
