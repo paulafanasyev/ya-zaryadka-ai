@@ -138,8 +138,13 @@ jobs:
             if curl -fsS "$PREVIEW_URL" >/dev/null; then break; fi
             sleep 1
           done
+          set +e
           node scripts/gurnov-2d/test-greeting-animation.browser.cjs
+          BROWSER_STATUS=$?
           python scripts/gurnov-2d/render-browser-review-sheet.py "${{ runner.temp }}/gurnov-browser-poses" "${{ runner.temp }}/gurnov-browser-review.png"
+          SHEET_STATUS=$?
+          if [ "$BROWSER_STATUS" -ne 0 ]; then exit "$BROWSER_STATUS"; fi
+          exit "$SHEET_STATUS"
       - name: Upload rendered preview
         continue-on-error: true
         uses: actions/upload-artifact@v4
