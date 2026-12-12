@@ -170,6 +170,37 @@ for arm_id, required_parts, shoulder in (
     if hand_group is None or hand_group not in list(arm.iter()):
         fail(f"{arm_id} neutral hand must rotate with its sleeve")
 
+# Geometric overlap checks: IDs alone do not prove that adjacent vector parts touch.
+# These conservative path-control bounds must overlap at sleeve/cuff, cuff/palm,
+# and sleeve/jacket interfaces so a transform cannot expose a visible seam.
+def path_control_bounds(element_id):
+    node = by_id.get(element_id)
+    if node is None or local(node.tag) != "path":
+        fail(f"continuity geometry must be a <path>: {element_id}")
+    values = [float(value) for value in re.findall(r"-?\\d+(?:\\.\\d+)?", node.get("d", ""))]
+    if len(values) < 4 or len(values) % 2:
+        fail(f"path coordinates cannot be measured safely: {element_id}")
+    points = list(zip(values[0::2], values[1::2]))
+    return (min(x for x, _ in points), min(y for _, y in points),
+            max(x for x, _ in points), max(y for _, y in points))
+
+def require_overlap(first_id, second_id):
+    first = path_control_bounds(first_id)
+    second = path_control_bounds(second_id)
+    overlap_width = min(first[2], second[2]) - max(first[0], second[0])
+    overlap_height = min(first[3], second[3]) - max(first[1], second[1])
+    if overlap_width <= 0 or overlap_height <= 0:
+        fail(f"visible seam risk: {first_id} does not overlap {second_id}; bounds={first},{second}")
+    return {"parts": [first_id, second_id], "overlapViewBox": [round(overlap_width, 2), round(overlap_height, 2)]}
+
+arm_overlap_checks = []
+for side in ("left", "right"):
+    arm_overlap_checks.extend([
+        require_overlap(f"{side}-sleeve-shape", f"{side}-cuff"),
+        require_overlap(f"{side}-cuff", "left-palm" if side == "left" else "right-hand-neutral-shape"),
+        require_overlap(f"{side}-sleeve-shape", "jacket-body-shell"),
+    ])
+
 # Canonical illustration rebuild: clothing, hands, footwear and beard must stay as authored vector layers.
 for required_visual_id in (
     "jacket-body-shell", "jacket-central-zipper", "jacket-collar-left",
