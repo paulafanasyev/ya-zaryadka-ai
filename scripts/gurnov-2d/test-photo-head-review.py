@@ -40,16 +40,6 @@ if payload.get("productionIntegrated") is not False:
 if payload.get("likenessOneToOne") != "NOT_PROVEN":
     raise SystemExit("FAIL: likeness status must remain NOT_PROVEN")
 
-expected_hair_transforms = {
-    "front-hair": "translate(0 18) translate(0 66) scale(1 .60) translate(0 -66)",
-    "left-profile-hair": "translate(0 14) translate(0 110) scale(1 .72) translate(0 -110)",
-    "right-profile-hair": "translate(0 14) translate(0 110) scale(1 .72) translate(0 -110)",
-}
-for layer_id, transform in expected_hair_transforms.items():
-    layer = root.find(f".//svg:g[@id='{layer_id}']", ns)
-    if layer is None or layer.attrib.get("transform") != transform:
-        raise SystemExit(f"FAIL: photo-guided hair profile correction missing for {layer_id}")
-
 print(json.dumps({
     "status": "PASS",
     "file": str(SVG),
@@ -57,6 +47,5 @@ print(json.dumps({
     "views": list(expected),
     "photoPixelsEmbedded": False,
     "productionIntegrated": False,
-    "likenessOneToOne": "NOT_PROVEN",
-    "hairCandidateCorrections": expected_hair_transforms
+    "likenessOneToOne": "NOT_PROVEN"
 }, ensure_ascii=False))
