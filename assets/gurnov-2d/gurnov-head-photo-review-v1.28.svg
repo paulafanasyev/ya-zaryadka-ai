@@ -31,7 +31,7 @@
     <path d="M414 111 C422 105 427 111 425 125 C424 137 418 143 413 139 L409 127Z" fill="#d4a58e" stroke="#987668" stroke-width="1.2"/>
     <path d="M343 121 C346 117 349 123 349 132 M419 122 C416 118 414 125 414 132" fill="none" stroke="#a77d6b" stroke-width="1"/>
   </g>
-  <g id="front-hair" data-rig-layer="true" data-rig-parent="head" data-pivot="382,69" data-rig-motion="micro" data-rig-role="hair-mass-and-highlights" transform="translate(0 66) scale(1 .60) translate(0 -66)">
+  <g id="front-hair" data-rig-layer="true" data-rig-parent="head" data-pivot="382,69" data-rig-motion="micro" data-rig-role="hair-mass-and-highlights" transform="translate(0 18) translate(0 66) scale(1 .60) translate(0 -66)">
     <path d="M343 111 C337 101 336 88 340 77 C346 63 360 52 378 47 C395 43 409 47 420 58 C425 69 426 82 423 95 L419 114 C417 97 414 84 409 73 C400 65 389 63 378 64 C366 66 355 74 349 87 C346 96 345 104 343 111Z" fill="url(#front-gurnov-v112-hair)" stroke="#858c90" stroke-width="1.6"/>
     <path d="M343 88 C352 67 369 51 389 47 C403 45 414 49 421 58 C407 53 392 53 378 58 C362 64 351 77 343 94Z" fill="#e8e8e4"/>
     <path d="M346 81 C359 61 378 50 399 49 C407 49 414 53 420 59 C405 51 389 51 375 59 C361 66 352 76 346 87Z" fill="#f1f0eb"/>
@@ -98,7 +98,7 @@
 <path d="M399 111 C408 103 421 108 422 122 C423 137 415 149 405 147 L397 137Z" fill="#d1a18a" stroke="#987568" stroke-width="1.2"/>
 <path d="M405 119 C412 113 417 118 416 126 C415 135 409 140 404 135 C411 133 413 126 409 122Z" fill="none" stroke="#a87968" stroke-width="1.1"/>
 </g>
-<g id="left-profile-hair" data-rig-layer="true" data-rig-parent="head" data-pivot="390,69" data-rig-motion="micro" data-rig-role="swept-back-hair-mass" data-rig-order="1" data-source-shape-count="7" transform="translate(0 110) scale(1 .72) translate(0 -110)">
+<g id="left-profile-hair" data-rig-layer="true" data-rig-parent="head" data-pivot="390,69" data-rig-motion="micro" data-rig-role="swept-back-hair-mass" data-rig-order="1" data-source-shape-count="7" transform="translate(0 14) translate(0 110) scale(1 .72) translate(0 -110)">
 <path d="M355 112 C348 97 347 78 355 62 C365 43 386 35 406 38 C424 41 434 57 435 77 C436 98 429 120 422 137 L415 114 C416 91 405 72 390 66 C375 68 365 80 362 96Z" fill="url(#left-profile-gurnov-profile-hair)" stroke="#858c90" stroke-width="1.5"/>
 <path d="M355 78 C365 54 388 40 411 44 C421 46 429 53 433 63 C417 53 401 51 386 56 C371 62 362 72 355 88Z" fill="#efeee8"/>
 <path d="M360 68 C379 45 402 39 421 52 C405 47 386 53 371 69 C363 80 359 92 359 106Z" fill="#dfe0dc"/>
@@ -159,7 +159,7 @@
 <path d="M354 108 C347 105 342 112 344 125 C346 137 352 144 360 141 L366 130Z" fill="#d3a48d" stroke="#987568" stroke-width="1.2"/>
 <path d="M350 119 C353 113 359 114 361 121 C362 129 358 136 353 136 C357 130 357 123 353 121Z" fill="none" stroke="#a87968" stroke-width="1.05"/>
 </g>
-<g id="right-profile-hair" data-rig-layer="true" data-rig-parent="head" data-pivot="395,69" data-rig-motion="micro" data-rig-role="swept-back-hair-mass" data-rig-order="1" data-source-shape-count="7" transform="translate(0 110) scale(1 .72) translate(0 -110)">
+<g id="right-profile-hair" data-rig-layer="true" data-rig-parent="head" data-pivot="395,69" data-rig-motion="micro" data-rig-role="swept-back-hair-mass" data-rig-order="1" data-source-shape-count="7" transform="translate(0 14) translate(0 110) scale(1 .72) translate(0 -110)">
 <path d="M356 113 C349 99 348 81 354 65 C362 47 379 36 398 37 C417 38 431 51 435 69 C439 88 432 109 423 128 L416 113 C421 95 416 76 405 66 C392 59 376 66 369 81 L366 116Z" fill="url(#right-profile-gurnov-right-hair)" stroke="#858c90" stroke-width="1.5"/>
 <path d="M354 78 C361 56 380 41 402 42 C416 42 426 50 432 62 C416 52 398 50 384 57 C371 63 361 76 356 91Z" fill="#efeee8"/>
 <path d="M361 65 C374 45 395 39 414 47 C400 45 383 54 372 68 C365 78 360 91 360 103Z" fill="#dfe0dc"/>
