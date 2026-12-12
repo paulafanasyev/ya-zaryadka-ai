@@ -152,6 +152,26 @@ jobs:
               print("GURNOV_PHOTO_HEAD_REVIEW_V1_31_B64:" + encoded[offset:offset + 4000])
           print("GURNOV_PHOTO_HEAD_REVIEW_V1_31_BASE64_END")
           PY
+      - name: Validate straight profile nose tip contours
+        run: python scripts/gurnov-2d/test-profile-nose-v1.32.py
+      - name: Render straight-tip three-view profile candidate
+        run: |
+          python - <<'PY'
+          import base64, hashlib
+          from pathlib import Path
+          import cairosvg
+          source = "assets/gurnov-2d/gurnov-head-photo-review-v1.32.svg"
+          output = Path("${{ runner.temp }}/gurnov-head-photo-review-v1.32.png")
+          cairosvg.svg2png(url=source, write_to=str(output), output_width=1800, output_height=700)
+          raw = output.read_bytes()
+          assert len(raw) > 10000
+          print("PHOTO_HEAD_REVIEW_V1_32_SHA256", hashlib.sha256(raw).hexdigest(), "bytes", len(raw))
+          encoded = base64.b64encode(raw).decode("ascii")
+          print("GURNOV_PHOTO_HEAD_REVIEW_V1_32_BASE64_BEGIN")
+          for offset in range(0, len(encoded), 4000):
+              print("GURNOV_PHOTO_HEAD_REVIEW_V1_32_B64:" + encoded[offset:offset + 4000])
+          print("GURNOV_PHOTO_HEAD_REVIEW_V1_32_BASE64_END")
+          PY
       - name: Render full-body vector preview
         run: |
           python - <<'PY'
