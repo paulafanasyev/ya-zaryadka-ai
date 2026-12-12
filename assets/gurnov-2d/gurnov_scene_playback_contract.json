@@ -72,8 +72,33 @@
       "durationMs": 1150,
       "loop": true,
       "motions": {
-        "leftArm": "wave",
-        "rightArm": "mirrored-wave"
+        "leftArm": "raise-and-pulse-outward-wave",
+        "rightArm": "mirrored-raise-and-pulse-outward-wave"
+      },
+      "reducedMotion": "hold-symmetric-raised-greeting-pose",
+      "timing": {
+        "keyframesMs": [
+          0,
+          288,
+          633,
+          863,
+          1150
+        ],
+        "leftArmDegrees": [
+          4,
+          126,
+          126,
+          112,
+          4
+        ],
+        "rightArmDegrees": [
+          -4,
+          -126,
+          -126,
+          -112,
+          -4
+        ],
+        "easing": "ease-in-out"
       }
     },
     {
