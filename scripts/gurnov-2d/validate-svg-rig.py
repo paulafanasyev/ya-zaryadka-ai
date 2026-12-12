@@ -234,6 +234,15 @@ if not arm_scene_rules:
 if any("transform-box:fill-box" in rule or "transform-origin:" in rule for rule in arm_scene_rules):
     fail("arm scene overrides a calibrated shoulder pivot with a local fill-box pivot")
 
+# Greeting arms must rise outward on mirrored pivots; inward rotations make the torso
+# occlude one hand and pull the other arm across the chest.
+if String.raw`0%,100%{transform:rotate(4deg)}25%,55%{transform:rotate(68deg)}75%{transform:rotate(54deg)}` not in style:
+    fail("greeting left arm must raise outward from its calibrated shoulder")
+if String.raw`0%,100%{transform:rotate(-4deg)}25%,55%{transform:rotate(-68deg)}75%{transform:rotate(-54deg)}` not in style:
+    fail("greeting right arm must mirror the outward left-arm wave")
+if String.raw`svg[data-scene="greeting"] #leftArm{animation:none;transform:rotate(55deg)}svg[data-scene="greeting"] #rightArm{animation:none;transform:rotate(-55deg)}` not in style:
+    fail("reduced-motion greeting pose must remain symmetric and outward")
+
 for pivot in (
     "#leftArm{transform-origin:143px 224px!important}",
     "#rightArm{transform-origin:277px 224px!important}",
