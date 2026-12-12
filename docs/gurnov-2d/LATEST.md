@@ -3,7 +3,7 @@
 Обновлено: **12.12.2026, v1.30.0**.
 
 Рабочая ветка: `feat/gurny-svg-rig-library-copy`  
-Последний HEAD после обновления документации: `b91fd37a8bbfdec7a56ab75fe1d5a266c21905cc`  
+Последний commit, на котором подтверждён CI SUCCESS: `b91fd37a8bbfdec7a56ab75fe1d5a266c21905cc`  
 Последний коммит портретного SVG-кандидата: `2dc6345c1f052094b277c172acf820044298d349`  
 Основной редактируемый риг: `assets/gurnov-2d/gurnov_2d_rig.svg`  
 Изолированный review-кандидат: `assets/gurnov-2d/gurnov-head-photo-review-v1.30.svg`
