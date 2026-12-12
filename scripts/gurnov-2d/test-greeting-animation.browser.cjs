@@ -73,20 +73,32 @@ function assert(condition, message) {
           return Math.atan2(matrix.b, matrix.a) * 180 / Math.PI;
         }
         function viewBoxBounds(element) {
-          const box = element.getBBox();
-          const armToScreen = element.getScreenCTM();
           const screenToSvg = svg.getScreenCTM().inverse();
-          const corners = [
-            new DOMPoint(box.x, box.y),
-            new DOMPoint(box.x + box.width, box.y),
-            new DOMPoint(box.x, box.y + box.height),
-            new DOMPoint(box.x + box.width, box.y + box.height),
-          ].map(point => point.matrixTransform(armToScreen).matrixTransform(screenToSvg));
+          const shapes = [...element.querySelectorAll("path,rect,circle,ellipse,polygon,polyline,line")];
+          const points = [];
+          for (const shape of shapes) {
+            if (getComputedStyle(shape).display === "none") continue;
+            const box = shape.getBBox();
+            if (box.width === 0 && box.height === 0) continue;
+            const shapeToScreen = shape.getScreenCTM();
+            const corners = [
+              new DOMPoint(box.x, box.y),
+              new DOMPoint(box.x + box.width, box.y),
+              new DOMPoint(box.x, box.y + box.height),
+              new DOMPoint(box.x + box.width, box.y + box.height),
+            ];
+            for (const corner of corners) {
+              points.push(corner.matrixTransform(shapeToScreen).matrixTransform(screenToSvg));
+            }
+          }
+          if (points.length === 0) throw new Error("No visible vector geometry found in articulated arm");
+          // Conservative expansion for the thickest sleeve/cuff outlines (6 viewBox units).
+          const strokeAllowance = 3.5;
           return {
-            minX: Math.min(...corners.map(p => p.x)),
-            maxX: Math.max(...corners.map(p => p.x)),
-            minY: Math.min(...corners.map(p => p.y)),
-            maxY: Math.max(...corners.map(p => p.y)),
+            minX: Math.min(...points.map(p => p.x)) - strokeAllowance,
+            maxX: Math.max(...points.map(p => p.x)) + strokeAllowance,
+            minY: Math.min(...points.map(p => p.y)) - strokeAllowance,
+            maxY: Math.max(...points.map(p => p.y)) + strokeAllowance,
           };
         }
         return {
@@ -115,7 +127,7 @@ function assert(condition, message) {
       for (const entry of [["leftArm", measurement.leftBounds], ["rightArm", measurement.rightBounds]]) {
         const name = entry[0];
         const bounds = entry[1];
-        if (!(bounds.minX >= -2 && bounds.maxX <= 422 && bounds.minY >= -2 && bounds.maxY <= 762)) {
+        if (!(bounds.minX >= -4 && bounds.maxX <= 424 && bounds.minY >= -4 && bounds.maxY <= 764)) {
           clippingFailures.push({ pose: sample.label, arm: name, bounds });
         }
       }
