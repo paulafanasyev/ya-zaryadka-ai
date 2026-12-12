@@ -35,6 +35,20 @@ for index, (label, scene, left_angle, right_angle) in enumerate(POSES):
     if root.get("viewBox") != "0 0 420 760":
         raise SystemExit("FAIL: unexpected SVG viewBox")
     root.set("data-scene", scene)
+    # Test whether the torso's current paint order is masking raised sleeves.
+    # This changes only the diagnostic copy, never the canonical SVG source.
+    if scene == "greeting":
+        upper = next((node for node in root.iter() if node.get("id") == "upperBody"), None)
+        if upper is None:
+            raise SystemExit("FAIL: missing upperBody assembly")
+        children = {node.get("id"): node for node in list(upper) if node.get("id")}
+        required = ("neck", "torso", "leftArm", "rightArm", "head")
+        if any(name not in children for name in required):
+            raise SystemExit("FAIL: greeting depth-test layers are incomplete")
+        for child in list(upper):
+            upper.remove(child)
+        for name in required:
+            upper.append(children[name])
     nodes = {node.get("id"): node for node in root.iter() if node.get("id")}
     for node_id, angle, pivot in (
         ("leftArm", left_angle, (143, 224)),
