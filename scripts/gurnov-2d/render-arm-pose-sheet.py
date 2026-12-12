@@ -14,10 +14,10 @@ from PIL import Image, ImageDraw, ImageFont
 SOURCE = Path("assets/gurnov-2d/gurnov_2d_rig.svg")
 OUTPUT = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("gurnov-arm-pose-sheet.png")
 POSES = [
+    ("greeting: +68 / -68", "greeting", 68, -68),
+    ("greeting: -68 / +68", "greeting", -68, 68),
     ("greeting: +126 / -126", "greeting", 126, -126),
     ("greeting: -126 / +126", "greeting", -126, 126),
-    ("greeting: +126 / +126", "greeting", 126, 126),
-    ("greeting: -126 / -126", "greeting", -126, -126),
 ]
 CELL_W, CELL_H = 270, 475
 AVATAR_W, AVATAR_H = 250, 452
@@ -35,20 +35,12 @@ for index, (label, scene, left_angle, right_angle) in enumerate(POSES):
     if root.get("viewBox") != "0 0 420 760":
         raise SystemExit("FAIL: unexpected SVG viewBox")
     root.set("data-scene", scene)
-    # Test whether the torso's current paint order is masking raised sleeves.
-    # This changes only the diagnostic copy, never the canonical SVG source.
-    if scene == "greeting":
-        upper = next((node for node in root.iter() if node.get("id") == "upperBody"), None)
-        if upper is None:
-            raise SystemExit("FAIL: missing upperBody assembly")
-        children = {node.get("id"): node for node in list(upper) if node.get("id")}
-        required = ("neck", "torso", "leftArm", "rightArm", "head")
-        if any(name not in children for name in required):
-            raise SystemExit("FAIL: greeting depth-test layers are incomplete")
-        for child in list(upper):
-            upper.remove(child)
-        for name in required:
-            upper.append(children[name])
+    # Avoid applying CSS transform-origin on top of the explicit SVG rotate(cx,cy).
+    for style_node in root.iter():
+        if style_node.tag.endswith("style") and style_node.text:
+            style_node.text = style_node.text.replace("#leftArm,#rightArm{transform-box:view-box!important}", "")
+            style_node.text = style_node.text.replace("#leftArm{transform-origin:143px 224px!important}", "")
+            style_node.text = style_node.text.replace("#rightArm{transform-origin:277px 224px!important}", "")
     nodes = {node.get("id"): node for node in root.iter() if node.get("id")}
     for node_id, angle, pivot in (
         ("leftArm", left_angle, (143, 224)),
@@ -57,13 +49,13 @@ for index, (label, scene, left_angle, right_angle) in enumerate(POSES):
         node = nodes.get(node_id)
         if node is None:
             raise SystemExit(f"FAIL: missing articulated group {node_id}")
-        # Mirror the live CSS animation mechanism: the stylesheet owns
-        # transform-box and transform-origin in SVG viewBox coordinates.
+        # The renderer does not execute CSS keyframes. For a static sample,
+        # convert the live viewBox pivot into an explicit SVG rotate() center.
         if angle:
-            node.set("style", f"transform: rotate({angle}deg)")
+            node.set("transform", f"rotate({angle} {pivot[0]} {pivot[1]})")
         else:
-            node.attrib.pop("style", None)
-        node.attrib.pop("transform", None)
+            node.attrib.pop("transform", None)
+        node.attrib.pop("style", None)
 
     svg_bytes = ET.tostring(root, encoding="utf-8", xml_declaration=True)
     png_bytes = cairosvg.svg2png(
@@ -91,7 +83,7 @@ print(json.dumps({
     "bytes": len(raw),
     "sha256": hashlib.sha256(raw).hexdigest(),
     "poses": [{"label": p[0], "scene": p[1], "leftArmDegrees": p[2], "rightArmDegrees": p[3]} for p in POSES],
-    "renderMode": "static CSS transform samples using live SVG viewBox pivot rules; keyframe interpolation is not rendered"
+    "renderMode": "static SVG rotate(cx,cy) samples at calibrated shoulder pivots with CSS transform-origin removed; keyframe interpolation is not rendered"
 }, ensure_ascii=False))
 
 # Artifact upload may be blocked by the repository's Actions storage quota.
