@@ -177,7 +177,7 @@ def path_control_bounds(element_id):
     node = by_id.get(element_id)
     if node is None or local(node.tag) != "path":
         fail(f"continuity geometry must be a <path>: {element_id}")
-    values = [float(value) for value in re.findall(r"-?\\d+(?:\\.\\d+)?", node.get("d", ""))]
+    values = [float(value) for value in re.findall(r"-?\d+(?:\.\d+)?", node.get("d", ""))]
     if len(values) < 4 or len(values) % 2:
         fail(f"path coordinates cannot be measured safely: {element_id}")
     points = list(zip(values[0::2], values[1::2]))
@@ -355,5 +355,6 @@ print(json.dumps({
     "squatDurationMs": squat["durationMs"],
     "speakingDemoDurationMs": speaking["durationMs"],
     "speechCueCount": len(speech_timeline["cues"]),
+    "armContinuityOverlaps": arm_overlap_checks,
     "renderer": "checked separately by the workflow's CairoSVG render step"
 }, ensure_ascii=False, indent=2))
