@@ -41,9 +41,9 @@ if payload.get("likenessOneToOne") != "NOT_PROVEN":
     raise SystemExit("FAIL: likeness status must remain NOT_PROVEN")
 
 expected_hair_transforms = {
-    "front-hair": "translate(0 66) scale(1 .60) translate(0 -66)",
-    "left-profile-hair": "translate(0 110) scale(1 .72) translate(0 -110)",
-    "right-profile-hair": "translate(0 110) scale(1 .72) translate(0 -110)",
+    "front-hair": "translate(0 18) translate(0 66) scale(1 .60) translate(0 -66)",
+    "left-profile-hair": "translate(0 14) translate(0 110) scale(1 .72) translate(0 -110)",
+    "right-profile-hair": "translate(0 14) translate(0 110) scale(1 .72) translate(0 -110)",
 }
 for layer_id, transform in expected_hair_transforms.items():
     layer = root.find(f".//svg:g[@id='{layer_id}']", ns)
