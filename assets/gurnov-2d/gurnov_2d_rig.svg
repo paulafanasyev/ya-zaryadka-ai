@@ -92,6 +92,7 @@ svg[data-scene]:not([data-scene="encouragement"]) #right-hand-neutral{display:in
 svg[data-scene]:not([data-scene="encouragement"]) #right-hand-encouragement,
 svg[data-scene]:not([data-scene="encouragement"]) #right-hand-pointing{display:none!important}
 
+/* Arm continuity contract: sleeve, cuff and hand stay nested in the same rotating group. */
 /* Anatomical joint coordinates in the SVG viewBox; torso is drawn over sleeve roots. */
 #leftArm,#rightArm{transform-box:view-box!important}
 #leftArm{transform-origin:143px 224px!important}
