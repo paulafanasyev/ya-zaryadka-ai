@@ -160,7 +160,7 @@ for arm_id, required_parts, shoulder in (
     if missing_parts:
         fail(f"{arm_id} is not a continuous sleeve-cuff-hand assembly: {missing_parts}")
     sleeve = by_id.get(f"{'left' if arm_id == 'leftArm' else 'right'}-sleeve-shape")
-    match = re.search(r"M\\s*(-?\\d+(?:\\.\\d+)?)\\s+(-?\\d+(?:\\.\\d+)?)", sleeve.get("d", ""))
+    match = re.search(r"M\s*(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)", sleeve.get("d", ""))
     if not match:
         fail(f"{arm_id} sleeve has no measurable shoulder anchor")
     sx, sy = map(float, match.groups())
