@@ -146,6 +146,30 @@ if upper_body_children != required_body_order:
 if 'transform="translate(73.5 -2) rotate(4 210 170) scale(0.65)"' in ET.tostring(root, encoding="unicode"):
     fail("head views must not retain the old four-degree tilt")
 
+# Shoulder-to-hand continuity: sleeve, cuff and palm geometry must remain
+# descendants of one rotating arm group, rather than detached top-level pieces.
+for arm_id, required_parts, shoulder in (
+    ("leftArm", {"left-sleeve-shape", "left-cuff", "left-hand-neutral", "left-palm"}, (143, 224)),
+    ("rightArm", {"right-sleeve-shape", "right-cuff", "right-hand-neutral", "right-hand-neutral-shape"}, (277, 224)),
+):
+    arm = by_id.get(arm_id)
+    if arm is None:
+        fail(f"missing articulated arm group: {arm_id}")
+    descendants = child_ids(arm)
+    missing_parts = sorted(required_parts - descendants)
+    if missing_parts:
+        fail(f"{arm_id} is not a continuous sleeve-cuff-hand assembly: {missing_parts}")
+    sleeve = by_id.get(f"{'left' if arm_id == 'leftArm' else 'right'}-sleeve-shape")
+    match = re.search(r"M\\s*(-?\\d+(?:\\.\\d+)?)\\s+(-?\\d+(?:\\.\\d+)?)", sleeve.get("d", ""))
+    if not match:
+        fail(f"{arm_id} sleeve has no measurable shoulder anchor")
+    sx, sy = map(float, match.groups())
+    if abs(sx - shoulder[0]) > 3 or abs(sy - shoulder[1]) > 15:
+        fail(f"{arm_id} shoulder pivot is detached from sleeve root: pivot={shoulder}, sleeve=({sx}, {sy})")
+    hand_group = by_id.get("left-hand-neutral" if arm_id == "leftArm" else "right-hand-neutral")
+    if hand_group is None or hand_group not in list(arm.iter()):
+        fail(f"{arm_id} neutral hand must rotate with its sleeve")
+
 # Canonical illustration rebuild: clothing, hands, footwear and beard must stay as authored vector layers.
 for required_visual_id in (
     "jacket-body-shell", "jacket-central-zipper", "jacket-collar-left",
