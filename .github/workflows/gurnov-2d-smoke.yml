@@ -112,6 +112,26 @@ jobs:
               print("GURNOV_PHOTO_HEAD_REVIEW_V1_29_B64:" + encoded[offset:offset + 4000])
           print("GURNOV_PHOTO_HEAD_REVIEW_V1_29_BASE64_END")
           PY
+      - name: Validate hand-redrawn profile nose and goatee
+        run: python scripts/gurnov-2d/test-profile-features-v1.30.py
+      - name: Render refined three-view profile feature candidate
+        run: |
+          python - <<'PY'
+          import base64, hashlib
+          from pathlib import Path
+          import cairosvg
+          source = "assets/gurnov-2d/gurnov-head-photo-review-v1.30.svg"
+          output = Path("${{ runner.temp }}/gurnov-head-photo-review-v1.30.png")
+          cairosvg.svg2png(url=source, write_to=str(output), output_width=900, output_height=350)
+          raw = output.read_bytes()
+          assert len(raw) > 10000
+          print("PHOTO_HEAD_REVIEW_V1_30_SHA256", hashlib.sha256(raw).hexdigest(), "bytes", len(raw))
+          encoded = base64.b64encode(raw).decode("ascii")
+          print("GURNOV_PHOTO_HEAD_REVIEW_V1_30_BASE64_BEGIN")
+          for offset in range(0, len(encoded), 4000):
+              print("GURNOV_PHOTO_HEAD_REVIEW_V1_30_B64:" + encoded[offset:offset + 4000])
+          print("GURNOV_PHOTO_HEAD_REVIEW_V1_30_BASE64_END")
+          PY
       - name: Render full-body vector preview
         run: |
           python - <<'PY'
