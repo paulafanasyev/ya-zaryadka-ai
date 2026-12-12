@@ -212,6 +212,26 @@ jobs:
               print("GURNOV_HEAD_NECK_COLLAR_REVIEW_V1_34_B64:" + encoded[offset:offset + 4000])
           print("GURNOV_HEAD_NECK_COLLAR_REVIEW_V1_34_BASE64_END")
           PY
+      - name: Validate corrected head, neck and collar overlap
+        run: python scripts/gurnov-2d/test-neck-collar-fit-v1.35.py
+      - name: Render corrected head, neck and collar fit
+        run: |
+          python - <<'PY'
+          import base64, hashlib
+          from pathlib import Path
+          import cairosvg
+          source = "assets/gurnov-2d/gurnov-head-neck-collar-review-v1.35.svg"
+          output = Path("${{ runner.temp }}/gurnov-head-neck-collar-review-v1.35.png")
+          cairosvg.svg2png(url=source, write_to=str(output), output_width=840, output_height=570)
+          raw = output.read_bytes()
+          assert len(raw) > 10000
+          print("HEAD_NECK_COLLAR_REVIEW_V1_35_SHA256", hashlib.sha256(raw).hexdigest(), "bytes", len(raw))
+          encoded = base64.b64encode(raw).decode("ascii")
+          print("GURNOV_HEAD_NECK_COLLAR_REVIEW_V1_35_BASE64_BEGIN")
+          for offset in range(0, len(encoded), 4000):
+              print("GURNOV_HEAD_NECK_COLLAR_REVIEW_V1_35_B64:" + encoded[offset:offset + 4000])
+          print("GURNOV_HEAD_NECK_COLLAR_REVIEW_V1_35_BASE64_END")
+          PY
       - name: Render full-body vector preview
         run: |
           python - <<'PY'

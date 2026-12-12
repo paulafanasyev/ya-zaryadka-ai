@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="570" viewBox="0 0 420 285" role="img" aria-labelledby="title desc" data-review-status="candidate-not-accepted">
+<title id="title">Гурнов — проверка стыка головы, шеи и воротника v1.35</title>
+<desc id="desc">Изолированный фронтальный композиционный лист с фото-привязанной головой, шеей и воротником из действующего SVG-рига. Проверяет центровку и перекрытие; это не production-компонент и не подтверждение сходства 1:1.</desc>
+<metadata id="fit-metadata">{"revision":"1.35.0","status":"CANDIDATE_NOT_ACCEPTED","sourcePhoto":"PHOTO-2026-11-04-10-09-49-13.jpg","headSource":"assets/gurnov-2d/gurnov-head-photo-review-v1.33.svg","bodySource":"assets/gurnov-2d/gurnov_2d_rig.svg","headTransform":"translate(-174 -18)","faceWidthCalibration":"translate(384 0) scale(1.08 1) translate(-384 0)","measuredFaceWidthRatio":0.717,"faceCenterX":210,"neckCenterX":210,"beardBottomY":183,"neckTopY":164,"neckCenterTopY":173,"neckBottomY":232,"collarTopY":190,"beardCollarGap":7,"headNeckOverlap":10,"productionIntegrated":false,"photoPixelsEmbedded":false,"likenessOneToOne":"NOT_PROVEN"}</metadata>
+<defs>
+<defs>
+<linearGradient id="front-gurnov-v112-skin" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f2d0b9"/><stop offset=".56" stop-color="#e9bea5"/><stop offset="1" stop-color="#c99079"/></linearGradient>
+<linearGradient id="front-gurnov-v112-hair" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0efeb"/><stop offset=".48" stop-color="#c8cbcb"/><stop offset="1" stop-color="#8e969b"/></linearGradient>
+<linearGradient id="front-gurnov-v112-beard" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f2eb"/><stop offset="1" stop-color="#b9bdbe"/></linearGradient>
+</defs>
+<linearGradient id="review-blue" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#1674d2"/><stop offset="1" stop-color="#073d91"/></linearGradient>
+<style>
+ .fit-title{font:700 8px Arial,sans-serif;fill:#34536d;letter-spacing:.7px}
+ .fit-note{font:6px Arial,sans-serif;fill:#6e8191}
+ .fit-guide{stroke:#8699a7;stroke-width:.7;stroke-dasharray:3 3;opacity:.55}
+</style>
+</defs>
+<rect width="420" height="285" fill="#f4f6f7"/>
+<text class="fit-title" x="12" y="13">HEAD / NECK / COLLAR FIT · v1.35</text>
+<text class="fit-note" x="408" y="13" text-anchor="end">FRONTAL PHOTO #13 · CANDIDATE ONLY</text>
+<line class="fit-guide" x1="210" y1="12" x2="210" y2="280"/>
+<g id="review-neck" data-fit-neck-center-x="210" data-fit-neck-top-y="164" data-fit-neck-center-top-y="173" data-fit-neck-bottom-y="232">
+ <path id="review-neck-skin" d="M184 164 Q196 174 210 173 Q224 174 236 164 L237 215 Q225 232 210 232 Q195 232 183 215Z" fill="url(#front-gurnov-v112-skin)" stroke="#754d3c" stroke-width="2.6"/>
+ <path id="review-neck-shadow" d="M188 190 Q210 202 232 190 L232 212 Q210 225 188 212Z" fill="#bc765d" opacity=".24"/>
+</g>
+<path id="review-jacket-body-shell" d="M138 211 Q166 193 194 198 Q210 193 226 198 Q254 193 282 211 Q299 222 302 250 L315 408 Q319 432 294 442 Q253 454 210 454 Q167 454 126 442 Q101 432 105 408 L118 250 Q121 222 138 211Z" fill="url(#review-blue)" stroke="#082c65" stroke-width="6" stroke-linejoin="round"/>
+<path id="review-jacket-collar-underlay" d="M178 195 Q190 190 199 198 L210 211 L221 198 Q230 190 242 195 L238 221 Q226 238 210 240 Q194 238 182 221Z" fill="#06377f" stroke="#082c65" stroke-width="3.2" stroke-linejoin="round"/>
+<path id="review-jacket-collar-left" d="M177 199 L199 202 L210 218 L195 232 L166 211Z" fill="#1769bb" stroke="#dce9f5" stroke-width="2.8" stroke-linejoin="round"/>
+<path id="review-jacket-collar-right" d="M243 199 L221 202 L210 218 L225 232 L254 211Z" fill="#1769bb" stroke="#dce9f5" stroke-width="2.8" stroke-linejoin="round"/>
+<path id="review-jacket-inner-shirt" d="M201 202 L210 217 L219 202 L216 226 L210 232 L204 226Z" fill="#d9e1e8" stroke="#526980" stroke-width="1.3"/>
+<path id="review-jacket-inner-shirt-checks" d="M205 211l10 9m-10-2 7 7m-5-19 12 11" stroke="#6e8296" stroke-width="1.2" opacity=".9"/>
+<path id="review-jacket-shoulder-stripes-left" d="M134 216 Q149 207 164 207 L184 219" fill="none" stroke="#f0f4fa" stroke-width="4.1" stroke-linecap="round"/>
+<path id="review-jacket-shoulder-stripes-right" d="M286 216 Q271 207 256 207 L236 219" fill="none" stroke="#f0f4fa" stroke-width="4.1" stroke-linecap="round"/>
+<g id="review-photo-head-placement" transform="translate(-174 -18)">
+<g id="review-photo-head" data-fit-face-center-x="210" data-fit-beard-bottom-y="183" data-fit-neck-overlap="7" data-face-revision="1.18.0" data-sub-layer-revision="1.22.0" data-shape-preservation="photo-guided-vector-refinement" data-source-photo="PHOTO-2026-11-04-10-09-49-13.jpg" data-calibration-reference="1000076531.jpg" data-calibration-secondary-reference="1000075557.jpg" data-calibration-status="provisional-head-neck-collar-fit" data-fit-transform="translate(-174 -18)" data-pivot="381,194" aria-label="Кандидат совмещения головы, шеи и воротника; сходство 1:1 не принято" stroke-linecap="round" stroke-linejoin="round">
+
+  <g id="front-ears" data-rig-layer="true" data-rig-parent="head" data-pivot="381,126" data-rig-motion="fixed" data-rig-role="outer-ear-shapes">
+    <path d="M348 112 C340 105 335 111 337 125 C338 137 344 144 350 140 L354 128Z" fill="#d4a58e" stroke="#987668" stroke-width="1.2"/>
+    <path d="M414 111 C422 105 427 111 425 125 C424 137 418 143 413 139 L409 127Z" fill="#d4a58e" stroke="#987668" stroke-width="1.2"/>
+    <path d="M343 121 C346 117 349 123 349 132 M419 122 C416 118 414 125 414 132" fill="none" stroke="#a77d6b" stroke-width="1"/>
+  </g>
+  <g id="front-hair" data-rig-layer="true" data-rig-parent="head" data-pivot="382,69" data-rig-motion="micro" data-rig-role="hand-redrawn-low-side-swept-silver-hair" data-source-photo="PHOTO-2026-11-04-10-09-49-13.jpg" data-redraw-revision="1.29.0">
+    <path d="M343 117 C340 106 342 92 348 81 C355 68 369 58 384 55 C400 52 414 58 421 70 C427 80 427 96 423 112 L419 127 C420 111 417 97 411 86 C404 76 393 71 382 72 C369 74 358 85 353 99 C350 108 349 116 348 124Z" fill="url(#front-gurnov-v112-hair)" stroke="#858c90" stroke-width="1.5" stroke-linejoin="round"/>
+    <path d="M348 88 C357 72 371 61 386 58 C400 55 411 61 420 72 C409 65 397 63 385 66 C369 70 357 81 348 94Z" fill="#e8e8e4"/>
+    <path d="M353 79 C365 63 381 56 395 57 C384 60 372 68 363 83 C356 96 353 108 352 120 C350 107 349 92 353 79Z" fill="#b9bec0"/>
+    <path d="M372 59 C384 54 399 56 409 64 C397 59 385 59 374 65Z" fill="#f4f2ed"/>
+    <path d="M356 88 C366 72 381 63 395 62 M365 81 C377 68 392 64 406 68" fill="none" stroke="#f8f6ef" stroke-width="1.35" stroke-linecap="round" opacity=".9"/>
+    <path d="M381 57 C391 55 401 59 408 66" fill="none" stroke="#858d90" stroke-width="1.05" stroke-linecap="round" opacity=".85"/>
+    <path d="M344 96 C342 107 344 117 348 124" fill="none" stroke="#aeb4b7" stroke-width="1.7" stroke-linecap="round"/>
+  </g>
+  <g id="front-face_skin" data-rig-layer="true" data-rig-parent="head" data-pivot="384,124" data-rig-motion="fixed" data-rig-role="face-silhouette-and-shading" data-calibration-transform="translate(384 0) scale(1.08 1) translate(-384 0)" transform="translate(384 0) scale(1.08 1) translate(-384 0)">
+    <path d="M349 87 C358 73 372 66 385 66 C401 66 414 75 420 90 C423 109 419 133 412 153 C406 170 397 181 386 185 C374 183 362 175 355 160 C347 141 344 109 349 87Z" fill="url(#front-gurnov-v112-skin)" stroke="#a47d6c" stroke-width="1.25"/>
+    <path d="M352 101 C358 87 369 77 381 73 C370 82 363 94 360 110 C357 128 361 150 370 166 C359 156 352 136 352 117Z" fill="#f4d5c0" opacity=".76"/>
+    <path d="M414 92 C420 113 414 146 400 165 C409 143 412 117 409 96Z" fill="#c58e78" opacity=".48"/>
+    <path d="M356 82 C365 70 379 65 392 67" fill="none" stroke="#f5ddca" stroke-width="1.4" opacity=".8"/>
+  </g>
+  <g id="front-brows" data-rig-layer="true" data-rig-parent="head" data-pivot="383,107" data-rig-motion="expression" data-rig-role="light-flat-aged-eyebrows" data-source-photo="PHOTO-2026-11-04-10-09-49-13.jpg" data-redraw-revision="1.33.0">
+    <path d="M357 105 C363 103.5 369 103.5 374 105.2" fill="none" stroke="#a6a49d" stroke-width=".85" stroke-linecap="round"/>
+    <path d="M396 105.2 C401.5 103.5 407 103.6 412 106" fill="none" stroke="#a6a49d" stroke-width=".85" stroke-linecap="round"/>
+    <path d="M360 108 C364.5 106.7 369 106.8 373 108" fill="none" stroke="#c0b8ad" stroke-width=".7" stroke-linecap="round"/>
+    <path d="M398 108 C402 106.8 407 106.9 410 108.5" fill="none" stroke="#c0b8ad" stroke-width=".7" stroke-linecap="round"/>
+  </g>
+  <g id="front-eyes" data-rig-layer="true" data-rig-parent="head" data-pivot="383,117" data-rig-motion="expression" data-rig-role="smaller-relaxed-eyes-with-heavy-upper-lids" data-calibration-transform="photo-guided-neutral-eye-reduction" data-source-photo="PHOTO-2026-11-04-10-09-49-13.jpg" data-redraw-revision="1.33.0">
+    <path d="M360 115 C363.5 113.7 368.5 113.7 372 115.2 C369 117 364 117.5 361 116.7Z" fill="#eee5dc" stroke="#9c7a6b" stroke-width="1.05"/>
+    <path d="M399 115.2 C402.5 113.7 407 113.7 410 115.5 C407 117.3 403 117.5 400 116.7Z" fill="#eee5dc" stroke="#9c7a6b" stroke-width="1.05"/>
+    <path d="M359.5 115 C363 113.2 368 113.3 372.5 115" fill="none" stroke="#70645e" stroke-width="1.45" stroke-linecap="round"/>
+    <path d="M398.5 115.2 C402 113.3 407 113.4 410.5 115.4" fill="none" stroke="#70645e" stroke-width="1.45" stroke-linecap="round"/>
+    <ellipse cx="366.2" cy="115.9" rx="1.4" ry="1.8" fill="#778080"/>
+    <ellipse cx="404.8" cy="116.1" rx="1.4" ry="1.8" fill="#778080"/>
+    <circle cx="366.5" cy="115.8" r=".75" fill="#353d40"/>
+    <circle cx="405.1" cy="116" r=".75" fill="#353d40"/>
+    <path d="M360.5 118 C364 120 368.5 120 372 118.5 M399.5 118.5 C403 120 407.5 120 410 118.2" fill="none" stroke="#bd9584" stroke-width=".85"/>
+    <path d="M361 123 C364.5 125 369 125 372 123.7 M400 123.7 C403.5 125 407.5 125 410 123.2" fill="none" stroke="#ddb59e" stroke-width=".8" opacity=".72"/>
+  </g>
+  <g id="front-nose" data-rig-layer="true" data-rig-parent="head" data-pivot="385,132" data-rig-motion="fixed" data-rig-role="nose-contours" data-calibration-transform="translate(385 0) scale(.96 1) translate(-385 0)" transform="translate(385 0) scale(.96 1) translate(-385 0)">
+    <path d="M385 112 C384 123 383 135 382 144" fill="none" stroke="#b9826e" stroke-width="1.65"/>
+    <path d="M382 144 C383 148 386 150 388 150" fill="none" stroke="#a97868" stroke-width="1.5"/>
+    <path d="M389 150 C392 149 394 147 395 144" fill="none" stroke="#d59f88" stroke-width="1.1"/>
+    <path d="M384 147 C385 149 387 150 389 148" fill="none" stroke="#986f63" stroke-width="1.1"/>
+  </g>
+  <g id="front-moustache" data-rig-layer="true" data-rig-parent="head" data-pivot="388,157" data-rig-motion="expression" data-rig-role="moustache" data-calibration-transform="translate(386.5 0) scale(1.32 1) translate(-386.5 0)">
+    <path d="M374 160 C378 157 382 157 386 160 C390 157 395 157 399 160 C396 163 392 164 387 162.5 C382 164 377 163 374 160Z" fill="#c1c2bd" stroke="#999b98" stroke-width=".75"/>
+    <path d="M376 159 C380 158 383 159 386 160 C390 159 394 158 397 159" fill="none" stroke="#f0eee7" stroke-width="1.2"/>
+  </g>
+  <g id="front-mouth" data-rig-layer="true" data-rig-parent="head" data-pivot="387,167" data-rig-motion="expression" data-rig-role="mouth-lines" data-calibration-transform="translate(386 0) scale(1.05 1) translate(-386 0)">
+    <path d="M381 166 C384 166.8 388 166.8 391 166" fill="none" stroke="#9c7167" stroke-width="1.3"/>
+    <path d="M381 170 C384 170.8 388 170.8 391 170" fill="none" stroke="#956a60" stroke-width="1.2"/>
+    <path d="M383 173 C385 173.5 388 173.5 390 173" fill="none" stroke="#bd8979" stroke-width=".9"/>
+  </g>
+  <g id="front-beard" data-rig-layer="true" data-rig-parent="head" data-pivot="387,187" data-rig-motion="expression" data-rig-role="beard-mass-and-highlights" data-calibration-transform="translate(386 187) scale(1.45 1.05) translate(-386 -187)">
+    <path d="M373 176 C378 172 394 172 399 176 C398 187 394 196 388 200 C387 201 385 201 384 200 C378 196 374 187 373 176Z" fill="url(#front-gurnov-v112-beard)" stroke="#a7aaa8" stroke-width="1.1"/>
+    <path d="M378 179 C381 184 384 190 386 195 C389 190 392 184 395 179 C393 191 390 198 386 201 C381 197 379 190 378 179Z" fill="#f5f3ed"/>
+    <path d="M380 181 C382 189 384 193 386 195 M392 181 C390 189 388 193 386 195" fill="none" stroke="#c3c6c3" stroke-width=".9"/>
+    <path d="M382 197 C384 200 388 200 390 197" fill="none" stroke="#d9d9d3" stroke-width=".9"/>
+  </g>
+  <g id="front-static_detail" data-rig-layer="true" data-rig-parent="head" data-pivot="383,130" data-rig-motion="fixed" data-rig-role="facial-highlights-and-side-lines">
+    <path d="M351 132 C353 135 354 139 355 142 M414 132 C412 136 411 139 410 142" fill="none" stroke="#d4a58e" stroke-width=".8" opacity=".7"/>
+    <path d="M356 94 C364 90 372 89 380 91 M392 91 C400 90 407 93 413 98 M357 122 C361 124 366 125 371 124 M399 124 C404 125 409 124 414 122 M360 141 C364 146 369 149 374 151 M398 151 C403 148 407 145 411 141 M361 95 C367 92 373 92 378 93 M394 93 C400 92 405 94 410 97 M360 130 C364 132 369 132 373 130 M399 130 C403 132 408 132 412 130 M360 92 C370 86 380 85 389 87" fill="none" stroke="#f4d7c4" stroke-width=".8" opacity=".7"/>
+    <path d="M399 88 C406 90 411 94 415 100 M370 170 C374 173 378 174 382 174 M391 174 C395 173 399 171 402 168" fill="none" stroke="#c18c77" stroke-width=".8" opacity=".55"/>
+  </g>
+</g>
+</g>
+<text class="fit-note" x="12" y="278">NECK CENTER 210 · FACE CENTER 210 · CHIN/NECK OVERLAP 10 UNITS</text>
+<text class="fit-note" x="408" y="278" text-anchor="end">NOT A PRODUCTION REPLACEMENT</text>
+</svg>
