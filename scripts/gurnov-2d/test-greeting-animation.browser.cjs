@@ -1,0 +1,175 @@
+#!/usr/bin/env node
+"use strict";
+const fs = require("node:fs/promises");
+const path = require("node:path");
+const { chromium } = require(process.env.PLAYWRIGHT_MODULE || "playwright");
+const PREVIEW_URL = process.env.PREVIEW_URL || "http://127.0.0.1:8765/web-app/gurnov-editable-rig-preview.html";
+const OUTPUT_DIR = process.env.POSE_SCREENSHOT_DIR || "/tmp/gurnov-browser-poses";
+const SAMPLES = [
+  { label: "rest", timeMs: 0, left: 4, right: -4 },
+  { label: "raised", timeMs: 287.5, left: 126, right: -126 },
+  { label: "hold", timeMs: 632.5, left: 126, right: -126 },
+  { label: "outward-pulse", timeMs: 862.5, left: 130, right: -130 },
+];
+function assert(condition, message) {
+  if (!condition) throw new Error(message);
+}
+(async () => {
+  await fs.mkdir(OUTPUT_DIR, { recursive: true });
+  const browser = await chromium.launch({ headless: true, args: ["--no-sandbox"] });
+  try {
+    const page = await browser.newPage({
+      viewport: { width: 1280, height: 960 },
+      deviceScaleFactor: 1,
+      reducedMotion: "no-preference",
+    });
+    const pageErrors = [];
+    page.on("pageerror", error => pageErrors.push(error.message));
+    await page.goto(PREVIEW_URL, { waitUntil: "networkidle" });
+    await page.waitForFunction(() => {
+      const svg = document.querySelector("#rigMount svg");
+      const status = document.querySelector("#status");
+      return svg && status && status.textContent.includes("SVG загружен");
+    }, { timeout: 15000 });
+
+    const setup = await page.evaluate(async () => {
+      const svg = document.querySelector("#rigMount svg");
+      svg.dataset.scene = "greeting";
+      const left = svg.querySelector("#leftArm");
+      const right = svg.querySelector("#rightArm");
+      const leftAnimation = left.getAnimations().find(a => a.animationName === "gurnov-wave");
+      const rightAnimation = right.getAnimations().find(a => a.animationName === "gurnov-wave-mirror");
+      if (!leftAnimation || !rightAnimation) {
+        throw new Error("Both greeting CSS animations must attach to the live SVG arm groups");
+      }
+      leftAnimation.pause();
+      rightAnimation.pause();
+      await Promise.all([leftAnimation.ready, rightAnimation.ready]);
+      return {
+        viewBox: svg.getAttribute("viewBox"),
+        animationNames: [leftAnimation.animationName, rightAnimation.animationName],
+      };
+    });
+    assert(setup.viewBox === "0 0 420 760", "The browser preview changed the avatar viewBox");
+    assert(setup.animationNames.join(",") === "gurnov-wave,gurnov-wave-mirror", "Unexpected CSS animation names");
+
+    const results = [];
+    const svgLocator = page.locator("#rigMount svg");
+    for (const sample of SAMPLES) {
+      const measurement = await page.evaluate(async timeMs => {
+        const svg = document.querySelector("#rigMount svg");
+        const left = svg.querySelector("#leftArm");
+        const right = svg.querySelector("#rightArm");
+        const leftAnimation = left.getAnimations().find(a => a.animationName === "gurnov-wave");
+        const rightAnimation = right.getAnimations().find(a => a.animationName === "gurnov-wave-mirror");
+        leftAnimation.currentTime = timeMs;
+        rightAnimation.currentTime = timeMs;
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+
+        function rotation(element) {
+          const transform = getComputedStyle(element).transform;
+          const matrix = new DOMMatrixReadOnly(transform === "none" ? undefined : transform);
+          return Math.atan2(matrix.b, matrix.a) * 180 / Math.PI;
+        }
+        function viewBoxBounds(element) {
+          const box = element.getBBox();
+          const armToScreen = element.getScreenCTM();
+          const screenToSvg = svg.getScreenCTM().inverse();
+          const corners = [
+            new DOMPoint(box.x, box.y),
+            new DOMPoint(box.x + box.width, box.y),
+            new DOMPoint(box.x, box.y + box.height),
+            new DOMPoint(box.x + box.width, box.y + box.height),
+          ].map(point => point.matrixTransform(armToScreen).matrixTransform(screenToSvg));
+          return {
+            minX: Math.min(...corners.map(p => p.x)),
+            maxX: Math.max(...corners.map(p => p.x)),
+            minY: Math.min(...corners.map(p => p.y)),
+            maxY: Math.max(...corners.map(p => p.y)),
+          };
+        }
+        return {
+          leftAngle: rotation(left),
+          rightAngle: rotation(right),
+          leftBounds: viewBoxBounds(left),
+          rightBounds: viewBoxBounds(right),
+        };
+      }, sample.timeMs);
+
+      const angleError = Math.max(
+        Math.abs(measurement.leftAngle - sample.left),
+        Math.abs(measurement.rightAngle - sample.right),
+      );
+      assert(angleError < 1.5,
+        sample.label + ": rotation mismatch; expected " + sample.left + "/" + sample.right +
+        ", got " + measurement.leftAngle.toFixed(2) + "/" + measurement.rightAngle.toFixed(2));
+      for (const entry of [["leftArm", measurement.leftBounds], ["rightArm", measurement.rightBounds]]) {
+        const name = entry[0];
+        const bounds = entry[1];
+        assert(bounds.minX >= -2 && bounds.maxX <= 422 && bounds.minY >= -2 && bounds.maxY <= 762,
+          sample.label + ": " + name + " exceeds SVG frame: " + JSON.stringify(bounds));
+      }
+
+      const screenshotPath = path.join(OUTPUT_DIR, "gurnov-greeting-" + sample.label + ".png");
+      await svgLocator.screenshot({ path: screenshotPath, omitBackground: false });
+      results.push({
+        label: sample.label,
+        timeMs: sample.timeMs,
+        expectedDegrees: [sample.left, sample.right],
+        observedDegrees: [Number(measurement.leftAngle.toFixed(2)), Number(measurement.rightAngle.toFixed(2))],
+        leftBounds: Object.fromEntries(Object.entries(measurement.leftBounds).map(([k, v]) => [k, Number(v.toFixed(2))])),
+        rightBounds: Object.fromEntries(Object.entries(measurement.rightBounds).map(([k, v]) => [k, Number(v.toFixed(2))])),
+        screenshot: screenshotPath,
+      });
+    }
+
+    const reducedPage = await browser.newPage({
+      viewport: { width: 1280, height: 960 },
+      reducedMotion: "reduce",
+    });
+    await reducedPage.goto(PREVIEW_URL, { waitUntil: "networkidle" });
+    await reducedPage.waitForFunction(() => document.querySelector("#rigMount svg") &&
+      document.querySelector("#status")?.textContent.includes("SVG загружен"));
+    const reduced = await reducedPage.evaluate(() => {
+      const svg = document.querySelector("#rigMount svg");
+      svg.dataset.scene = "greeting";
+      const read = id => {
+        const node = svg.querySelector("#" + id);
+        const matrix = new DOMMatrixReadOnly(getComputedStyle(node).transform);
+        return Math.atan2(matrix.b, matrix.a) * 180 / Math.PI;
+      };
+      return {
+        mediaMatches: matchMedia("(prefers-reduced-motion: reduce)").matches,
+        left: read("leftArm"),
+        right: read("rightArm"),
+        activeAnimations: [
+          ...svg.querySelector("#leftArm").getAnimations(),
+          ...svg.querySelector("#rightArm").getAnimations(),
+        ].length,
+      };
+    });
+    assert(reduced.mediaMatches, "Reduced-motion browser context was not applied");
+    assert(Math.abs(reduced.left - 126) < 1.5 && Math.abs(reduced.right + 126) < 1.5,
+      "Reduced-motion pose mismatch: " + JSON.stringify(reduced));
+    assert(reduced.activeAnimations === 0, "Reduced-motion mode must not run greeting animations");
+    assert(pageErrors.length === 0, "Browser page errors: " + pageErrors.join("; "));
+
+    console.log(JSON.stringify({
+      status: "PASS",
+      browser: "Chromium",
+      preview: PREVIEW_URL,
+      scene: "greeting",
+      sampledFrameCount: results.length,
+      samples: results,
+      reducedMotion: reduced,
+      pageErrors,
+      note: "CSSAnimation.currentTime sampled in a real browser; validates keyframes and SVG bounds, not original photo likeness."
+    }, null, 2));
+    await reducedPage.close();
+  } finally {
+    await browser.close();
+  }
+})().catch(error => {
+  console.error(error.stack || error);
+  process.exitCode = 1;
+});
