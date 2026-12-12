@@ -7,9 +7,9 @@ const PREVIEW_URL = process.env.PREVIEW_URL || "http://127.0.0.1:8765/web-app/gu
 const OUTPUT_DIR = process.env.POSE_SCREENSHOT_DIR || "/tmp/gurnov-browser-poses";
 const SAMPLES = [
   { label: "rest", timeMs: 0, left: 4, right: -4 },
-  { label: "raised", timeMs: 287.5, left: 126, right: -126 },
-  { label: "hold", timeMs: 632.5, left: 126, right: -126 },
-  { label: "outward-pulse", timeMs: 862.5, left: 130, right: -130 },
+  { label: "raised", timeMs: 287.5, left: 132, right: -132 },
+  { label: "hold", timeMs: 632.5, left: 132, right: -132 },
+  { label: "outward-pulse", timeMs: 862.5, left: 136, right: -136 },
 ];
 function assert(condition, message) {
   if (!condition) throw new Error(message);
@@ -173,7 +173,7 @@ function assert(condition, message) {
       };
     });
     assert(reduced.mediaMatches, "Reduced-motion browser context was not applied");
-    assert(Math.abs(reduced.left - 126) < 1.5 && Math.abs(reduced.right + 126) < 1.5,
+    assert(Math.abs(reduced.left - 132) < 1.5 && Math.abs(reduced.right + 132) < 1.5,
       "Reduced-motion pose mismatch: " + JSON.stringify(reduced));
     assert(reduced.activeAnimations === 0, "Reduced-motion mode must not run greeting animations");
     assert(pageErrors.length === 0, "Browser page errors: " + pageErrors.join("; "));

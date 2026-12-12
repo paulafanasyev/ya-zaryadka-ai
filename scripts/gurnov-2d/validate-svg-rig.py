@@ -236,11 +236,11 @@ if any("transform-box:fill-box" in rule or "transform-origin:" in rule for rule 
 
 # Greeting arms must rise outward on mirrored pivots; inward rotations make the torso
 # occlude one hand and pull the other arm across the chest.
-if r'0%,100%{transform:rotate(4deg)}25%,55%{transform:rotate(126deg)}75%{transform:rotate(130deg)}' not in style:
+if r'0%,100%{transform:rotate(4deg)}25%,55%{transform:rotate(132deg)}75%{transform:rotate(136deg)}' not in style:
     fail("greeting left arm must raise to the calibrated symmetric V pose and pulse outward")
-if r'0%,100%{transform:rotate(-4deg)}25%,55%{transform:rotate(-126deg)}75%{transform:rotate(-130deg)}' not in style:
+if r'0%,100%{transform:rotate(-4deg)}25%,55%{transform:rotate(-132deg)}75%{transform:rotate(-136deg)}' not in style:
     fail("greeting right arm must mirror the calibrated symmetric V pose")
-if 'svg[data-scene="greeting"] #leftArm{animation:none;transform:rotate(126deg)}svg[data-scene="greeting"] #rightArm{animation:none;transform:rotate(-126deg)}' not in style:
+if 'svg[data-scene="greeting"] #leftArm{animation:none;transform:rotate(132deg)}svg[data-scene="greeting"] #rightArm{animation:none;transform:rotate(-132deg)}' not in style:
     fail("reduced-motion greeting pose must remain symmetric and outward")
 
 greeting_contract = next((scene for scene in scene_library.get("scenes", []) if scene.get("id") == "greeting"), None)
@@ -249,9 +249,9 @@ if not greeting_contract:
 if greeting_contract.get("reducedMotion") != "hold-symmetric-raised-greeting-pose":
     fail("greeting scene contract must describe the static symmetric raised pose")
 greeting_timing = greeting_contract.get("timing", {})
-if greeting_timing.get("leftArmDegrees") != [4, 126, 126, 130, 4]:
+if greeting_timing.get("leftArmDegrees") != [4, 132, 132, 136, 4]:
     fail("greeting left-arm timing must match the rendered V-pose choreography")
-if greeting_timing.get("rightArmDegrees") != [-4, -126, -126, -130, -4]:
+if greeting_timing.get("rightArmDegrees") != [-4, -132, -132, -136, -4]:
     fail("greeting right-arm timing must mirror the left arm")
 
 for pivot in (

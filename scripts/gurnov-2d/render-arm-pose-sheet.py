@@ -15,8 +15,8 @@ SOURCE = Path("assets/gurnov-2d/gurnov_2d_rig.svg")
 OUTPUT = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("gurnov-arm-pose-sheet.png")
 POSES = [
     ("greeting · rest", "greeting", 4, -4),
-    ("greeting · raised V", "greeting", 126, -126),
-    ("greeting · outward pulse", "greeting", 130, -130),
+    ("greeting · raised V", "greeting", 132, -132),
+    ("greeting · outward pulse", "greeting", 136, -136),
     ("idle · neutral", "idle", 0, 0),
 ]
 CELL_W, CELL_H = 270, 475
