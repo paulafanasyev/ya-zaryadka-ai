@@ -54,6 +54,7 @@ function assert(condition, message) {
     assert(setup.animationNames.join(",") === "gurnov-wave,gurnov-wave-mirror", "Unexpected CSS animation names");
 
     const results = [];
+    const clippingFailures = [];
     const svgLocator = page.locator("#rigMount svg");
     for (const sample of SAMPLES) {
       const measurement = await page.evaluate(async timeMs => {
@@ -93,6 +94,12 @@ function assert(condition, message) {
           rightAngle: rotation(right),
           leftBounds: viewBoxBounds(left),
           rightBounds: viewBoxBounds(right),
+          leftPivot: new DOMPoint(143, 224).matrixTransform(left.getScreenCTM()).matrixTransform(svg.getScreenCTM().inverse()).toJSON(),
+          rightPivot: new DOMPoint(277, 224).matrixTransform(right.getScreenCTM()).matrixTransform(svg.getScreenCTM().inverse()).toJSON(),
+          leftTransform: getComputedStyle(left).transform,
+          rightTransform: getComputedStyle(right).transform,
+          leftTransformOrigin: getComputedStyle(left).transformOrigin,
+          rightTransformOrigin: getComputedStyle(right).transformOrigin,
         };
       }, sample.timeMs);
 
@@ -103,15 +110,15 @@ function assert(condition, message) {
       assert(angleError < 1.5,
         sample.label + ": rotation mismatch; expected " + sample.left + "/" + sample.right +
         ", got " + measurement.leftAngle.toFixed(2) + "/" + measurement.rightAngle.toFixed(2));
+      const screenshotPath = path.join(OUTPUT_DIR, "gurnov-greeting-" + sample.label + ".png");
+      await svgLocator.screenshot({ path: screenshotPath, omitBackground: false });
       for (const entry of [["leftArm", measurement.leftBounds], ["rightArm", measurement.rightBounds]]) {
         const name = entry[0];
         const bounds = entry[1];
-        assert(bounds.minX >= -2 && bounds.maxX <= 422 && bounds.minY >= -2 && bounds.maxY <= 762,
-          sample.label + ": " + name + " exceeds SVG frame: " + JSON.stringify(bounds));
+        if (!(bounds.minX >= -2 && bounds.maxX <= 422 && bounds.minY >= -2 && bounds.maxY <= 762)) {
+          clippingFailures.push({ pose: sample.label, arm: name, bounds });
+        }
       }
-
-      const screenshotPath = path.join(OUTPUT_DIR, "gurnov-greeting-" + sample.label + ".png");
-      await svgLocator.screenshot({ path: screenshotPath, omitBackground: false });
       results.push({
         label: sample.label,
         timeMs: sample.timeMs,
@@ -119,6 +126,11 @@ function assert(condition, message) {
         observedDegrees: [Number(measurement.leftAngle.toFixed(2)), Number(measurement.rightAngle.toFixed(2))],
         leftBounds: Object.fromEntries(Object.entries(measurement.leftBounds).map(([k, v]) => [k, Number(v.toFixed(2))])),
         rightBounds: Object.fromEntries(Object.entries(measurement.rightBounds).map(([k, v]) => [k, Number(v.toFixed(2))])),
+        leftPivot: measurement.leftPivot,
+        rightPivot: measurement.rightPivot,
+        leftTransform: measurement.leftTransform,
+        rightTransform: measurement.rightTransform,
+        transformOrigins: [measurement.leftTransformOrigin, measurement.rightTransformOrigin],
         screenshot: screenshotPath,
       });
     }
@@ -163,8 +175,10 @@ function assert(condition, message) {
       samples: results,
       reducedMotion: reduced,
       pageErrors,
+      clippingFailures,
       note: "CSSAnimation.currentTime sampled in a real browser; validates keyframes and SVG bounds, not original photo likeness."
     }, null, 2));
+    assert(clippingFailures.length === 0, "Arm geometry exceeds viewBox: " + JSON.stringify(clippingFailures));
     await reducedPage.close();
   } finally {
     await browser.close();
