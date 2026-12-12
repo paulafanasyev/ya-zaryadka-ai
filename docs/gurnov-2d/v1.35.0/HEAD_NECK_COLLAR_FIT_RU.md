@@ -20,3 +20,10 @@
 - SVG review-композиция остаётся отдельным кандидатом.
 - Левый/правый профиль, движение головы, мимика, Android/device и сходство 1:1 остаются NOT PROVEN.
 - Main не менялся; production rig не заменялся; APK не собирался.
+## CI evidence
+
+- Full GitHub Actions [run 49004581238](https://github.com/paulafanasyev/ya-zaryadka-ai/actions/runs/49004581238) — **SUCCESS**; `vector-puppet-smoke` and `v1-24-vector-validation` both passed.
+- Exact run SHA: `fe5155f2c1fa9e93fbf51c55c0ea18164502489e`.
+- PNG fit-render: 840×570; SHA-256 `d626d406c96b28f507dc2d459b58c37c031d6cd0dc0c1dfc942445141170df87`.
+- Fit test: face/neck center x=210; head/neck overlap 10 units; beard-to-collar gap 7 units.
+- These checks prove composition geometry and render only; likeness 1:1 remains NOT PROVEN.
