@@ -57,10 +57,13 @@ for index, (label, scene, left_angle, right_angle) in enumerate(POSES):
         node = nodes.get(node_id)
         if node is None:
             raise SystemExit(f"FAIL: missing articulated group {node_id}")
+        # Mirror the live CSS animation mechanism: the stylesheet owns
+        # transform-box and transform-origin in SVG viewBox coordinates.
         if angle:
-            node.set("transform", f"rotate({angle} {pivot[0]} {pivot[1]})")
+            node.set("style", f"transform: rotate({angle}deg)")
         else:
-            node.attrib.pop("transform", None)
+            node.attrib.pop("style", None)
+        node.attrib.pop("transform", None)
 
     svg_bytes = ET.tostring(root, encoding="utf-8", xml_declaration=True)
     png_bytes = cairosvg.svg2png(
@@ -88,7 +91,7 @@ print(json.dumps({
     "bytes": len(raw),
     "sha256": hashlib.sha256(raw).hexdigest(),
     "poses": [{"label": p[0], "scene": p[1], "leftArmDegrees": p[2], "rightArmDegrees": p[3]} for p in POSES],
-    "renderMode": "static sampled SVG transforms; CSS keyframe interpolation is not rendered"
+    "renderMode": "static CSS transform samples using live SVG viewBox pivot rules; keyframe interpolation is not rendered"
 }, ensure_ascii=False))
 
 # Artifact upload may be blocked by the repository's Actions storage quota.
