@@ -234,6 +234,50 @@ function assert(condition, message) {
     assert(Math.abs(reduced.left - 132) < 1.5 && Math.abs(reduced.right + 132) < 1.5,
       "Reduced-motion pose mismatch: " + JSON.stringify(reduced));
     assert(reduced.activeAnimations === 0, "Reduced-motion mode must not run greeting animations");
+
+    const mobilePage = await browser.newPage({
+      viewport: { width: 390, height: 844 },
+      deviceScaleFactor: 1,
+      isMobile: true,
+      hasTouch: true,
+      reducedMotion: "no-preference",
+    });
+    mobilePage.on("pageerror", error => pageErrors.push("mobile: " + error.message));
+    await mobilePage.goto(PREVIEW_URL, { waitUntil: "networkidle" });
+    await mobilePage.waitForFunction(() => document.querySelector("#rigMount svg") &&
+      document.querySelector("#status")?.textContent.includes("SVG загружен"));
+    const mobileLayout = await mobilePage.evaluate(() => {
+      const stage = document.querySelector(".stage-card").getBoundingClientRect();
+      const avatar = document.querySelector("#rigMount svg").getBoundingClientRect();
+      const controls = document.querySelector(".controls").getBoundingClientRect();
+      return {
+        viewportWidth: window.innerWidth,
+        documentWidth: document.documentElement.scrollWidth,
+        stage: { left: stage.left, right: stage.right, width: stage.width },
+        avatar: { left: avatar.left, right: avatar.right, width: avatar.width },
+        controls: { left: controls.left, right: controls.right, width: controls.width },
+        greetingDisabled: document.querySelector('button[data-scene="greeting"]').disabled,
+        otherUnvalidatedDisabled: [...document.querySelectorAll("button[data-scene]")]
+          .filter(button => !["idle", "encouragement", "greeting"].includes(button.dataset.scene))
+          .every(button => button.disabled),
+      };
+    });
+    assert(mobileLayout.documentWidth <= mobileLayout.viewportWidth + 1,
+      "Mobile preview must not overflow horizontally: " + JSON.stringify(mobileLayout));
+    assert(mobileLayout.stage.left >= -1 && mobileLayout.stage.width <= mobileLayout.viewportWidth * 0.4,
+      "Avatar must stay in the left-quarter mobile column: " + JSON.stringify(mobileLayout.stage));
+    assert(mobileLayout.avatar.left >= mobileLayout.stage.left - 1 &&
+      mobileLayout.avatar.right <= mobileLayout.stage.right + 1,
+      "Mobile avatar must stay inside its preview column: " + JSON.stringify(mobileLayout));
+    assert(mobileLayout.controls.right <= mobileLayout.viewportWidth + 1,
+      "Mobile controls must remain inside the viewport: " + JSON.stringify(mobileLayout.controls));
+    assert(!mobileLayout.greetingDisabled && mobileLayout.otherUnvalidatedDisabled,
+      "Mobile preview scene gating is incorrect");
+    await mobilePage.locator('button[data-scene="greeting"]').click();
+    await mobilePage.waitForFunction(() => document.querySelector("#rigMount svg")?.dataset.scene === "greeting");
+    await mobilePage.screenshot({ path: path.join(OUTPUT_DIR, "gurnov-mobile-preview.png"), fullPage: true });
+    await mobilePage.close();
+
     assert(pageErrors.length === 0, "Browser page errors: " + pageErrors.join("; "));
 
     console.log(JSON.stringify({
@@ -244,6 +288,7 @@ function assert(condition, message) {
       sampledFrameCount: results.length,
       sceneControls: greetingControl,
       encouragementRegression: encouragement,
+      mobileLayout,
       samples: results,
       reducedMotion: reduced,
       pageErrors,
