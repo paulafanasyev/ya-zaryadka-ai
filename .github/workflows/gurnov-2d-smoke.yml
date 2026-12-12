@@ -114,6 +114,9 @@ jobs:
           assert output.exists() and output.stat().st_size > 5000
           print("PASS", output, output.stat().st_size)
           PY
+      - name: Render sampled arm poses for visual joint review
+        run: |
+          python scripts/gurnov-2d/render-arm-pose-sheet.py "${{ runner.temp }}/gurnov-arm-pose-sheet.png"
       - name: Upload rendered preview
         continue-on-error: true
         uses: actions/upload-artifact@v4
