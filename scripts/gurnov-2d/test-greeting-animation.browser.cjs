@@ -32,15 +32,38 @@ function assert(condition, message) {
       return svg && status && status.textContent.includes("SVG загружен");
     }, { timeout: 15000 });
 
+    const greetingButton = page.locator('button[data-scene="greeting"]');
+    const idleButton = page.locator('button[data-scene="idle"]');
+    await greetingButton.click();
+    await page.waitForFunction(() => document.querySelector("#rigMount svg")?.dataset.scene === "greeting");
+    const greetingControl = await page.evaluate(() => ({
+      scene: document.querySelector("#rigMount svg").dataset.scene,
+      greetingPressed: document.querySelector('button[data-scene="greeting"]').getAttribute("aria-pressed"),
+      greetingDisabled: document.querySelector('button[data-scene="greeting"]').disabled,
+      otherUnvalidatedDisabled: [...document.querySelectorAll("button[data-scene]")]
+        .filter(button => !["idle", "encouragement", "greeting"].includes(button.dataset.scene))
+        .every(button => button.disabled),
+    }));
+    assert(greetingControl.scene === "greeting" && greetingControl.greetingPressed === "true",
+      "Clicking greeting must select the greeting scene and update aria-pressed");
+    assert(greetingControl.greetingDisabled === false && greetingControl.otherUnvalidatedDisabled,
+      "Greeting must be enabled while all other unvalidated scenes stay disabled");
+
+    await idleButton.click();
+    await page.waitForFunction(() => document.querySelector("#rigMount svg")?.dataset.scene === "idle");
+    assert(await idleButton.getAttribute("aria-pressed") === "true",
+      "Clicking idle must return the avatar to the neutral scene");
+    await greetingButton.click();
+    await page.waitForFunction(() => document.querySelector("#rigMount svg")?.dataset.scene === "greeting");
+
     const setup = await page.evaluate(async () => {
       const svg = document.querySelector("#rigMount svg");
-      svg.dataset.scene = "greeting";
       const left = svg.querySelector("#leftArm");
       const right = svg.querySelector("#rightArm");
       const leftAnimation = left.getAnimations().find(a => a.animationName === "gurnov-wave");
       const rightAnimation = right.getAnimations().find(a => a.animationName === "gurnov-wave-mirror");
       if (!leftAnimation || !rightAnimation) {
-        throw new Error("Both greeting CSS animations must attach to the live SVG arm groups");
+        throw new Error("Both greeting CSS animations must attach after real UI selection");
       }
       leftAnimation.pause();
       rightAnimation.pause();
@@ -154,9 +177,10 @@ function assert(condition, message) {
     await reducedPage.goto(PREVIEW_URL, { waitUntil: "networkidle" });
     await reducedPage.waitForFunction(() => document.querySelector("#rigMount svg") &&
       document.querySelector("#status")?.textContent.includes("SVG загружен"));
+    await reducedPage.locator('button[data-scene="greeting"]').click();
+    await reducedPage.waitForFunction(() => document.querySelector("#rigMount svg")?.dataset.scene === "greeting");
     const reduced = await reducedPage.evaluate(() => {
       const svg = document.querySelector("#rigMount svg");
-      svg.dataset.scene = "greeting";
       const read = id => {
         const node = svg.querySelector("#" + id);
         const matrix = new DOMMatrixReadOnly(getComputedStyle(node).transform);
@@ -184,6 +208,7 @@ function assert(condition, message) {
       preview: PREVIEW_URL,
       scene: "greeting",
       sampledFrameCount: results.length,
+      sceneControls: greetingControl,
       samples: results,
       reducedMotion: reduced,
       pageErrors,
