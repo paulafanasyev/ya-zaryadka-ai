@@ -14,10 +14,10 @@ from PIL import Image, ImageDraw, ImageFont
 SOURCE = Path("assets/gurnov-2d/gurnov_2d_rig.svg")
 OUTPUT = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("gurnov-arm-pose-sheet.png")
 POSES = [
-    ("greeting: +68 / -68", "greeting", 68, -68),
-    ("greeting: -68 / +68", "greeting", -68, 68),
-    ("greeting: +68 / +68", "greeting", 68, 68),
-    ("greeting: -68 / -68", "greeting", -68, -68),
+    ("greeting: +126 / -126", "greeting", 126, -126),
+    ("greeting: -126 / +126", "greeting", -126, 126),
+    ("greeting: +126 / +126", "greeting", 126, 126),
+    ("greeting: -126 / -126", "greeting", -126, -126),
 ]
 CELL_W, CELL_H = 270, 475
 AVATAR_W, AVATAR_H = 250, 452
