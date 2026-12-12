@@ -160,6 +160,17 @@ for required_visual_id in (
     if required_visual_id not in by_id:
         fail(f"canonical 2D anatomy/clothing layer missing: {required_visual_id}")
 
+# Arm-only scenes must not be swallowed by the former global safety override.
+safety_start = style.find("Shoulder pivots are calibrated")
+safety_end = style.find("/* Anatomical joint coordinates", safety_start)
+if safety_start < 0 or safety_end < 0:
+    fail("calibrated shoulder-pivot safety block is missing")
+safety_block = style[safety_start:safety_end]
+if "#leftArm" in safety_block or "#rightArm" in safety_block:
+    fail("global safety block still suppresses calibrated arm choreography")
+if 'svg[data-scene="squat"] #leftArm' not in safety_block or 'svg[data-scene="squat"] #rightArm' not in safety_block:
+    fail("squat arm choreography must remain gated until lower-body rig validation")
+
 for pivot in (
     "#leftArm{transform-origin:143px 224px!important}",
     "#rightArm{transform-origin:277px 224px!important}",
