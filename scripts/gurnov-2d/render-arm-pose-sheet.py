@@ -16,7 +16,7 @@ OUTPUT = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("gurnov-arm-pose-sheet
 POSES = [
     ("greeting · rest", "greeting", 4, -4),
     ("greeting · raised V", "greeting", 126, -126),
-    ("greeting · outward pulse", "greeting", 112, -112),
+    ("greeting · outward pulse", "greeting", 130, -130),
     ("idle · neutral", "idle", 0, 0),
 ]
 CELL_W, CELL_H = 270, 475
