@@ -54,10 +54,11 @@
     "videoMustBeRenderedAndInspected": true
   },
   "knownCurrentLimitations": [
-    "The SVG contains a temporary CSS safety override that suppresses most scene motion except encouragement until anatomical pivots are revalidated.",
     "CSS scene declarations therefore do not prove that all scene animations are currently active.",
     "The stored speaking scene is a preview timer, not audio-synchronized lip movement.",
-    "No rendered video is certified by this metadata file."
+    "No rendered video is certified by this metadata file.",
+    "Torso and lower-body choreography remain safety-gated; the squat scene remains fully gated.",
+    "Arm-only choreography is enabled around the calibrated shoulder pivots (left 143,224; right 277,224); motion still requires rendered visual review."
   ],
   "scenes": [
     {
@@ -261,5 +262,20 @@
       "audioSyncStatus": "NOT_PROVEN-awaiting-original-audio-and-cue-analysis",
       "reducedMotion": "hold-closed-mouth"
     }
-  ]
+  ],
+  "jointPivots": {
+    "coordinateSpace": "SVG viewBox",
+    "leftShoulder": {
+      "node": "leftArm",
+      "x": 143,
+      "y": 224
+    },
+    "rightShoulder": {
+      "node": "rightArm",
+      "x": 277,
+      "y": 224
+    },
+    "sharedTransformBox": "view-box",
+    "status": "CALIBRATED_IN_SOURCE; visual motion review still required"
+  }
 }
