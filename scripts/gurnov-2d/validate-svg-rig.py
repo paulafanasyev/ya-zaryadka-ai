@@ -197,7 +197,7 @@ if 'svg[data-scene="squat"] #leftArm' not in safety_block or 'svg[data-scene="sq
     fail("squat arm choreography must remain gated until lower-body rig validation")
 
 # Every animated arm scene must inherit the one calibrated viewBox pivot.
-arm_scene_rules = re.findall(r"(?:svg\[data-scene[^{}]*#(?:leftArm|rightArm)[^{}]*\])\{([^{}]*)\}", style)
+arm_scene_rules = re.findall(r"svg\[data-scene[^{}]*#(?:leftArm|rightArm)[^{}]*\{([^{}]*)\}", style)
 if not arm_scene_rules:
     fail("no scene-specific arm rules found")
 if any("transform-box:fill-box" in rule or "transform-origin:" in rule for rule in arm_scene_rules):
