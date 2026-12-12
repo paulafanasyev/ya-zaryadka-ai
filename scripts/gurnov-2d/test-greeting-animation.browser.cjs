@@ -53,6 +53,40 @@ function assert(condition, message) {
     await page.waitForFunction(() => document.querySelector("#rigMount svg")?.dataset.scene === "idle");
     assert(await idleButton.getAttribute("aria-pressed") === "true",
       "Clicking idle must return the avatar to the neutral scene");
+
+    const encouragementButton = page.locator('button[data-scene="encouragement"]');
+    await encouragementButton.click();
+    await page.waitForFunction(() => document.querySelector("#rigMount svg")?.dataset.scene === "encouragement");
+    const encouragement = await page.evaluate(() => {
+      const svg = document.querySelector("#rigMount svg");
+      const display = id => getComputedStyle(svg.querySelector("#" + id)).display;
+      const arm = svg.querySelector("#rightArm");
+      const animation = arm.getAnimations().find(item => item.animationName === "gurnov-encouragement-arm");
+      return {
+        scene: svg.dataset.scene,
+        selected: encouragementButtonState(),
+        neutralHand: display("right-hand-neutral"),
+        encouragementHand: display("right-hand-encouragement"),
+        neutralMouth: display("front-mouth-neutral"),
+        smileMouth: display("front-mouth-smile"),
+        animationName: animation?.animationName || null,
+        animationPlayState: animation?.playState || null,
+      };
+      function encouragementButtonState() {
+        return document.querySelector('button[data-scene="encouragement"]').getAttribute("aria-pressed");
+      }
+    });
+    assert(encouragement.scene === "encouragement" && encouragement.selected === "true",
+      "Clicking support must select the approved encouragement scene");
+    assert(encouragement.neutralHand === "none" && encouragement.encouragementHand !== "none",
+      "Encouragement scene must switch to the approved thumbs-up hand layer");
+    assert(encouragement.neutralMouth === "none" && encouragement.smileMouth !== "none",
+      "Encouragement scene must show the smile mouth layer");
+    assert(encouragement.animationName === "gurnov-encouragement-arm" && encouragement.animationPlayState === "running",
+      "Encouragement scene must retain its working raised-arm animation");
+
+    await idleButton.click();
+    await page.waitForFunction(() => document.querySelector("#rigMount svg")?.dataset.scene === "idle");
     await greetingButton.click();
     await page.waitForFunction(() => document.querySelector("#rigMount svg")?.dataset.scene === "greeting");
 
@@ -209,6 +243,7 @@ function assert(condition, message) {
       scene: "greeting",
       sampledFrameCount: results.length,
       sceneControls: greetingControl,
+      encouragementRegression: encouragement,
       samples: results,
       reducedMotion: reduced,
       pageErrors,
