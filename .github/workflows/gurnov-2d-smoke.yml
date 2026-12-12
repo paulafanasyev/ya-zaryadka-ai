@@ -122,7 +122,7 @@ jobs:
           import cairosvg
           source = "assets/gurnov-2d/gurnov-head-photo-review-v1.30.svg"
           output = Path("${{ runner.temp }}/gurnov-head-photo-review-v1.30.png")
-          cairosvg.svg2png(url=source, write_to=str(output), output_width=900, output_height=350)
+          cairosvg.svg2png(url=source, write_to=str(output), output_width=1800, output_height=700)
           raw = output.read_bytes()
           assert len(raw) > 10000
           print("PHOTO_HEAD_REVIEW_V1_30_SHA256", hashlib.sha256(raw).hexdigest(), "bytes", len(raw))
