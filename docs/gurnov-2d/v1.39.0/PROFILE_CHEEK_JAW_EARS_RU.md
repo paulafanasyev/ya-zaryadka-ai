@@ -18,3 +18,8 @@
 - Структурный тест проверяет точные source photos, версии и роли новых групп.
 - Chromium повторяет трёхпозиционное переключение на новом SVG; общая шея/воротник и якорь `(210,183)` сохраняются.
 - 1:1 сходство и пользовательская приёмка остаются NOT PROVEN.
+## CI evidence
+
+- GitHub Actions [run 49056212213](https://github.com/paulafanasyev/ya-zaryadka-ai/actions/runs/49056212213) — **SUCCESS** on commit `84b24e550b74c4f4e2e18e65169c7cd9b396756f`; both jobs passed.
+- Separate 840×570 PNG renders were produced for front, left and right. Front SHA-256 `e47aeecb6f4d58bee34acb1d4a3e0064055e8233be78c1d8316f0d22314d1f68`; left `431dbe05b26388122e0c9fe0c097ab5aed70071f6aa9ad23dd544bce578eb567`; right `833d54837cd99adb8d1e11fe6be5a23efc4e5ee5b40aaf6a422cc80f4712e389`.
+- The renders still show the profile nose protruding too far, especially on the right; this motivated isolated v1.40 refinement. 1:1 likeness remains NOT PROVEN.
