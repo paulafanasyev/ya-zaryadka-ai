@@ -27,3 +27,9 @@
   - right — SHA-256 `357434c739636e226cde415a0a4bf79629f2856bcdf0b699516a6bbf11492595`.
 - Chromium подтвердил переключение трёх видов и reduced-motion. Геометрические проверки подтвердили общий якорь `(210,183)` и неизменную шею/воротник.
 - Визуальная оценка: профильный выступ носа уменьшен; левый профиль всё ещё требует художественной доводки. Сходство 1:1 остаётся **NOT PROVEN**.
+## Финальная проверка документального HEAD
+
+- GitHub Actions [run 49056871688](https://github.com/paulafanasyev/ya-zaryadka-ai/actions/runs/49056871688) — **SUCCESS** on commit `51aad8d6434d5b3e1dc93d860584a6180d487c82`; both jobs passed.
+- Обновлённый v1.40 render title теперь показывает `v1.40` во всех трёх состояниях.
+- Актуальные рендеры 840×570: front `d2b11763b92feb7a89f5bb605de0897459ce0fa3918e7d833cd3d652e39a1cef`; left `c7f24635d27a539e8c02add8d7bdf5672a7e5b9d887f5ebd7a97f4fec62c00e7`; right `3efdf777699b26885c2b04e942966bea04e4fb865483085cd6ba39af961f2f60`.
+- Визуально: right nose contour стал спокойнее; left profile остаётся кандидатом и требует художественной доводки. 1:1 likeness NOT PROVEN.
