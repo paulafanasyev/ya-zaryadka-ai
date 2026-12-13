@@ -13,3 +13,8 @@
 - Python валидатор проверяет фото-источники и ревизии eye/brow групп.
 - Chromium повторяет последовательное переключение трёх видов, проверяет единичную видимую голову, общий подбородочный якорь, фиксированную шею/воротник и reduced-motion.
 - Сходство 1:1 и интеграция в основной rig остаются NOT PROVEN.
+## CI evidence
+
+- GitHub Actions [run 49055702578](https://github.com/paulafanasyev/ya-zaryadka-ai/actions/runs/49055702578) — **SUCCESS**; оба задания прошли на commit `b5131cc3fa697c3a33b1808722ce5c97ca88702e`.
+- SVG v1.38 рендер 840×570, SHA-256 `e47aeecb6f4d58bee34acb1d4a3e0064055e8233be78c1d8316f0d22314d1f68`.
+- Profile eye/brow source checks, 3-view transitions and reduced-motion all PASS; likeness 1:1 remains NOT PROVEN.
