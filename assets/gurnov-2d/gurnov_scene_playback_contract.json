@@ -51,14 +51,17 @@
     "verifyNoBlackFrames": true,
     "verifyStableViewBox": true,
     "compareCanonicalReference": true,
-    "videoMustBeRenderedAndInspected": true
+    "videoMustBeRenderedAndInspected": true,
+    "cssCascadeAudit": "Required: verify final computed visibility and animation-name for every scene after all stylesheet rules; declarations earlier in the stylesheet are not proof of active motion."
   },
   "knownCurrentLimitations": [
     "CSS scene declarations therefore do not prove that all scene animations are currently active.",
     "The stored speaking scene is a preview timer, not audio-synchronized lip movement.",
     "No rendered video is certified by this metadata file.",
     "Torso and lower-body choreography remain safety-gated; the squat scene remains fully gated.",
-    "Arm-only choreography is enabled around the calibrated shoulder pivots (left 143,224; right 277,224); motion still requires rendered visual review."
+    "Arm-only choreography is enabled around the calibrated shoulder pivots (left 143,224; right 277,224); motion still requires rendered visual review.",
+    "CSS cascade audit (2026-12-13): a late broad selector forces #right-hand-neutral visible and hides #right-hand-pointing for every scene except encouragement; therefore pointing, victory and goodbye hand-shape switches declared earlier are overridden. Their intended gestures are NOT_PROVEN until the cascade is scoped per scene and rendered.",
+    "CSS cascade audit (2026-12-13): late broad selectors suppress torso, neck, head and lower-body animation for every scene except encouragement; side-stretch torso/head choreography and squat lower-body choreography are declared but not active under the final cascade. Do not treat these scene declarations as playable choreography."
   ],
   "scenes": [
     {
