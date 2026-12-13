@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="570" viewBox="0 0 420 285" role="img" aria-labelledby="title desc" data-review-status="candidate-not-accepted">
+<title id="title">Гурнов — левый профиль: стык головы, шеи и воротника v1.36</title>
+<desc id="desc">Изолированная композиция левого фото-привязанного профиля головы с шеей и воротником из текущего SVG-рига. Проверяет затылок, ухо, нижнюю челюсть, goatee и совмещение с шеей. Не является production-компонентом и не подтверждает сходство 1:1.</desc>
+<metadata id="fit-metadata">{"revision":"1.36.0","status":"CANDIDATE_NOT_ACCEPTED","view":"left","sourcePhoto":"PHOTO-2026-11-04-10-09-49-4.jpg","sourceArchive":"Attachments_mir.samozanyatyh@yandex.ru_2026-11-05_14-40-02.zip","headSource":"assets/gurnov-2d/gurnov-head-photo-review-v1.33.svg","bodySource":"assets/gurnov-2d/gurnov_2d_rig.svg","headGroup":"left-profile-head","headTransform":"translate(-147 -9)","chinAnchorSource":{"x":357,"y":192},"chinAnchorPlaced":{"x":210,"y":183},"neckCenterX":210,"neckCenterTopY":173,"headNeckOverlap":10,"collarTopY":190,"beardCollarGap":7,"profileDirection":"facing-left","profileNotMirrored":true,"productionIntegrated":false,"photoPixelsEmbedded":false,"likenessOneToOne":"NOT_PROVEN"}</metadata>
+<defs>
+ <linearGradient id="review-blue" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#1674d2"/><stop offset="1" stop-color="#073d91"/></linearGradient>
+ <style>
+  .fit-title{font:700 8px Arial,sans-serif;fill:#34536d;letter-spacing:.7px}
+  .fit-note{font:6px Arial,sans-serif;fill:#6e8191}
+  .fit-guide{stroke:#8699a7;stroke-width:.7;stroke-dasharray:3 3;opacity:.55}
+ </style>
+</defs>
+<rect width="420" height="285" fill="#f4f6f7"/>
+<text class="fit-title" x="12" y="13">HEAD / NECK / COLLAR FIT · v1.36 · LEFT PROFILE</text>
+<text class="fit-note" x="408" y="13" text-anchor="end">PHOTO #4 · FACING LEFT · CANDIDATE</text>
+<line class="fit-guide" x1="210" y1="12" x2="210" y2="270"/>
+<g id="review-neck" data-fit-neck-center-x="210" data-fit-neck-center-top-y="173" data-fit-neck-bottom-y="232">
+ <path id="review-neck-skin" d="M184 164 Q196 174 210 173 Q224 174 236 164 L237 215 Q225 232 210 232 Q195 232 183 215Z" fill="url(#left-profile-gurnov-profile-skin)" stroke="#754d3c" stroke-width="2.6"/>
+ <path id="review-neck-shadow" d="M188 190 Q210 202 232 190 L232 212 Q210 225 188 212Z" fill="#bc765d" opacity=".24"/>
+</g>
+<path id="review-jacket-body-shell" d="M138 211 Q166 193 194 198 Q210 193 226 198 Q254 193 282 211 Q299 222 302 250 L315 408 Q319 432 294 442 Q253 454 210 454 Q167 454 126 442 Q101 432 105 408 L118 250 Q121 222 138 211Z" fill="url(#review-blue)" stroke="#082c65" stroke-width="6" stroke-linejoin="round"/>
+<path id="review-jacket-collar-underlay" d="M178 195 Q190 190 199 198 L210 211 L221 198 Q230 190 242 195 L238 221 Q226 238 210 240 Q194 238 182 221Z" fill="#06377f" stroke="#082c65" stroke-width="3.2" stroke-linejoin="round"/>
+<path id="review-jacket-collar-left" d="M177 199 L199 202 L210 218 L195 232 L166 211Z" fill="#1769bb" stroke="#dce9f5" stroke-width="2.8" stroke-linejoin="round"/>
+<path id="review-jacket-collar-right" d="M243 199 L221 202 L210 218 L225 232 L254 211Z" fill="#1769bb" stroke="#dce9f5" stroke-width="2.8" stroke-linejoin="round"/>
+<path id="review-jacket-inner-shirt" d="M201 202 L210 217 L219 202 L216 226 L210 232 L204 226Z" fill="#d9e1e8" stroke="#526980" stroke-width="1.3"/>
+<path id="review-jacket-inner-shirt-checks" d="M205 211l10 9m-10-2 7 7m-5-19 12 11" stroke="#6e8296" stroke-width="1.2" opacity=".9"/>
+<path id="review-jacket-shoulder-stripes-left" d="M134 216 Q149 207 164 207 L184 219" fill="none" stroke="#f0f4fa" stroke-width="4.1" stroke-linecap="round"/>
+<path id="review-jacket-shoulder-stripes-right" d="M286 216 Q271 207 256 207 L236 219" fill="none" stroke="#f0f4fa" stroke-width="4.1" stroke-linecap="round"/>
+<g id="review-profile-head-placement" transform="translate(-147 -9)">
+<g id="left-profile-head" data-view="true-left-profile" data-source-photo="PHOTO-2026-11-04-10-09-49-4.jpg" data-pivot="381,194" data-rig-root="true" data-rig-version="1.0.0" data-rig-layer-count="11" data-calibration-reference="1000076563.jpg" data-calibration-status="independent-reference-not-pixel-matched" aria-label="Левый профиль головы Гурнова по фотографии 6" stroke-linecap="round" stroke-linejoin="round">
+<defs><linearGradient id="left-profile-gurnov-profile-skin" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f2d0b9"/><stop offset=".65" stop-color="#e8bda4"/><stop offset="1" stop-color="#bd896f"/></linearGradient><linearGradient id="left-profile-gurnov-profile-hair" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f2f0e9"/><stop offset=".5" stop-color="#c9ccca"/><stop offset="1" stop-color="#92999c"/></linearGradient></defs>
+<g id="left-profile-ear_back" data-rig-layer="true" data-rig-parent="head" data-pivot="405,126" data-rig-motion="fixed" data-rig-role="outer-ear-base" data-rig-order="0" data-source-shape-count="2">
+<path d="M399 111 C408 103 421 108 422 122 C423 137 415 149 405 147 L397 137Z" fill="#d1a18a" stroke="#987568" stroke-width="1.2"/>
+<path d="M405 119 C412 113 417 118 416 126 C415 135 409 140 404 135 C411 133 413 126 409 122Z" fill="none" stroke="#a87968" stroke-width="1.1"/>
+</g>
+<g id="left-profile-hair" data-rig-layer="true" data-rig-parent="head" data-pivot="390,69" data-rig-motion="micro" data-rig-role="hand-redrawn-low-side-swept-silver-hair" data-rig-order="1" data-source-shape-count="7" data-source-photo="PHOTO-2026-11-04-10-09-49-4.jpg" data-redraw-revision="1.29.0">
+<path d="M354 112 C348 99 349 83 357 70 C367 53 386 46 405 48 C421 50 431 63 433 80 C435 100 428 120 422 136 L416 116 C419 99 416 82 407 70 C398 62 383 64 372 76 C363 87 360 101 361 115Z" fill="url(#left-profile-gurnov-profile-hair)" stroke="#858c90" stroke-width="1.45" stroke-linejoin="round"/>
+<path d="M358 78 C368 59 386 49 405 51 C418 53 427 62 431 74 C420 63 407 59 394 61 C378 64 367 75 358 91Z" fill="#efeee8"/>
+<path d="M364 70 C378 52 398 48 416 57 C402 55 386 62 375 76 C367 88 363 101 362 113 C359 100 359 83 364 70Z" fill="#dfe0dc"/>
+<path d="M379 52 C394 46 412 52 423 65 C411 55 396 53 380 60Z" fill="#f5f3ed"/>
+<path d="M359 87 C369 68 386 57 403 57 M368 79 C381 63 400 58 416 65 M380 68 C394 59 410 62 422 72" fill="none" stroke="#faf8f1" stroke-width="1.25" stroke-linecap="round" opacity=".9"/>
+<path d="M396 50 C408 50 419 57 426 68" fill="none" stroke="#858d90" stroke-width="1.05" stroke-linecap="round"/>
+<path d="M422 90 C428 105 425 122 417 136" fill="none" stroke="#9fa6a9" stroke-width="1.25" stroke-linecap="round"/>
+<path d="M356 92 C352 105 355 121 362 132" fill="none" stroke="#b3b9bc" stroke-width="1.1" stroke-linecap="round"/>
+</g>
+<g id="left-profile-face_skin" data-rig-layer="true" data-rig-parent="head" data-pivot="381,124" data-rig-motion="fixed" data-rig-role="profile-face-silhouette" data-rig-order="2" data-source-shape-count="3">
+<path d="M361 73 C373 62 393 60 408 72 C421 87 420 112 415 137 C410 158 398 176 380 183 C366 181 355 172 351 160 C348 151 345 145 339 142 C333 139 328 137 327 133 C330 127 337 121 343 115 C347 108 347 94 350 85 C352 79 356 75 361 73Z" fill="url(#left-profile-gurnov-profile-skin)" stroke="#a47d6c" stroke-width="1.2"/>
+<path d="M356 85 C365 72 382 67 397 71 C382 75 371 85 366 101 C361 119 363 146 374 168 C360 159 352 142 351 123 C349 107 350 94 356 85Z" fill="#f3d4bf" opacity=".72"/>
+<path d="M412 92 C418 113 410 149 393 166 C405 144 411 119 406 96Z" fill="#c38f79" opacity=".45"/>
+</g>
+<g id="left-profile-ear_front_detail" data-rig-layer="true" data-rig-parent="head" data-pivot="411,126" data-rig-motion="fixed" data-rig-role="ear-inner-detail" data-rig-order="3" data-source-shape-count="2">
+<path d="M405 117 C412 111 418 116 417 124 C416 131 412 136 407 137 C412 130 412 124 408 121Z" fill="none" stroke="#987568" stroke-width="1.25"/>
+<path d="M404 119 C411 111 418 117 416 127 C415 135 410 140 405 136 C412 131 412 124 408 121Z" fill="none" stroke="#a87968" stroke-width="1"/>
+</g>
+<g id="left-profile-brows" data-rig-layer="true" data-rig-parent="head" data-pivot="358,104" data-rig-motion="expression" data-rig-role="profile-brow" data-rig-order="4" data-source-shape-count="1">
+<path d="M349 105 C355 100 362 101 367 104" fill="none" stroke="#97908a" stroke-width="1.8"/>
+</g>
+<g id="left-profile-eyes" data-rig-layer="true" data-rig-parent="head" data-pivot="358,114" data-rig-motion="expression" data-rig-role="profile-eye-and-lids" data-rig-order="5" data-source-shape-count="5">
+<path d="M350 111 C355 108 362 109 366 113 C362 117 355 117 351 114Z" fill="#eee4da" stroke="#9a796a" stroke-width=".9"/>
+<path d="M351 112 C356 110 361 111 365 113" fill="none" stroke="#74645e" stroke-width="1.2"/>
+<ellipse cx="358" cy="113" rx="1.7" ry="2.4" fill="#667375"/>
+<circle cx="358.4" cy="113" r=".8" fill="#31393b"/>
+<path d="M350 119 C355 122 362 122 367 119" fill="none" stroke="#c39381" stroke-width=".9"/>
+</g>
+<g id="left-profile-nose" data-rig-layer="true" data-rig-parent="head" data-pivot="337,140" data-rig-motion="fixed" data-rig-role="straight-profile-nose-tip" data-rig-order="6" data-source-shape-count="3" data-source-photo="PHOTO-2026-11-04-10-09-49-4.jpg" data-redraw-revision="1.32.0">
+<path d="M351 116 C346 128 340 136 332 139 C330 140 327 140 326 139" fill="none" stroke="#b47e6c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M326 140 C331 144 338 143 344 140" fill="none" stroke="#d09a83" stroke-width="1.1" stroke-linecap="round"/>
+<path d="M335 144 C339 145 343 144 346 142" fill="none" stroke="#a97666" stroke-width=".95" stroke-linecap="round"/>
+</g>
+<g id="left-profile-moustache" data-rig-layer="true" data-rig-parent="head" data-pivot="343,147" data-rig-motion="expression" data-rig-role="sparse-light-profile-moustache" data-rig-order="7" data-source-shape-count="2" data-source-photo="PHOTO-2026-11-04-10-09-49-4.jpg" data-redraw-revision="1.30.0">
+<path d="M342 145 C338 142 334 143 331 146 C335 149 340 151 345 149 C349 149 352 149 355 147 C352 144 347 143 342 145Z" fill="#d3d2cb" stroke="#999b97" stroke-width=".65" stroke-linejoin="round"/>
+<path d="M333 147 C338 147 342 148 346 148" fill="none" stroke="#f0eee7" stroke-width=".85" stroke-linecap="round"/>
+</g>
+<g id="left-profile-mouth" data-rig-layer="true" data-rig-parent="head" data-pivot="348,154" data-rig-motion="expression" data-rig-role="mouth-line" data-rig-order="8" data-source-shape-count="1">
+<path d="M348 154 C352 156 356 156 360 154" fill="none" stroke="#9b7065" stroke-width="1.1"/>
+</g>
+<g id="left-profile-goatee" data-rig-layer="true" data-rig-parent="head" data-pivot="353,173" data-rig-motion="expression" data-rig-role="fuller-rounded-chin-goatee" data-rig-order="9" data-source-shape-count="4" data-source-photo="PHOTO-2026-11-04-10-09-49-4.jpg" data-redraw-revision="1.31.0">
+<path d="M337 151 C346 148 359 151 367 159 C369 170 365 182 357 192 C352 195 345 190 341 181 C337 171 335 160 337 151Z" fill="#e7e7e1" stroke="#a7aaa7" stroke-width="1" stroke-linejoin="round"/>
+<path d="M342 157 C350 162 357 170 358 179 C356 185 356 189 357 192 C349 183 344 170 342 157Z" fill="#f5f3ed"/>
+<path d="M347 161 C352 171 355 182 357 191 M361 166 C362 177 360 186 357 192" fill="none" stroke="#c3c6c3" stroke-width=".8" stroke-linecap="round"/>
+</g>
+<g id="left-profile-static_detail" data-rig-layer="true" data-rig-parent="head" data-pivot="365,130" data-rig-motion="fixed" data-rig-role="profile-highlights-and-contours" data-rig-order="10" data-source-shape-count="3">
+<path d="M365 126 C369 129 372 132 374 136" fill="none" stroke="#d5a78f" stroke-width=".8" opacity=".7"/>
+<path d="M352 132 C355 134 357 135 360 135" fill="none" stroke="#d5a78f" stroke-width=".8" opacity=".65"/>
+<path d="M348 158 C351 160 354 161 357 160" fill="none" stroke="#b58170" stroke-width=".8"/>
+</g>
+</g>
+</g>
+<text class="fit-note" x="12" y="278">CHIN/NECK OVERLAP 10 UNITS · BEARD/COLLAR GAP 7 UNITS · NECK CENTER X=210</text>
+<text class="fit-note" x="408" y="278" text-anchor="end">NOT A PRODUCTION REPLACEMENT</text>
+</svg>
