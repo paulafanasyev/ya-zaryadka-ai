@@ -350,29 +350,44 @@ jobs:
         run: node scripts/gurnov-2d/test-head-view-switch-v1.38.browser.cjs
       - name: Validate photo-refined profile cheeks, jaw and ears
         run: python scripts/gurnov-2d/test-profile-jaw-ear-v1.39.py
-      - name: Render v1.39 three-view profile geometry
+      - name: Render all three v1.39 profile states
         run: |
           python - <<'PY'
-          import hashlib
+          import base64, hashlib, re
           from pathlib import Path
           import cairosvg
-          source = "assets/gurnov-2d/gurnov-head-view-switch-review-v1.39.svg"
-          output = Path("${{ runner.temp }}/gurnov-head-view-switch-review-v1.39.png")
-          cairosvg.svg2png(url=source, write_to=str(output), output_width=840, output_height=570)
-          raw = output.read_bytes()
-          assert len(raw) > 10000
-          print("HEAD_VIEW_SWITCH_V1_39_SHA256", hashlib.sha256(raw).hexdigest(), "bytes", len(raw))
+          source = Path("assets/gurnov-2d/gurnov-head-view-switch-review-v1.39.svg")
+          original = source.read_text(encoding="utf-8")
+          temp_svg = Path("${{ runner.temp }}/gurnov-head-view-switch-v1.39-render.svg")
+          for view in ("front", "left", "right"):
+              xml = re.sub(r'data-head-view="[^"]+"', f'data-head-view="{view}"', original, count=1)
+              temp_svg.write_text(xml, encoding="utf-8")
+              output = Path("${{ runner.temp }}") / f"gurnov-head-view-switch-v1.39-{view}.png"
+              cairosvg.svg2png(url=str(temp_svg), write_to=str(output), output_width=840, output_height=570)
+              raw = output.read_bytes()
+              assert len(raw) > 10000
+              print(f"HEAD_VIEW_SWITCH_V1_39_{view.upper()}_SHA256", hashlib.sha256(raw).hexdigest(), "bytes", len(raw))
+              encoded = base64.b64encode(raw).decode("ascii")
+              print(f"GURNOV_HEAD_VIEW_SWITCH_V1_39_{view.upper()}_BASE64_BEGIN")
+              for offset in range(0, len(encoded), 4000):
+                  print(f"GURNOV_HEAD_VIEW_SWITCH_V1_39_{view.upper()}_B64:" + encoded[offset:offset + 4000])
+              print(f"GURNOV_HEAD_VIEW_SWITCH_V1_39_{view.upper()}_BASE64_END")
           PY
       - name: Validate v1.39 three-view switching in Chromium
         env:
           PLAYWRIGHT_MODULE: "${{ runner.temp }}/gurnov-browser/node_modules/playwright"
           HEAD_SWITCH_SCREENSHOT_DIR: "${{ runner.temp }}/gurnov-head-switch-poses-v1.39"
         run: node scripts/gurnov-2d/test-head-view-switch-v1.39.browser.cjs
-      - name: Upload rendered preview
+      - name: Upload rendered preview and head-view states
         continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
-          name: gurnov-2d-v1.24-preview
-          path: ${{ runner.temp }}/gurnov-fullbody-puppet-v1.24.png
-          if-no-files-found: error
+          name: gurnov-2d-v1.39-review
+          path: |
+            ${{ runner.temp }}/gurnov-fullbody-puppet-v1.24.png
+            ${{ runner.temp }}/gurnov-head-view-switch-v1.39-front.png
+            ${{ runner.temp }}/gurnov-head-view-switch-v1.39-left.png
+            ${{ runner.temp }}/gurnov-head-view-switch-v1.39-right.png
+            ${{ runner.temp }}/gurnov-head-switch-poses-v1.39/*.png
+          if-no-files-found: warn
           retention-days: 7
