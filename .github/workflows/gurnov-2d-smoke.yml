@@ -328,6 +328,26 @@ jobs:
           PLAYWRIGHT_MODULE: "${{ runner.temp }}/gurnov-browser/node_modules/playwright"
           HEAD_SWITCH_SCREENSHOT_DIR: "${{ runner.temp }}/gurnov-head-switch-poses"
         run: node scripts/gurnov-2d/test-head-view-switch.browser.cjs
+      - name: Validate softened profile eyelids and brows
+        run: python scripts/gurnov-2d/test-profile-eyes-view-switch-v1.38.py
+      - name: Render v1.38 three-view head switch sheet
+        run: |
+          python - <<'PY'
+          import base64, hashlib
+          from pathlib import Path
+          import cairosvg
+          source = "assets/gurnov-2d/gurnov-head-view-switch-review-v1.38.svg"
+          output = Path("${{ runner.temp }}/gurnov-head-view-switch-review-v1.38.png")
+          cairosvg.svg2png(url=source, write_to=str(output), output_width=840, output_height=570)
+          raw = output.read_bytes()
+          assert len(raw) > 10000
+          print("HEAD_VIEW_SWITCH_V1_38_SHA256", hashlib.sha256(raw).hexdigest(), "bytes", len(raw))
+          PY
+      - name: Validate v1.38 three-view switching in Chromium
+        env:
+          PLAYWRIGHT_MODULE: "${{ runner.temp }}/gurnov-browser/node_modules/playwright"
+          HEAD_SWITCH_SCREENSHOT_DIR: "${{ runner.temp }}/gurnov-head-switch-poses-v1.38"
+        run: node scripts/gurnov-2d/test-head-view-switch-v1.38.browser.cjs
       - name: Upload rendered preview
         continue-on-error: true
         uses: actions/upload-artifact@v4
