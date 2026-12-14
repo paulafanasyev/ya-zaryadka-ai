@@ -16,18 +16,20 @@ svg[data-scene="arm-stretch"] #rightArm{animation-name:gurnov-arm-stretch-right}
 @keyframes gurnov-arm-stretch-right{0%,18%,100%{transform:rotate(0deg)}42%,72%{transform:rotate(58deg)}}
 @media(prefers-reduced-motion:reduce){svg[data-scene="arm-stretch"] #leftArm{animation:none;transform:rotate(-58deg)}svg[data-scene="arm-stretch"] #rightArm{animation:none;transform:rotate(58deg)}}
 
-svg[data-scene="side-stretch"] #leftArm,svg[data-scene="side-stretch"] #rightArm,svg[data-scene="side-stretch"] #torso,svg[data-scene="side-stretch"] #neck,svg[data-scene="side-stretch"] #head{animation-duration:3.6s;animation-timing-function:ease-in-out;animation-iteration-count:infinite}
+svg[data-scene="side-stretch"] #leftArm,svg[data-scene="side-stretch"] #rightArm,svg[data-scene="side-stretch"] #upperBody,svg[data-scene="side-stretch"] #neck,svg[data-scene="side-stretch"] #head{animation-duration:3.6s;animation-timing-function:ease-in-out;animation-iteration-count:infinite}
 svg[data-scene="side-stretch"] #leftArm{animation-name:gurnov-side-stretch-left-arm}
 svg[data-scene="side-stretch"] #rightArm{animation-name:gurnov-side-stretch-right-arm}
-svg[data-scene="side-stretch"] #torso{transform-origin:50% 95%;animation-name:gurnov-side-stretch-torso}
-svg[data-scene="side-stretch"] #neck{transform-origin:50% 95%;animation-name:gurnov-side-stretch-neck}
-svg[data-scene="side-stretch"] #head{transform-origin:50% 95%;animation-name:gurnov-side-stretch-head}
+/* Tilt the complete upper-body assembly around the waist to keep shoulder seams attached. */
+svg[data-scene="side-stretch"] #upperBody{transform-box:view-box;transform-origin:210px 430px;animation-name:gurnov-side-stretch-torso}
+svg[data-scene="side-stretch"] #neck{transform-box:fill-box;transform-origin:50% 95%;animation-name:gurnov-side-stretch-neck}
+svg[data-scene="side-stretch"] #head{transform-box:fill-box;transform-origin:50% 95%;animation-name:gurnov-side-stretch-head}
 @keyframes gurnov-side-stretch-left-arm{0%,10%,100%{transform:rotate(0deg)}25%,78%{transform:rotate(-52deg)}}
 @keyframes gurnov-side-stretch-right-arm{0%,10%,100%{transform:rotate(0deg)}25%,78%{transform:rotate(52deg)}}
 @keyframes gurnov-side-stretch-torso{0%,20%,100%{transform:rotate(0deg)}38%,45%{transform:rotate(-7deg)}50%,57%{transform:rotate(0deg)}72%,80%{transform:rotate(7deg)}}
-@keyframes gurnov-side-stretch-neck{0%,20%,100%{transform:rotate(0deg)}38%,45%{transform:rotate(-3.5deg)}50%,57%{transform:rotate(0deg)}72%,80%{transform:rotate(3.5deg)}}
-@keyframes gurnov-side-stretch-head{0%,20%,100%{transform:rotate(0deg)}38%,45%{transform:rotate(-3.5deg)}50%,57%{transform:rotate(0deg)}72%,80%{transform:rotate(3.5deg)}}
-@media(prefers-reduced-motion:reduce){svg[data-scene="side-stretch"] #leftArm,svg[data-scene="side-stretch"] #rightArm,svg[data-scene="side-stretch"] #torso,svg[data-scene="side-stretch"] #neck,svg[data-scene="side-stretch"] #head{animation:none;transform:rotate(0deg)}}
+/* Counter-rotate neck and head locally so their global tilt is half the torso angle. */
+@keyframes gurnov-side-stretch-neck{0%,20%,100%{transform:rotate(0deg)}38%,45%{transform:rotate(3.5deg)}50%,57%{transform:rotate(0deg)}72%,80%{transform:rotate(-3.5deg)}}
+@keyframes gurnov-side-stretch-head{0%,20%,100%{transform:rotate(0deg)}38%,45%{transform:rotate(3.5deg)}50%,57%{transform:rotate(0deg)}72%,80%{transform:rotate(-3.5deg)}}
+@media(prefers-reduced-motion:reduce){svg[data-scene="side-stretch"] #leftArm,svg[data-scene="side-stretch"] #rightArm,svg[data-scene="side-stretch"] #upperBody,svg[data-scene="side-stretch"] #neck,svg[data-scene="side-stretch"] #head{animation:none;transform:rotate(0deg)}}
 
 svg[data-scene="victory"] #right-hand-neutral{display:none}
 svg[data-scene="victory"] #right-hand-encouragement{display:inline}
@@ -72,11 +74,12 @@ svg[data-scene="squat"] #rightArm{animation-name:gurnov-squat-right-arm}
 @media(prefers-reduced-motion:reduce){svg[data-scene="squat"] #legL,svg[data-scene="squat"] #legR,svg[data-scene="squat"] #shinL,svg[data-scene="squat"] #shinR,svg[data-scene="squat"] #torso{animation:none}svg[data-scene="squat"] #legL{transform:rotate(8deg)}svg[data-scene="squat"] #legR{transform:rotate(-8deg)}svg[data-scene="squat"] #shinL{transform:rotate(-18deg)}svg[data-scene="squat"] #shinR{transform:rotate(18deg)}svg[data-scene="squat"] #torso{transform:translateY(8px) rotate(3deg)}}
 
 /* Shoulder pivots are calibrated in SVG viewBox coordinates (143,224) and (277,224).
-   Keep the torso and leg choreography gated; arm-only scenes can now use the calibrated pivots.
-   Squat remains fully gated because its matching lower-body rig is not yet validated. */
-svg[data-scene]:not([data-scene="encouragement"]) #torso,
-svg[data-scene]:not([data-scene="encouragement"]) #neck,
-svg[data-scene]:not([data-scene="encouragement"]) #head,
+   Side-stretch rotates the shared upperBody assembly, preserving the neck/shoulder/torso joins.
+   Lower-body and squat choreography remain safety-gated pending their own visual review. */
+svg[data-scene]:not([data-scene="encouragement"]):not([data-scene="side-stretch"]) #upperBody,
+svg[data-scene]:not([data-scene="encouragement"]):not([data-scene="side-stretch"]) #torso,
+svg[data-scene]:not([data-scene="encouragement"]):not([data-scene="side-stretch"]) #neck,
+svg[data-scene]:not([data-scene="encouragement"]):not([data-scene="side-stretch"]) #head,
 svg[data-scene]:not([data-scene="encouragement"]) #legs,
 svg[data-scene]:not([data-scene="encouragement"]) #legL,
 svg[data-scene]:not([data-scene="encouragement"]) #legR,

@@ -227,6 +227,24 @@ if ('svg[data-scene]:not([data-scene="encouragement"]) #leftArm' in safety_block
 if 'svg[data-scene="squat"] #leftArm' not in safety_block or 'svg[data-scene="squat"] #rightArm' not in safety_block:
     fail("squat arm choreography must remain gated until lower-body rig validation")
 
+# Side-stretch animates the shared upperBody parent, not the jacket torso alone.
+for gated_selector in (
+    'svg[data-scene]:not([data-scene="encouragement"]):not([data-scene="side-stretch"]) #upperBody',
+    'svg[data-scene]:not([data-scene="encouragement"]):not([data-scene="side-stretch"]) #neck',
+    'svg[data-scene]:not([data-scene="encouragement"]):not([data-scene="side-stretch"]) #head',
+):
+    if gated_selector not in safety_block:
+        fail(f"body safety gate must exempt side-stretch: {gated_selector}")
+if 'svg[data-scene]:not([data-scene="encouragement"]) #upperBody' in safety_block:
+    fail("global safety gate still suppresses side-stretch upperBody animation")
+if 'svg[data-scene="side-stretch"] #upperBody{transform-box:view-box;transform-origin:210px 430px;animation-name:gurnov-side-stretch-torso}' not in style:
+    fail("side-stretch must rotate the whole upperBody assembly around the waist pivot")
+if '@keyframes gurnov-side-stretch-neck{0%,20%,100%{transform:rotate(0deg)}38%,45%{transform:rotate(3.5deg)}50%,57%{transform:rotate(0deg)}72%,80%{transform:rotate(-3.5deg)}}' not in style:
+    fail("side-stretch neck must counter-rotate relative to upperBody")
+if '@keyframes gurnov-side-stretch-head{0%,20%,100%{transform:rotate(0deg)}38%,45%{transform:rotate(3.5deg)}50%,57%{transform:rotate(0deg)}72%,80%{transform:rotate(-3.5deg)}}' not in style:
+    fail("side-stretch head must counter-rotate relative to upperBody")
+
+
 # The late neutral-hand fallback must not override scene-specific pointing/thumbs-up hands.
 neutral_hand_fallback = 'svg[data-scene]:not([data-scene="encouragement"]):not([data-scene="pointing"]):not([data-scene="victory"]) #right-hand-neutral{display:inline!important}'
 hidden_hand_fallback = ('svg[data-scene]:not([data-scene="encouragement"]):not([data-scene="pointing"]):not([data-scene="victory"]) #right-hand-encouragement,\n'
@@ -311,7 +329,7 @@ for token in (
     'svg[data-scene="arm-stretch"] #rightArm',
     "@keyframes gurnov-arm-stretch-left",
     "@keyframes gurnov-arm-stretch-right",
-    'svg[data-scene="side-stretch"] #torso',
+    'svg[data-scene="side-stretch"] #upperBody',
     'svg[data-scene="side-stretch"] #head',
     "@keyframes gurnov-side-stretch-left-arm",
     "@keyframes gurnov-side-stretch-right-arm",
@@ -362,7 +380,7 @@ if "clamp(160px,26vw,370px)" not in preview:
 if "Демонстрация артикуляции" not in preview or "не синхронизирована" not in preview:
     fail("preview must disclose that speech demo is not audio-synchronized")
 
-active_scenes = {"idle", "encouragement", "greeting"}
+active_scenes = {"idle", "encouragement", "greeting", "side-stretch"}
 for scene_id in EXPECTED_SCENES - active_scenes:
     pattern = rf'<button[^>]*data-scene="{re.escape(scene_id)}"[^>]*disabled'
     if not re.search(pattern, preview):
@@ -372,6 +390,8 @@ for scene_id in active_scenes:
     match = re.search(pattern, preview)
     if not match or "disabled" in match.group(0):
         fail(f"validated scene must remain enabled: {scene_id}")
+if "Боковая растяжка — тестовая" not in preview:
+    fail("preview must disclose that side-stretch remains a tested candidate")
 if "Приветствие проверено в Chromium" not in preview:
     fail("preview must disclose the real-browser greeting validation")
 if "Остальные сцены отключены" not in preview:

@@ -41,7 +41,7 @@ function assert(condition, message) {
       greetingPressed: document.querySelector('button[data-scene="greeting"]').getAttribute("aria-pressed"),
       greetingDisabled: document.querySelector('button[data-scene="greeting"]').disabled,
       otherUnvalidatedDisabled: [...document.querySelectorAll("button[data-scene]")]
-        .filter(button => !["idle", "encouragement", "greeting"].includes(button.dataset.scene))
+        .filter(button => !["idle", "encouragement", "greeting", "side-stretch"].includes(button.dataset.scene))
         .every(button => button.disabled),
     }));
     assert(greetingControl.scene === "greeting" && greetingControl.greetingPressed === "true",
@@ -124,6 +124,122 @@ function assert(condition, message) {
           check.scene + " must keep its intended arm animation running: " + JSON.stringify(check));
       }
     }
+
+    // Side-stretch uses the common upperBody parent to preserve shoulder and torso joins.
+    const sideStretchButton = page.locator('button[data-scene="side-stretch"]');
+    assert(await sideStretchButton.isEnabled(), "Side-stretch candidate must be enabled for browser validation");
+    await sideStretchButton.click();
+    await page.waitForFunction(() => document.querySelector("#rigMount svg")?.dataset.scene === "side-stretch");
+    const sideStretchSetup = await page.evaluate(() => {
+      const svg = document.querySelector("#rigMount svg");
+      const upper = svg.querySelector("#upperBody");
+      const ids = ["neck", "leftArm", "rightArm", "torso", "head"];
+      const items = [
+        ["upperBody", "gurnov-side-stretch-torso"],
+        ["neck", "gurnov-side-stretch-neck"],
+        ["head", "gurnov-side-stretch-head"],
+        ["leftArm", "gurnov-side-stretch-left-arm"],
+        ["rightArm", "gurnov-side-stretch-right-arm"],
+      ];
+      return {
+        viewBox: svg.getAttribute("viewBox"),
+        childAssembly: ids.every(id => upper.contains(svg.querySelector("#" + id))),
+        transformBox: getComputedStyle(upper).transformBox,
+        transformOrigin: getComputedStyle(upper).transformOrigin,
+        animations: items.map(([id, name]) => {
+          const animation = svg.querySelector("#" + id).getAnimations().find(entry => entry.animationName === name);
+          return { id, expected: name, actual: animation?.animationName || null, state: animation?.playState || null };
+        }),
+      };
+    });
+    assert(sideStretchSetup.viewBox === "0 0 420 760", "Side-stretch changed the canonical SVG viewBox");
+    assert(sideStretchSetup.childAssembly, "Side-stretch parts must remain inside the common upperBody assembly");
+    assert(sideStretchSetup.transformBox === "view-box", "upperBody must use the calibrated SVG viewBox transform box");
+    assert(sideStretchSetup.transformOrigin === "210px 430px", "upperBody must pivot at the documented waist anchor");
+    assert(sideStretchSetup.animations.every(item => item.actual === item.expected && item.state === "running"),
+      "Side-stretch must activate all five intended CSS animations: " + JSON.stringify(sideStretchSetup.animations));
+
+    const sideStretchSamples = [
+      { label: "left-bend", timeMs: 1368, body: -7, neck: 3.5, head: 3.5 },
+      { label: "center", timeMs: 1800, body: 0, neck: 0, head: 0 },
+      { label: "right-bend", timeMs: 2592, body: 7, neck: -3.5, head: -3.5 },
+    ];
+    const sideStretchResults = [];
+    for (const sample of sideStretchSamples) {
+      const measured = await page.evaluate(async timeMs => {
+        const svg = document.querySelector("#rigMount svg");
+        const ids = ["upperBody", "neck", "head", "leftArm", "rightArm"];
+        const elements = Object.fromEntries(ids.map(id => [id, svg.querySelector("#" + id)]));
+        const names = {
+          upperBody: "gurnov-side-stretch-torso",
+          neck: "gurnov-side-stretch-neck",
+          head: "gurnov-side-stretch-head",
+          leftArm: "gurnov-side-stretch-left-arm",
+          rightArm: "gurnov-side-stretch-right-arm",
+        };
+        const animations = {};
+        for (const id of ids) {
+          animations[id] = elements[id].getAnimations().find(item => item.animationName === names[id]);
+          if (!animations[id]) throw new Error("Missing side-stretch animation: " + id);
+          animations[id].pause();
+          await animations[id].ready;
+          animations[id].currentTime = timeMs;
+        }
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        const angle = id => {
+          const matrix = new DOMMatrixReadOnly(getComputedStyle(elements[id]).transform);
+          return Math.atan2(matrix.b, matrix.a) * 180 / Math.PI;
+        };
+        const screenToSvg = svg.getScreenCTM().inverse();
+        const points = [];
+        for (const shape of svg.querySelectorAll("path,rect,circle,ellipse,polygon,polyline,line")) {
+          const computed = getComputedStyle(shape);
+          if (computed.display === "none" || computed.visibility === "hidden" || Number(computed.opacity) === 0) continue;
+          const box = shape.getBBox();
+          if (!box.width && !box.height) continue;
+          const ctm = shape.getScreenCTM();
+          if (!ctm) continue;
+          for (const [x, y] of [[box.x,box.y],[box.x+box.width,box.y],[box.x,box.y+box.height],[box.x+box.width,box.y+box.height]]) {
+            points.push(new DOMPoint(x,y).matrixTransform(ctm).matrixTransform(screenToSvg));
+          }
+        }
+        const pad = 4;
+        const bounds = {
+          minX: Math.min(...points.map(point => point.x)) - pad,
+          maxX: Math.max(...points.map(point => point.x)) + pad,
+          minY: Math.min(...points.map(point => point.y)) - pad,
+          maxY: Math.max(...points.map(point => point.y)) + pad,
+        };
+        return {
+          angles: { upperBody: angle("upperBody"), neck: angle("neck"), head: angle("head") },
+          bounds,
+          activeNames: ids.map(id => animations[id].animationName),
+        };
+      }, sample.timeMs);
+      const tolerance = 1.0;
+      assert(Math.abs(measured.angles.upperBody - sample.body) < tolerance,
+        sample.label + " upperBody angle mismatch: " + JSON.stringify(measured.angles));
+      assert(Math.abs(measured.angles.neck - sample.neck) < tolerance,
+        sample.label + " neck counter-rotation mismatch: " + JSON.stringify(measured.angles));
+      assert(Math.abs(measured.angles.head - sample.head) < tolerance,
+        sample.label + " head counter-rotation mismatch: " + JSON.stringify(measured.angles));
+      const bounds = measured.bounds;
+      assert(bounds.minX >= -4 && bounds.maxX <= 424 && bounds.minY >= -4 && bounds.maxY <= 764,
+        sample.label + " clips the canonical 420x760 viewBox: " + JSON.stringify(bounds));
+      const screenshotPath = path.join(OUTPUT_DIR, "gurnov-side-stretch-" + sample.label + ".png");
+      await page.locator("#rigMount svg").screenshot({ path: screenshotPath, omitBackground: false });
+      sideStretchResults.push({
+        label: sample.label,
+        timeMs: sample.timeMs,
+        expectedAngles: [sample.body, sample.neck, sample.head],
+        observedAngles: [measured.angles.upperBody, measured.angles.neck, measured.angles.head].map(value => Number(value.toFixed(2))),
+        bounds: Object.fromEntries(Object.entries(bounds).map(([key,value]) => [key, Number(value.toFixed(2))])),
+        screenshot: screenshotPath,
+      });
+    }
+    await page.locator('button[data-scene="idle"]').click();
+    await page.waitForFunction(() => document.querySelector("#rigMount svg")?.dataset.scene === "idle");
+
 
 
     await idleButton.click();
@@ -299,7 +415,7 @@ function assert(condition, message) {
         controls: { left: controls.left, right: controls.right, width: controls.width },
         greetingDisabled: document.querySelector('button[data-scene="greeting"]').disabled,
         otherUnvalidatedDisabled: [...document.querySelectorAll("button[data-scene]")]
-          .filter(button => !["idle", "encouragement", "greeting"].includes(button.dataset.scene))
+          .filter(button => !["idle", "encouragement", "greeting", "side-stretch"].includes(button.dataset.scene))
           .every(button => button.disabled),
       };
     });
@@ -330,12 +446,13 @@ function assert(condition, message) {
       sceneControls: greetingControl,
       encouragementRegression: encouragement,
       handSwitchRegression: handSwitchChecks,
+      sideStretchRegression: { setup: sideStretchSetup, samples: sideStretchResults },
       mobileLayout,
       samples: results,
       reducedMotion: reduced,
       pageErrors,
       clippingFailures,
-      note: "CSSAnimation.currentTime sampled in a real browser; validates keyframes and SVG bounds, not original photo likeness."
+      note: "CSSAnimation.currentTime sampled in a real browser; validates hand/body keyframes and SVG bounds, not original photo likeness."
     }, null, 2));
     assert(clippingFailures.length === 0, "Arm geometry exceeds viewBox: " + JSON.stringify(clippingFailures));
     await reducedPage.close();
