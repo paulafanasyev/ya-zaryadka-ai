@@ -555,7 +555,7 @@ function assert(condition, message) {
         return {
           display: style.display,
           animationName: style.animationName,
-          animationPlayState: style.animationPlayState,
+          activeAnimationCount: node.getAnimations().length,
           transform: style.transform,
         };
       };
@@ -573,8 +573,8 @@ function assert(condition, message) {
       "Squat safety gate must keep the calibrated base legs visible and hide the unreviewed leg rig: " +
       JSON.stringify(squatGate));
     assert(squatGate.lowerBody.every(item => item.animationName === "none" &&
-      item.animationPlayState !== "running" && item.transform === "none"),
-      "Squat safety gate must suppress all unreviewed lower-body transforms: " + JSON.stringify(squatGate.lowerBody));
+      item.activeAnimationCount === 0 && item.transform === "none"),
+      "Squat safety gate must suppress all unreviewed lower-body animations and transforms: " + JSON.stringify(squatGate.lowerBody));
     assert(squatGate.torso.animationName === "none" && squatGate.torso.transform === "none" &&
       squatGate.arms.every(item => item.animationName === "none" && item.transform === "none"),
       "Squat safety gate must suppress torso and arm choreography until review: " + JSON.stringify(squatGate));
