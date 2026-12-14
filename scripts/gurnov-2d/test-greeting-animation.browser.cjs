@@ -534,6 +534,18 @@ function assert(condition, message) {
       await gesturePage.close();
     }
 
+
+    // Squat is intentionally not released: prove the safety gate keeps the unreviewed lower-body rig hidden.
+    const squatGatePage = await browser.newPage({
+      viewport: { width: 1280, height: 960 },
+      deviceScaleFactor: 1,
+      reducedMotion: "no-preference",
+    });
+    squatGatePage.on("pageerror", error => pageErrors.push("squat-gate: " + error.message));
+    await squatGatePage.goto(PREVIEW_URL, { waitUntil: "networkidle" });
+    await squatGatePage.waitForFunction(() => document.querySelector("#rigMount svg") &&
+      document.querySelector("#status")?.textContent.includes("SVG загружен"));
+
     // Render the experimental lower-body rig only in an isolated SVG copy; production gating remains untouched.
     const squatCandidateMarkup = await squatGatePage.evaluate(() => {
       const source = document.querySelector("#rigMount svg");
@@ -701,16 +713,7 @@ function assert(condition, message) {
     }
     await squatCandidatePage.close();
 
-    // Squat is intentionally not released: prove the safety gate keeps the unreviewed lower-body rig hidden.
-    const squatGatePage = await browser.newPage({
-      viewport: { width: 1280, height: 960 },
-      deviceScaleFactor: 1,
-      reducedMotion: "no-preference",
-    });
-    squatGatePage.on("pageerror", error => pageErrors.push("squat-gate: " + error.message));
-    await squatGatePage.goto(PREVIEW_URL, { waitUntil: "networkidle" });
-    await squatGatePage.waitForFunction(() => document.querySelector("#rigMount svg") &&
-      document.querySelector("#status")?.textContent.includes("SVG загружен"));
+
     const squatButton = squatGatePage.locator('button[data-scene="squat"]');
     assert(!(await squatButton.isEnabled()), "Squat must remain disabled until lower-body visual validation passes");
     const squatGate = await squatGatePage.evaluate(() => {
