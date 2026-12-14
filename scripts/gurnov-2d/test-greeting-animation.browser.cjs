@@ -404,9 +404,9 @@ function assert(condition, message) {
           { id: "rightArm", name: "gurnov-victory-right-arm" },
         ],
         samples: [
-          { label: "raised", timeMs: 0, angles: { leftArm: -58, rightArm: -131 } },
-          { label: "celebrate", timeMs: 1000, angles: { leftArm: -64, rightArm: -134 } },
-          { label: "return", timeMs: 1999, angles: { leftArm: -58, rightArm: -131 } },
+          { label: "raised", timeMs: 0, angles: { leftArm: -58, rightArm: -134 } },
+          { label: "celebrate", timeMs: 1000, angles: { leftArm: -64, rightArm: -138 } },
+          { label: "return", timeMs: 1999, angles: { leftArm: -58, rightArm: -134 } },
         ],
       },
       {

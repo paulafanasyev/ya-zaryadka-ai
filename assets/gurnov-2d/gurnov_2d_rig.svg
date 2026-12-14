@@ -39,8 +39,8 @@ svg[data-scene="victory"] #rightArm{animation:gurnov-victory-right-arm 2s ease-i
 svg[data-scene="victory"] #front-mouth-neutral,svg[data-scene="victory"] #profile-left-mouth-neutral,svg[data-scene="victory"] #profile-right-mouth-neutral{display:none}
 svg[data-scene="victory"] #front-mouth-smile,svg[data-scene="victory"] #profile-left-mouth-smile,svg[data-scene="victory"] #profile-right-mouth-smile{display:inline}
 @keyframes gurnov-victory-left-arm{0%,100%{transform:rotate(-58deg)}50%{transform:rotate(-64deg)}}
-@keyframes gurnov-victory-right-arm{0%,100%{transform:rotate(-131deg)}50%{transform:rotate(-134deg)}}
-@media(prefers-reduced-motion:reduce){svg[data-scene="victory"] #leftArm,svg[data-scene="victory"] #rightArm{animation:none}svg[data-scene="victory"] #leftArm{transform:rotate(-61deg)}svg[data-scene="victory"] #rightArm{transform:rotate(-133deg)}}
+@keyframes gurnov-victory-right-arm{0%,100%{transform:rotate(-134deg)}50%{transform:rotate(-138deg)}}
+@media(prefers-reduced-motion:reduce){svg[data-scene="victory"] #leftArm,svg[data-scene="victory"] #rightArm{animation:none}svg[data-scene="victory"] #leftArm{transform:rotate(-61deg)}svg[data-scene="victory"] #rightArm{transform:rotate(-136deg)}}
 
 svg[data-scene="goodbye"] #right-hand-neutral{display:inline}
 svg[data-scene="goodbye"] #right-hand-encouragement,svg[data-scene="goodbye"] #right-hand-pointing{display:none}
@@ -272,8 +272,8 @@ svg[data-scene]:not([data-scene="encouragement"]):not([data-scene="pointing"]):n
           -64
         ],
         "rightArmDegrees": [
-          -131,
-          -134
+          -134,
+          -138
         ],
         "pulseDurationMs": 2000
       },
