@@ -85,6 +85,47 @@ function assert(condition, message) {
     assert(encouragement.animationName === "gurnov-encouragement-arm" && encouragement.animationPlayState === "running",
       "Encouragement scene must retain its working raised-arm animation");
 
+    // Exercise scene-specific hand visibility against the final computed CSS cascade.
+    const handSwitchChecks = await page.evaluate(async () => {
+      const svg = document.querySelector("#rigMount svg");
+      const cases = [
+        { scene: "pointing", visible: "right-hand-pointing", hidden: ["right-hand-neutral", "right-hand-encouragement"], animation: "gurnov-pointing-arm" },
+        { scene: "victory", visible: "right-hand-encouragement", hidden: ["right-hand-neutral", "right-hand-pointing"], animation: "gurnov-victory-right-arm" },
+        { scene: "goodbye", visible: "right-hand-neutral", hidden: ["right-hand-encouragement", "right-hand-pointing"], animation: "gurnov-goodbye-wave" },
+        { scene: "idle", visible: "right-hand-neutral", hidden: ["right-hand-encouragement", "right-hand-pointing"], animation: null },
+      ];
+      const results = [];
+      for (const item of cases) {
+        svg.dataset.scene = item.scene;
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        const display = id => getComputedStyle(svg.querySelector("#" + id)).display;
+        const animation = item.animation
+          ? svg.querySelector("#rightArm").getAnimations().find(entry => entry.animationName === item.animation)
+          : null;
+        results.push({
+          scene: item.scene,
+          expectedAnimation: item.animation,
+          visibleLayer: item.visible,
+          visibleDisplay: display(item.visible),
+          hiddenLayers: item.hidden.map(id => ({ id, display: display(id) })),
+          animationName: animation?.animationName || null,
+          animationPlayState: animation?.playState || null,
+        });
+      }
+      return results;
+    });
+    for (const check of handSwitchChecks) {
+      assert(check.visibleDisplay !== "none",
+        check.scene + " must display its intended hand layer: " + JSON.stringify(check));
+      assert(check.hiddenLayers.every(layer => layer.display === "none"),
+        check.scene + " must hide conflicting hand layers: " + JSON.stringify(check));
+      if (check.expectedAnimation) {
+        assert(check.animationName === check.expectedAnimation && check.animationPlayState === "running",
+          check.scene + " must keep its intended arm animation running: " + JSON.stringify(check));
+      }
+    }
+
+
     await idleButton.click();
     await page.waitForFunction(() => document.querySelector("#rigMount svg")?.dataset.scene === "idle");
     await greetingButton.click();
@@ -288,6 +329,7 @@ function assert(condition, message) {
       sampledFrameCount: results.length,
       sceneControls: greetingControl,
       encouragementRegression: encouragement,
+      handSwitchRegression: handSwitchChecks,
       mobileLayout,
       samples: results,
       reducedMotion: reduced,
