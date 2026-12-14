@@ -249,16 +249,6 @@ function assert(condition, message) {
     await sideStretchPage.close();
 
     // Test the two existing arm exercise scenes with calibrated viewBox shoulder pivots.
-    const armMotionPage = await browser.newPage({
-      viewport: { width: 1280, height: 960 },
-      deviceScaleFactor: 1,
-      reducedMotion: "no-preference",
-    });
-    armMotionPage.on("pageerror", error => pageErrors.push("arm-motion: " + error.message));
-    await armMotionPage.goto(PREVIEW_URL, { waitUntil: "networkidle" });
-    await armMotionPage.waitForFunction(() => document.querySelector("#rigMount svg") &&
-      document.querySelector("#status")?.textContent.includes("SVG загружен"));
-
     const armMotionCases = [
       {
         scene: "warm-up",
@@ -285,6 +275,16 @@ function assert(condition, message) {
     ];
     const armMotionResults = [];
     for (const sceneCase of armMotionCases) {
+      // Each candidate gets a fresh page so a previous CSSAnimation cannot leak into the next scene.
+      const armMotionPage = await browser.newPage({
+        viewport: { width: 1280, height: 960 },
+        deviceScaleFactor: 1,
+        reducedMotion: "no-preference",
+      });
+      armMotionPage.on("pageerror", error => pageErrors.push("arm-motion/" + sceneCase.scene + ": " + error.message));
+      await armMotionPage.goto(PREVIEW_URL, { waitUntil: "networkidle" });
+      await armMotionPage.waitForFunction(() => document.querySelector("#rigMount svg") &&
+        document.querySelector("#status")?.textContent.includes("SVG загружен"));
       const control = armMotionPage.locator(sceneCase.button);
       assert(await control.isEnabled(), sceneCase.scene + " must be enabled for browser validation");
       await control.click();
@@ -378,8 +378,8 @@ function assert(condition, message) {
         });
       }
       armMotionResults.push({scene:sceneCase.scene,setup,samples});
+      await armMotionPage.close();
     }
-    await armMotionPage.close();
 
 
 
