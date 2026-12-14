@@ -76,8 +76,12 @@ if warmup.get("durationMs") != 2800 or warmup.get("loop") is not True:
     fail("warm-up must be a looping 2800 ms scene")
 if warmup.get("timing", {}).get("phasesMs") != [0, 700, 1400, 2100, 2800]:
     fail("warm-up timing phases are not aligned to the 2.8 s cycle")
-if warmup.get("timing", {}).get("amplitudeDegrees") != 14:
-    fail("warm-up amplitude contract changed unexpectedly")
+if warmup.get("timing", {}).get("amplitudeDegrees") != 8:
+    fail("warm-up amplitude must remain within the tested 8-degree shoulder range")
+if "@keyframes gurnov-warmup-left{0%,100%{transform:rotate(0deg)}25%{transform:rotate(-8deg)}50%{transform:rotate(0deg)}75%{transform:rotate(8deg)}}" not in style:
+    fail("warm-up left arm keyframes must match the tested 8-degree range")
+if "@keyframes gurnov-warmup-right{0%,100%{transform:rotate(0deg)}25%{transform:rotate(8deg)}50%{transform:rotate(0deg)}75%{transform:rotate(-8deg)}}" not in style:
+    fail("warm-up right arm keyframes must mirror the tested 8-degree range")
 
 arm_stretch = next(scene for scene in scenes if scene["id"] == "arm-stretch")
 if arm_stretch.get("durationMs") != 2400 or arm_stretch.get("loop") is not True:

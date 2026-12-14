@@ -5,8 +5,8 @@
 svg[data-scene="warm-up"] #leftArm,svg[data-scene="warm-up"] #rightArm{animation-duration:2.8s;animation-timing-function:ease-in-out;animation-iteration-count:infinite}
 svg[data-scene="warm-up"] #leftArm{animation-name:gurnov-warmup-left}
 svg[data-scene="warm-up"] #rightArm{animation-name:gurnov-warmup-right}
-@keyframes gurnov-warmup-left{0%,100%{transform:rotate(0deg)}25%{transform:rotate(-14deg)}50%{transform:rotate(0deg)}75%{transform:rotate(14deg)}}
-@keyframes gurnov-warmup-right{0%,100%{transform:rotate(0deg)}25%{transform:rotate(14deg)}50%{transform:rotate(0deg)}75%{transform:rotate(-14deg)}}
+@keyframes gurnov-warmup-left{0%,100%{transform:rotate(0deg)}25%{transform:rotate(-8deg)}50%{transform:rotate(0deg)}75%{transform:rotate(8deg)}}
+@keyframes gurnov-warmup-right{0%,100%{transform:rotate(0deg)}25%{transform:rotate(8deg)}50%{transform:rotate(0deg)}75%{transform:rotate(-8deg)}}
 @media(prefers-reduced-motion:reduce){svg[data-scene="warm-up"] #leftArm,svg[data-scene="warm-up"] #rightArm{animation:none;transform:rotate(0deg)}}
 
 svg[data-scene="arm-stretch"] #leftArm,svg[data-scene="arm-stretch"] #rightArm{animation-duration:2.4s;animation-timing-function:cubic-bezier(.4,0,.2,1);animation-iteration-count:infinite}
@@ -207,7 +207,7 @@ svg[data-scene]:not([data-scene="encouragement"]):not([data-scene="pointing"]):n
           2100,
           2800
         ],
-        "amplitudeDegrees": 14,
+        "amplitudeDegrees": 8,
         "easing": "ease-in-out"
       }
     },

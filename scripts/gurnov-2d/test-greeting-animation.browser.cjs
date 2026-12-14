@@ -266,9 +266,9 @@ function assert(condition, message) {
         rightName: "gurnov-warmup-right",
         button: 'button[data-scene="warm-up"]',
         samples: [
-          { label: "shoulder-open", timeMs: 700, left: -14, right: 14 },
+          { label: "shoulder-open", timeMs: 700, left: -8, right: 8 },
           { label: "center", timeMs: 1400, left: 0, right: 0 },
-          { label: "shoulder-close", timeMs: 2100, left: 14, right: -14 },
+          { label: "shoulder-close", timeMs: 2100, left: 8, right: -8 },
         ],
       },
       {
