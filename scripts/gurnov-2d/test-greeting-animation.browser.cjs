@@ -534,7 +534,55 @@ function assert(condition, message) {
       await gesturePage.close();
     }
 
-
+    // Squat is intentionally not released: prove the safety gate keeps the unreviewed lower-body rig hidden.
+    const squatGatePage = await browser.newPage({
+      viewport: { width: 1280, height: 960 },
+      deviceScaleFactor: 1,
+      reducedMotion: "no-preference",
+    });
+    squatGatePage.on("pageerror", error => pageErrors.push("squat-gate: " + error.message));
+    await squatGatePage.goto(PREVIEW_URL, { waitUntil: "networkidle" });
+    await squatGatePage.waitForFunction(() => document.querySelector("#rigMount svg") &&
+      document.querySelector("#status")?.textContent.includes("SVG загружен"));
+    const squatButton = squatGatePage.locator('button[data-scene="squat"]');
+    assert(!(await squatButton.isEnabled()), "Squat must remain disabled until lower-body visual validation passes");
+    const squatGate = await squatGatePage.evaluate(() => {
+      const svg = document.querySelector("#rigMount svg");
+      svg.dataset.scene = "squat";
+      const read = id => {
+        const node = svg.querySelector("#" + id);
+        const style = getComputedStyle(node);
+        return {
+          display: style.display,
+          animationName: style.animationName,
+          animationPlayState: style.animationPlayState,
+          transform: style.transform,
+        };
+      };
+      return {
+        viewBox: svg.getAttribute("viewBox"),
+        baseLegs: read("baseLegs"),
+        squatLegRig: read("squatLegRig"),
+        lowerBody: ["legs", "legL", "legR", "shinL", "shinR", "thighL", "thighR"].map(id => ({ id, ...read(id) })),
+        torso: read("torso"),
+        arms: ["leftArm", "rightArm"].map(id => ({ id, ...read(id) })),
+      };
+    });
+    assert(squatGate.viewBox === "0 0 420 760", "Squat safety gate must preserve the canonical viewBox");
+    assert(squatGate.baseLegs.display !== "none" && squatGate.squatLegRig.display === "none",
+      "Squat safety gate must keep the calibrated base legs visible and hide the unreviewed leg rig: " +
+      JSON.stringify(squatGate));
+    assert(squatGate.lowerBody.every(item => item.animationName === "none" &&
+      item.animationPlayState !== "running" && item.transform === "none"),
+      "Squat safety gate must suppress all unreviewed lower-body transforms: " + JSON.stringify(squatGate.lowerBody));
+    assert(squatGate.torso.animationName === "none" && squatGate.torso.transform === "none" &&
+      squatGate.arms.every(item => item.animationName === "none" && item.transform === "none"),
+      "Squat safety gate must suppress torso and arm choreography until review: " + JSON.stringify(squatGate));
+    await squatGatePage.locator("#rigMount svg").screenshot({
+      path: path.join(OUTPUT_DIR, "gurnov-squat-safety-gate.png"),
+      omitBackground: false,
+    });
+    await squatGatePage.close();
 
 
 
