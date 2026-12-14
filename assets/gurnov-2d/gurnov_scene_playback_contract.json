@@ -52,7 +52,8 @@
     "verifyStableViewBox": true,
     "compareCanonicalReference": true,
     "videoMustBeRenderedAndInspected": true,
-    "cssCascadeAudit": "Required: verify final computed hand-layer visibility and active animation-name in Chromium; side-stretch, warm-up, arm-stretch, pointing, victory and goodbye must pass sampled angles and viewBox-bound checks."
+    "cssCascadeAudit": "Required: verify final computed hand-layer visibility and active animation-name in Chromium; side-stretch, warm-up, arm-stretch, pointing, victory and goodbye must pass sampled angles and viewBox-bound checks.",
+    "squatSafetyGate": "Required while squat is unreleased: Chromium must prove the squat control stays disabled, base legs remain visible, experimental squatLegRig stays hidden, and lower-body/torso/arm animations remain suppressed."
   },
   "knownCurrentLimitations": [
     "CSS scene declarations therefore do not prove that all scene animations are currently active.",
@@ -61,7 +62,8 @@
     "Arm-only choreography is enabled around the calibrated shoulder pivots (left 143,224; right 277,224); motion still requires rendered visual review.",
     "CSS hand-cascade correction (2026-12-14): the late neutral-hand fallback excludes pointing and victory; goodbye intentionally retains the neutral open-hand layer. Computed visibility and animation assertions run in Chromium and remain NOT_PROVEN until the workflow passes.",
     "Warm-up shoulder swing is calibrated to ±8 degrees after the ±14-degree candidate exceeded the right edge of the 420x760 viewBox in Chromium. The browser test samples both arms at three phases and verifies full arm bounds. Visual anatomy and reference likeness still require photo comparison.",
-    "Pointing shoulder motion was reduced from a broad -72/-86 degree swing after Chromium measured the arm outside the 420x760 viewBox. The wrist-local index finger remains in its original hand layer; the shoulder now moves -8/-12 degrees and is tested at three phases. Gesture readiness requires the new browser bounds test."
+    "Pointing shoulder motion was reduced from a broad -72/-86 degree swing after Chromium measured the arm outside the 420x760 viewBox. The wrist-local index finger remains in its original hand layer; the shoulder now moves -8/-12 degrees and is tested at three phases. Gesture readiness requires the new browser bounds test.",
+    "Squat safety-gate regression (2026-12-14): Chromium verifies the squat control remains disabled and the experimental lower-body rig, torso and arm choreography stay suppressed; the scene is not released and its movement remains NOT_PROVEN."
   ],
   "scenes": [
     {
