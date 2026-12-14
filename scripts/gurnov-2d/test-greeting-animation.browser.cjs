@@ -379,6 +379,7 @@ function assert(condition, message) {
       }
       armMotionResults.push({scene:sceneCase.scene,setup,samples});
       await armMotionPage.close();
+    }
 
     // Validate pointing, victory and goodbye on separate pages to prevent CSSAnimation state leaks.
     const gestureCases = [
@@ -533,7 +534,6 @@ function assert(condition, message) {
       await gesturePage.close();
     }
 
-    }
 
 
 
