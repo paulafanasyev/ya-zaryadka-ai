@@ -128,6 +128,13 @@ style = next(
     if local(node.tag) == "style" and node.get("id") == "head-view-switch"
 )
 
+# Pointing keeps the wrist-local index-finger shape while limiting shoulder rotation to the tested in-frame range.
+if "@keyframes gurnov-pointing-arm{0%,100%{transform:rotate(-8deg)}35%,65%{transform:rotate(-12deg)}}" not in style:
+    fail("pointing shoulder keyframes must remain in the calibrated -8 to -12 degree range")
+if '@media(prefers-reduced-motion:reduce){svg[data-scene="pointing"] #rightArm{animation:none;transform:rotate(-10deg)}}' not in style:
+    fail("pointing reduced-motion pose must retain the calibrated in-frame shoulder angle")
+
+
 # Match the source CSS to the tested eight-degree shoulder excursion.
 if "@keyframes gurnov-warmup-left{0%,100%{transform:rotate(0deg)}25%{transform:rotate(-8deg)}50%{transform:rotate(0deg)}75%{transform:rotate(8deg)}}" not in style:
     fail("warm-up left arm keyframes must match the tested 8-degree range")

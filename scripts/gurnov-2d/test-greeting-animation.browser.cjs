@@ -389,9 +389,9 @@ function assert(condition, message) {
         hiddenHands: ["right-hand-neutral", "right-hand-encouragement"],
         animations: [{ id: "rightArm", name: "gurnov-pointing-arm" }],
         samples: [
-          { label: "ready", timeMs: 0, angles: { rightArm: -72 } },
-          { label: "point", timeMs: 840, angles: { rightArm: -86 } },
-          { label: "hold", timeMs: 1560, angles: { rightArm: -86 } },
+          { label: "ready", timeMs: 0, angles: { rightArm: -8 } },
+          { label: "point", timeMs: 840, angles: { rightArm: -12 } },
+          { label: "hold", timeMs: 1560, angles: { rightArm: -12 } },
         ],
       },
       {

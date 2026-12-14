@@ -61,7 +61,7 @@
     "Arm-only choreography is enabled around the calibrated shoulder pivots (left 143,224; right 277,224); motion still requires rendered visual review.",
     "CSS hand-cascade correction (2026-12-14): the late neutral-hand fallback excludes pointing and victory; goodbye intentionally retains the neutral open-hand layer. Computed visibility and animation assertions run in Chromium and remain NOT_PROVEN until the workflow passes.",
     "Warm-up shoulder swing is calibrated to ±8 degrees after the ±14-degree candidate exceeded the right edge of the 420x760 viewBox in Chromium. The browser test samples both arms at three phases and verifies full arm bounds. Visual anatomy and reference likeness still require photo comparison.",
-    "Pointing, victory and goodbye gesture candidates are enabled after separate Chromium checks of hand-layer visibility, sampled arm angles and viewBox bounds. Speech remains a timer demo without original-audio synchronization; squat/lower-body choreography remains gated."
+    "Pointing shoulder motion was reduced from a broad -72/-86 degree swing after Chromium measured the arm outside the 420x760 viewBox. The wrist-local index finger remains in its original hand layer; the shoulder now moves -8/-12 degrees and is tested at three phases. Gesture readiness requires the new browser bounds test."
   ],
   "scenes": [
     {
@@ -122,7 +122,15 @@
       "motions": {
         "rightArm": "raise-and-point-index-finger"
       },
-      "reducedMotion": "hold-instruction-pose"
+      "reducedMotion": "hold-instruction-pose-at-minus-10-degrees",
+      "timing": {
+        "rightArmDegrees": [
+          -8,
+          -12
+        ],
+        "pointStartMs": 840,
+        "pointEndMs": 1560
+      }
     },
     {
       "id": "warm-up",
