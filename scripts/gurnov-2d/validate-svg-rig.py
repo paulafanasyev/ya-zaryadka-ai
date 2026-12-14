@@ -402,7 +402,7 @@ if "Разминка и растяжка рук — тестовые" not in pre
     fail("preview must disclose the warm-up and arm-stretch browser test candidates")
 if "Боковая растяжка — тестовая" not in preview:
     fail("preview must disclose that side-stretch remains a tested candidate")
-if "Приветствие проверено в Chromium" not in preview:
+if "Приветствие, указание, победа и прощание проходят отдельные проверки движений и границ SVG в Chromium" not in preview:
     fail("preview must disclose the real-browser greeting validation")
 if "Остальные сцены отключены" not in preview:
     fail("preview must explain that unfinished scenes are disabled")
