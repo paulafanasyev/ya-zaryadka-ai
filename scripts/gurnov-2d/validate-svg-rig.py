@@ -380,7 +380,7 @@ if "clamp(160px,26vw,370px)" not in preview:
 if "Демонстрация артикуляции" not in preview or "не синхронизирована" not in preview:
     fail("preview must disclose that speech demo is not audio-synchronized")
 
-active_scenes = {"idle", "encouragement", "greeting", "side-stretch"}
+active_scenes = {"idle", "encouragement", "greeting", "side-stretch", "warm-up", "arm-stretch"}
 for scene_id in EXPECTED_SCENES - active_scenes:
     pattern = rf'<button[^>]*data-scene="{re.escape(scene_id)}"[^>]*disabled'
     if not re.search(pattern, preview):
@@ -390,6 +390,8 @@ for scene_id in active_scenes:
     match = re.search(pattern, preview)
     if not match or "disabled" in match.group(0):
         fail(f"validated scene must remain enabled: {scene_id}")
+if "Разминка и растяжка рук — тестовые" not in preview:
+    fail("preview must disclose the warm-up and arm-stretch browser test candidates")
 if "Боковая растяжка — тестовая" not in preview:
     fail("preview must disclose that side-stretch remains a tested candidate")
 if "Приветствие проверено в Chromium" not in preview:

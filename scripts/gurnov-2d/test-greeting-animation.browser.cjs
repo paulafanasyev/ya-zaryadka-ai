@@ -41,7 +41,7 @@ function assert(condition, message) {
       greetingPressed: document.querySelector('button[data-scene="greeting"]').getAttribute("aria-pressed"),
       greetingDisabled: document.querySelector('button[data-scene="greeting"]').disabled,
       otherUnvalidatedDisabled: [...document.querySelectorAll("button[data-scene]")]
-        .filter(button => !["idle", "encouragement", "greeting", "side-stretch"].includes(button.dataset.scene))
+        .filter(button => !["idle", "encouragement", "greeting", "side-stretch", "warm-up", "arm-stretch"].includes(button.dataset.scene))
         .every(button => button.disabled),
     }));
     assert(greetingControl.scene === "greeting" && greetingControl.greetingPressed === "true",
@@ -248,6 +248,140 @@ function assert(condition, message) {
     }
     await sideStretchPage.close();
 
+    // Test the two existing arm exercise scenes with calibrated viewBox shoulder pivots.
+    const armMotionPage = await browser.newPage({
+      viewport: { width: 1280, height: 960 },
+      deviceScaleFactor: 1,
+      reducedMotion: "no-preference",
+    });
+    armMotionPage.on("pageerror", error => pageErrors.push("arm-motion: " + error.message));
+    await armMotionPage.goto(PREVIEW_URL, { waitUntil: "networkidle" });
+    await armMotionPage.waitForFunction(() => document.querySelector("#rigMount svg") &&
+      document.querySelector("#status")?.textContent.includes("SVG загружен"));
+
+    const armMotionCases = [
+      {
+        scene: "warm-up",
+        leftName: "gurnov-warmup-left",
+        rightName: "gurnov-warmup-right",
+        button: 'button[data-scene="warm-up"]',
+        samples: [
+          { label: "shoulder-open", timeMs: 700, left: -14, right: 14 },
+          { label: "center", timeMs: 1400, left: 0, right: 0 },
+          { label: "shoulder-close", timeMs: 2100, left: 14, right: -14 },
+        ],
+      },
+      {
+        scene: "arm-stretch",
+        leftName: "gurnov-arm-stretch-left",
+        rightName: "gurnov-arm-stretch-right",
+        button: 'button[data-scene="arm-stretch"]',
+        samples: [
+          { label: "raised", timeMs: 1008, left: -58, right: 58 },
+          { label: "hold", timeMs: 1440, left: -58, right: 58 },
+          { label: "hold-end", timeMs: 1728, left: -58, right: 58 },
+        ],
+      },
+    ];
+    const armMotionResults = [];
+    for (const sceneCase of armMotionCases) {
+      const control = armMotionPage.locator(sceneCase.button);
+      assert(await control.isEnabled(), sceneCase.scene + " must be enabled for browser validation");
+      await control.click();
+      await armMotionPage.waitForFunction(scene =>
+        document.querySelector("#rigMount svg")?.dataset.scene === scene, sceneCase.scene);
+
+      const setup = await armMotionPage.evaluate(({ scene, leftName, rightName }) => {
+        const svg = document.querySelector("#rigMount svg");
+        return {
+          scene: svg.dataset.scene,
+          viewBox: svg.getAttribute("viewBox"),
+          arms: [["leftArm", leftName], ["rightArm", rightName]].map(([id, name]) => {
+            const arm = svg.querySelector("#" + id);
+            const animation = arm.getAnimations().find(item => item.animationName === name);
+            return {
+              id,
+              expected: name,
+              actual: animation?.animationName || null,
+              state: animation?.playState || null,
+              origin: getComputedStyle(arm).transformOrigin,
+              transformBox: getComputedStyle(arm).transformBox,
+            };
+          }),
+        };
+      }, sceneCase);
+      assert(setup.scene === sceneCase.scene && setup.viewBox === "0 0 420 760",
+        sceneCase.scene + " must preserve the canonical SVG scene/viewBox");
+      assert(setup.arms.every(item => item.actual === item.expected && item.state === "running"),
+        sceneCase.scene + " must activate both expected arm animations: " + JSON.stringify(setup.arms));
+      assert(setup.arms.every(item => item.transformBox === "view-box"),
+        sceneCase.scene + " must use the calibrated SVG viewBox transform box");
+      assert(setup.arms[0].origin.includes("143") && setup.arms[0].origin.includes("224") &&
+        setup.arms[1].origin.includes("277") && setup.arms[1].origin.includes("224"),
+        sceneCase.scene + " must keep the documented left/right shoulder pivots");
+
+      const samples = [];
+      for (const sample of sceneCase.samples) {
+        const measured = await armMotionPage.evaluate(async ({ timeMs, leftName, rightName }) => {
+          const svg = document.querySelector("#rigMount svg");
+          const left = svg.querySelector("#leftArm"), right = svg.querySelector("#rightArm");
+          const leftAnimation = left.getAnimations().find(item => item.animationName === leftName);
+          const rightAnimation = right.getAnimations().find(item => item.animationName === rightName);
+          if (!leftAnimation || !rightAnimation) throw new Error("Missing arm exercise animation");
+          leftAnimation.pause(); rightAnimation.pause();
+          await Promise.all([leftAnimation.ready, rightAnimation.ready]);
+          leftAnimation.currentTime = timeMs; rightAnimation.currentTime = timeMs;
+          await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+          const angle = element => {
+            const matrix = new DOMMatrixReadOnly(getComputedStyle(element).transform);
+            return Math.atan2(matrix.b, matrix.a) * 180 / Math.PI;
+          };
+          const screenToSvg = svg.getScreenCTM().inverse();
+          const measureBounds = element => {
+            const points = [];
+            for (const shape of element.querySelectorAll("path,rect,circle,ellipse,polygon,polyline,line")) {
+              const style = getComputedStyle(shape);
+              if (style.display === "none" || style.visibility === "hidden" || Number(style.opacity) === 0) continue;
+              const box = shape.getBBox();
+              if (!box.width && !box.height) continue;
+              const ctm = shape.getScreenCTM();
+              if (!ctm) continue;
+              for (const [x,y] of [[box.x,box.y],[box.x+box.width,box.y],[box.x,box.y+box.height],[box.x+box.width,box.y+box.height]]) {
+                points.push(new DOMPoint(x,y).matrixTransform(ctm).matrixTransform(screenToSvg));
+              }
+            }
+            if (!points.length) throw new Error("No visible geometry in articulated arm");
+            const pad=4;
+            return {
+              minX:Math.min(...points.map(p=>p.x))-pad,
+              maxX:Math.max(...points.map(p=>p.x))+pad,
+              minY:Math.min(...points.map(p=>p.y))-pad,
+              maxY:Math.max(...points.map(p=>p.y))+pad,
+            };
+          };
+          return { angles:[angle(left),angle(right)], bounds:[measureBounds(left),measureBounds(right)] };
+        }, { timeMs:sample.timeMs,leftName:sceneCase.leftName,rightName:sceneCase.rightName });
+
+        assert(Math.abs(measured.angles[0]-sample.left)<1.5 && Math.abs(measured.angles[1]-sample.right)<1.5,
+          sceneCase.scene+"/"+sample.label+" shoulder angle mismatch: "+JSON.stringify(measured.angles));
+        for (const bounds of measured.bounds) {
+          assert(bounds.minX>=-4 && bounds.maxX<=424 && bounds.minY>=-4 && bounds.maxY<=764,
+            sceneCase.scene+"/"+sample.label+" arm clips the canonical viewBox: "+JSON.stringify(bounds));
+        }
+        const screenshot=path.join(OUTPUT_DIR,"gurnov-"+sceneCase.scene+"-"+sample.label+".png");
+        await armMotionPage.locator("#rigMount svg").screenshot({path:screenshot,omitBackground:false});
+        samples.push({
+          label:sample.label,timeMs:sample.timeMs,expectedDegrees:[sample.left,sample.right],
+          observedDegrees:measured.angles.map(v=>Number(v.toFixed(2))),
+          bounds:measured.bounds.map(box=>Object.fromEntries(Object.entries(box).map(([k,v])=>[k,Number(v.toFixed(2))]))),
+          screenshot,
+        });
+      }
+      armMotionResults.push({scene:sceneCase.scene,setup,samples});
+    }
+    await armMotionPage.close();
+
+
 
 
     await idleButton.click();
@@ -423,7 +557,7 @@ function assert(condition, message) {
         controls: { left: controls.left, right: controls.right, width: controls.width },
         greetingDisabled: document.querySelector('button[data-scene="greeting"]').disabled,
         otherUnvalidatedDisabled: [...document.querySelectorAll("button[data-scene]")]
-          .filter(button => !["idle", "encouragement", "greeting", "side-stretch"].includes(button.dataset.scene))
+          .filter(button => !["idle", "encouragement", "greeting", "side-stretch", "warm-up", "arm-stretch"].includes(button.dataset.scene))
           .every(button => button.disabled),
       };
     });
@@ -455,6 +589,7 @@ function assert(condition, message) {
       encouragementRegression: encouragement,
       handSwitchRegression: handSwitchChecks,
       sideStretchRegression: { setup: sideStretchSetup, samples: sideStretchResults },
+      armMotionRegression: armMotionResults,
       mobileLayout,
       samples: results,
       reducedMotion: reduced,

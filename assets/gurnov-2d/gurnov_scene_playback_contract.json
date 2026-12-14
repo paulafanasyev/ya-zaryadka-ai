@@ -52,7 +52,7 @@
     "verifyStableViewBox": true,
     "compareCanonicalReference": true,
     "videoMustBeRenderedAndInspected": true,
-    "cssCascadeAudit": "Required: verify final computed hand-layer visibility and active animation-name in Chromium; side-stretch must animate the shared upperBody assembly and pass sampled angle and viewBox-bound checks."
+    "cssCascadeAudit": "Required: verify final computed hand-layer visibility and active animation-name in Chromium; side-stretch must animate the shared upperBody assembly; warm-up and arm-stretch must pass sampled shoulder-angle and viewBox-bound checks."
   },
   "knownCurrentLimitations": [
     "CSS scene declarations therefore do not prove that all scene animations are currently active.",
@@ -60,7 +60,7 @@
     "No rendered video is certified by this metadata file.",
     "Arm-only choreography is enabled around the calibrated shoulder pivots (left 143,224; right 277,224); motion still requires rendered visual review.",
     "CSS hand-cascade correction (2026-12-14): the late neutral-hand fallback excludes pointing and victory; goodbye intentionally retains the neutral open-hand layer. Computed visibility and animation assertions run in Chromium and remain NOT_PROVEN until the workflow passes.",
-    "Side-stretch upper-body choreography uses the common upperBody parent around the waist pivot (210,430); neck/head counter-rotate locally to preserve a restrained global head angle. Chromium angle, assembly and viewBox-bound checks are the acceptance gate. Lower-body choreography and squat remain safety-gated."
+    "Side-stretch, warm-up and arm-stretch are browser-test candidates only. Their animations must pass computed-angle and viewBox-bound sampling; visual anatomy and reference likeness still require photo comparison. Lower-body choreography and squat remain safety-gated."
   ],
   "scenes": [
     {

@@ -303,7 +303,7 @@ jobs:
         run: |
           npm install --prefix "${{ runner.temp }}/gurnov-browser" --no-save --no-package-lock playwright@1.58.2
           "${{ runner.temp }}/gurnov-browser/node_modules/.bin/playwright" install --with-deps chromium
-      - name: Validate hand cascade, side-stretch and greeting CSS animation in Chromium
+      - name: Validate hand cascade, upper-body and arm-exercise animations in Chromium
         env:
           PLAYWRIGHT_MODULE: "${{ runner.temp }}/gurnov-browser/node_modules/playwright"
           PREVIEW_URL: "http://127.0.0.1:8765/web-app/gurnov-editable-rig-preview.html"
