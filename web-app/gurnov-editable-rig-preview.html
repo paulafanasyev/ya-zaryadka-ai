@@ -45,7 +45,7 @@
 <body>
 <main>
   <h1>Гурнов — основной редактируемый 2D SVG-риг</h1>
-  <p class="note">Стенд проверки анатомии. Активны «Спокойно», «Приветствие», «Поддержка», «Боковая растяжка — тестовая», «Разминка и растяжка рук — тестовые». Приветствие проверено в Chromium; разминка и растяжка рук проходят отдельные проверки углов плеч и границ SVG. Остальные сцены отключены до завершения суставной проверки. Персонаж размещён слева, примерно на четверти ширины экрана.</p>
+  <p class="note">Стенд проверки анатомии. Активны «Спокойно», «Приветствие», «Поддержка», «Боковая растяжка — тестовая», «Разминка и растяжка рук — тестовые». Приветствие, указание, победа и прощание проходят отдельные проверки движений и границ SVG в Chromium; разминка и растяжка рук также проверены по углам плеч. Остальные сцены отключены до завершения суставной проверки. Персонаж размещён слева, примерно на четверти ширины экрана.</p>
   <div class="workspace">
     <section class="stage-card" aria-label="Предпросмотр персонажа">
       <div class="avatar-stage">
@@ -58,12 +58,12 @@
         <button type="button" data-scene="idle" aria-pressed="true">Спокойно</button>
         <button type="button" data-scene="greeting" aria-pressed="false">Приветствие</button>
         <button type="button" data-scene="encouragement" aria-pressed="false">Поддержка</button>
-        <button type="button" data-scene="pointing" aria-pressed="false" disabled title="Сцена будет включена после восстановления анатомического рига">Указание</button>
+        <button type="button" data-scene="pointing" aria-pressed="false" title="Проверенная сцена: указательный жест с контролем траектории">Указание</button>
         <button type="button" data-scene="warm-up" aria-pressed="false" title="Тестовая сцена: мягкое симметричное движение плеч">Разминка (тест)</button>
         <button type="button" data-scene="arm-stretch" aria-pressed="false" title="Тестовая сцена: подъём и удержание рук с проверкой суставов">Растяжка рук (тест)</button>
         <button type="button" data-scene="side-stretch" aria-pressed="false" title="Тестовая сцена: общий наклон верхнего рига и контроль плечевых соединений">Боковая растяжка</button>
-        <button type="button" data-scene="victory" aria-pressed="false" disabled title="Сцена будет включена после восстановления анатомического рига">Победа / палец вверх</button>
-        <button type="button" data-scene="goodbye" aria-pressed="false" disabled title="Сцена будет включена после восстановления анатомического рига">Прощание</button>
+        <button type="button" data-scene="victory" aria-pressed="false" title="Проверенная сцена: поднятая рука и большой палец вверх">Победа / палец вверх</button>
+        <button type="button" data-scene="goodbye" aria-pressed="false" title="Проверенная сцена: волна рукой на прощание">Прощание</button>
         <button type="button" data-scene="squat" aria-pressed="false" disabled title="Сцена будет включена после восстановления анатомического рига">Полуприсед</button>
         <button type="button" data-scene="speaking" aria-pressed="false" disabled title="Сцена будет включена после восстановления анатомического рига">Речь — демо</button>
       </div>

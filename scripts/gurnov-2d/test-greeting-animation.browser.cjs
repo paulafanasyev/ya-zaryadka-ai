@@ -41,7 +41,7 @@ function assert(condition, message) {
       greetingPressed: document.querySelector('button[data-scene="greeting"]').getAttribute("aria-pressed"),
       greetingDisabled: document.querySelector('button[data-scene="greeting"]').disabled,
       otherUnvalidatedDisabled: [...document.querySelectorAll("button[data-scene]")]
-        .filter(button => !["idle", "encouragement", "greeting", "side-stretch", "warm-up", "arm-stretch"].includes(button.dataset.scene))
+        .filter(button => !["idle", "encouragement", "greeting", "side-stretch", "warm-up", "arm-stretch", "pointing", "victory", "goodbye"].includes(button.dataset.scene))
         .every(button => button.disabled),
     }));
     assert(greetingControl.scene === "greeting" && greetingControl.greetingPressed === "true",
@@ -379,6 +379,160 @@ function assert(condition, message) {
       }
       armMotionResults.push({scene:sceneCase.scene,setup,samples});
       await armMotionPage.close();
+
+    // Validate pointing, victory and goodbye on separate pages to prevent CSSAnimation state leaks.
+    const gestureCases = [
+      {
+        scene: "pointing",
+        button: 'button[data-scene="pointing"]',
+        visibleHand: "right-hand-pointing",
+        hiddenHands: ["right-hand-neutral", "right-hand-encouragement"],
+        animations: [{ id: "rightArm", name: "gurnov-pointing-arm" }],
+        samples: [
+          { label: "ready", timeMs: 0, angles: { rightArm: -72 } },
+          { label: "point", timeMs: 840, angles: { rightArm: -86 } },
+          { label: "hold", timeMs: 1560, angles: { rightArm: -86 } },
+        ],
+      },
+      {
+        scene: "victory",
+        button: 'button[data-scene="victory"]',
+        visibleHand: "right-hand-encouragement",
+        hiddenHands: ["right-hand-neutral", "right-hand-pointing"],
+        animations: [
+          { id: "leftArm", name: "gurnov-victory-left-arm" },
+          { id: "rightArm", name: "gurnov-victory-right-arm" },
+        ],
+        samples: [
+          { label: "raised", timeMs: 0, angles: { leftArm: -58, rightArm: -126 } },
+          { label: "celebrate", timeMs: 1000, angles: { leftArm: -64, rightArm: -132 } },
+          { label: "return", timeMs: 1999, angles: { leftArm: -58, rightArm: -126 } },
+        ],
+      },
+      {
+        scene: "goodbye",
+        button: 'button[data-scene="goodbye"]',
+        visibleHand: "right-hand-neutral",
+        hiddenHands: ["right-hand-encouragement", "right-hand-pointing"],
+        animations: [{ id: "rightArm", name: "gurnov-goodbye-wave" }],
+        samples: [
+          { label: "wave-one", timeMs: 440, angles: { rightArm: 68 } },
+          { label: "wave-two", timeMs: 836, angles: { rightArm: 54 } },
+          { label: "wave-three", timeMs: 1232, angles: { rightArm: 70 } },
+          { label: "wave-four", timeMs: 1628, angles: { rightArm: 56 } },
+          { label: "wave-five", timeMs: 1936, angles: { rightArm: 66 } },
+        ],
+      },
+    ];
+    const gestureResults = [];
+    for (const gesture of gestureCases) {
+      const gesturePage = await browser.newPage({
+        viewport: { width: 1280, height: 960 },
+        deviceScaleFactor: 1,
+        reducedMotion: "no-preference",
+      });
+      gesturePage.on("pageerror", error => pageErrors.push("gesture/" + gesture.scene + ": " + error.message));
+      await gesturePage.goto(PREVIEW_URL, { waitUntil: "networkidle" });
+      await gesturePage.waitForFunction(() => document.querySelector("#rigMount svg") &&
+        document.querySelector("#status")?.textContent.includes("SVG загружен"));
+      const button = gesturePage.locator(gesture.button);
+      assert(await button.isEnabled(), gesture.scene + " must be enabled for browser validation");
+      await button.click();
+      await gesturePage.waitForFunction(scene =>
+        document.querySelector("#rigMount svg")?.dataset.scene === scene, gesture.scene);
+
+      const handState = await gesturePage.evaluate(({ visibleHand, hiddenHands, animations }) => {
+        const svg = document.querySelector("#rigMount svg");
+        const display = id => getComputedStyle(svg.querySelector("#" + id)).display;
+        return {
+          scene: svg.dataset.scene,
+          viewBox: svg.getAttribute("viewBox"),
+          visibleDisplay: display(visibleHand),
+          hidden: hiddenHands.map(id => ({ id, display: display(id) })),
+          animations: animations.map(item => {
+            const element = svg.querySelector("#" + item.id);
+            const animation = element.getAnimations().find(entry => entry.animationName === item.name);
+            return { id: item.id, expected: item.name, actual: animation?.animationName || null,
+              playState: animation?.playState || null, transformBox: getComputedStyle(element).transformBox };
+          }),
+        };
+      }, { visibleHand: gesture.visibleHand, hiddenHands: gesture.hiddenHands, animations: gesture.animations });
+      assert(handState.viewBox === "0 0 420 760" && handState.visibleDisplay !== "none",
+        gesture.scene + " must retain its viewBox and intended hand: " + JSON.stringify(handState));
+      assert(handState.hidden.every(item => item.display === "none"),
+        gesture.scene + " must hide conflicting hand layers: " + JSON.stringify(handState));
+      assert(handState.animations.every(item => item.actual === item.expected && item.playState === "running" &&
+        item.transformBox === "view-box"),
+        gesture.scene + " must activate the intended calibrated animations: " + JSON.stringify(handState.animations));
+
+      const samples = [];
+      for (const sample of gesture.samples) {
+        const measured = await gesturePage.evaluate(async ({ timeMs, animations }) => {
+          const svg = document.querySelector("#rigMount svg");
+          const entries = {};
+          for (const item of animations) {
+            const element = svg.querySelector("#" + item.id);
+            const animation = element.getAnimations().find(entry => entry.animationName === item.name);
+            if (!animation) throw new Error("Missing gesture animation " + item.name);
+            animation.pause();
+            await animation.ready;
+            animation.currentTime = timeMs;
+            entries[item.id] = { element, animation };
+          }
+          await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+          const screenToSvg = svg.getScreenCTM().inverse();
+          const result = {};
+          for (const [id, entry] of Object.entries(entries)) {
+            const matrix = new DOMMatrixReadOnly(getComputedStyle(entry.element).transform);
+            const angle = Math.atan2(matrix.b, matrix.a) * 180 / Math.PI;
+            const points = [];
+            for (const shape of entry.element.querySelectorAll("path,rect,circle,ellipse,polygon,polyline,line")) {
+              const style = getComputedStyle(shape);
+              if (style.display === "none" || style.visibility === "hidden" || Number(style.opacity) === 0) continue;
+              const box = shape.getBBox();
+              if (!box.width && !box.height) continue;
+              const ctm = shape.getScreenCTM();
+              if (!ctm) continue;
+              for (const [x,y] of [[box.x,box.y],[box.x+box.width,box.y],[box.x,box.y+box.height],[box.x+box.width,box.y+box.height]]) {
+                points.push(new DOMPoint(x,y).matrixTransform(ctm).matrixTransform(screenToSvg));
+              }
+            }
+            if (!points.length) throw new Error("No visible geometry in " + id);
+            const pad=4;
+            result[id]={
+              angle,
+              bounds:{
+                minX:Math.min(...points.map(p=>p.x))-pad,
+                maxX:Math.max(...points.map(p=>p.x))+pad,
+                minY:Math.min(...points.map(p=>p.y))-pad,
+                maxY:Math.max(...points.map(p=>p.y))+pad,
+              }
+            };
+          }
+          return result;
+        }, { timeMs: sample.timeMs, animations: gesture.animations });
+        for (const [id,expected] of Object.entries(sample.angles)) {
+          assert(Math.abs(measured[id].angle-expected)<1.5,
+            gesture.scene+"/"+sample.label+"/"+id+" angle mismatch: "+JSON.stringify(measured[id]));
+          const b=measured[id].bounds;
+          assert(b.minX>=-4 && b.maxX<=424 && b.minY>=-4 && b.maxY<=764,
+            gesture.scene+"/"+sample.label+"/"+id+" clips the viewBox: "+JSON.stringify(b));
+        }
+        const screenshot=path.join(OUTPUT_DIR,"gurnov-"+gesture.scene+"-"+sample.label+".png");
+        await gesturePage.locator("#rigMount svg").screenshot({path:screenshot,omitBackground:false});
+        samples.push({
+          label:sample.label,timeMs:sample.timeMs,expectedAngles:sample.angles,
+          observed:Object.fromEntries(Object.entries(measured).map(([id,v])=>[id,{
+            angle:Number(v.angle.toFixed(2)),
+            bounds:Object.fromEntries(Object.entries(v.bounds).map(([key,n])=>[key,Number(n.toFixed(2))]))
+          }])),
+          screenshot
+        });
+      }
+      gestureResults.push({scene:gesture.scene,handState,samples});
+      await gesturePage.close();
+    }
+
     }
 
 
@@ -557,7 +711,7 @@ function assert(condition, message) {
         controls: { left: controls.left, right: controls.right, width: controls.width },
         greetingDisabled: document.querySelector('button[data-scene="greeting"]').disabled,
         otherUnvalidatedDisabled: [...document.querySelectorAll("button[data-scene]")]
-          .filter(button => !["idle", "encouragement", "greeting", "side-stretch", "warm-up", "arm-stretch"].includes(button.dataset.scene))
+          .filter(button => !["idle", "encouragement", "greeting", "side-stretch", "warm-up", "arm-stretch", "pointing", "victory", "goodbye"].includes(button.dataset.scene))
           .every(button => button.disabled),
       };
     });
@@ -590,6 +744,7 @@ function assert(condition, message) {
       handSwitchRegression: handSwitchChecks,
       sideStretchRegression: { setup: sideStretchSetup, samples: sideStretchResults },
       armMotionRegression: armMotionResults,
+      gestureRegression: gestureResults,
       mobileLayout,
       samples: results,
       reducedMotion: reduced,

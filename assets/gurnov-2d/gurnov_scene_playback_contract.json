@@ -52,7 +52,7 @@
     "verifyStableViewBox": true,
     "compareCanonicalReference": true,
     "videoMustBeRenderedAndInspected": true,
-    "cssCascadeAudit": "Required: verify final computed hand-layer visibility and active animation-name in Chromium; side-stretch must animate the shared upperBody assembly; warm-up and arm-stretch must pass sampled shoulder-angle and viewBox-bound checks."
+    "cssCascadeAudit": "Required: verify final computed hand-layer visibility and active animation-name in Chromium; side-stretch, warm-up, arm-stretch, pointing, victory and goodbye must pass sampled angles and viewBox-bound checks."
   },
   "knownCurrentLimitations": [
     "CSS scene declarations therefore do not prove that all scene animations are currently active.",
@@ -60,7 +60,8 @@
     "No rendered video is certified by this metadata file.",
     "Arm-only choreography is enabled around the calibrated shoulder pivots (left 143,224; right 277,224); motion still requires rendered visual review.",
     "CSS hand-cascade correction (2026-12-14): the late neutral-hand fallback excludes pointing and victory; goodbye intentionally retains the neutral open-hand layer. Computed visibility and animation assertions run in Chromium and remain NOT_PROVEN until the workflow passes.",
-    "Warm-up shoulder swing is calibrated to ±8 degrees after the ±14-degree candidate exceeded the right edge of the 420x760 viewBox in Chromium. The browser test samples both arms at three phases and verifies full arm bounds. Visual anatomy and reference likeness still require photo comparison."
+    "Warm-up shoulder swing is calibrated to ±8 degrees after the ±14-degree candidate exceeded the right edge of the 420x760 viewBox in Chromium. The browser test samples both arms at three phases and verifies full arm bounds. Visual anatomy and reference likeness still require photo comparison.",
+    "Pointing, victory and goodbye gesture candidates are enabled after separate Chromium checks of hand-layer visibility, sampled arm angles and viewBox bounds. Speech remains a timer demo without original-audio synchronization; squat/lower-body choreography remains gated."
   ],
   "scenes": [
     {
