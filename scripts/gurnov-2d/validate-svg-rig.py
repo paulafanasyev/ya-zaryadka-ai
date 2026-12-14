@@ -227,6 +227,23 @@ if ('svg[data-scene]:not([data-scene="encouragement"]) #leftArm' in safety_block
 if 'svg[data-scene="squat"] #leftArm' not in safety_block or 'svg[data-scene="squat"] #rightArm' not in safety_block:
     fail("squat arm choreography must remain gated until lower-body rig validation")
 
+# The late neutral-hand fallback must not override scene-specific pointing/thumbs-up hands.
+neutral_hand_fallback = 'svg[data-scene]:not([data-scene="encouragement"]):not([data-scene="pointing"]):not([data-scene="victory"]) #right-hand-neutral{display:inline!important}'
+hidden_hand_fallback = ('svg[data-scene]:not([data-scene="encouragement"]):not([data-scene="pointing"]):not([data-scene="victory"]) #right-hand-encouragement,'
+                        'svg[data-scene]:not([data-scene="encouragement"]):not([data-scene="pointing"]):not([data-scene="victory"]) #right-hand-pointing{display:none!important}')
+if neutral_hand_fallback not in style or hidden_hand_fallback not in style:
+    fail("neutral-hand fallback must exclude encouragement, pointing and victory scenes")
+if 'svg[data-scene]:not([data-scene="encouragement"]) #right-hand-neutral{display:inline!important}' in style:
+    fail("unscoped neutral-hand fallback still overrides scene-specific gesture layers")
+for scene_rule in (
+    'svg[data-scene="pointing"] #right-hand-pointing{display:inline}',
+    'svg[data-scene="victory"] #right-hand-encouragement{display:inline}',
+    'svg[data-scene="goodbye"] #right-hand-neutral{display:inline}',
+):
+    if scene_rule not in style:
+        fail(f"scene-specific hand visibility rule missing: {scene_rule}")
+
+
 # Every animated arm scene must inherit the one calibrated viewBox pivot.
 arm_scene_rules = re.findall(r"svg\[data-scene[^{}]*#(?:leftArm|rightArm)[^{}]*\{([^{}]*)\}", style)
 if not arm_scene_rules:
