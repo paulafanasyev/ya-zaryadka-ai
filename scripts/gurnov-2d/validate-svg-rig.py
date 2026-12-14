@@ -396,7 +396,7 @@ for scene_id in active_scenes:
     match = re.search(pattern, preview)
     if not match or "disabled" in match.group(0):
         fail(f"validated scene must remain enabled: {scene_id}")
-if "Указание, победа и прощание — проверены в Chromium" not in preview:
+if "указание, победа и прощание проходят отдельные проверки движений" not in preview:
     fail("preview must disclose the pointing/victory/goodbye browser tests")
 if "Разминка и растяжка рук — тестовые" not in preview:
     fail("preview must disclose the warm-up and arm-stretch browser test candidates")
