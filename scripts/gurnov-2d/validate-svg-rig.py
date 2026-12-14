@@ -128,9 +128,9 @@ style = next(
     if local(node.tag) == "style" and node.get("id") == "head-view-switch"
 )
 
-if "@keyframes gurnov-victory-right-arm{0%,100%{transform:rotate(-130deg)}50%{transform:rotate(-133deg)}}" not in style:
+if "@keyframes gurnov-victory-right-arm{0%,100%{transform:rotate(-131deg)}50%{transform:rotate(-134deg)}}" not in style:
     fail("victory right-arm keyframes must remain inside the calibrated frame")
-if 'svg[data-scene="victory"] #rightArm{transform:rotate(-132deg)}' not in style:
+if 'svg[data-scene="victory"] #rightArm{transform:rotate(-133deg)}' not in style:
     fail("victory reduced-motion right-arm pose must match the in-frame calibration")
 
 
