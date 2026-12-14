@@ -534,6 +534,173 @@ function assert(condition, message) {
       await gesturePage.close();
     }
 
+    // Render the experimental lower-body rig only in an isolated SVG copy; production gating remains untouched.
+    const squatCandidateMarkup = await squatGatePage.evaluate(() => {
+      const source = document.querySelector("#rigMount svg");
+      const clone = source.cloneNode(true);
+      const style = clone.querySelector("style#head-view-switch");
+      const css = style.textContent;
+      const gateStart = css.lastIndexOf("/* Shoulder pivots are calibrated in SVG viewBox coordinates");
+      if (gateStart < 0) throw new Error("Could not locate the squat production safety-gate block");
+      const gateTail = css.slice(gateStart);
+      const continuityStart = gateTail.indexOf("/* Arm continuity contract");
+      if (continuityStart < 0) throw new Error("Could not preserve the arm pivot calibration rules");
+      style.textContent = css.slice(0, gateStart) + gateTail.slice(continuityStart) +
+        "\nsvg[data-scene=\"squat\"] #leftArm,svg[data-scene=\"squat\"] #rightArm{animation:none!important;transform:none!important}";
+      clone.dataset.scene = "squat";
+      clone.setAttribute("width", "420");
+      clone.setAttribute("height", "760");
+      return "<!doctype html><html><body style=\"margin:0;background:#fff\">" +
+        clone.outerHTML + "</body></html>";
+    });
+    const squatCandidatePage = await browser.newPage({
+      viewport: { width: 420, height: 760 },
+      deviceScaleFactor: 1,
+      reducedMotion: "no-preference",
+    });
+    squatCandidatePage.on("pageerror", error => pageErrors.push("squat-candidate: " + error.message));
+    await squatCandidatePage.setContent(squatCandidateMarkup, { waitUntil: "domcontentloaded" });
+    await squatCandidatePage.waitForFunction(() => {
+      const svg = document.querySelector("svg");
+      return svg && getComputedStyle(svg.querySelector("#squatLegRig")).display !== "none" &&
+        getComputedStyle(svg.querySelector("#baseLegs")).display === "none";
+    });
+    const squatCandidateSetup = await squatCandidatePage.evaluate(() => {
+      const svg = document.querySelector("svg");
+      const expected = [
+        ["legL", "gurnov-squat-left-thigh"],
+        ["legR", "gurnov-squat-right-thigh"],
+        ["shinL", "gurnov-squat-left-shin"],
+        ["shinR", "gurnov-squat-right-shin"],
+        ["torso", "gurnov-squat-torso"],
+      ];
+      const animations = expected.map(([id, name]) => {
+        const animation = svg.querySelector("#" + id).getAnimations()
+          .find(item => item.animationName === name);
+        if (animation) animation.pause();
+        return { id, expected: name, actual: animation?.animationName || null, state: animation?.playState || null };
+      });
+      return {
+        viewBox: svg.getAttribute("viewBox"),
+        baseLegs: getComputedStyle(svg.querySelector("#baseLegs")).display,
+        squatLegRig: getComputedStyle(svg.querySelector("#squatLegRig")).display,
+        animations,
+      };
+    });
+    assert(squatCandidateSetup.viewBox === "0 0 420 760",
+      "Sandbox squat must preserve the canonical viewBox: " + JSON.stringify(squatCandidateSetup));
+    assert(squatCandidateSetup.baseLegs === "none" && squatCandidateSetup.squatLegRig !== "none",
+      "Sandbox squat must switch from base legs to the experimental rig: " + JSON.stringify(squatCandidateSetup));
+    assert(squatCandidateSetup.animations.every(item => item.actual === item.expected && item.state === "paused"),
+      "Sandbox squat must expose all five intended lower-body/torso animations: " +
+      JSON.stringify(squatCandidateSetup.animations));
+
+    const squatCandidateSamples = [
+      { label: "rest", timeMs: 0, angles: [0, 0, 0, 0, 0] },
+      { label: "lowered", timeMs: 936, angles: [8, -8, -18, 18, 3] },
+      { label: "hold", timeMs: 1300, angles: [8, -8, -18, 18, 3] },
+      { label: "deep-hold", timeMs: 1820, angles: [8, -8, -18, 18, 3] },
+    ];
+    const squatCandidateResults = [];
+    for (const sample of squatCandidateSamples) {
+      const measured = await squatCandidatePage.evaluate(async timeMs => {
+        const svg = document.querySelector("svg");
+        const specs = [
+          ["legL", "gurnov-squat-left-thigh"],
+          ["legR", "gurnov-squat-right-thigh"],
+          ["shinL", "gurnov-squat-left-shin"],
+          ["shinR", "gurnov-squat-right-shin"],
+          ["torso", "gurnov-squat-torso"],
+        ];
+        const animations = specs.map(([id, name]) => {
+          const animation = svg.querySelector("#" + id).getAnimations()
+            .find(item => item.animationName === name);
+          if (!animation) throw new Error("Missing sandbox squat animation: " + id);
+          animation.currentTime = timeMs;
+          return animation;
+        });
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        const angle = id => {
+          const matrix = new DOMMatrixReadOnly(getComputedStyle(svg.querySelector("#" + id)).transform);
+          return Math.atan2(matrix.b, matrix.a) * 180 / Math.PI;
+        };
+        const toViewBox = svg.getScreenCTM().inverse();
+        function boundsFor(node) {
+          const box = node.getBBox();
+          const ctm = node.getScreenCTM();
+          const points = [
+            [box.x, box.y],
+            [box.x + box.width, box.y],
+            [box.x, box.y + box.height],
+            [box.x + box.width, box.y + box.height],
+          ].map(([x, y]) => new DOMPoint(x, y).matrixTransform(ctm).matrixTransform(toViewBox));
+          return {
+            minX: Math.min(...points.map(point => point.x)),
+            maxX: Math.max(...points.map(point => point.x)),
+            minY: Math.min(...points.map(point => point.y)),
+            maxY: Math.max(...points.map(point => point.y)),
+          };
+        }
+        const kneePairs = [
+          ["thigh-left-shape", "shin-left-shape"],
+          ["thigh-right-shape", "shin-right-shape"],
+        ].map(([thighId, shinId]) => {
+          const thigh = boundsFor(svg.querySelector("#" + thighId));
+          const shin = boundsFor(svg.querySelector("#" + shinId));
+          return {
+            thighId,
+            shinId,
+            overlapX: Math.min(thigh.maxX, shin.maxX) - Math.max(thigh.minX, shin.minX),
+            overlapY: Math.min(thigh.maxY, shin.maxY) - Math.max(thigh.minY, shin.minY),
+          };
+        });
+        const visibleShapes = [...svg.querySelectorAll("path,rect,circle,ellipse,polygon,polyline,line")]
+          .filter(shape => shape.closest("#squatLegRig") || shape.closest("#torso"))
+          .filter(shape => getComputedStyle(shape).display !== "none" &&
+            getComputedStyle(shape).visibility !== "hidden" && Number(getComputedStyle(shape).opacity) !== 0);
+        const allBounds = visibleShapes.map(boundsFor);
+        const pad = 5;
+        const bounds = {
+          minX: Math.min(...allBounds.map(item => item.minX)) - pad,
+          maxX: Math.max(...allBounds.map(item => item.maxX)) + pad,
+          minY: Math.min(...allBounds.map(item => item.minY)) - pad,
+          maxY: Math.max(...allBounds.map(item => item.maxY)) + pad,
+        };
+        return {
+          angles: ["legL", "legR", "shinL", "shinR", "torso"].map(angle),
+          kneePairs,
+          bounds,
+          visibleShapeCount: visibleShapes.length,
+        };
+      }, sample.timeMs);
+      const angleError = Math.max(...measured.angles.map((value, index) =>
+        Math.abs(value - sample.angles[index])));
+      assert(angleError < 1.5,
+        "Squat " + sample.label + " angle mismatch: expected " + sample.angles.join("/") +
+        ", received " + measured.angles.map(value => value.toFixed(2)).join("/"));
+      assert(measured.kneePairs.every(pair => pair.overlapX > 4 && pair.overlapY > 2),
+        "Squat thigh/shin joints must retain visible overlap: " + JSON.stringify(measured.kneePairs));
+      assert(measured.bounds.minX >= -4 && measured.bounds.maxX <= 424 &&
+        measured.bounds.minY >= -4 && measured.bounds.maxY <= 764,
+        "Squat candidate exceeds the canonical SVG viewBox: " + JSON.stringify(measured.bounds));
+      const screenshot = path.join(OUTPUT_DIR, "gurnov-squat-sandbox-" + sample.label + ".png");
+      await squatCandidatePage.locator("svg").screenshot({ path: screenshot, omitBackground: false });
+      squatCandidateResults.push({
+        label: sample.label,
+        timeMs: sample.timeMs,
+        expectedAngles: sample.angles,
+        observedAngles: measured.angles.map(value => Number(value.toFixed(2))),
+        kneePairs: measured.kneePairs,
+        bounds: measured.bounds,
+        visibleShapeCount: measured.visibleShapeCount,
+        screenshot,
+      });
+      if (sample.label === "hold") {
+        console.log("GURNOV_SQUAT_CANDIDATE_B64:" + (await fs.readFile(screenshot)).toString("base64"));
+      }
+    }
+    await squatCandidatePage.close();
+
     // Squat is intentionally not released: prove the safety gate keeps the unreviewed lower-body rig hidden.
     const squatGatePage = await browser.newPage({
       viewport: { width: 1280, height: 960 },
