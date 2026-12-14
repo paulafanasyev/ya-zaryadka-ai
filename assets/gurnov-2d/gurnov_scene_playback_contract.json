@@ -210,12 +210,12 @@
           -64
         ],
         "rightArmDegrees": [
-          -126,
-          -132
+          -130,
+          -133
         ],
         "pulseDurationMs": 2000
       },
-      "reducedMotion": "hold-static-victory-pose"
+      "reducedMotion": "hold-static-victory-pose-left-minus-61-right-minus-132"
     },
     {
       "id": "goodbye",

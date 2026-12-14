@@ -128,6 +128,12 @@ style = next(
     if local(node.tag) == "style" and node.get("id") == "head-view-switch"
 )
 
+if "@keyframes gurnov-victory-right-arm{0%,100%{transform:rotate(-130deg)}50%{transform:rotate(-133deg)}}" not in style:
+    fail("victory right-arm keyframes must remain inside the calibrated frame")
+if 'svg[data-scene="victory"] #rightArm{transform:rotate(-132deg)}' not in style:
+    fail("victory reduced-motion right-arm pose must match the in-frame calibration")
+
+
 # Pointing keeps the wrist-local index-finger shape while limiting shoulder rotation to the tested in-frame range.
 if "@keyframes gurnov-pointing-arm{0%,100%{transform:rotate(-8deg)}35%,65%{transform:rotate(-12deg)}}" not in style:
     fail("pointing shoulder keyframes must remain in the calibrated -8 to -12 degree range")
