@@ -52,7 +52,7 @@
     "verifyStableViewBox": true,
     "compareCanonicalReference": true,
     "videoMustBeRenderedAndInspected": true,
-    "cssCascadeAudit": "Required: verify final computed visibility and animation-name for every scene after all stylesheet rules; declarations earlier in the stylesheet are not proof of active motion."
+    "cssCascadeAudit": "Required: verify final computed hand-layer visibility and active animation-name for every scene in Chromium; earlier declarations alone are not proof of active motion."
   },
   "knownCurrentLimitations": [
     "CSS scene declarations therefore do not prove that all scene animations are currently active.",
@@ -60,8 +60,8 @@
     "No rendered video is certified by this metadata file.",
     "Torso and lower-body choreography remain safety-gated; the squat scene remains fully gated.",
     "Arm-only choreography is enabled around the calibrated shoulder pivots (left 143,224; right 277,224); motion still requires rendered visual review.",
-    "CSS cascade audit (2026-12-13): a late broad selector forces #right-hand-neutral visible and hides #right-hand-pointing for every scene except encouragement; therefore pointing, victory and goodbye hand-shape switches declared earlier are overridden. Their intended gestures are NOT_PROVEN until the cascade is scoped per scene and rendered.",
-    "CSS cascade audit (2026-12-13): late broad selectors suppress torso, neck, head and lower-body animation for every scene except encouragement; side-stretch torso/head choreography and squat lower-body choreography are declared but not active under the final cascade. Do not treat these scene declarations as playable choreography."
+    "CSS cascade audit (2026-12-13): late broad selectors suppress torso, neck, head and lower-body animation for every scene except encouragement; side-stretch torso/head choreography and squat lower-body choreography are declared but not active under the final cascade. Do not treat these scene declarations as playable choreography.",
+    "CSS hand-cascade correction (2026-12-14): the late neutral-hand fallback excludes pointing and victory; goodbye intentionally retains the neutral open-hand layer. Computed visibility and animation assertions run in Chromium and remain NOT_PROVEN until the workflow passes."
   ],
   "scenes": [
     {
