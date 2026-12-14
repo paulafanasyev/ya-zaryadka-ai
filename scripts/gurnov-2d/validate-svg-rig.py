@@ -229,7 +229,7 @@ if 'svg[data-scene="squat"] #leftArm' not in safety_block or 'svg[data-scene="sq
 
 # The late neutral-hand fallback must not override scene-specific pointing/thumbs-up hands.
 neutral_hand_fallback = 'svg[data-scene]:not([data-scene="encouragement"]):not([data-scene="pointing"]):not([data-scene="victory"]) #right-hand-neutral{display:inline!important}'
-hidden_hand_fallback = ('svg[data-scene]:not([data-scene="encouragement"]):not([data-scene="pointing"]):not([data-scene="victory"]) #right-hand-encouragement,'
+hidden_hand_fallback = ('svg[data-scene]:not([data-scene="encouragement"]):not([data-scene="pointing"]):not([data-scene="victory"]) #right-hand-encouragement,\n'
                         'svg[data-scene]:not([data-scene="encouragement"]):not([data-scene="pointing"]):not([data-scene="victory"]) #right-hand-pointing{display:none!important}')
 if neutral_hand_fallback not in style or hidden_hand_fallback not in style:
     fail("neutral-hand fallback must exclude encouragement, pointing and victory scenes")
