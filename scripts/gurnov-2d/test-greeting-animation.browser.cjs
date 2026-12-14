@@ -126,11 +126,20 @@ function assert(condition, message) {
     }
 
     // Side-stretch uses the common upperBody parent to preserve shoulder and torso joins.
-    const sideStretchButton = page.locator('button[data-scene="side-stretch"]');
+    const sideStretchPage = await browser.newPage({
+      viewport: { width: 1280, height: 960 },
+      deviceScaleFactor: 1,
+      reducedMotion: "no-preference",
+    });
+    sideStretchPage.on("pageerror", error => pageErrors.push("side-stretch: " + error.message));
+    await sideStretchPage.goto(PREVIEW_URL, { waitUntil: "networkidle" });
+    await sideStretchPage.waitForFunction(() => document.querySelector("#rigMount svg") &&
+      document.querySelector("#status")?.textContent.includes("SVG загружен"));
+    const sideStretchButton = sideStretchPage.locator('button[data-scene="side-stretch"]');
     assert(await sideStretchButton.isEnabled(), "Side-stretch candidate must be enabled for browser validation");
     await sideStretchButton.click();
-    await page.waitForFunction(() => document.querySelector("#rigMount svg")?.dataset.scene === "side-stretch");
-    const sideStretchSetup = await page.evaluate(() => {
+    await sideStretchPage.waitForFunction(() => document.querySelector("#rigMount svg")?.dataset.scene === "side-stretch");
+    const sideStretchSetup = await sideStretchPage.evaluate(() => {
       const svg = document.querySelector("#rigMount svg");
       const upper = svg.querySelector("#upperBody");
       const ids = ["neck", "leftArm", "rightArm", "torso", "head"];
@@ -166,7 +175,7 @@ function assert(condition, message) {
     ];
     const sideStretchResults = [];
     for (const sample of sideStretchSamples) {
-      const measured = await page.evaluate(async timeMs => {
+      const measured = await sideStretchPage.evaluate(async timeMs => {
         const svg = document.querySelector("#rigMount svg");
         const ids = ["upperBody", "neck", "head", "leftArm", "rightArm"];
         const elements = Object.fromEntries(ids.map(id => [id, svg.querySelector("#" + id)]));
@@ -227,7 +236,7 @@ function assert(condition, message) {
       assert(bounds.minX >= -4 && bounds.maxX <= 424 && bounds.minY >= -4 && bounds.maxY <= 764,
         sample.label + " clips the canonical 420x760 viewBox: " + JSON.stringify(bounds));
       const screenshotPath = path.join(OUTPUT_DIR, "gurnov-side-stretch-" + sample.label + ".png");
-      await page.locator("#rigMount svg").screenshot({ path: screenshotPath, omitBackground: false });
+      await sideStretchPage.locator("#rigMount svg").screenshot({ path: screenshotPath, omitBackground: false });
       sideStretchResults.push({
         label: sample.label,
         timeMs: sample.timeMs,
@@ -237,8 +246,7 @@ function assert(condition, message) {
         screenshot: screenshotPath,
       });
     }
-    await page.locator('button[data-scene="idle"]').click();
-    await page.waitForFunction(() => document.querySelector("#rigMount svg")?.dataset.scene === "idle");
+    await sideStretchPage.close();
 
 
 
