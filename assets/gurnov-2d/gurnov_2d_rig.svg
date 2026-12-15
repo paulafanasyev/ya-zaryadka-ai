@@ -66,7 +66,7 @@ svg[data-scene="squat"][data-squat-preview="true"] #torso{transform-origin:210px
 @keyframes gurnov-squat-torso{0%,100%{transform:translateY(0) rotate(0deg)}36%,70%{transform:translateY(8px) rotate(3deg)}}
 
 /* Squat: arms reach forward/outward in sync with the hip and knee cycle. */
-svg[data-scene="squat"][data-squat-preview="true"] #leftArm,svg[data-scene="squat"][data-squat-preview="true"] #rightArm{animation-duration:2.6s;animation-timing-function:cubic-bezier(.4,0,.2,1);animation-iteration-count:infinite}
+svg[data-scene="squat"] #leftArm,svg[data-scene="squat"] #rightArm{animation-duration:2.6s;animation-timing-function:cubic-bezier(.4,0,.2,1);animation-iteration-count:infinite}
 svg[data-scene="squat"][data-squat-preview="true"] #leftArm{animation-name:gurnov-squat-left-arm}
 svg[data-scene="squat"][data-squat-preview="true"] #rightArm{animation-name:gurnov-squat-right-arm}
 @keyframes gurnov-squat-left-arm{0%,100%{transform:rotate(0deg)}30%,70%{transform:rotate(48deg)}}
