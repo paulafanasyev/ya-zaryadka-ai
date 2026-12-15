@@ -51,14 +51,14 @@ svg[data-scene="goodbye"] #front-mouth-smile,svg[data-scene="goodbye"] #profile-
 @media(prefers-reduced-motion:reduce){svg[data-scene="goodbye"] #rightArm{animation:none;transform:rotate(62deg)}}
 
 #squatLegRig{display:none}
-svg[data-scene="squat"] #baseLegs{display:none}
-svg[data-scene="squat"] #squatLegRig{display:inline}
-svg[data-scene="squat"] #legL,svg[data-scene="squat"] #legR,svg[data-scene="squat"] #shinL,svg[data-scene="squat"] #shinR,svg[data-scene="squat"] #thighL,svg[data-scene="squat"] #thighR,svg[data-scene="squat"] #torso{transform-box:view-box;animation-duration:2.6s;animation-timing-function:cubic-bezier(.4,0,.2,1);animation-iteration-count:infinite}
-svg[data-scene="squat"] #legL{transform-origin:175px 435px;animation-name:gurnov-squat-left-thigh}
-svg[data-scene="squat"] #legR{transform-origin:245px 435px;animation-name:gurnov-squat-right-thigh}
-svg[data-scene="squat"] #shinL{transform-origin:166px 552px;animation-name:gurnov-squat-left-shin}
-svg[data-scene="squat"] #shinR{transform-origin:256px 552px;animation-name:gurnov-squat-right-shin}
-svg[data-scene="squat"] #torso{transform-origin:210px 430px;animation-name:gurnov-squat-torso}
+svg[data-scene="squat"][data-squat-preview="true"] #baseLegs{display:none}
+svg[data-scene="squat"][data-squat-preview="true"] #squatLegRig{display:inline}
+svg[data-scene="squat"][data-squat-preview="true"] #legL,svg[data-scene="squat"][data-squat-preview="true"] #legR,svg[data-scene="squat"][data-squat-preview="true"] #shinL,svg[data-scene="squat"][data-squat-preview="true"] #shinR,svg[data-scene="squat"][data-squat-preview="true"] #thighL,svg[data-scene="squat"][data-squat-preview="true"] #thighR,svg[data-scene="squat"][data-squat-preview="true"] #torso{transform-box:view-box;animation-duration:2.6s;animation-timing-function:cubic-bezier(.4,0,.2,1);animation-iteration-count:infinite}
+svg[data-scene="squat"][data-squat-preview="true"] #legL{transform-origin:175px 435px;animation-name:gurnov-squat-left-thigh}
+svg[data-scene="squat"][data-squat-preview="true"] #legR{transform-origin:245px 435px;animation-name:gurnov-squat-right-thigh}
+svg[data-scene="squat"][data-squat-preview="true"] #shinL{transform-origin:166px 552px;animation-name:gurnov-squat-left-shin}
+svg[data-scene="squat"][data-squat-preview="true"] #shinR{transform-origin:256px 552px;animation-name:gurnov-squat-right-shin}
+svg[data-scene="squat"][data-squat-preview="true"] #torso{transform-origin:210px 430px;animation-name:gurnov-squat-torso}
 @keyframes gurnov-squat-left-thigh{0%,100%{transform:rotate(0deg)}36%,70%{transform:rotate(8deg)}}
 @keyframes gurnov-squat-right-thigh{0%,100%{transform:rotate(0deg)}36%,70%{transform:rotate(-8deg)}}
 @keyframes gurnov-squat-left-shin{0%,100%{transform:rotate(0deg)}36%,70%{transform:rotate(-18deg)}}
@@ -66,12 +66,12 @@ svg[data-scene="squat"] #torso{transform-origin:210px 430px;animation-name:gurno
 @keyframes gurnov-squat-torso{0%,100%{transform:translateY(0) rotate(0deg)}36%,70%{transform:translateY(8px) rotate(3deg)}}
 
 /* Squat: arms reach forward/outward in sync with the hip and knee cycle. */
-svg[data-scene="squat"] #leftArm,svg[data-scene="squat"] #rightArm{animation-duration:2.6s;animation-timing-function:cubic-bezier(.4,0,.2,1);animation-iteration-count:infinite}
-svg[data-scene="squat"] #leftArm{animation-name:gurnov-squat-left-arm}
-svg[data-scene="squat"] #rightArm{animation-name:gurnov-squat-right-arm}
+svg[data-scene="squat"][data-squat-preview="true"] #leftArm,svg[data-scene="squat"][data-squat-preview="true"] #rightArm{animation-duration:2.6s;animation-timing-function:cubic-bezier(.4,0,.2,1);animation-iteration-count:infinite}
+svg[data-scene="squat"][data-squat-preview="true"] #leftArm{animation-name:gurnov-squat-left-arm}
+svg[data-scene="squat"][data-squat-preview="true"] #rightArm{animation-name:gurnov-squat-right-arm}
 @keyframes gurnov-squat-left-arm{0%,100%{transform:rotate(0deg)}30%,70%{transform:rotate(48deg)}}
 @keyframes gurnov-squat-right-arm{0%,100%{transform:rotate(0deg)}30%,70%{transform:rotate(-48deg)}}
-@media(prefers-reduced-motion:reduce){svg[data-scene="squat"] #legL,svg[data-scene="squat"] #legR,svg[data-scene="squat"] #shinL,svg[data-scene="squat"] #shinR,svg[data-scene="squat"] #torso{animation:none}svg[data-scene="squat"] #legL{transform:rotate(8deg)}svg[data-scene="squat"] #legR{transform:rotate(-8deg)}svg[data-scene="squat"] #shinL{transform:rotate(-18deg)}svg[data-scene="squat"] #shinR{transform:rotate(18deg)}svg[data-scene="squat"] #torso{transform:translateY(8px) rotate(3deg)}}
+@media(prefers-reduced-motion:reduce){svg[data-scene="squat"][data-squat-preview="true"] #legL,svg[data-scene="squat"][data-squat-preview="true"] #legR,svg[data-scene="squat"][data-squat-preview="true"] #shinL,svg[data-scene="squat"][data-squat-preview="true"] #shinR,svg[data-scene="squat"][data-squat-preview="true"] #torso{animation:none}svg[data-scene="squat"][data-squat-preview="true"] #legL{transform:rotate(8deg)}svg[data-scene="squat"][data-squat-preview="true"] #legR{transform:rotate(-8deg)}svg[data-scene="squat"][data-squat-preview="true"] #shinL{transform:rotate(-18deg)}svg[data-scene="squat"][data-squat-preview="true"] #shinR{transform:rotate(18deg)}svg[data-scene="squat"][data-squat-preview="true"] #torso{transform:translateY(8px) rotate(3deg)}}
 
 /* Shoulder pivots are calibrated in SVG viewBox coordinates (143,224) and (277,224).
    Side-stretch rotates the shared upperBody assembly, preserving the neck/shoulder/torso joins.
@@ -87,8 +87,8 @@ svg[data-scene]:not([data-scene="encouragement"]) #shinL,
 svg[data-scene]:not([data-scene="encouragement"]) #shinR,
 svg[data-scene]:not([data-scene="encouragement"]) #thighL,
 svg[data-scene]:not([data-scene="encouragement"]) #thighR,
-svg[data-scene="squat"] #leftArm,
-svg[data-scene="squat"] #rightArm{animation:none!important;transform:none!important}
+svg[data-scene="squat"][data-squat-preview="true"] #leftArm,
+svg[data-scene="squat"][data-squat-preview="true"] #rightArm{animation:none!important;transform:none!important}
 svg[data-scene]:not([data-scene="encouragement"]) #baseLegs{display:inline!important}
 svg[data-scene]:not([data-scene="encouragement"]) #squatLegRig{display:none!important}
 svg[data-scene]:not([data-scene="encouragement"]):not([data-scene="pointing"]):not([data-scene="victory"]) #right-hand-neutral{display:inline!important}
