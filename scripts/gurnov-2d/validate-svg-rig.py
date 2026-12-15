@@ -329,11 +329,11 @@ if by_id["torso"] in list(squat_rig.iter()):
     fail("torso must remain an independent pivot from the squat leg rig")
 
 squat_pivots = {
-    'svg[data-scene="squat"] #legL{transform-origin:175px 435px',
-    'svg[data-scene="squat"] #legR{transform-origin:245px 435px',
-    'svg[data-scene="squat"] #shinL{transform-origin:166px 552px',
-    'svg[data-scene="squat"] #shinR{transform-origin:256px 552px',
-    'svg[data-scene="squat"] #torso{transform-origin:210px 430px',
+    'svg[data-scene="squat"][data-squat-preview="true"] #legL{transform-origin:175px 435px',
+    'svg[data-scene="squat"][data-squat-preview="true"] #legR{transform-origin:245px 435px',
+    'svg[data-scene="squat"][data-squat-preview="true"] #shinL{transform-origin:166px 552px',
+    'svg[data-scene="squat"][data-squat-preview="true"] #shinR{transform-origin:256px 552px',
+    'svg[data-scene="squat"][data-squat-preview="true"] #torso{transform-origin:210px 430px',
 }
 for pivot in squat_pivots:
     if pivot not in style:
