@@ -67,8 +67,8 @@ svg[data-scene="squat"][data-squat-preview="true"] #torso{transform-origin:210px
 
 /* Squat: arms reach forward/outward in sync with the hip and knee cycle. */
 svg[data-scene="squat"] #leftArm,svg[data-scene="squat"] #rightArm{animation-duration:2.6s;animation-timing-function:cubic-bezier(.4,0,.2,1);animation-iteration-count:infinite}
-svg[data-scene="squat"][data-squat-preview="true"] #leftArm{animation-name:gurnov-squat-left-arm}
-svg[data-scene="squat"][data-squat-preview="true"] #rightArm{animation-name:gurnov-squat-right-arm}
+svg[data-scene="squat"] #leftArm{animation-name:gurnov-squat-left-arm}
+svg[data-scene="squat"] #rightArm{animation-name:gurnov-squat-right-arm}
 @keyframes gurnov-squat-left-arm{0%,100%{transform:rotate(0deg)}30%,70%{transform:rotate(48deg)}}
 @keyframes gurnov-squat-right-arm{0%,100%{transform:rotate(0deg)}30%,70%{transform:rotate(-48deg)}}
 @media(prefers-reduced-motion:reduce){svg[data-scene="squat"][data-squat-preview="true"] #legL,svg[data-scene="squat"][data-squat-preview="true"] #legR,svg[data-scene="squat"][data-squat-preview="true"] #shinL,svg[data-scene="squat"][data-squat-preview="true"] #shinR,svg[data-scene="squat"][data-squat-preview="true"] #torso{animation:none}svg[data-scene="squat"][data-squat-preview="true"] #legL{transform:rotate(8deg)}svg[data-scene="squat"][data-squat-preview="true"] #legR{transform:rotate(-8deg)}svg[data-scene="squat"][data-squat-preview="true"] #shinL{transform:rotate(-18deg)}svg[data-scene="squat"][data-squat-preview="true"] #shinR{transform:rotate(18deg)}svg[data-scene="squat"][data-squat-preview="true"] #torso{transform:translateY(8px) rotate(3deg)}}
