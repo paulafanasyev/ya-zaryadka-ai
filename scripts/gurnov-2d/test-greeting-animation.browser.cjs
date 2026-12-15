@@ -560,6 +560,7 @@ function assert(condition, message) {
       style.textContent = css.slice(0, gateStart) + gateTail.slice(continuityStart) +
         "\nsvg[data-scene=\"squat\"] #leftArm,svg[data-scene=\"squat\"] #rightArm{animation:none!important;transform:none!important}";
       clone.dataset.scene = "squat";
+      clone.dataset.squatPreview = "true";
       clone.setAttribute("width", "420");
       clone.setAttribute("height", "760");
       return "<!doctype html><html><body style=\"margin:0;background:#fff\">" +
