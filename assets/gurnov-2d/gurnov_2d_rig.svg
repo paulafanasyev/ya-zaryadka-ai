@@ -87,8 +87,8 @@ svg[data-scene]:not([data-scene="encouragement"]) #shinL,
 svg[data-scene]:not([data-scene="encouragement"]) #shinR,
 svg[data-scene]:not([data-scene="encouragement"]) #thighL,
 svg[data-scene]:not([data-scene="encouragement"]) #thighR,
-svg[data-scene="squat"][data-squat-preview="true"] #leftArm,
-svg[data-scene="squat"][data-squat-preview="true"] #rightArm{animation:none!important;transform:none!important}
+svg[data-scene="squat"] #leftArm,
+svg[data-scene="squat"] #rightArm{animation:none!important;transform:none!important}
 svg[data-scene]:not([data-scene="encouragement"]) #baseLegs{display:inline!important}
 svg[data-scene]:not([data-scene="encouragement"]) #squatLegRig{display:none!important}
 svg[data-scene]:not([data-scene="encouragement"]):not([data-scene="pointing"]):not([data-scene="victory"]) #right-hand-neutral{display:inline!important}
