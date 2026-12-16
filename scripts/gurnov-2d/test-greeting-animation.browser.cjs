@@ -613,6 +613,7 @@ function assert(condition, message) {
       { label: "lowered", timeMs: 936, angles: [8, -8, -18, 18, 3] },
       { label: "hold", timeMs: 1300, angles: [8, -8, -18, 18, 3] },
       { label: "deep-hold", timeMs: 1820, angles: [8, -8, -18, 18, 3] },
+      { label: "cycle-wrap", timeMs: 2600, angles: [0, 0, 0, 0, 0] },
     ];
     const squatCandidateResults = [];
     for (const sample of squatCandidateSamples) {
