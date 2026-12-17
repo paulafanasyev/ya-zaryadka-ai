@@ -274,7 +274,78 @@
           18
         ],
         "torsoTranslateY": 8,
-        "torsoDegrees": 3
+        "torsoDegrees": 3,
+        "browserSampling": {
+          "purpose": "Deterministic Chromium sampling contract for the unreleased experimental half-squat. Samples are measured from the scene clock; this does not enable the scene in the app.",
+          "sampleAtMs": [
+            0,
+            936,
+            1300,
+            1820,
+            2599
+          ],
+          "expectedThighDegrees": [
+            [
+              0,
+              0
+            ],
+            [
+              8,
+              -8
+            ],
+            [
+              8,
+              -8
+            ],
+            [
+              8,
+              -8
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          "expectedShinDegrees": [
+            [
+              0,
+              0
+            ],
+            [
+              -18,
+              18
+            ],
+            [
+              -18,
+              18
+            ],
+            [
+              -18,
+              18
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          "expectedTorsoDegrees": [
+            0,
+            3,
+            3,
+            3,
+            0
+          ],
+          "maxAngularErrorDegrees": 1.5,
+          "maxTranslationErrorPx": 0.75,
+          "loopBoundary": "At 2600 ms the animation wraps to the exact neutral pose; sample 2599 ms verifies the pre-wrap return.",
+          "requiredAssertions": [
+            "baseLegs hidden only when preview flag is true",
+            "squatLegRig hidden by default",
+            "baseLegs visible and squatLegRig hidden without preview flag",
+            "no geometry outside viewBox 0 0 420 760",
+            "no animation when prefers-reduced-motion is reduce"
+          ]
+        }
       },
       "reducedMotion": "hold-static-half-squat"
     },
