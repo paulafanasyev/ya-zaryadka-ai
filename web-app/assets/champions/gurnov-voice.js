@@ -55,13 +55,18 @@
         if (typeof options.onVoice === 'function') options.onVoice({
           name: selected.voice.name, explicitMale: selected.explicitMale
         });
+        if (typeof options.onStart === 'function') options.onStart({
+          name: selected.voice.name, explicitMale: selected.explicitMale
+        });
       };
       speech.onend = () => {
         stop();
+        if (typeof options.onEnd === 'function') options.onEnd();
         resolve({ voice: selected.voice.name, explicitMale: selected.explicitMale });
       };
       speech.onerror = event => {
         stop();
+        if (typeof options.onEnd === 'function') options.onEnd();
         reject(new Error(event.error || 'Ошибка системного синтеза речи'));
       };
       window.speechSynthesis.speak(speech);
