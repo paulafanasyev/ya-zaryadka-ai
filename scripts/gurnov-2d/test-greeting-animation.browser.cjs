@@ -41,7 +41,7 @@ function assert(condition, message) {
       greetingPressed: document.querySelector('button[data-scene="greeting"]').getAttribute("aria-pressed"),
       greetingDisabled: document.querySelector('button[data-scene="greeting"]').disabled,
       otherUnvalidatedDisabled: [...document.querySelectorAll("button[data-scene]")]
-        .filter(button => !["idle", "encouragement", "greeting", "side-stretch", "warm-up", "arm-stretch", "pointing", "victory", "goodbye"].includes(button.dataset.scene))
+        .filter(button => !["idle", "encouragement", "greeting", "male-voice", "side-stretch", "warm-up", "arm-stretch", "pointing", "victory", "goodbye"].includes(button.dataset.scene))
         .every(button => button.disabled),
     }));
     assert(greetingControl.scene === "greeting" && greetingControl.greetingPressed === "true",
