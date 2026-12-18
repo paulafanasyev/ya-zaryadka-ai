@@ -6,11 +6,11 @@
   <linearGradient id="gurnov-right-hair" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f4f1e9"/><stop offset=".46" stop-color="#c9ccca"/><stop offset="1" stop-color="#8e969a"/></linearGradient>
   <linearGradient id="gurnov-right-goatee" x1="0" y1="0" x2=".15" y2="1"><stop stop-color="#f3f1e9"/><stop offset="1" stop-color="#b8bcbd"/></linearGradient>
 </defs>
-<g id="ear_back" data-rig-layer="true" data-rig-parent="head" data-pivot="354,125" data-rig-motion="fixed" data-rig-role="reduced-profile-ear-base" data-rig-order="0" data-source-photo="PHOTO-2026-11-04-10-09-49-12.jpg" data-redraw-revision="1.39.0">
+<g id="ear_back" data-rig-layer="true" data-rig-parent="head" data-pivot="354,125" data-rig-motion="fixed" data-rig-role="reduced-profile-ear-base" data-rig-order="0" data-source-photo="PHOTO-2026-11-04-10-09-49-12.jpg" data-redraw-revision="1.39.0" data-source-shape-count="2">
 <path d="M354 113 C350 110 346 115 347 125 C348 134 352 140 358 138 L363 129Z" fill="#d3a48d" stroke="#987568" stroke-width="1.15"/>
 <path d="M351 120 C354 116 358 117 359 123 C360 129 356 134 352 134 C356 129 356 124 353 122Z" fill="none" stroke="#a87968" stroke-width="1"/>
 </g>
-<g id="hair" data-rig-layer="true" data-rig-parent="head" data-pivot="395,69" data-rig-motion="micro" data-rig-role="hand-redrawn-low-side-swept-silver-hair" data-rig-order="1" data-source-shape-count="7" data-source-photo="PHOTO-2026-11-04-10-09-49-12.jpg" data-redraw-revision="1.29.0">
+<g id="hair" data-rig-layer="true" data-rig-parent="head" data-pivot="395,69" data-rig-motion="micro" data-rig-role="hand-redrawn-low-side-swept-silver-hair" data-rig-order="1" data-source-shape-count="8" data-source-photo="PHOTO-2026-11-04-10-09-49-12.jpg" data-redraw-revision="1.29.0">
 <path d="M356 113 C349 100 350 84 357 70 C366 53 384 46 402 47 C419 49 431 62 434 79 C437 98 430 117 423 130 L416 115 C420 98 418 81 407 69 C395 61 380 64 371 78 C364 90 362 103 366 116Z" fill="url(#gurnov-right-hair)" stroke="#858c90" stroke-width="1.45" stroke-linejoin="round"/>
 <path d="M357 80 C365 60 383 49 402 50 C416 51 427 61 432 73 C420 63 406 59 393 62 C378 65 366 77 357 93Z" fill="#efeee8"/>
 <path d="M363 70 C375 52 395 48 414 57 C400 55 384 63 374 77 C366 89 362 102 365 114 C359 102 359 84 363 70Z" fill="#dfe0dc"/>
@@ -20,20 +20,20 @@
 <path d="M427 88 C432 103 427 119 419 131" fill="none" stroke="#9da5a8" stroke-width="1.25" stroke-linecap="round"/>
 <path d="M357 94 C353 107 357 122 364 134" fill="none" stroke="#b1b8bb" stroke-width="1.1" stroke-linecap="round"/>
 </g>
-<g id="face_skin" data-rig-layer="true" data-rig-parent="head" data-pivot="405,124" data-rig-motion="fixed" data-rig-role="narrower-cheek-and-defined-lower-jaw" data-rig-order="2" data-source-photo="PHOTO-2026-11-04-10-09-49-12.jpg" data-redraw-revision="1.39.0">
+<g id="face_skin" data-rig-layer="true" data-rig-parent="head" data-pivot="405,124" data-rig-motion="fixed" data-rig-role="narrower-cheek-and-defined-lower-jaw" data-rig-order="2" data-source-photo="PHOTO-2026-11-04-10-09-49-12.jpg" data-redraw-revision="1.39.0" data-source-shape-count="3">
 <path d="M410 67 C419 77 421 95 417 115 C420 126 423 134 430 139 C434 143 432 147 426 149 C430 153 429 157 425 159 C420 161 416 158 413 158 C412 169 407 179 400 185 C387 183 376 173 372 160 C368 146 367 127 369 109 C371 91 387 72 410 67Z" fill="url(#gurnov-right-skin)" stroke="#a47d6c" stroke-width="1.25"/>
 <path d="M374 91 C382 75 397 68 411 72 C397 78 388 88 385 105 C382 126 386 151 397 170 C382 160 374 143 372 124 C371 109 371 99 374 91Z" fill="#f4d6c1" opacity=".72"/>
 <path d="M414 91 C420 111 416 143 404 164 C412 143 414 119 410 99Z" fill="#c18c77" opacity=".42"/>
 </g>
-<g id="face_highlights" data-rig-layer="true" data-rig-parent="head" data-pivot="395,110" data-rig-motion="fixed" data-rig-role="face-highlights" data-rig-order="3" data-source-shape-count="2">
+<g id="face_highlights" data-rig-layer="true" data-rig-parent="head" data-pivot="395,110" data-rig-motion="fixed" data-rig-role="face-highlights" data-rig-order="3" data-source-shape-count="2" data-source-photo="PHOTO-2026-11-04-10-09-49-12.jpg">
 <path d="M383 83 C393 76 405 75 415 80" fill="none" stroke="#f5dcc8" stroke-width="1.1" opacity=".8"/>
 <path d="M360 132 C364 137 367 144 369 151" fill="none" stroke="#d8ad96" stroke-width=".9" opacity=".65"/>
 </g>
-<g id="brows" data-rig-layer="true" data-rig-parent="head" data-pivot="410,104" data-rig-motion="expression" data-rig-role="soft-neutral-aged-profile-brow" data-rig-order="4" data-source-photo="PHOTO-2026-11-04-10-09-49-12.jpg" data-redraw-revision="1.38.0">
+<g id="brows" data-rig-layer="true" data-rig-parent="head" data-pivot="410,104" data-rig-motion="expression" data-rig-role="soft-neutral-aged-profile-brow" data-rig-order="4" data-source-photo="PHOTO-2026-11-04-10-09-49-12.jpg" data-redraw-revision="1.38.0" data-source-shape-count="2">
 <path d="M398 105 C405 101.5 414 102 420 106" fill="none" stroke="#aaa39a" stroke-width="1.15" stroke-linecap="round"/>
 <path d="M400 107 C405 104.5 413 104.5 417 107" fill="none" stroke="#c5b9ae" stroke-width=".65" stroke-linecap="round"/>
 </g>
-<g id="eyes" data-rig-layer="true" data-rig-parent="head" data-pivot="410,114" data-rig-motion="expression" data-rig-role="smaller-relaxed-profile-eye-heavy-upper-lid" data-rig-order="5" data-source-photo="PHOTO-2026-11-04-10-09-49-12.jpg" data-redraw-revision="1.38.0">
+<g id="eyes" data-rig-layer="true" data-rig-parent="head" data-pivot="410,114" data-rig-motion="expression" data-rig-role="smaller-relaxed-profile-eye-heavy-upper-lid" data-rig-order="5" data-source-photo="PHOTO-2026-11-04-10-09-49-12.jpg" data-redraw-revision="1.38.0" data-source-shape-count="7">
 <path d="M399 112 C404 109.8 413 110 418 113 C414 116.2 406 116.2 400 114Z" fill="#eee5dc" stroke="#9a796a" stroke-width=".8"/>
 <path d="M399 112 C404 109.5 413 109.7 418 113" fill="none" stroke="#70645e" stroke-width="1.35" stroke-linecap="round"/>
 <path d="M400 115 C406 117 414 117 418 114" fill="none" stroke="#c39381" stroke-width=".8" stroke-linecap="round"/>
@@ -47,19 +47,19 @@
 <path d="M443 140 C439 143 433 142 429 139" fill="none" stroke="#d09a83" stroke-width="1.1" stroke-linecap="round"/>
 <path d="M435 144 C431 145 427 144 425 142" fill="none" stroke="#a97666" stroke-width=".95" stroke-linecap="round"/>
 </g>
-<g id="moustache" data-rig-layer="true" data-rig-parent="head" data-pivot="430,147" data-rig-motion="expression" data-rig-role="upper-lip-moustache" data-rig-order="7" data-source-shape-count="2">
+<g id="moustache" data-rig-layer="true" data-rig-parent="head" data-pivot="430,147" data-rig-motion="expression" data-rig-role="upper-lip-moustache" data-rig-order="7" data-source-shape-count="2" data-source-photo="PHOTO-2026-11-04-10-09-49-12.jpg">
 <path d="M421 145 C425 142 431 143 435 146 C431 149 426 150 421 148Z" fill="#d3d2cb" stroke="#999b97" stroke-width=".7"/>
 <path d="M425 145 C429 145 432 146 435 147" fill="none" stroke="#f0eee7" stroke-width=".9"/>
 </g>
-<g id="mouth" data-rig-layer="true" data-rig-parent="head" data-pivot="418,158" data-rig-motion="expression" data-rig-role="mouth-line" data-rig-order="8" data-source-shape-count="1">
+<g id="mouth" data-rig-layer="true" data-rig-parent="head" data-pivot="418,158" data-rig-motion="expression" data-rig-role="mouth-line" data-rig-order="8" data-source-shape-count="1" data-source-photo="PHOTO-2026-11-04-10-09-49-12.jpg">
 <path d="M417 158 C421 157 426 158 430 160" fill="none" stroke="#9b7065" stroke-width="1.1"/>
 </g>
-<g id="goatee" data-rig-layer="true" data-rig-parent="head" data-pivot="405,176" data-rig-motion="expression" data-rig-role="chin-goatee" data-rig-order="9" data-source-shape-count="3">
+<g id="goatee" data-rig-layer="true" data-rig-parent="head" data-pivot="405,176" data-rig-motion="expression" data-rig-role="chin-goatee" data-rig-order="9" data-source-shape-count="3" data-source-photo="PHOTO-2026-11-04-10-09-49-12.jpg">
 <path d="M402 158 C407 158 413 160 418 165 C417 176 412 187 405 193 C400 190 397 183 397 175 C397 168 399 162 402 158Z" fill="url(#gurnov-right-goatee)" stroke="#a7aaa7" stroke-width="1"/>
 <path d="M403 163 C407 169 408 179 405 189 C401 182 400 172 403 163Z" fill="#f5f3ed"/>
 <path d="M409 166 C407 176 406 185 405 193" fill="none" stroke="#c3c6c3" stroke-width=".9"/>
 </g>
-<g id="static_detail" data-rig-layer="true" data-rig-parent="head" data-pivot="405,130" data-rig-motion="fixed" data-rig-role="profile-highlights-and-contours" data-rig-order="10" data-source-shape-count="3">
+<g id="static_detail" data-rig-layer="true" data-rig-parent="head" data-pivot="405,130" data-rig-motion="fixed" data-rig-role="profile-highlights-and-contours" data-rig-order="10" data-source-shape-count="3" data-source-photo="PHOTO-2026-11-04-10-09-49-12.jpg">
 <path d="M358 93 C363 78 376 64 391 57" fill="none" stroke="#f5f3ed" stroke-width="1.05" opacity=".82"/>
 <path d="M363 121 C366 130 369 136 375 141" fill="none" stroke="#c99782" stroke-width=".75" opacity=".65"/>
 <path d="M407 176 C410 181 409 187 405 191" fill="none" stroke="#c6c9c6" stroke-width=".75"/>

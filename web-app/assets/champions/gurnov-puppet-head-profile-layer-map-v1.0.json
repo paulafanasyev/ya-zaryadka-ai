@@ -1,6 +1,6 @@
 {
   "schema": "gurnov.profile-head-rig/v1",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "root": {
     "id": "head",
     "pivot": [
@@ -12,7 +12,7 @@
     "left_profile": {
       "asset": "gurnov-puppet-head-profile-left-layered-v1.0.svg",
       "sourcePhoto": "PHOTO-2026-11-04-10-09-49-4.jpg",
-      "calibrationReference": null,
+      "calibrationReference": "PHOTO-2026-11-04-10-09-49-4.jpg",
       "calibrationStatus": "archive-reviewed-provisional",
       "layers": [
         {
@@ -35,7 +35,7 @@
           ],
           "motion": "micro",
           "role": "hand-redrawn-low-side-swept-silver-hair",
-          "sourceShapeCount": 7
+          "sourceShapeCount": 8
         },
         {
           "id": "face_skin",
@@ -68,7 +68,7 @@
           ],
           "motion": "expression",
           "role": "soft-neutral-aged-profile-brow",
-          "sourceShapeCount": 1
+          "sourceShapeCount": 2
         },
         {
           "id": "eyes",
@@ -79,7 +79,7 @@
           ],
           "motion": "expression",
           "role": "smaller-relaxed-profile-eye-heavy-upper-lid",
-          "sourceShapeCount": 5
+          "sourceShapeCount": 7
         },
         {
           "id": "nose",
@@ -141,7 +141,7 @@
     "right_profile": {
       "asset": "gurnov-puppet-head-profile-right-layered-v1.0.svg",
       "sourcePhoto": "PHOTO-2026-11-04-10-09-49-12.jpg",
-      "calibrationReference": null,
+      "calibrationReference": "PHOTO-2026-11-04-10-09-49-12.jpg",
       "calibrationStatus": "archive-reviewed-provisional",
       "layers": [
         {
@@ -164,7 +164,7 @@
           ],
           "motion": "micro",
           "role": "hand-redrawn-low-side-swept-silver-hair",
-          "sourceShapeCount": 7
+          "sourceShapeCount": 8
         },
         {
           "id": "face_skin",
@@ -197,7 +197,7 @@
           ],
           "motion": "expression",
           "role": "soft-neutral-aged-profile-brow",
-          "sourceShapeCount": 1
+          "sourceShapeCount": 2
         },
         {
           "id": "eyes",
@@ -208,7 +208,7 @@
           ],
           "motion": "expression",
           "role": "smaller-relaxed-profile-eye-heavy-upper-lid",
-          "sourceShapeCount": 5
+          "sourceShapeCount": 7
         },
         {
           "id": "nose",
