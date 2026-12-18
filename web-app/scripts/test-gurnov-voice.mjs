@@ -20,7 +20,8 @@ function setup(voices) {
     window, SpeechSynthesisUtterance: Utterance,
     document: { querySelector: () => ({ dataset: {} }) },
     setInterval: (fn, ms) => { calls.intervals.push({ fn, ms }); return calls.intervals.length; },
-    clearInterval: id => calls.cleared.push(id)
+    clearInterval: id => calls.cleared.push(id),
+    setTimeout, clearTimeout
   };
   runInNewContext(source, sandbox);
   return { api: window.GurnovVoice, calls };
