@@ -6,16 +6,16 @@ const svg = readFileSync('assets/champions/gurnov-puppet-head-layered-v1.22.0.sv
 const head = svg.match(/<g\b(?=[^>]*\bid="head")([^>]*)>/)?.[1] ?? '';
 const layer = (id) => svg.match(new RegExp('<g\\b(?=[^>]*\\bid="' + id + '")([^>]*)>'))?.[1] ?? '';
 
-test('v1.22.0 is a local vector-only head candidate with stable rig anchor', () => {
+test('v1.22 asset carries the archive-reviewed v1.41 front head with a stable rig anchor', () => {
   assert.ok(head, 'head group is required');
   assert.match(head, /data-pivot="381,194"/);
-  assert.match(head, /data-face-revision="1\.18\.0"/);
-  assert.match(head, /data-sub-layer-revision="1\.22\.0"/);
-  assert.match(head, /data-calibration-reference="1000076531\.jpg"/);
-  assert.match(head, /data-calibration-secondary-reference="1000075557\.jpg"/);
-  assert.match(head, /data-calibration-status="provisional-multi-photo-visual-candidate"/);
-  assert.equal((svg.match(/<path\b/g) ?? []).length, 41);
-  assert.equal((svg.match(/<(?:path|ellipse|circle)\b/g) ?? []).length, 45);
+  assert.match(head, /data-face-revision="1\.41\.0"/);
+  assert.match(head, /data-sub-layer-revision="1\.41\.0"/);
+  assert.match(head, /data-calibration-reference="PHOTO-2026-11-04-10-09-49-13\.jpg"/);
+  assert.match(head, /data-calibration-secondary-reference="PHOTO-2026-11-04-10-09-49-11\.jpg"/);
+  assert.match(head, /data-calibration-status="archive-reviewed-provisional"/);
+  assert.equal((svg.match(/<path\b/g) ?? []).length, 40);
+  assert.equal((svg.match(/<(?:path|ellipse|circle)\b/g) ?? []).length, 44);
   assert.doesNotMatch(svg, /<(?:image|video|foreignObject)\b/i);
   assert.match(svg, /M381 166 C384 166\.8 388 166\.8 391 166/);
   assert.match(svg, /M385 112 C384 123 383 135 382 144/);
@@ -23,7 +23,7 @@ test('v1.22.0 is a local vector-only head candidate with stable rig anchor', () 
   assert.doesNotMatch(svg, /(?:href|xlink:href)="https?:/i);
 });
 
-test('all facial rig layers remain addressable and calibrated', () => {
+test('all facial rig layers remain addressable and photo-calibrated', () => {
   const pivots = {
     ears:'381,126', hair:'382,69', face_skin:'384,124', brows:'383,107', eyes:'383,117',
     nose:'385,132', moustache:'388,157', mouth:'387,167', beard:'387,187', static_detail:'383,130'
@@ -34,7 +34,12 @@ test('all facial rig layers remain addressable and calibrated', () => {
     assert.match(attrs, /data-rig-layer="true"/);
     assert.ok(attrs.includes('data-pivot="' + pivot + '"'), id + ' pivot');
   }
-  for (const [id, scale] of Object.entries({face_skin:'scale(1.08 1)',eyes:'scale(.78 1)',nose:'scale(.96 1)',beard:'translate(386 187) scale(1.45 1.05) translate(-386 -187)'})) {
+  assert.match(layer('hair'), /data-redraw-revision="1\.29\.0"/);
+  assert.match(layer('brows'), /data-redraw-revision="1\.33\.0"/);
+  assert.match(layer('eyes'), /data-redraw-revision="1\.33\.0"/);
+  assert.ok(layer('eyes').includes('data-calibration-transform="photo-guided-neutral-eye-reduction"'));
+  assert.doesNotMatch(layer('eyes'), /\btransform=/);
+  for (const [id, scale] of Object.entries({face_skin:'scale(1.08 1)',nose:'scale(.96 1)',beard:'translate(386 187) scale(1.45 1.05) translate(-386 -187)'})) {
     assert.ok(layer(id).includes('data-calibration-transform='), id + ' needs calibration metadata');
     assert.ok(layer(id).includes(scale), id + ' calibration mismatch');
   }
