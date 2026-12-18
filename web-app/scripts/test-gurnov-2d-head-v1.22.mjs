@@ -38,7 +38,7 @@ test('all facial rig layers remain addressable and photo-calibrated', () => {
   assert.match(layer('brows'), /data-redraw-revision="1\.33\.0"/);
   assert.match(layer('eyes'), /data-redraw-revision="1\.33\.0"/);
   assert.ok(layer('eyes').includes('data-calibration-transform="photo-guided-neutral-eye-reduction"'));
-  assert.doesNotMatch(layer('eyes'), /\btransform=/);
+  assert.doesNotMatch(layer('eyes'), /\stransform=/);
   for (const [id, scale] of Object.entries({face_skin:'scale(1.08 1)',nose:'scale(.96 1)',beard:'translate(386 187) scale(1.45 1.05) translate(-386 -187)'})) {
     assert.ok(layer(id).includes('data-calibration-transform='), id + ' needs calibration metadata');
     assert.ok(layer(id).includes(scale), id + ' calibration mismatch');
