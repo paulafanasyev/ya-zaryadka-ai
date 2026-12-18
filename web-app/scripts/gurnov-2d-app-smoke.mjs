@@ -98,8 +98,8 @@ const pathCount = svg.split("<path").length - 1;
 if (pathCount !== 393) fail("Expected 393 authored body SVG paths, got " + pathCount);
 const headMatch = headSvg.match(/<g\b(?=[^>]*\bid="head")([^>]*)>/);
 const headPathCount = (headSvg.match(/<path\b/g) || []).length;
-if (!headMatch || !/data-pivot="381,194"/.test(headMatch[1]) || headPathCount !== 40) {
-  fail("Photo-reference head overlay must have pivot 381,194 and exactly 40 vector paths");
+if (!headMatch || !/data-pivot="381,194"/.test(headMatch[1]) || headPathCount !== 39) {
+  fail("Photo-reference head overlay must have pivot 381,194 and exactly 39 vector paths");
 }
 for (const [id, transform] of [["face_skin", "scale(.96 1)"], ["nose", "scale(.96 1)"]]) {
   const layer = headSvg.match(new RegExp('<g id="' + id + '"[^>]*>'));
@@ -235,7 +235,7 @@ for (const id of faceLayerIds) {
   const transform = faceNodes.get(id).getAttribute("transform") || "";
   if (faceCalibration[id] && !transform.includes(faceCalibration[id])) fail("Facial expression overwrote the calibrated geometry of " + id);
 }
-if (!faceNodes.get("beard").getAttribute("transform").includes("scale(1.45 1.05)")) fail("Goatee calibration is not preserved during expression changes");
+if (!faceNodes.get("beard").getAttribute("transform").includes("scale(1.08 1.1)")) fail("Goatee calibration is not preserved during expression changes");
 faceRig.dispose();
 
 const profileFaceLayerIds = ["hair", "brows", "eyes", "moustache", "mouth", "goatee"];
@@ -256,4 +256,4 @@ if (!profileFaceNodes.get("goatee").getAttribute("transform").includes("rotate(-
 await profileFaceRig.blink(0);
 if (!profileFaceNodes.get("eyes").getAttribute("transform").includes("scale(1 1.0200)")) fail("Left profile blink did not restore the eye layer");
 profileFaceRig.dispose();
-console.log("Gurnov 2D app smoke: PASS (17 rig layers, 393 authored body paths, 2 dynamic elbow caps, 40/34/34 head-view sources, three-way app controls, safe arm angles, 17 named poses including isolated neck/twist/forward-bend/squat staging, offline profile assets; no 3D runtime)");
+console.log("Gurnov 2D app smoke: PASS (17 rig layers, 393 authored body paths, 2 dynamic elbow caps, 39/34/34 head-view sources, three-way app controls, safe arm angles, 17 named poses including isolated neck/twist/forward-bend/squat staging, offline profile assets; no 3D runtime)");

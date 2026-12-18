@@ -35,10 +35,10 @@ test('base puppet is a valid vector-only SVG with all 17 rig layers and pivots',
   }
 });
 
-test('face overlay uses the expected anchor and archive-reviewed 40 vector paths', () => {
+test('face overlay uses the expected anchor and archive-reviewed 39 vector paths', () => {
   assert.match(headSvg, /<svg\b/);
   assert.match(headSvg, /<g\b[^>]*id="head"[^>]*data-pivot="381,194"/);
-  assert.equal((headSvg.match(/<path\b/g) ?? []).length, 40);
+  assert.equal((headSvg.match(/<path\b/g) ?? []).length, 39);
   assert.ok(headSvg.includes('data-face-revision="1.41.0"'));
   assert.ok(headSvg.includes('data-source-photo="PHOTO-2026-11-04-10-09-49-13.jpg"'));
   assert.ok(headSvg.includes('data-calibration-reference="PHOTO-2026-11-04-10-09-49-13.jpg"'));

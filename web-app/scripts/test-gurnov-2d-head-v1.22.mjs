@@ -14,12 +14,12 @@ test('v1.22 asset carries the archive-reviewed v1.42 front head with a stable ri
   assert.match(head, /data-calibration-reference="PHOTO-2026-11-04-10-09-49-13\.jpg"/);
   assert.match(head, /data-calibration-secondary-reference="PHOTO-2026-11-04-10-09-49-11\.jpg"/);
   assert.match(head, /data-calibration-status="archive-reviewed-provisional"/);
-  assert.equal((svg.match(/<path\b/g) ?? []).length, 40);
-  assert.equal((svg.match(/<(?:path|ellipse|circle)\b/g) ?? []).length, 44);
+  assert.equal((svg.match(/<path\b/g) ?? []).length, 39);
+  assert.equal((svg.match(/<(?:path|ellipse|circle)\b/g) ?? []).length, 43);
   assert.doesNotMatch(svg, /<(?:image|video|foreignObject)\b/i);
   assert.match(svg, /M381 166 C384 166\.8 388 166\.8 391 166/);
   assert.match(svg, /M385 112 C384 123 383 135 382 144/);
-  assert.match(svg, /M373 176 C378 172 394 172 399 176 C398 187 394 196 388 200/);
+  assert.match(svg, /M375 176 C379 172.5 393 172.5 397 176 C396 189 391 200 386 205/);
   assert.doesNotMatch(svg, /(?:href|xlink:href)="https?:/i);
 });
 
