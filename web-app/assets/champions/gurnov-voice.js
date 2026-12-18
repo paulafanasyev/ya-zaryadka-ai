@@ -79,7 +79,7 @@
         const speech = new SpeechSynthesisUtterance(value);
         let settled = false, boundarySeen = false;
         utterance = speech;
-        const info = { name: selected.voice.name, explicitMale: selected.explicitMale };
+        const info = { name: selected.voice.name, voice: selected.voice.name, explicitMale: selected.explicitMale };
         const finish = (error, result) => {
           if (settled) return;
           settled = true;
