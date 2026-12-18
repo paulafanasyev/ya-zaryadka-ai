@@ -69,7 +69,7 @@ test('uses a non-female Russian system voice with lower pitch if gender is not n
 
 test('fails clearly when no Russian voice or speech synthesis is available', async () => {
   const { api } = setup([{ name: 'English Voice', lang: 'en-US' }]);
-  await assert.rejects(api.speak('Привет'), /Русский голос не найден/);
+  await assert.rejects(api.speak('Привет', { voiceWaitMs: 0 }), /Русский голос не найден/);
 });
 
 
