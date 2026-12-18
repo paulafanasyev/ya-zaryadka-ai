@@ -34,7 +34,36 @@
       "open",
       "wide"
     ],
-    "gapsDefaultTo": "closed"
+    "gapsDefaultTo": "closed",
+    "cueContract": {
+      "schemaVersion": 1,
+      "purpose": "Deterministic audio-to-mouth cue handoff; timestamps are measured against the original audio asset, not the preview timer.",
+      "cueFields": [
+        "startMs",
+        "endMs",
+        "mouthFrame"
+      ],
+      "timestampUnit": "milliseconds",
+      "interval": "half-open [startMs,endMs)",
+      "ordering": "ascending startMs",
+      "overlap": "forbidden",
+      "bounds": "0 <= startMs < endMs <= audioDurationMs",
+      "allowedMouthFrames": [
+        "closed",
+        "open",
+        "wide"
+      ],
+      "uncoveredIntervals": "closed",
+      "requiredValidation": [
+        "audioDurationMs is a finite positive number",
+        "every cue has finite integer startMs and endMs",
+        "every cue uses an allowed mouthFrame",
+        "cues are ordered and non-overlapping",
+        "every cue ends no later than audioDurationMs"
+      ],
+      "playback": "sample the active cue at the audio clock; never advance mouth frames from an independent wall-clock timer",
+      "status": "CONTRACT_ONLY_NOT_LIPSYNC_VERIFICATION"
+    }
   },
   "acceptance": {
     "svgWellFormed": true,
@@ -53,7 +82,8 @@
     "compareCanonicalReference": true,
     "videoMustBeRenderedAndInspected": true,
     "cssCascadeAudit": "Required: verify final computed hand-layer visibility and active animation-name in Chromium; side-stretch, warm-up, arm-stretch, pointing, victory and goodbye must pass sampled angles and viewBox-bound checks.",
-    "squatSafetyGate": "Required while squat is unreleased: Chromium must prove the squat control stays disabled, base legs remain visible, experimental squatLegRig stays hidden, and lower-body/torso/arm animations remain suppressed."
+    "squatSafetyGate": "Required while squat is unreleased: Chromium must prove the squat control stays disabled, base legs remain visible, experimental squatLegRig stays hidden, and lower-body/torso/arm animations remain suppressed.",
+    "audioCueValidation": "Required before lip-sync release: validate cue ordering, overlap, frame names and audio-duration bounds using the original audio asset; contract presence alone does not prove synchronization."
   },
   "knownCurrentLimitations": [
     "CSS scene declarations therefore do not prove that all scene animations are currently active.",
