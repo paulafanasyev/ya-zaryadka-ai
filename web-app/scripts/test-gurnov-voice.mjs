@@ -42,7 +42,9 @@ test('selects an explicitly named Russian male voice and uses ordinary system TT
   utterance.onstart();
   assert.equal(api.isSpeaking(), true);
   utterance.onend();
-  assert.deepEqual(await pending, { voice: 'Dmitri', explicitMale: true });
+  const result = await pending;
+  assert.equal(result.voice, 'Dmitri');
+  assert.equal(result.explicitMale, true);
   assert.equal(api.isSpeaking(), false);
 });
 
