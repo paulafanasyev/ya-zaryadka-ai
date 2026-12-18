@@ -14,6 +14,33 @@
     const neutralFallback = voices.find(v => !FEMALE.test(v.name || '')) || voices[0] || null;
     return { voice: namedMale || neutralFallback, explicitMale: !!namedMale, available: voices.length > 0 };
   }
+  function waitForVoice(timeoutMs = 1500) {
+    return new Promise(resolve => {
+      const synth = window.speechSynthesis;
+      let settled = false, timer = 0;
+      const cleanup = () => {
+        if (timer) clearTimeout(timer);
+        if (synth && typeof synth.removeEventListener === 'function') {
+          synth.removeEventListener('voiceschanged', check);
+        }
+      };
+      const finish = selected => {
+        if (settled) return;
+        settled = true;
+        cleanup();
+        resolve(selected);
+      };
+      const check = () => {
+        const selected = chooseVoice();
+        if (selected.voice) finish(selected);
+      };
+      if (synth && typeof synth.addEventListener === 'function') {
+        synth.addEventListener('voiceschanged', check);
+      }
+      check();
+      if (!settled) timer = setTimeout(() => finish(chooseVoice()), Math.max(0, timeoutMs));
+    });
+  }
   function setMouth(frame) {
     const svg = document.querySelector('#rigMount svg');
     if (svg) svg.dataset.mouthFrame = frame;
@@ -33,9 +60,9 @@
     const value = String(text || '').trim();
     if (!value) return Promise.reject(new Error('Текст приветствия пуст'));
     stop();
-    const selected = chooseVoice();
-    if (!selected.voice) return Promise.reject(new Error('Русский голос не найден на устройстве'));
-    return new Promise((resolve, reject) => {
+    return waitForVoice(Number.isFinite(options.voiceWaitMs) ? options.voiceWaitMs : 1500).then(selected => {
+      if (!selected.voice) throw new Error('Русский голос не найден на устройстве');
+      return new Promise((resolve, reject) => {
       const speech = new SpeechSynthesisUtterance(value);
       utterance = speech;
       speech.lang = 'ru-RU';
@@ -70,6 +97,7 @@
         reject(new Error(event.error || 'Ошибка системного синтеза речи'));
       };
       window.speechSynthesis.speak(speech);
+      });
     });
   }
   window.GurnovVoice = { speak, stop, chooseVoice, isSpeaking: () => active };
