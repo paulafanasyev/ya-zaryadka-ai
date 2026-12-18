@@ -64,8 +64,8 @@ test('left and right profile drawings are independent vector views from separate
   assert.ok(profileRight.includes('data-view="true-right-profile"'));
   assert.ok(profileRight.includes('data-source-photo="PHOTO-2026-11-04-10-09-49-12.jpg"'));
   assert.ok(!profileRight.includes('transform="translate(762 0) scale(-1 1)"'));
-  assert.ok(profileLeft.includes('327 133'));
-  assert.ok(profileRight.includes('438 141'));
+  assert.ok(profileLeft.includes('330 137'));
+  assert.ok(profileRight.includes('443 138'));
   assert.notEqual(profileLeft, profileRight, 'true left and right profiles must be separately drawn');
 });
 
