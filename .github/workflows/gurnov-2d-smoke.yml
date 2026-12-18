@@ -10,9 +10,11 @@ on:
       - "web-app/assets/champions/gurnov-puppet-head*.svg"
       - "web-app/assets/champions/gurny-2d-*.js"
       - "web-app/assets/champions/gurnov-2d-face-expression.js"
+      - "web-app/assets/champions/gurnov-voice.js"
       - "web-app/sw.js"
       - "web-app/scripts/gurnov-2d-*.mjs"
       - "web-app/scripts/test-gurnov-2d-*.mjs"
+      - "web-app/scripts/test-gurnov-voice.mjs"
       - "web-app/gurnov-2d-*.html"
       - "assets/gurnov-2d/**"
       - "scripts/gurnov-2d/**"
@@ -60,6 +62,9 @@ jobs:
         run: node --test scripts/test-gurnov-2d-motion-continuity.mjs
       - name: Validate deterministic audio mouth-cue track contract
         run: node --test scripts/gurnov-2d/audio-mouth-cues.test.mjs
+      - name: Validate standard Russian male voice selection and speech lifecycle
+        working-directory: web-app
+        run: node --test scripts/test-gurnov-voice.mjs
       - name: Run Champion integration smoke
         working-directory: web-app
         run: node scripts/gurnov-2d-app-smoke.mjs
