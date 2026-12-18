@@ -34,14 +34,20 @@ test('selects an explicitly named Russian male voice and uses ordinary system TT
   const choice = api.chooseVoice();
   assert.equal(choice.voice.name, 'Dmitri');
   assert.equal(choice.explicitMale, true);
-  const pending = api.speak('Здравствуйте! Я Гурный.');
+  let started = false, ended = false;
+  const pending = api.speak('Здравствуйте! Я Гурный.', {
+    onStart: info => { started = info.explicitMale; },
+    onEnd: () => { ended = true; }
+  });
   const utterance = calls.spoken[0];
   assert.equal(utterance.voice.name, 'Dmitri');
   assert.equal(utterance.pitch, 1);
   assert.equal(utterance.rate, 0.96);
   utterance.onstart();
   assert.equal(api.isSpeaking(), true);
+  assert.equal(started, true);
   utterance.onend();
+  assert.equal(ended, true);
   const result = await pending;
   assert.equal(result.voice, 'Dmitri');
   assert.equal(result.explicitMale, true);
@@ -64,4 +70,14 @@ test('uses a non-female Russian system voice with lower pitch if gender is not n
 test('fails clearly when no Russian voice or speech synthesis is available', async () => {
   const { api } = setup([{ name: 'English Voice', lang: 'en-US' }]);
   await assert.rejects(api.speak('Привет'), /Русский голос не найден/);
+});
+
+
+test('main champion workout loads the voice module and connects speech to the live face rig', () => {
+  const index = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const app = readFileSync(new URL('../app.js', import.meta.url), 'utf8');
+  assert.ok(index.indexOf('assets/champions/gurnov-voice.js') < index.indexOf('app.js'));
+  assert.match(app, /S\.championRoutine && window\.GurnovVoice/);
+  assert.match(app, /YZChampionAvatar\.startSpeaking\('championCoachAvatar'\)/);
+  assert.match(app, /YZChampionAvatar\.stopSpeaking\('championCoachAvatar'/);
 });
