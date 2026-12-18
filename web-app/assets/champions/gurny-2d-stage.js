@@ -89,10 +89,9 @@
       case 'idle':
       default:
         return [
-          {pose:'presenter',duration:900,hold:1400},
-          {pose:{torso:1.2,neck:-0.4,head:-0.8,arm_left_upper:8.5,arm_left_forearm:-10.5,hand_left:-4,arm_right_upper:-4.5},duration:1400,hold:900},
-          {pose:{torso:-1.2,neck:0.4,head:0.8,arm_left_upper:7.5,arm_left_forearm:-9.5,hand_left:-3.5,arm_right_upper:-3.5},duration:1400,hold:900},
-          {pose:'presenter',duration:900,hold:1400}
+          {pose:{torso:0.35,neck:-0.25,head:-0.45,arm_left_upper:8,arm_left_forearm:-10,hand_left:-4,arm_right_upper:-4,breath:-1},duration:1900},
+          {pose:{torso:-0.35,neck:0.25,head:0.45,arm_left_upper:8,arm_left_forearm:-10,hand_left:-4,arm_right_upper:-4,breath:1},duration:1900},
+          {pose:{torso:0.35,neck:-0.25,head:-0.45,arm_left_upper:8,arm_left_forearm:-10,hand_left:-4,arm_right_upper:-4,breath:-1},duration:1900}
         ];
     }
   }
