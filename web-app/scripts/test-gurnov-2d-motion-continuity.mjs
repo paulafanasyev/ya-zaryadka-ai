@@ -182,11 +182,14 @@ test('all authored pose values stay within conservative 2D joint limits', () => 
   }
 });
 
-test('presenter idle remains calm and does not drop into neutral', () => {
+test('idle choreography performs a slow, continuous inhale-exhale cycle in presenter stance', () => {
   const idle = choreography('idle');
-  assert.ok(idle.some(step => step.pose === 'presenter'));
-  assert.ok(idle.every(step => step.pose !== 'neutral'));
-  assert.ok(idle.every(step => step.duration >= 900 && step.duration <= 1400));
+  assert.ok(idle.length >= 3);
+  assert.ok(idle.every(step => typeof step.pose === 'object' && step.pose !== null));
+  assert.deepEqual(Array.from(idle, step => step.pose.breath), [-1, 1, -1]);
+  assert.ok(idle.every(step => step.duration >= 1800 && !step.hold));
+  assert.ok(idle.every(step => step.pose.arm_left_upper === 8 && step.pose.arm_left_forearm === -10));
+  assert.ok(idle.every(step => step.pose.torso >= -0.5 && step.pose.torso <= 0.5));
 });
 
 test('runtime interpolates neck motion, completes sequences and resolves interruptions', async () => {
@@ -271,6 +274,40 @@ test('runtime clamps external poses to joint limits and rejects malformed joint 
   await assert.rejects(rig.setPose({ unknown_joint: 12 }, 0), /Неизвестный сустав/);
   await assert.rejects(rig.setPose({ neck: Number.NaN }, 0), /Некорректный угол/);
   await assert.rejects(rig.setPose(null, 0), /Поза должна быть/);
+});
+
+test('runtime applies bounded breathing scale to the torso and resets it to neutral', async () => {
+  const clock = createClock();
+  const sandbox = {
+    window: {},
+    performance: { now: clock.now },
+    requestAnimationFrame: clock.requestAnimationFrame,
+    cancelAnimationFrame: clock.cancelAnimationFrame,
+    setTimeout: clock.setTimeout,
+    clearTimeout: clock.clearTimeout
+  };
+  runInNewContext(runtimeSource, sandbox, { filename: 'gurny-2d-puppet.js' });
+  const rig = sandbox.window.Gurnov2D;
+  const svg = createFakeSvg();
+  rig.attach(svg);
+  const torso = svg.getElementById('torso');
+  const neutralTransform = torso.attributes.transform;
+
+  await rig.setPose({ breath: 1 }, 0);
+  const inhaleTransform = torso.attributes.transform;
+  assert.notEqual(inhaleTransform, neutralTransform, 'inhale must subtly expand the torso around its pivot');
+  assert.equal(rig.getState().pose.breath, 1);
+
+  await rig.setPose({ breath: -1 }, 0);
+  assert.notEqual(torso.attributes.transform, inhaleTransform, 'exhale must reverse the torso scale');
+  assert.equal(rig.getState().pose.breath, -1);
+
+  await rig.setPose({ breath: 99 }, 0);
+  assert.equal(rig.getState().pose.breath, 1, 'external breathing input must clamp to the safe envelope');
+
+  await rig.setPose('neutral', 0);
+  assert.equal(torso.attributes.transform, neutralTransform, 'neutral pose must restore the original torso matrix');
+  assert.equal(rig.getState().pose.breath, 0);
 });
 
 test('runtime pause freezes an in-flight transition and resumes the remaining duration', async () => {
