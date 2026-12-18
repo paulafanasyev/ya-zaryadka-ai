@@ -1,0 +1,65 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { runInNewContext } from 'node:vm';
+
+const source = readFileSync(new URL('./gurnov-voice.js', import.meta.url), 'utf8');
+function setup(voices) {
+  const calls = { spoken: [], cancelled: 0, intervals: [], cleared: [] };
+  class Utterance {
+    constructor(text) { this.text = text; }
+  }
+  const window = {
+    speechSynthesis: {
+      getVoices: () => voices,
+      speak: item => calls.spoken.push(item),
+      cancel: () => { calls.cancelled += 1; }
+    }
+  };
+  const sandbox = {
+    window, SpeechSynthesisUtterance: Utterance,
+    document: { querySelector: () => ({ dataset: {} }) },
+    setInterval: (fn, ms) => { calls.intervals.push({ fn, ms }); return calls.intervals.length; },
+    clearInterval: id => calls.cleared.push(id)
+  };
+  runInNewContext(source, sandbox);
+  return { api: window.GurnovVoice, calls };
+}
+
+test('selects an explicitly named Russian male voice and uses ordinary system TTS', async () => {
+  const { api, calls } = setup([
+    { name: 'Irina', lang: 'ru-RU' },
+    { name: 'Dmitri', lang: 'ru-RU' }
+  ]);
+  const choice = api.chooseVoice();
+  assert.equal(choice.voice.name, 'Dmitri');
+  assert.equal(choice.explicitMale, true);
+  const pending = api.speak('Здравствуйте! Я Гурный.');
+  const utterance = calls.spoken[0];
+  assert.equal(utterance.voice.name, 'Dmitri');
+  assert.equal(utterance.pitch, 1);
+  assert.equal(utterance.rate, 0.96);
+  utterance.onstart();
+  assert.equal(api.isSpeaking(), true);
+  utterance.onend();
+  assert.deepEqual(await pending, { voice: 'Dmitri', explicitMale: true });
+  assert.equal(api.isSpeaking(), false);
+});
+
+test('uses a non-female Russian system voice with lower pitch if gender is not named', async () => {
+  const { api, calls } = setup([
+    { name: 'Russian Voice 2', lang: 'ru-RU' },
+    { name: 'Irina', lang: 'ru-RU' }
+  ]);
+  const pending = api.speak('Привет!');
+  assert.equal(calls.spoken[0].voice.name, 'Russian Voice 2');
+  assert.equal(calls.spoken[0].pitch, 0.88);
+  calls.spoken[0].onend();
+  const result = await pending;
+  assert.equal(result.explicitMale, false);
+});
+
+test('fails clearly when no Russian voice or speech synthesis is available', async () => {
+  const { api } = setup([{ name: 'English Voice', lang: 'en-US' }]);
+  await assert.rejects(api.speak('Привет'), /Русский голос не найден/);
+});
