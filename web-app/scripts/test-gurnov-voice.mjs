@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 
-const source = readFileSync(new URL('./gurnov-voice.js', import.meta.url), 'utf8');
+const source = readFileSync(new URL('../assets/champions/gurnov-voice.js', import.meta.url), 'utf8');
 function setup(voices) {
   const calls = { spoken: [], cancelled: 0, intervals: [], cleared: [] };
   class Utterance {
