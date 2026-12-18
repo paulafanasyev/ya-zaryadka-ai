@@ -26,13 +26,13 @@
     <path d="M414 92 C420 113 414 146 400 165 C409 143 412 117 409 96Z" fill="#c58e78" opacity=".48"/>
     <path d="M356 82 C365 70 379 65 392 67" fill="none" stroke="#f5ddca" stroke-width="1.4" opacity=".8"/>
   </g>
-  <g id="brows" data-rig-layer="true" data-rig-parent="head" data-pivot="383,107" data-rig-motion="expression" data-rig-role="light-flat-aged-eyebrows" data-source-photo="PHOTO-2026-11-04-10-09-49-13.jpg" data-redraw-revision="1.33.0">
+  <g id="brows" data-rig-layer="true" data-rig-parent="head" data-pivot="383,107" data-rig-motion="expression" data-rig-role="light-flat-aged-eyebrows" data-source-photo="PHOTO-2026-11-04-10-09-49-13.jpg" data-redraw-revision="1.33.0" data-calibration-transform="translate(383 0) scale(1 1) translate(-383 0)" data-calibration-note="photo-guided-flat-aged-brows">
     <path d="M357 105 C363 103.5 369 103.5 374 105.2" fill="none" stroke="#a6a49d" stroke-width=".85" stroke-linecap="round"/>
     <path d="M396 105.2 C401.5 103.5 407 103.6 412 106" fill="none" stroke="#a6a49d" stroke-width=".85" stroke-linecap="round"/>
     <path d="M360 108 C364.5 106.7 369 106.8 373 108" fill="none" stroke="#c0b8ad" stroke-width=".7" stroke-linecap="round"/>
     <path d="M398 108 C402 106.8 407 106.9 410 108.5" fill="none" stroke="#c0b8ad" stroke-width=".7" stroke-linecap="round"/>
   </g>
-  <g id="eyes" data-rig-layer="true" data-rig-parent="head" data-pivot="383,117" data-rig-motion="expression" data-rig-role="smaller-relaxed-eyes-with-heavy-upper-lids" data-calibration-transform="photo-guided-neutral-eye-reduction" data-source-photo="PHOTO-2026-11-04-10-09-49-13.jpg" data-redraw-revision="1.33.0">
+  <g id="eyes" data-rig-layer="true" data-rig-parent="head" data-pivot="383,117" data-rig-motion="expression" data-rig-role="smaller-relaxed-eyes-with-heavy-upper-lids" data-calibration-transform="translate(383 0) scale(1 1) translate(-383 0)" data-source-photo="PHOTO-2026-11-04-10-09-49-13.jpg" data-redraw-revision="1.33.0" data-calibration-note="photo-guided-neutral-eye-reduction">
     <path d="M360 115 C363.5 113.7 368.5 113.7 372 115.2 C369 117 364 117.5 361 116.7Z" fill="#eee5dc" stroke="#9c7a6b" stroke-width="1.05"/>
     <path d="M399 115.2 C402.5 113.7 407 113.7 410 115.5 C407 117.3 403 117.5 400 116.7Z" fill="#eee5dc" stroke="#9c7a6b" stroke-width="1.05"/>
     <path d="M359.5 115 C363 113.2 368 113.3 372.5 115" fill="none" stroke="#70645e" stroke-width="1.45" stroke-linecap="round"/>

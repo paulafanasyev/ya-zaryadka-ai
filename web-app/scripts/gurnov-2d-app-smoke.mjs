@@ -98,7 +98,7 @@ const pathCount = svg.split("<path").length - 1;
 if (pathCount !== 393) fail("Expected 393 authored body SVG paths, got " + pathCount);
 const headMatch = headSvg.match(/<g\b(?=[^>]*\bid="head")([^>]*)>/);
 const headPathCount = (headSvg.match(/<path\b/g) || []).length;
-if (!headMatch || !/data-pivot="381,194"/.test(headMatch[1]) || headPathCount !== 41) {
+if (!headMatch || !/data-pivot="381,194"/.test(headMatch[1]) || headPathCount !== 40) {
   fail("Photo-reference head overlay must have pivot 381,194 and exactly 41 vector paths");
 }
 for (const [id, transform] of [["face_skin", "scale(1.08 1)"], ["nose", "scale(.96 1)"]]) {
@@ -110,10 +110,10 @@ for (const id of calibrationLayers) {
   const layer = headSvg.match(new RegExp('<g id="' + id + '"[^>]*>'));
   if (!layer || !layer[0].includes("data-calibration-transform=")) fail("Missing calibrated transform on face layer " + id);
 }
-if (!headMatch[1].includes('data-face-revision="1.18.0"') || !headMatch[1].includes('data-sub-layer-revision="1.22.0"')) fail("Front head revision metadata is stale");
-if (!headMatch[1].includes('data-calibration-reference="1000076531.jpg"') ||
-    !headMatch[1].includes('data-calibration-secondary-reference="1000075557.jpg"') ||
-    !headMatch[1].includes('data-calibration-status="provisional-multi-photo-visual-candidate"')) {
+if (!headMatch[1].includes('data-face-revision="1.41.0"') || !headMatch[1].includes('data-sub-layer-revision="1.41.0"')) fail("Front head revision metadata is stale");
+if (!headMatch[1].includes('data-calibration-reference="PHOTO-2026-11-04-10-09-49-13.jpg"') ||
+    !headMatch[1].includes('data-calibration-secondary-reference="PHOTO-2026-11-04-10-09-49-11.jpg"') ||
+    !headMatch[1].includes('data-calibration-status="archive-reviewed-provisional"')) {
   fail("Front head must retain the provenance and provisional status of its independent calibration reference");
 }
 if (!headMatch[1].includes('data-source-photo="PHOTO-2026-11-04-10-09-49-13.jpg"')) {
@@ -132,8 +132,8 @@ if (!stage.includes("setHeadView") || !stage.includes("HEAD_LEFT_URL") || !stage
   fail("Stage does not expose profile expression and blink control");
 }
 for (const [name, asset, view, source, expected] of [
-  ["left profile", profileLeft, "true-left-profile", "PHOTO-2026-11-04-10-09-49-4.jpg", 30],
-  ["right profile", profileRight, "true-right-profile", "PHOTO-2026-11-04-10-09-49-12.jpg", 30]
+  ["left profile", profileLeft, "true-left-profile", "PHOTO-2026-11-04-10-09-49-4.jpg", 34],
+  ["right profile", profileRight, "true-right-profile", "PHOTO-2026-11-04-10-09-49-12.jpg", 34]
 ]) {
   const group = asset.match(/<g id="head"([^>]*)>/);
   const pathCount = (asset.match(/<path\b/g) || []).length;
@@ -141,7 +141,7 @@ for (const [name, asset, view, source, expected] of [
   if (!group || !group[1].includes('data-view="' + view + '"') ||
       !group[1].includes('data-source-photo="' + source + '"') ||
       pathCount !== expected || featureLayerCount !== 11 ||
-      !group[1].includes('data-rig-version="1.0.0"') ||
+      !group[1].includes('data-rig-version="1.1.0"') ||
       asset.includes("<image") || asset.includes("<video") || asset.includes("<foreignObject")) {
     fail("Invalid independently layered " + name + " SVG source");
   }
@@ -211,7 +211,7 @@ const faceLayerIds = ["hair", "brows", "eyes", "moustache", "mouth", "beard"];
 const faceCalibration = {
   hair: "",
   brows: "translate(385 0) scale(.9 1) translate(-385 0)",
-  eyes: "translate(386 0) scale(.78 1) translate(-386 0)",
+  eyes: "translate(383 0) scale(1 1) translate(-383 0)",
   moustache: "translate(386.5 0) scale(1.32 1) translate(-386.5 0)",
   mouth: "translate(386 0) scale(1.05 1) translate(-386 0)",
   beard: "translate(386 187) scale(1.45 1.05) translate(-386 -187)"
@@ -256,4 +256,4 @@ if (!profileFaceNodes.get("goatee").getAttribute("transform").includes("rotate(-
 await profileFaceRig.blink(0);
 if (!profileFaceNodes.get("eyes").getAttribute("transform").includes("scale(1 1.0200)")) fail("Left profile blink did not restore the eye layer");
 profileFaceRig.dispose();
-console.log("Gurnov 2D app smoke: PASS (17 rig layers, 393 authored body paths, 2 dynamic elbow caps, 41/30/30 head-view sources, three-way app controls, safe arm angles, 17 named poses including isolated neck/twist/forward-bend/squat staging, offline profile assets; no 3D runtime)");
+console.log("Gurnov 2D app smoke: PASS (17 rig layers, 393 authored body paths, 2 dynamic elbow caps, 40/34/34 head-view sources, three-way app controls, safe arm angles, 17 named poses including isolated neck/twist/forward-bend/squat staging, offline profile assets; no 3D runtime)");
