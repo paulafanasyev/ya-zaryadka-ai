@@ -99,7 +99,7 @@ if (pathCount !== 393) fail("Expected 393 authored body SVG paths, got " + pathC
 const headMatch = headSvg.match(/<g\b(?=[^>]*\bid="head")([^>]*)>/);
 const headPathCount = (headSvg.match(/<path\b/g) || []).length;
 if (!headMatch || !/data-pivot="381,194"/.test(headMatch[1]) || headPathCount !== 40) {
-  fail("Photo-reference head overlay must have pivot 381,194 and exactly 41 vector paths");
+  fail("Photo-reference head overlay must have pivot 381,194 and exactly 40 vector paths");
 }
 for (const [id, transform] of [["face_skin", "scale(1.08 1)"], ["nose", "scale(.96 1)"]]) {
   const layer = headSvg.match(new RegExp('<g id="' + id + '"[^>]*>'));
@@ -210,7 +210,7 @@ if (!rig.getState().loaded || rig.getState().layers !== 17) fail("2D rig state i
 const faceLayerIds = ["hair", "brows", "eyes", "moustache", "mouth", "beard"];
 const faceCalibration = {
   hair: "",
-  brows: "translate(385 0) scale(.9 1) translate(-385 0)",
+  brows: "translate(383 0) scale(1 1) translate(-383 0)",
   eyes: "translate(383 0) scale(1 1) translate(-383 0)",
   moustache: "translate(386.5 0) scale(1.32 1) translate(-386.5 0)",
   mouth: "translate(386 0) scale(1.05 1) translate(-386 0)",
