@@ -167,7 +167,13 @@ function stopCurrent(silent) {
   var c = VQ.cur; VQ.cur = null;
   if (c) c.done = true;
   try {
-    if (bundledTTS()) bundledTTS().stop().catch(function () { });
+    if (c && c.useGurnovVoice && window.GurnovVoice) {
+      window.GurnovVoice.stop();
+      if (window.YZChampionAvatar) {
+        var stopFace = window.YZChampionAvatar.stopSpeaking('championCoachAvatar', 140);
+        if (stopFace && typeof stopFace.catch === 'function') stopFace.catch(function () { });
+      }
+    } else if (bundledTTS()) bundledTTS().stop().catch(function () { });
     else if ('speechSynthesis' in window) { speechSynthesis.cancel(); VQ.cancelledAt = Date.now(); }
   } catch (e) { }
   if (c && c.onend && !silent) c.onend();
@@ -187,6 +193,42 @@ function pump() {
   var est = Math.min(12000, 1100 + it.text.length * 72);
   try { if (typeof Music !== 'undefined') Music.duck(true); } catch (e) { }
   var fin0 = finished; finished = function () { if (!VQ.queue.length) { try { Music.duck(false); } catch (e) { } } fin0(); };
+
+  // В тренировке Владимира Гурного используем системный русский голос устройства;
+  // артикуляцию запускает тот же 2D-лицевой риг, который отображается на экране.
+  if (canTalk() && S && S.championRoutine && window.GurnovVoice && 'speechSynthesis' in window) {
+    it.useGurnovVoice = true;
+    VQ.timer = setTimeout(function () {
+      if (window.GurnovVoice) window.GurnovVoice.stop();
+      VQ.fails++;
+      voiceProblem('gurnov');
+      finished();
+    }, est + 15000);
+    window.GurnovVoice.speak(it.text, {
+      onStart: function () {
+        VQ.ok++; VQ.fails = 0;
+        if (window.YZChampionAvatar) window.YZChampionAvatar.startSpeaking('championCoachAvatar');
+      },
+      onEnd: function () {
+        if (window.YZChampionAvatar) {
+          var stopFace = window.YZChampionAvatar.stopSpeaking('championCoachAvatar', 180);
+          if (stopFace && typeof stopFace.catch === 'function') stopFace.catch(function () { });
+        }
+      }
+    }).then(function () {
+      VQ.ok++; VQ.fails = 0; finished();
+    }).catch(function () {
+      it.useGurnovVoice = false;
+      clearTimeout(VQ.timer);
+      if (bundledTTS()) {
+        VQ.timer = setTimeout(function () { VQ.fails++; voiceProblem('bundled'); finished(); }, est + 15000);
+        bundledTTS().speak(it.text).then(finished).catch(function () { voiceProblem('gurnov'); finished(); });
+      } else {
+        voiceProblem('gurnov'); finished();
+      }
+    });
+    return;
+  }
 
   if (canTalk() && bundledTTS()) {
     var b = bundledTTS();
