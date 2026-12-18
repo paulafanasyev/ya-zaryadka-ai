@@ -446,7 +446,7 @@
         const svgRoot = document.importNode(sourceSvg, true);
         const currentHead = svgRoot.querySelector('[id="head"]');
         const importedHead = document.importNode(frontView, true);
-        importedHead.setAttribute('data-face-revision', 'v1.41.0');
+        importedHead.setAttribute('data-face-revision', 'v1.42.0');
         const expectedPathCount = basePathCount - oldHeadPathCount + overlayPathCount;
         currentHead.replaceWith(importedHead);
         headController = createHeadViewController(importedHead, {
@@ -459,7 +459,7 @@
         svgRoot.classList.add('gurny-2d-character');
         svgRoot.setAttribute('role','img');
         svgRoot.setAttribute('aria-label','Рисованный 2D-персонаж Владимира Борисовича Гурного');
-        svgRoot.setAttribute('data-face-revision','v1.41.0');
+        svgRoot.setAttribute('data-face-revision','v1.42.0');
         stage.querySelector('[data-gurny-svg]').replaceChildren(svgRoot);
         const report = window.Gurnov2D.attach(svgRoot);
         if (!attachFaceExpression()) throw new Error('Не удалось подключить анимированные слои лица Гурнова');
@@ -469,9 +469,9 @@
         loaded = true;
         stage.dataset.avatarMotionRevision = '1.19.0';
         stage.dataset.avatarReady = 'true';
-        stage.dataset.avatarFaceRevision = '1.41.0';
+        stage.dataset.avatarFaceRevision = '1.42.0';
         stage.dataset.avatarExpressionRevision = '1.22.0';
-        setStatus(statusId, '2D-аватар загружен: ' + report.pathCount + ' контуров; лицо v1.41.0, мимика трёх 2D-ракурсов v1.22.0');
+        setStatus(statusId, '2D-аватар загружен: ' + report.pathCount + ' контуров; лицо v1.42.0, мимика трёх 2D-ракурсов v1.22.0');
         syncPlayback();
       })
       .catch(error => {

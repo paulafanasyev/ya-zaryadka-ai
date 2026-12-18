@@ -6,11 +6,11 @@ const svg = readFileSync('assets/champions/gurnov-puppet-head-layered-v1.22.0.sv
 const head = svg.match(/<g\b(?=[^>]*\bid="head")([^>]*)>/)?.[1] ?? '';
 const layer = (id) => svg.match(new RegExp('<g\\b(?=[^>]*\\bid="' + id + '")([^>]*)>'))?.[1] ?? '';
 
-test('v1.22 asset carries the archive-reviewed v1.41 front head with a stable rig anchor', () => {
+test('v1.22 asset carries the archive-reviewed v1.42 front head with a stable rig anchor', () => {
   assert.ok(head, 'head group is required');
   assert.match(head, /data-pivot="381,194"/);
-  assert.match(head, /data-face-revision="1\.41\.0"/);
-  assert.match(head, /data-sub-layer-revision="1\.41\.0"/);
+  assert.match(head, /data-face-revision="1\.42\.0"/);
+  assert.match(head, /data-sub-layer-revision="1\.42\.0"/);
   assert.match(head, /data-calibration-reference="PHOTO-2026-11-04-10-09-49-13\.jpg"/);
   assert.match(head, /data-calibration-secondary-reference="PHOTO-2026-11-04-10-09-49-11\.jpg"/);
   assert.match(head, /data-calibration-status="archive-reviewed-provisional"/);
@@ -37,9 +37,9 @@ test('all facial rig layers remain addressable and photo-calibrated', () => {
   assert.match(layer('hair'), /data-redraw-revision="1\.29\.0"/);
   assert.match(layer('brows'), /data-redraw-revision="1\.33\.0"/);
   assert.match(layer('eyes'), /data-redraw-revision="1\.33\.0"/);
-  assert.ok(layer('eyes').includes('data-calibration-transform="translate(383 0) scale(1 1) translate(-383 0)"'));
+  assert.ok(layer('eyes').includes('data-calibration-transform="translate(383 0) scale(.9 1) translate(-383 0)"'));
   assert.doesNotMatch(layer('eyes'), /\stransform=/);
-  for (const [id, scale] of Object.entries({face_skin:'scale(1.08 1)',nose:'scale(.96 1)',beard:'translate(386 187) scale(1.45 1.05) translate(-386 -187)'})) {
+  for (const [id, scale] of Object.entries({face_skin:'scale(.96 1)',nose:'scale(.96 1)',moustache:'translate(386.5 160) scale(.92 .78) translate(-386.5 -160)',mouth:'translate(386 0) scale(1 1) translate(-386 0)',beard:'translate(386 187) scale(1.08 1.1) translate(-386 -187)'})) {
     assert.ok(layer(id).includes('data-calibration-transform='), id + ' needs calibration metadata');
     assert.ok(layer(id).includes(scale), id + ' calibration mismatch');
   }

@@ -107,8 +107,8 @@ test('stage adapter and puppet runtime agree on the 17-layer skeleton and face c
   assert.deepEqual(runtimeLayers.sort(), [...requiredLayers].sort());
   assert.match(stage, /overlayPathCount !== expectedPathCount|overlayPathCount/);
   assert.match(stage, /data-pivot.*381,194|381,194/);
-  assert.match(stage, /v1\.41\.0/);
-  assert.match(stage, /stage\.dataset\.avatarFaceRevision = '1\.41\.0'/);
+  assert.match(stage, /v1\.42\.0/);
+  assert.match(stage, /stage\.dataset\.avatarFaceRevision = '1\.42\.0'/);
   assert.match(stage, /window\.Gurnov2D\.attach/);
   assert.match(stage, /headController\.setHeadView/);
   assert.match(stage, /report.pathCount !== expectedRuntimePathCount/);

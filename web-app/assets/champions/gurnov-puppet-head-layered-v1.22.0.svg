@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="387" height="681" viewBox="319.667 28 129 227">
-<g id="head" data-face-revision="1.41.0" data-sub-layer-revision="1.41.0" data-shape-preservation="photo-guided-vector-refinement" data-source-photo="PHOTO-2026-11-04-10-09-49-13.jpg" data-calibration-reference="PHOTO-2026-11-04-10-09-49-13.jpg" data-calibration-secondary-reference="PHOTO-2026-11-04-10-09-49-11.jpg" data-calibration-status="archive-reviewed-provisional" data-pivot="381,194" aria-label="Гурнов 2D v1.41: анфас уточнён по фотоархиву; сходство 1:1 ещё не доказано" stroke-linecap="round" stroke-linejoin="round">
+<g id="head" data-face-revision="1.42.0" data-sub-layer-revision="1.42.0" data-shape-preservation="photo-guided-vector-refinement" data-source-photo="PHOTO-2026-11-04-10-09-49-13.jpg" data-calibration-reference="PHOTO-2026-11-04-10-09-49-13.jpg" data-calibration-secondary-reference="PHOTO-2026-11-04-10-09-49-11.jpg" data-calibration-status="archive-reviewed-provisional" data-pivot="381,194" aria-label="Гурнов 2D v1.42: уточнены пропорции лица, усов и бороды по фотоархиву; сходство 1:1 ещё не доказано" stroke-linecap="round" stroke-linejoin="round">
 <defs>
 <linearGradient id="gurnov-v112-skin" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f2d0b9"/><stop offset=".56" stop-color="#e9bea5"/><stop offset="1" stop-color="#c99079"/></linearGradient>
 <linearGradient id="gurnov-v112-hair" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0efeb"/><stop offset=".48" stop-color="#c8cbcb"/><stop offset="1" stop-color="#8e969b"/></linearGradient>
@@ -20,7 +20,7 @@
     <path d="M381 57 C391 55 401 59 408 66" fill="none" stroke="#858d90" stroke-width="1.05" stroke-linecap="round" opacity=".85"/>
     <path d="M344 96 C342 107 344 117 348 124" fill="none" stroke="#aeb4b7" stroke-width="1.7" stroke-linecap="round"/>
   </g>
-  <g id="face_skin" data-rig-layer="true" data-rig-parent="head" data-pivot="384,124" data-rig-motion="fixed" data-rig-role="face-silhouette-and-shading" data-calibration-transform="translate(384 0) scale(1.08 1) translate(-384 0)" transform="translate(384 0) scale(1.08 1) translate(-384 0)">
+  <g id="face_skin" data-rig-layer="true" data-rig-parent="head" data-pivot="384,124" data-rig-motion="fixed" data-rig-role="face-silhouette-and-shading" data-calibration-transform="translate(384 0) scale(.96 1) translate(-384 0)" transform="translate(384 0) scale(.96 1) translate(-384 0)" data-calibration-note="photo-guided-narrower-cheek-width">
     <path d="M349 87 C358 73 372 66 385 66 C401 66 414 75 420 90 C423 109 419 133 412 153 C406 170 397 181 386 185 C374 183 362 175 355 160 C347 141 344 109 349 87Z" fill="url(#gurnov-v112-skin)" stroke="#a47d6c" stroke-width="1.25"/>
     <path d="M352 101 C358 87 369 77 381 73 C370 82 363 94 360 110 C357 128 361 150 370 166 C359 156 352 136 352 117Z" fill="#f4d5c0" opacity=".76"/>
     <path d="M414 92 C420 113 414 146 400 165 C409 143 412 117 409 96Z" fill="#c58e78" opacity=".48"/>
@@ -32,7 +32,7 @@
     <path d="M360 108 C364.5 106.7 369 106.8 373 108" fill="none" stroke="#c0b8ad" stroke-width=".7" stroke-linecap="round"/>
     <path d="M398 108 C402 106.8 407 106.9 410 108.5" fill="none" stroke="#c0b8ad" stroke-width=".7" stroke-linecap="round"/>
   </g>
-  <g id="eyes" data-rig-layer="true" data-rig-parent="head" data-pivot="383,117" data-rig-motion="expression" data-rig-role="smaller-relaxed-eyes-with-heavy-upper-lids" data-calibration-transform="translate(383 0) scale(1 1) translate(-383 0)" data-source-photo="PHOTO-2026-11-04-10-09-49-13.jpg" data-redraw-revision="1.33.0" data-calibration-note="photo-guided-neutral-eye-reduction">
+  <g id="eyes" data-rig-layer="true" data-rig-parent="head" data-pivot="383,117" data-rig-motion="expression" data-rig-role="smaller-relaxed-eyes-with-heavy-upper-lids" data-calibration-transform="translate(383 0) scale(.9 1) translate(-383 0)" data-source-photo="PHOTO-2026-11-04-10-09-49-13.jpg" data-redraw-revision="1.33.0" data-calibration-note="photo-guided-neutral-eye-reduction">
     <path d="M360 115 C363.5 113.7 368.5 113.7 372 115.2 C369 117 364 117.5 361 116.7Z" fill="#eee5dc" stroke="#9c7a6b" stroke-width="1.05"/>
     <path d="M399 115.2 C402.5 113.7 407 113.7 410 115.5 C407 117.3 403 117.5 400 116.7Z" fill="#eee5dc" stroke="#9c7a6b" stroke-width="1.05"/>
     <path d="M359.5 115 C363 113.2 368 113.3 372.5 115" fill="none" stroke="#70645e" stroke-width="1.45" stroke-linecap="round"/>
@@ -50,20 +50,19 @@
     <path d="M389 150 C392 149 394 147 395 144" fill="none" stroke="#d59f88" stroke-width="1.1"/>
     <path d="M384 147 C385 149 387 150 389 148" fill="none" stroke="#986f63" stroke-width="1.1"/>
   </g>
-  <g id="moustache" data-rig-layer="true" data-rig-parent="head" data-pivot="388,157" data-rig-motion="expression" data-rig-role="moustache" data-calibration-transform="translate(386.5 0) scale(1.32 1) translate(-386.5 0)">
-    <path d="M374 160 C378 157 382 157 386 160 C390 157 395 157 399 160 C396 163 392 164 387 162.5 C382 164 377 163 374 160Z" fill="#c1c2bd" stroke="#999b98" stroke-width=".75"/>
-    <path d="M376 159 C380 158 383 159 386 160 C390 159 394 158 397 159" fill="none" stroke="#f0eee7" stroke-width="1.2"/>
+  <g id="moustache" data-rig-layer="true" data-rig-parent="head" data-pivot="388,157" data-rig-motion="expression" data-rig-role="moustache" data-calibration-transform="translate(386.5 160) scale(.92 .78) translate(-386.5 -160)" data-redraw-revision="1.42.0">
+    <path d="M377 160 C380 158.4 383 158.4 386 160 C389 158.4 393 158.4 396 160 C393 162 390 162.6 386.5 161.5 C383 162.6 380 162 377 160Z" fill="#c1c2bd" stroke="#999b98" stroke-width=".65"/>
+    <path d="M379 159.5 C382 158.8 384 159.2 386 160 C389 159.2 392 158.8 394 159.5" fill="none" stroke="#f0eee7" stroke-width=".9"/>
   </g>
-  <g id="mouth" data-rig-layer="true" data-rig-parent="head" data-pivot="387,167" data-rig-motion="expression" data-rig-role="mouth-lines" data-calibration-transform="translate(386 0) scale(1.05 1) translate(-386 0)">
-    <path d="M381 166 C384 166.8 388 166.8 391 166" fill="none" stroke="#9c7167" stroke-width="1.3"/>
-    <path d="M381 170 C384 170.8 388 170.8 391 170" fill="none" stroke="#956a60" stroke-width="1.2"/>
-    <path d="M383 173 C385 173.5 388 173.5 390 173" fill="none" stroke="#bd8979" stroke-width=".9"/>
+  <g id="mouth" data-rig-layer="true" data-rig-parent="head" data-pivot="387,167" data-rig-motion="expression" data-rig-role="mouth-lines" data-calibration-transform="translate(386 0) scale(1 1) translate(-386 0)">
+    <path d="M381 166 C384 166.2 388 166.2 391 166" fill="none" stroke="#9c7167" stroke-width="1.3"/>
+    <path d="M381 170 C384 170.2 388 170.2 391 170" fill="none" stroke="#956a60" stroke-width="1.2"/>
+    <path d="M383 173 C385 173.2 388 173.2 390 173" fill="none" stroke="#bd8979" stroke-width=".9"/>
   </g>
-  <g id="beard" data-rig-layer="true" data-rig-parent="head" data-pivot="387,187" data-rig-motion="expression" data-rig-role="beard-mass-and-highlights" data-calibration-transform="translate(386 187) scale(1.45 1.05) translate(-386 -187)">
-    <path d="M373 176 C378 172 394 172 399 176 C398 187 394 196 388 200 C387 201 385 201 384 200 C378 196 374 187 373 176Z" fill="url(#gurnov-v112-beard)" stroke="#a7aaa8" stroke-width="1.1"/>
-    <path d="M378 179 C381 184 384 190 386 195 C389 190 392 184 395 179 C393 191 390 198 386 201 C381 197 379 190 378 179Z" fill="#f5f3ed"/>
-    <path d="M380 181 C382 189 384 193 386 195 M392 181 C390 189 388 193 386 195" fill="none" stroke="#c3c6c3" stroke-width=".9"/>
-    <path d="M382 197 C384 200 388 200 390 197" fill="none" stroke="#d9d9d3" stroke-width=".9"/>
+  <g id="beard" data-rig-layer="true" data-rig-parent="head" data-pivot="387,187" data-rig-motion="expression" data-rig-role="beard-mass-and-highlights" data-calibration-transform="translate(386 187) scale(1.08 1.1) translate(-386 -187)" data-redraw-revision="1.42.0">
+    <path d="M375 176 C379 172.5 393 172.5 397 176 C396 189 391 200 386 205 C381 200 376 189 375 176Z" fill="url(#gurnov-v112-beard)" stroke="#a7aaa8" stroke-width="1.05"/>
+    <path d="M379 179 C382 187 384 194 386 200 C389 194 391 187 393 179 C392 192 389 201 386 205 C382 200 380 192 379 179Z" fill="#f5f3ed"/>
+    <path d="M381 182 C383 190 385 196 386 200 M391 182 C389 190 387 196 386 200" fill="none" stroke="#c3c6c3" stroke-width=".85"/>
   </g>
   <g id="static_detail" data-rig-layer="true" data-rig-parent="head" data-pivot="383,130" data-rig-motion="fixed" data-rig-role="facial-highlights-and-side-lines">
     <path d="M351 132 C353 135 354 139 355 142 M414 132 C412 136 411 139 410 142" fill="none" stroke="#d4a58e" stroke-width=".8" opacity=".7"/>
