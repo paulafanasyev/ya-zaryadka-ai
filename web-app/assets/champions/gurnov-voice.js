@@ -104,11 +104,13 @@
           active = true;
           setMouth('closed');
           // Fallback only until a speech-boundary event is received.
+          const fallbackFrames = ['open', 'wide', 'open', 'closed'];
+          let fallbackFrame = 0;
           mouthTimer = setInterval(() => {
             if (!active || boundarySeen) return;
-            setMouth('open');
-            setTimeout(() => { if (active && !boundarySeen) setMouth('closed'); }, 90);
-          }, 180);
+            setMouth(fallbackFrames[fallbackFrame % fallbackFrames.length]);
+            fallbackFrame += 1;
+          }, 160);
           if (typeof options.onVoice === 'function') options.onVoice(info);
           if (typeof options.onStart === 'function') options.onStart(info);
         };
@@ -132,7 +134,11 @@
             finish(new Error((event && event.error) || 'Ошибка системного синтеза речи'));
           }
         };
-        window.speechSynthesis.speak(speech);
+        try {
+          window.speechSynthesis.speak(speech);
+        } catch (error) {
+          finish(error instanceof Error ? error : new Error(String(error)));
+        }
       });
     };
 
