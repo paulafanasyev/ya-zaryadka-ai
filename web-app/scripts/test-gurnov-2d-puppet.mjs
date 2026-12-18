@@ -35,15 +35,15 @@ test('base puppet is a valid vector-only SVG with all 17 rig layers and pivots',
   }
 });
 
-test('face overlay uses the expected anchor and refined 41 vector paths', () => {
+test('face overlay uses the expected anchor and archive-reviewed 40 vector paths', () => {
   assert.match(headSvg, /<svg\b/);
   assert.match(headSvg, /<g\b[^>]*id="head"[^>]*data-pivot="381,194"/);
-  assert.equal((headSvg.match(/<path\b/g) ?? []).length, 41);
-  assert.ok(headSvg.includes('data-face-revision="1.18.0"'));
+  assert.equal((headSvg.match(/<path\b/g) ?? []).length, 40);
+  assert.ok(headSvg.includes('data-face-revision="1.41.0"'));
   assert.ok(headSvg.includes('data-source-photo="PHOTO-2026-11-04-10-09-49-13.jpg"'));
-  assert.ok(headSvg.includes('data-calibration-reference="1000076531.jpg"'));
-  assert.ok(headSvg.includes('data-calibration-secondary-reference="1000075557.jpg"'));
-  assert.ok(headSvg.includes('data-calibration-status="provisional-multi-photo-visual-candidate"'));
+  assert.ok(headSvg.includes('data-calibration-reference="PHOTO-2026-11-04-10-09-49-13.jpg"'));
+  assert.ok(headSvg.includes('data-calibration-secondary-reference="PHOTO-2026-11-04-10-09-49-11.jpg"'));
+  assert.ok(headSvg.includes('data-calibration-status="archive-reviewed-provisional"'));
   assert.doesNotMatch(headSvg, /<(?:image|video|foreignObject)\b/i);
   for (const id of ['gurnov-v112-skin', 'gurnov-v112-hair', 'gurnov-v112-beard']) {
     assert.ok(headSvg.includes('id="' + id + '"'), 'missing gradient ' + id);
@@ -56,7 +56,7 @@ test('left and right profile drawings are independent vector views from separate
     assert.ok(profile.includes('<svg'));
     assert.ok(profile.includes('id="head"'));
     assert.ok(profile.includes('data-pivot="381,194"'));
-    assert.equal(profile.split('<path').length - 1, 30);
+    assert.equal(profile.split('<path').length - 1, 34);
     assert.ok(!profile.includes('<image') && !profile.includes('<video') && !profile.includes('<foreignObject'));
   }
   assert.ok(profileLeft.includes('data-view="true-left-profile"'));
@@ -107,8 +107,8 @@ test('stage adapter and puppet runtime agree on the 17-layer skeleton and face c
   assert.deepEqual(runtimeLayers.sort(), [...requiredLayers].sort());
   assert.match(stage, /overlayPathCount !== expectedPathCount|overlayPathCount/);
   assert.match(stage, /data-pivot.*381,194|381,194/);
-  assert.match(stage, /v1\.18\.0/);
-  assert.match(stage, /stage\.dataset\.avatarFaceRevision = '1\.18\.0'/);
+  assert.match(stage, /v1\.41\.0/);
+  assert.match(stage, /stage\.dataset\.avatarFaceRevision = '1\.41\.0'/);
   assert.match(stage, /window\.Gurnov2D\.attach/);
   assert.match(stage, /headController\.setHeadView/);
   assert.match(stage, /report.pathCount !== expectedRuntimePathCount/);
