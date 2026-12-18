@@ -49,6 +49,9 @@ for (const [view, filename, viewMap] of views) {
   results.push({view, file: filename, rigLayers: groups.length, status:"PASS"});
 }
 assert.equal(map.schema, "gurnov.profile-head-rig/v1");
+assert.equal(map.version, "1.1.0", "profile map must track the archive-reviewed contour set");
+assert.equal(map.views.left_profile.calibrationStatus, "archive-reviewed-provisional");
+assert.equal(map.views.right_profile.calibrationStatus, "archive-reviewed-provisional");
 assert.equal(map.views.left_profile.asset, "gurnov-puppet-head-profile-left-layered-v1.0.svg");
 assert.equal(map.views.right_profile.asset, "gurnov-puppet-head-profile-right-layered-v1.0.svg");
 console.log(JSON.stringify({status:"PASS", checks:results, totalRigLayers:results.reduce((n,x)=>n+x.rigLayers,0), limitations:["Structural only; no browser rendering or face-likeness claim."]}, null, 2));
