@@ -5,6 +5,7 @@ on:
     paths:
       - "web-app/assets/champions/**"
       - "web-app/scripts/gurny-multiview-smoke.mjs"
+      - "web-app/scripts/test-gurnov-2d-motion-continuity.mjs"
       - ".github/workflows/gurny-avatar-validation.yml"
   workflow_dispatch:
 
@@ -38,3 +39,7 @@ jobs:
       - name: Validate head topology and photographic profiles
         working-directory: web-app
         run: node scripts/gurny-multiview-smoke.mjs
+
+      - name: Validate Gurny breathing and motion continuity
+        working-directory: web-app
+        run: node --test scripts/test-gurnov-2d-motion-continuity.mjs
