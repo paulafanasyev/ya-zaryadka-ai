@@ -1,6 +1,6 @@
 {
   "schema": "gurnov.profile-head-rig/v1",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "root": {
     "id": "head",
     "pivot": [
@@ -12,18 +12,18 @@
     "left_profile": {
       "asset": "gurnov-puppet-head-profile-left-layered-v1.0.svg",
       "sourcePhoto": "PHOTO-2026-11-04-10-09-49-4.jpg",
-      "calibrationReference": "1000076563.jpg",
-      "calibrationStatus": "independent-reference-not-pixel-matched",
+      "calibrationReference": null,
+      "calibrationStatus": "archive-reviewed-provisional",
       "layers": [
         {
           "id": "ear_back",
           "parent": "head",
           "pivot": [
-            405,
+            409,
             126
           ],
           "motion": "fixed",
-          "role": "outer-ear-base",
+          "role": "reduced-profile-ear-base",
           "sourceShapeCount": 2
         },
         {
@@ -34,7 +34,7 @@
             69
           ],
           "motion": "micro",
-          "role": "swept-back-hair-mass",
+          "role": "hand-redrawn-low-side-swept-silver-hair",
           "sourceShapeCount": 7
         },
         {
@@ -45,18 +45,18 @@
             124
           ],
           "motion": "fixed",
-          "role": "profile-face-silhouette",
+          "role": "narrower-cheek-and-defined-lower-jaw",
           "sourceShapeCount": 3
         },
         {
           "id": "ear_front_detail",
           "parent": "head",
           "pivot": [
-            411,
+            410,
             126
           ],
           "motion": "fixed",
-          "role": "ear-inner-detail",
+          "role": "reduced-ear-inner-detail",
           "sourceShapeCount": 2
         },
         {
@@ -67,7 +67,7 @@
             104
           ],
           "motion": "expression",
-          "role": "profile-brow",
+          "role": "soft-neutral-aged-profile-brow",
           "sourceShapeCount": 1
         },
         {
@@ -78,18 +78,18 @@
             114
           ],
           "motion": "expression",
-          "role": "profile-eye-and-lids",
+          "role": "smaller-relaxed-profile-eye-heavy-upper-lid",
           "sourceShapeCount": 5
         },
         {
           "id": "nose",
           "parent": "head",
           "pivot": [
-            339,
+            337,
             140
           ],
           "motion": "fixed",
-          "role": "nose-bridge-and-tip",
+          "role": "reduced-profile-nose-projection",
           "sourceShapeCount": 3
         },
         {
@@ -142,17 +142,17 @@
       "asset": "gurnov-puppet-head-profile-right-layered-v1.0.svg",
       "sourcePhoto": "PHOTO-2026-11-04-10-09-49-12.jpg",
       "calibrationReference": null,
-      "calibrationStatus": "source-archive-not-revalidated",
+      "calibrationStatus": "archive-reviewed-provisional",
       "layers": [
         {
           "id": "ear_back",
           "parent": "head",
           "pivot": [
-            358,
-            126
+            354,
+            125
           ],
           "motion": "fixed",
-          "role": "outer-ear-base",
+          "role": "reduced-profile-ear-base",
           "sourceShapeCount": 2
         },
         {
@@ -163,7 +163,7 @@
             69
           ],
           "motion": "micro",
-          "role": "swept-back-hair-mass",
+          "role": "hand-redrawn-low-side-swept-silver-hair",
           "sourceShapeCount": 7
         },
         {
@@ -174,7 +174,7 @@
             124
           ],
           "motion": "fixed",
-          "role": "profile-face-silhouette",
+          "role": "narrower-cheek-and-defined-lower-jaw",
           "sourceShapeCount": 3
         },
         {
@@ -196,7 +196,7 @@
             104
           ],
           "motion": "expression",
-          "role": "profile-brow",
+          "role": "soft-neutral-aged-profile-brow",
           "sourceShapeCount": 1
         },
         {
@@ -207,18 +207,18 @@
             114
           ],
           "motion": "expression",
-          "role": "profile-eye-and-lids",
+          "role": "smaller-relaxed-profile-eye-heavy-upper-lid",
           "sourceShapeCount": 5
         },
         {
           "id": "nose",
           "parent": "head",
           "pivot": [
-            438,
+            440,
             141
           ],
           "motion": "fixed",
-          "role": "nose-bridge-and-tip",
+          "role": "reduced-profile-nose-projection",
           "sourceShapeCount": 3
         },
         {
