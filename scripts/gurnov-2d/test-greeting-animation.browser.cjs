@@ -931,7 +931,7 @@ function assert(condition, message) {
         controls: { left: controls.left, right: controls.right, width: controls.width },
         greetingDisabled: document.querySelector('button[data-scene="greeting"]').disabled,
         otherUnvalidatedDisabled: [...document.querySelectorAll("button[data-scene]")]
-          .filter(button => !["idle", "encouragement", "greeting", "side-stretch", "warm-up", "arm-stretch", "pointing", "victory", "goodbye"].includes(button.dataset.scene))
+          .filter(button => !["idle", "encouragement", "greeting", "male-voice", "side-stretch", "warm-up", "arm-stretch", "pointing", "victory", "goodbye"].includes(button.dataset.scene))
           .every(button => button.disabled),
       };
     });
