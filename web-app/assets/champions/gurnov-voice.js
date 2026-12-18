@@ -60,7 +60,7 @@
     const value = String(text || '').trim();
     if (!value) return Promise.reject(new Error('Текст приветствия пуст'));
     stop();
-    return waitForVoice(Number.isFinite(options.voiceWaitMs) ? options.voiceWaitMs : 1500).then(selected => {
+    const begin = selected => {
       if (!selected.voice) throw new Error('Русский голос не найден на устройстве');
       return new Promise((resolve, reject) => {
       const speech = new SpeechSynthesisUtterance(value);
@@ -98,7 +98,9 @@
       };
       window.speechSynthesis.speak(speech);
       });
-    });
+    };
+    const selected = chooseVoice();
+    return selected.voice ? begin(selected) : waitForVoice(Number.isFinite(options.voiceWaitMs) ? options.voiceWaitMs : 1500).then(begin);
   }
   window.GurnovVoice = { speak, stop, chooseVoice, isSpeaking: () => active };
 })();
