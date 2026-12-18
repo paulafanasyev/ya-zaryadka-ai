@@ -57,6 +57,7 @@
       <div class="scene-grid" role="group" aria-label="Выбор сцены">
         <button type="button" data-scene="idle" aria-pressed="true">Спокойно</button>
         <button type="button" data-scene="greeting" aria-pressed="false">Приветствие</button>
+        <button type="button" data-scene="male-voice" aria-pressed="false">Приветствие · мужской голос</button>
         <button type="button" data-scene="encouragement" aria-pressed="false">Поддержка</button>
         <button type="button" data-scene="pointing" aria-pressed="false" title="Проверенная сцена: указательный жест с контролем траектории">Указание</button>
         <button type="button" data-scene="warm-up" aria-pressed="false" title="Тестовая сцена: мягкое симметричное движение плеч">Разминка (тест)</button>
@@ -73,7 +74,7 @@
         <button type="button" data-expression="smile" aria-pressed="false">Улыбка</button>
         <button type="button" data-expression="talking" aria-pressed="false">Речь — демонстрация</button>
       </div>
-      <p class="caveat">Демонстрация артикуляции переключает векторные кадры рта. Она пока не синхронизирована с мужской аудиозаписью Гурнова; это не готовое видео и не доказательство lip-sync.</p>
+      <p class="caveat">Приветствие использует обычный русский мужской системный TTS (без клонирования голоса). Кадры рта пока переключаются упрощённо; фонемная синхронизация и сходство 1:1 ещё проверяются.</p>
       <p id="status" role="status" aria-live="polite">Загрузка редактируемого SVG-рига…</p>
       <div class="links">
         <a href="gurnov-2d-preview.html">Сравнить с production-куклой (17 слоёв)</a>
@@ -82,6 +83,7 @@
     </aside>
   </div>
 </main>
+<script src="assets/champions/gurnov-voice.js"></script>
 <script type="module">
   const mount = document.getElementById("rigMount");
   const status = document.getElementById("status");
@@ -97,9 +99,19 @@
 
   function setScene(scene) {
     if (!rootSvg) return;
+    if (scene !== "male-voice" && window.GurnovVoice) window.GurnovVoice.stop();
     const wasSpeaking = rootSvg.dataset.scene === "speaking";
     rootSvg.dataset.scene = scene;
     sceneButtons.forEach(button => button.setAttribute("aria-pressed", String(button.dataset.scene === scene)));
+    if (scene === "male-voice") {
+      setExpression("talking");
+      status.textContent = "Запуск обычного русского мужского голоса…";
+      window.GurnovVoice.speak("Здравствуйте! Я Гурный. Рад вас видеть. Давайте начнём нашу зарядку!", {
+        onVoice: info => { status.textContent = "Голос: " + info.name + (info.explicitMale ? " · мужской профиль подтверждён по имени" : " · пол голоса движком не указан"); }
+      }).then(info => { status.textContent = "Приветствие завершено. Голос: " + info.voice; })
+        .catch(error => { status.textContent = "Голос недоступен: " + error.message; });
+      return;
+    }
     if (scene === "speaking") {
       setExpression("talking");
       status.textContent = "Речь: демонстрация артикуляции без аудио. Синхронизация не доказана.";
