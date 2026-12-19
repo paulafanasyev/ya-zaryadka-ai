@@ -51,7 +51,7 @@ function validate(payload) {
 function main() {
   const input = process.argv[2];
   if (!input) {
-    process.stderr.write("Usage: node validate-audio-cues.cjs <cue-file.json>\\n");
+    process.stderr.write("Usage: node validate-audio-cues.cjs <cue-file.json>\n");
     process.exitCode = 2;
     return;
   }
@@ -59,17 +59,17 @@ function main() {
   try {
     payload = JSON.parse(fs.readFileSync(path.resolve(input), "utf8"));
   } catch (error) {
-    process.stderr.write(`Invalid JSON input: ${error.message}\\n`);
+    process.stderr.write(`Invalid JSON input: ${error.message}\n`);
     process.exitCode = 2;
     return;
   }
   const errors = validate(payload);
   if (errors.length) {
-    process.stderr.write(`AUDIO_CUES_FAIL (${errors.length})\\n${errors.map(error => `- ${error}`).join("\\n")}\\n`);
+    process.stderr.write(`AUDIO_CUES_FAIL (${errors.length})\n${errors.map(error => `- ${error}`).join("\n")}\n`);
     process.exitCode = 1;
     return;
   }
-  process.stdout.write(`AUDIO_CUES_PASS: ${payload.cues.length} cues; duration ${payload.audioDurationMs} ms; uncovered intervals default to closed.\\n`);
+  process.stdout.write(`AUDIO_CUES_PASS: ${payload.cues.length} cues; duration ${payload.audioDurationMs} ms; uncovered intervals default to closed.\n`);
 }
 
 if (require.main === module) main();
