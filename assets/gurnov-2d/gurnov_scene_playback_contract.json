@@ -62,7 +62,27 @@
         "every cue ends no later than audioDurationMs"
       ],
       "playback": "sample the active cue at the audio clock; never advance mouth frames from an independent wall-clock timer",
-      "status": "CONTRACT_ONLY_NOT_LIPSYNC_VERIFICATION"
+      "status": "VALIDATOR_IMPLEMENTED; ORIGINAL_AUDIO_AND_REAL_CUE_TIMESTAMPS_NOT_PROVEN",
+      "validator": {
+        "path": "scripts/gurnov-2d/validate-audio-cues.cjs",
+        "invocation": "node scripts/gurnov-2d/validate-audio-cues.cjs <cue-file.json>",
+        "inputShape": {
+          "audioDurationMs": "positive integer",
+          "cues": [
+            {
+              "startMs": "integer",
+              "endMs": "integer",
+              "mouthFrame": "closed|open|wide"
+            }
+          ]
+        },
+        "exitCodes": {
+          "pass": 0,
+          "invalidCueData": 1,
+          "invalidOrMissingInput": 2
+        },
+        "status": "IMPLEMENTED_AND_UNIT_CHECKED; ORIGINAL_AUDIO_STILL_REQUIRED"
+      }
     }
   },
   "acceptance": {
