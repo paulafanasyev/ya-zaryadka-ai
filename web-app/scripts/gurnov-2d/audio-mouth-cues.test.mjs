@@ -1,0 +1,65 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createRequire } from "node:module";
+
+const require = createRequire(import.meta.url);
+const { validate } = require("../../../scripts/gurnov-2d/validate-audio-cues.cjs");
+
+const valid = {
+  audioDurationMs: 1200,
+  cues: [
+    { startMs: 100, endMs: 240, mouthFrame: "open" },
+    { startMs: 310, endMs: 460, mouthFrame: "wide" },
+    { startMs: 900, endMs: 1100, mouthFrame: "closed" },
+  ],
+};
+
+test("accepts ordered non-overlapping cues and silent gaps", () => {
+  assert.deepEqual(validate(valid), []);
+});
+
+test("accepts an empty cue track for silent audio", () => {
+  assert.deepEqual(validate({ audioDurationMs: 500, cues: [] }), []);
+});
+
+test("rejects invalid audio duration", () => {
+  assert(validate({ ...valid, audioDurationMs: 0 }).some(x => x.includes("audioDurationMs")));
+});
+
+test("rejects fractional timestamps", () => {
+  assert(validate({ audioDurationMs: 100, cues: [{ startMs: 1.5, endMs: 10, mouthFrame: "open" }] })
+    .some(x => x.includes("startMs must be a finite integer")));
+});
+
+test("rejects zero-length intervals", () => {
+  assert(validate({ audioDurationMs: 100, cues: [{ startMs: 10, endMs: 10, mouthFrame: "open" }] })
+    .some(x => x.includes("0 <= startMs < endMs")));
+});
+
+test("rejects overlapping intervals", () => {
+  assert(validate({ audioDurationMs: 200, cues: [
+    { startMs: 10, endMs: 100, mouthFrame: "open" },
+    { startMs: 90, endMs: 150, mouthFrame: "wide" },
+  ] }).some(x => x.includes("overlaps")));
+});
+
+test("rejects unordered intervals", () => {
+  assert(validate({ audioDurationMs: 300, cues: [
+    { startMs: 200, endMs: 250, mouthFrame: "open" },
+    { startMs: 100, endMs: 150, mouthFrame: "wide" },
+  ] }).some(x => x.includes("not ordered")));
+});
+
+test("rejects cues extending beyond audio", () => {
+  assert(validate({ audioDurationMs: 100, cues: [{ startMs: 90, endMs: 101, mouthFrame: "open" }] })
+    .some(x => x.includes("exceeds audioDurationMs")));
+});
+
+test("rejects unsupported mouth frames", () => {
+  assert(validate({ audioDurationMs: 100, cues: [{ startMs: 10, endMs: 20, mouthFrame: "smile" }] })
+    .some(x => x.includes("must be closed, open, or wide")));
+});
+
+test("rejects non-array cue tracks", () => {
+  assert(validate({ audioDurationMs: 100, cues: null }).some(x => x.includes("cues must be an array")));
+});
