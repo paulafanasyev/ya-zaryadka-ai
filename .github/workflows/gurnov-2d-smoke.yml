@@ -13,6 +13,7 @@ on:
       - "web-app/assets/champions/gurnov-voice.js"
       - "web-app/sw.js"
       - "web-app/scripts/gurnov-2d-*.mjs"
+      - "web-app/scripts/gurnov-2d/**"
       - "web-app/scripts/test-gurnov-2d-*.mjs"
       - "web-app/scripts/test-gurnov-voice.mjs"
       - "web-app/gurnov-2d-*.html"
