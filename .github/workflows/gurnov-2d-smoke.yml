@@ -62,7 +62,7 @@ jobs:
         working-directory: web-app
         run: node --test scripts/test-gurnov-2d-motion-continuity.mjs
       - name: Validate deterministic audio mouth-cue track contract
-        run: node --test scripts/gurnov-2d/audio-mouth-cues.test.mjs
+        run: node --test web-app/scripts/gurnov-2d/audio-mouth-cues.test.mjs
       - name: Validate standard Russian male voice selection and speech lifecycle
         working-directory: web-app
         run: node --test scripts/test-gurnov-voice.mjs
