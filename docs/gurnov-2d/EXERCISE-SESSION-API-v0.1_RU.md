@@ -27,13 +27,20 @@
 
 Это сопоставление относится к ранее сохранённой визуальной карте упражнений проекта, а не к содержимому ZIP с 11 пунктами: прежний URL архива вернул HTTP 404. Названия и порядок 11 упражнений исходного ZIP не восстановлены и не считаются VERIFIED.
 
-## Проверки
+## Проверки — снимок 24.12.2026
 
-- Unit test builder: `web-app/scripts/test-gurnov-exercise-program.mjs`.
-- App smoke проверяет порядок загрузки модуля, публичный API и включение в offline shell.
-- CI workflow `Gurnov 2D puppet smoke` запускается для этой изолированной ветки и включает новый unit test.
+**Локальный Node.js 26.15.1 — PASS:**
+- Exercise program unit suite: **7/7 PASS** (каталог, повторы, клонирование объектных поз, закрытие заблокированных упражнений, граничные значения).
+- Существующий motion-continuity suite: **17/17 PASS** (включая прерывания последовательностей, паузу/возобновление и ограничение суставных углов).
+- Синтаксис stage ES module, exercise catalog и app smoke ES module — **PASS**.
+- Статический source-contract для конечного API, состояний finite/loop, отмены/завершения, загрузки в app/preview и offline cache v35 — **PASS**.
+- Production-route guard обновлён под finite API; его синтаксис — **PASS**. Выполнение полного CI guard остаётся ожидающим runner.
 
-До результата CI статусы тестов: PENDING. Browser/device validation и визуальная приёмка: NOT PROVEN.
+**GitHub Actions — INFRASTRUCTURE FAILURE / NOT A CODE PASS:**
+- Workflow `Gurnov 2D puppet smoke` вызван на этой ветке; runs #343–#350 завершились с `conclusion=failure`.
+- GitHub вернул jobs без шагов (`steps=[]`) и без доступных логов (404 BlobNotFound). Поэтому CI не подтверждает ни PASS, ни конкретную ошибку кода.
+
+Browser/WebGL visual validation, Android/device validation и пользовательская визуальная приёмка — **NOT PROVEN**.
 
 ## Ограничения
 
