@@ -26,8 +26,10 @@ assert.match(index, /assets\/champions\/gurny-2d-stage\.js/, 'Production index m
 assert.doesNotMatch(index, /assets\/champions\/avatar-stage\.js/, 'Legacy 3D avatar stage must not be loaded by the production index');
 assert.doesNotMatch(stage, /from\s+['"][^'"]*three|import\(['"][^'"]*three/i, '2D stage must not import Three.js');
 assert.match(stage, /gurnov-puppet\.svg\.gz\.b64/, '2D stage must load the existing compressed SVG puppet');
-assert.match(stage, /gurny-2d-puppet\.js/, '2D stage runtime must attach the 2D skeleton runtime');
-assert.match(stage, /playSequence\(choreography\(activePose\), true\)/, 'Exercise choreography must be played by the 2D rig');
+assert.match(index, /assets\/champions\/gurny-2d-puppet\.js/, 'Production index must load the 2D skeleton runtime before the stage adapter');
+assert.match(stage, /playSequence\(steps, mode === 'loop'\)/, '2D rig must play either finite exercise steps or a continuous loop');
+assert.match(stage, /window\.GurnovExerciseProgram\.buildSequence/, 'Finite exercise playback must use the validated catalog');
+assert.match(stage, /playExercise\(target, exerciseId, repetitions = 1\)/, 'Public finite exercise API must be exposed');
 assert.doesNotMatch(stage, /<video|video\.play\(|\.src\s*=.*\.mp4/i, '2D stage must not play source video');
 assert.match(preview, /gurny-2d-stage\.js/, '2D preview must load the 2D stage');
 assert.doesNotMatch(preview, /<video\b|\.mp4\b/i, '2D preview must not embed source video');

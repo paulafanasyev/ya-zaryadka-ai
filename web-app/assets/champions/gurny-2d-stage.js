@@ -286,6 +286,14 @@
     const initial = initialPlaybackState(stage.dataset);
     let activePose = initial.activePose;
     let paused = initial.paused, visible = initial.visible, loaded = false, destroyed = false, headController = null, faceExpressionRig = null, faceBlinkTimer = 0, restartPending = true;
+    let sequenceMode = 'loop', sequenceSteps = null, sequenceRevision = 0;
+    let activeExerciseId = null, activeExerciseRepetitions = 0, exerciseResolve = null;
+    function settleExercise(result) {
+      if (!exerciseResolve) return;
+      const resolve = exerciseResolve;
+      exerciseResolve = null;
+      resolve(result);
+    }
     function stop() {
       if (window.Gurnov2D) window.Gurnov2D.stopSequence();
     }
@@ -322,10 +330,26 @@
         return;
       }
       if (action === 'play') {
+        const revision = ++sequenceRevision;
+        const mode = sequenceMode;
+        const steps = sequenceSteps || choreography(activePose);
         restartPending = false;
         stop();
-        window.Gurnov2D.playSequence(choreography(activePose), true).catch(error => {
+        window.Gurnov2D.playSequence(steps, mode === 'loop').then(() => {
+          if (revision !== sequenceRevision || destroyed || mode !== 'finite') return;
+          settleExercise(true);
+          activePose = 'idle';
+          stage.dataset.avatarPose = 'idle';
+          activeExerciseId = null;
+          activeExerciseRepetitions = 0;
+          sequenceMode = 'loop';
+          sequenceSteps = choreography('idle');
+          restartPending = true;
+          syncPlayback();
+        }).catch(error => {
+          if (revision !== sequenceRevision || destroyed) return;
           setStatus(statusId, 'Ошибка анимации: ' + (error.message || error));
+          if (mode === 'finite') settleExercise(false);
         });
         return;
       }
@@ -333,11 +357,41 @@
     }
     const api = {
       setPose(kind) {
+        sequenceRevision++;
+        settleExercise(false);
+        sequenceMode = 'loop';
+        sequenceSteps = null;
+        activeExerciseId = null;
+        activeExerciseRepetitions = 0;
         activePose = String(kind || 'idle');
         stage.dataset.avatarPose = activePose;
         if (faceExpressionRig) faceExpressionRig.setExpression(activePose === 'idle' ? 'neutral' : 'attentive', 300).catch(() => {});
         restartPending = true;
+        stop();
         syncPlayback();
+      },
+      playExercise(exerciseId, repetitions = 1) {
+        if (!loaded || destroyed) return Promise.reject(new Error('2D-аватар ещё не готов.'));
+        if (!window.GurnovExerciseProgram) return Promise.reject(new Error('Каталог упражнений не загружен.'));
+        let plan;
+        try {
+          plan = window.GurnovExerciseProgram.buildSequence(exerciseId, repetitions, choreography);
+        } catch (error) {
+          return Promise.reject(error);
+        }
+        sequenceRevision++;
+        settleExercise(false);
+        stop();
+        activePose = plan.id;
+        stage.dataset.avatarPose = activePose;
+        activeExerciseId = plan.id;
+        activeExerciseRepetitions = plan.repetitions;
+        sequenceMode = 'finite';
+        sequenceSteps = plan.steps;
+        restartPending = true;
+        const completion = new Promise(resolve => { exerciseResolve = resolve; });
+        syncPlayback();
+        return completion;
       },
       setHeadView(view, duration) {
         if (!headController) return Promise.reject(new Error('Голова ещё загружается'));
@@ -387,6 +441,8 @@
       },
       dispose() {
         destroyed = true;
+        sequenceRevision++;
+        settleExercise(false);
         if (headController) headController.dispose();
         if (faceBlinkTimer) clearTimeout(faceBlinkTimer);
         faceBlinkTimer = 0;
@@ -396,7 +452,7 @@
         active.delete(stage);
         mounted.delete(stage);
       },
-      getState() { return {loaded,activePose,paused,visible,restartPending,faceExpression: !!faceExpressionRig,headView:headController ? headController.getState() : {view:'front',transitioning:false}}; }
+      getState() { return {loaded,activePose,paused,visible,restartPending,playbackMode:sequenceMode,activeExerciseId,activeExerciseRepetitions,faceExpression: !!faceExpressionRig,headView:headController ? headController.getState() : {view:'front',transitioning:false}}; }
     };
     Promise.all([
       fetch(SCRIPT_URL, {credentials:'same-origin',cache:'force-cache'})
@@ -525,6 +581,11 @@
       const element = typeof target === 'string' ? document.getElementById(target) : target;
       const api = element && mounted.get(element);
       if (api) api.setPose(kind);
+    },
+    playExercise(target, exerciseId, repetitions = 1) {
+      const element = typeof target === 'string' ? document.getElementById(target) : target;
+      const api = element && mounted.get(element);
+      return api ? api.playExercise(exerciseId, repetitions) : Promise.reject(new Error('2D-аватар не найден'));
     },
     setHeadView(target, view, duration) {
       const element = typeof target === 'string' ? document.getElementById(target) : target;
