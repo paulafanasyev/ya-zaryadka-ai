@@ -51,9 +51,17 @@ test('warm-up plan repeats its complete authored sequence and clones pose object
   assert.equal(plan.steps.length, 4);
   assert.equal(plan.durationMs, 420);
   assert.notEqual(plan.steps[0], plan.steps[2]);
-  assert.notEqual(plan.steps[0].pose, plan.steps[2].pose);
   assert.equal(plan.steps[0].pose, 'arms_out');
   assert.equal(plan.steps[3].pose, 'neutral');
+});
+
+test('object-valued joint poses are cloned between repeated cycles', () => {
+  const plan = program.buildSequence('warm_up', 2, () => [
+    { pose: { torso: 3 }, duration: 10, hold: 0 }
+  ]);
+  assert.notEqual(plan.steps[0].pose, plan.steps[1].pose);
+  plan.steps[0].pose.torso = 9;
+  assert.equal(plan.steps[1].pose.torso, 3);
 });
 
 test('marching plan uses left-right pairs and explicit neutral recovery', () => {
