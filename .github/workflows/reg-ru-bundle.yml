@@ -2,9 +2,9 @@ name: REG.RU production bundle
 
 on:
   push:
-    branches: [audit/reg-ru-production-bundle]
+    branches: [audit/reg-ru-production-bundle, feat/family-account-foundation]
   pull_request:
-    branches: [main]
+    branches: [main, audit/reg-ru-production-bundle]
     paths:
       - 'index.html'
       - 'assets/**'
@@ -16,6 +16,7 @@ on:
       - 'package.json'
       - '.env.example'
       - 'deploy/**'
+      - 'db/**'
       - 'THIRD_PARTY_NOTICES.md'
       - '.github/workflows/reg-ru-bundle.yml'
   workflow_dispatch:
@@ -34,43 +35,34 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-
       - name: Setup Node.js 22
         uses: actions/setup-node@v4
         with:
           node-version: '22'
-
       - name: Install web app and vendor pose model
         working-directory: web-app
         run: npm install --omit=dev --no-audit --no-fund
-
       - name: Run web release smoke tests
         working-directory: web-app
         env:
           YZ_REQUIRE_VENDOR: '1'
         run: npm test
-
       - name: Audit web runtime dependencies
         working-directory: web-app
         run: npm audit --omit=dev --audit-level=high
-
       - name: Create deployable bundle
         run: node deploy/build-reg-ru-bundle.mjs "$RUNNER_TEMP/reg-ru"
-
       - name: Generate production lockfile
         working-directory: ${{ runner.temp }}/reg-ru/ya-zaryadka-ai
         run: npm install --package-lock-only --omit=dev --no-audit --no-fund
-
       - name: Install and audit bundled backend
         working-directory: ${{ runner.temp }}/reg-ru/ya-zaryadka-ai
         run: |
           npm ci --omit=dev --ignore-scripts --no-audit --no-fund
           npm audit --omit=dev --audit-level=high
-
-      - name: Run production HTTP smoke tests
+      - name: Run production and schema contract tests
         working-directory: ${{ runner.temp }}/reg-ru/ya-zaryadka-ai
         run: npm test
-
       - name: Remove installed dependencies and archive deployment
         run: |
           rm -rf "$RUNNER_TEMP/reg-ru/ya-zaryadka-ai/node_modules"
@@ -78,7 +70,6 @@ jobs:
           zip -qr "$RUNNER_TEMP/ya-zaryadka-reg-ru.zip" ya-zaryadka-ai
           unzip -t "$RUNNER_TEMP/ya-zaryadka-reg-ru.zip"
           sha256sum "$RUNNER_TEMP/ya-zaryadka-reg-ru.zip"
-
       - name: Upload REG.RU archive
         uses: actions/upload-artifact@v4
         with:
