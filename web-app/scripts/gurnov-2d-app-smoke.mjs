@@ -5,7 +5,7 @@ import { runInNewContext } from "node:vm";
 import { spawnSync } from "node:child_process";
 
 const fail = (message) => { throw new Error(message); };
-const [html, app, serviceWorker, packageText, stage, runtime, faceRuntime, champions, encoded, profileLeft, profileRight, styleText, preview] = await Promise.all([
+const [html, app, serviceWorker, packageText, stage, runtime, faceRuntime, champions, encoded, profileLeft, profileRight, styleText, preview, exerciseProgram] = await Promise.all([
   readFile("index.html", "utf8"),
   readFile("app.js", "utf8"),
   readFile("sw.js", "utf8"),
@@ -18,7 +18,8 @@ const [html, app, serviceWorker, packageText, stage, runtime, faceRuntime, champ
   readFile("assets/champions/gurnov-puppet-head-profile-left-layered-v1.0.svg", "utf8"),
   readFile("assets/champions/gurnov-puppet-head-profile-right-layered-v1.0.svg", "utf8"),
   readFile("style.css", "utf8"),
-  readFile("gurnov-2d-preview.html", "utf8")
+  readFile("gurnov-2d-preview.html", "utf8"),
+  readFile("assets/champions/gurnov-exercise-program.js", "utf8")
 ]);
 const headAssetName = stage.match(/const HEAD_URL = new URL\('([^']+)'/)?.[1];
 if (!headAssetName || headAssetName.includes('/') || !headAssetName.endsWith('.svg')) {
@@ -29,7 +30,11 @@ const pkg = JSON.parse(packageText);
 const puppetTag = html.indexOf('src="assets/champions/gurny-2d-puppet.js"');
 const stageTag = html.indexOf('src="assets/champions/gurny-2d-stage.js"');
 const faceTag = html.indexOf('src="assets/champions/gurnov-2d-face-expression.js"');
-if (puppetTag < 0 || faceTag < 0 || stageTag < 0 || puppetTag > faceTag || faceTag > stageTag) fail("2D runtime must load before the module stage adapter");
+const exerciseProgramTag = html.indexOf('src="assets/champions/gurnov-exercise-program.js"');
+if (puppetTag < 0 || faceTag < 0 || exerciseProgramTag < 0 || stageTag < 0 ||
+    puppetTag > faceTag || faceTag > exerciseProgramTag || exerciseProgramTag > stageTag) {
+  fail("2D rig, face controller and exercise catalog must load before the module stage adapter");
+}
 if (html.includes("avatar-stage.js") || html.includes("three.module.js")) fail("3D/WebGL stage must not be loaded");
 if (!app.includes('id="championCoachAvatar" data-champion-avatar') || !app.includes("Рисованный 2D-образ")) fail("Champion workout must create the drawn 2D mount");
 for (const view of ["front", "left_profile", "right_profile"]) {
@@ -39,6 +44,18 @@ if (!app.includes("YZChampionAvatar.setHeadView")) fail("Champion workout does n
 if (!styleText.includes(".champion-head-view-controls") || !styleText.includes("aria-pressed")) fail("Champion head-view controls are not styled");
 if (app.includes('<canvas id="championCoachAvatar"') || app.includes("трёхмерный") || app.includes("3D-модель") || app.includes("data-avatar-view-toggle")) fail("Legacy 3D canvas or view control remains in the Champion session");
 if (!stage.includes("querySelectorAll('[data-champion-avatar]')") || !stage.includes("window.Gurnov2D.attach")) fail("2D adapter does not mount the 2D placeholder and rig");
+if (!stage.includes("playExercise(exerciseId, repetitions = 1)") ||
+    !stage.includes("window.GurnovExerciseProgram.buildSequence") ||
+    !stage.includes("playSequence(steps, mode === 'loop')") ||
+    !stage.includes("playExercise(target, exerciseId, repetitions = 1)")) {
+  fail("2D adapter is missing finite exercise playback or its public API");
+}
+if (!exerciseProgram.includes("GurnovExerciseProgram") ||
+    !exerciseProgram.includes("buildSequence") ||
+    !exerciseProgram.includes("torso_tilts_turns") ||
+    !exerciseProgram.includes("EXERCISE_NOT_READY")) {
+  fail("Finite exercise catalog or safety gates are missing");
+}
 if (!runtime.includes("pauseSequence") || !runtime.includes("resumeSequence") || !stage.includes("playbackAction") || !stage.includes("window.Gurnov2D.pauseSequence()") || !stage.includes("window.Gurnov2D.resumeSequence()")) fail("2D playback pause/resume must preserve the current animation and respect visibility");
 if (!stage.includes("function initialPlaybackState(") ||
     !stage.includes("stage.dataset.avatarPaused = canvas.dataset.avatarPaused || 'false'") ||
@@ -60,6 +77,7 @@ for (const alias of ["case 'armraise'", "case 'arm_raise'", "case 'warmup'"]) {
 const previewControls = ["idle", "arms", "march", "squat", "neck", "twist", "trunk", "toes"];
 if (!preview.includes('id="championCoachAvatar"') || !preview.includes("data-champion-avatar")) fail("2D preview has no champion avatar mount");
 if (!preview.includes("assets/champions/gurny-2d-puppet.js") || !preview.includes("assets/champions/gurnov-2d-face-expression.js") || !preview.includes("assets/champions/gurny-2d-stage.js") || !preview.includes('data-expression="friendly"') || !preview.includes('id="faceBlink"')) fail("2D preview does not load the vector rig and stage");
+if (!preview.includes("assets/champions/gurnov-exercise-program.js")) fail("2D preview must load the exercise program catalog");
 for (const pose of previewControls) {
   if (!preview.includes('data-pose="' + pose + '"')) fail("2D preview is missing the " + pose + " control");
 }
@@ -83,7 +101,7 @@ if (!/^yz-v\d+$/.test(cacheVersion || "")) fail("PWA cache version is missing or
 for (const profile of ["gurnov-puppet-head-profile-left-layered-v1.0.svg", "gurnov-puppet-head-profile-right-layered-v1.0.svg"]) {
   if (!serviceWorker.includes(profile)) fail("PWA offline shell is missing " + profile);
 }
-for (const asset of ["assets/champions/gurny-2d-puppet.js", "assets/champions/gurnov-2d-face-expression.js", "assets/champions/gurny-2d-stage.js", "assets/champions/gurnov-puppet.svg.gz.b64", "assets/champions/gurnov-puppet-head.svg", "assets/champions/" + headAssetName]) {
+for (const asset of ["assets/champions/gurny-2d-puppet.js", "assets/champions/gurnov-2d-face-expression.js", "assets/champions/gurnov-exercise-program.js", "assets/champions/gurny-2d-stage.js", "assets/champions/gurnov-puppet.svg.gz.b64", "assets/champions/gurnov-puppet-head.svg", "assets/champions/" + headAssetName]) {
   if (!serviceWorker.includes(asset)) fail("PWA offline shell is missing " + asset);
 }
 if (serviceWorker.includes("avatar-stage.js") || serviceWorker.includes("vendor/three")) fail("PWA offline shell still references the 3D stage");
