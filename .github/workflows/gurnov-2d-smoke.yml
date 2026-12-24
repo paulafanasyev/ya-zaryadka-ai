@@ -45,6 +45,8 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "22"
+      - name: Validate production route and finite exercise API contract
+        run: node scripts/gurnov-2d/check-2d-production-path.mjs
       - name: Validate photo-anchor face candidate
         working-directory: web-app
         run: node --test scripts/test-gurnov-2d-face-candidate.mjs
