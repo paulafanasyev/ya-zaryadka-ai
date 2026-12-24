@@ -55,6 +55,7 @@ await cp(path.join(ROOT, 'api'), path.join(BUNDLE, 'api'), {
   recursive: true,
   filter: (source) => !source.split(path.sep).some((part) => ['node_modules', '.git'].includes(part)),
 });
+await cp(path.join(ROOT, 'db'), path.join(BUNDLE, 'db'), { recursive: true });
 await cp(path.join(ROOT, 'deploy'), path.join(BUNDLE, 'deploy'), {
   recursive: true,
   filter: (source) => {
@@ -71,34 +72,26 @@ html = html.replaceAll('https://ya-zaryadka-ai.vercel.app', DOMAIN);
 const apkPath = path.join(PUBLIC, 'download', 'Ya-Zaryadka-AI.apk');
 const apkIncluded = await exists(apkPath);
 if (!apkIncluded) {
-  html = html.replace(/href="download\/Ya-Zaryadka-AI\.apk"\s+download/g, `href="${RUSTORE}" target="_blank" rel="noopener noreferrer"`);
+  html = html.replace(/href="download\\/Ya-Zaryadka-AI\\.apk"\\s+download/g, `href="${RUSTORE}" target="_blank" rel="noopener noreferrer"`);
   html = html.replaceAll('Скачать APK для Android', 'Скачать в RuStore');
-  html = html.replace(/<p class="apk-note[^>]*>[\s\S]*?<\/p>/, '<p class="apk-note rv" style="--i:3">Прямая ссылка на APK появится после добавления подписанного файла релиза. Пока приложение можно установить через RuStore.</p>');
-  if (html.includes('download/Ya-Zaryadka-AI.apk')) {
-    throw new Error('В HTML осталась ссылка на отсутствующий APK');
-  }
+  html = html.replace(/<p class="apk-note[^>]*>[\\s\\S]*?<\\/p>/, '<p class="apk-note rv" style="--i:3">Прямая ссылка на APK появится после добавления подписанного файла релиза. Пока приложение можно установить через RuStore.</p>');
+  if (html.includes('download/Ya-Zaryadka-AI.apk')) throw new Error('В HTML осталась ссылка на отсутствующий APK');
 }
 await writeFile(indexPath, html, 'utf8');
 
 async function verifyHtml(file, documentRoot) {
   const source = await readFile(file, 'utf8');
-  const attr = /\b(?:src|href|poster)\s*=\s*["']([^"']+)["']/gi;
+  const attr = /\\b(?:src|href|poster)\\s*=\\s*["']([^"']+)["']/gi;
   for (const match of source.matchAll(attr)) {
     const ref = match[1].trim();
-    if (!ref || ref.startsWith('#') || /^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(ref)) continue;
+    if (!ref || ref.startsWith('#') || /^(?:[a-z][a-z0-9+.-]*:|\\/\\/)/i.test(ref)) continue;
     const local = ref.split(/[?#]/, 1)[0];
     if (!local || local.startsWith('api/') || local.startsWith('/api/')) continue;
-    if (local.startsWith('assets/presentation/')) continue; // optional promo section is hidden until a valid file is available
-    const target = local.startsWith('/')
-      ? path.join(documentRoot, local.slice(1))
-      : path.resolve(path.dirname(file), local);
-    if (!(await exists(target))) {
-      throw new Error(`Missing local web asset: ${path.relative(documentRoot, file)} -> ${ref}`);
-    }
+    if (local.startsWith('assets/presentation/')) continue;
+    const target = local.startsWith('/') ? path.join(documentRoot, local.slice(1)) : path.resolve(path.dirname(file), local);
+    if (!(await exists(target))) throw new Error(`Missing local web asset: ${path.relative(documentRoot, file)} -> ${ref}`);
     const info = await stat(target);
-    if (info.isDirectory() && !(await exists(path.join(target, 'index.html')))) {
-      throw new Error(`Directory link has no index.html: ${ref}`);
-    }
+    if (info.isDirectory() && !(await exists(path.join(target, 'index.html')))) throw new Error(`Directory link has no index.html: ${ref}`);
   }
 }
 
@@ -108,28 +101,21 @@ await verifyHtml(path.join(PUBLIC, 'terms.html'), PUBLIC);
 await verifyHtml(path.join(PUBLIC, 'web-app', 'index.html'), PUBLIC);
 
 const expected = [
-  'web-app/index.html',
-  'web-app/app.js',
-  'web-app/core.js',
-  'web-app/detector.js',
-  'api/pico/chat.js',
-  'api/_pico/scope.js',
-  'api/champion-video.js',
-  'deploy/install.sh',
-  'deploy/nginx-location.conf',
+  'web-app/index.html','web-app/app.js','web-app/core.js','web-app/detector.js',
+  'api/pico/chat.js','api/_pico/scope.js','api/champion-video.js',
+  'deploy/install.sh','deploy/nginx-location.conf',
+  'db/migrations/001_family_account_foundation.sql',
+  'db/tests/family-schema-contract.test.cjs'
 ];
 for (const rel of expected) {
-  if (!(await exists(path.join(BUNDLE, rel === 'web-app/index.html' || rel.startsWith('web-app/') ? 'public/' + rel : rel)))) {
-    throw new Error('Bundle missing required file: ' + rel);
-  }
+  const target = rel.startsWith('web-app/') ? path.join(PUBLIC, rel) : path.join(BUNDLE, rel);
+  if (!(await exists(target))) throw new Error('Bundle missing required file: ' + rel);
 }
 
 if (!(await exists(path.join(PUBLIC, 'web-app', 'vendor', 'mediapipe', 'pose_landmarker_lite.task')))) {
   throw new Error('Bundled MediaPipe pose model is missing; do not publish an offline-incomplete web app.');
 }
-if (!(await exists(path.join(PUBLIC, 'web-app', 'vendor', 'mediapipe', 'vision_bundle.mjs')))) {
-  throw new Error('Bundled MediaPipe runtime is missing.');
-}
+if (!(await exists(path.join(PUBLIC, 'web-app', 'vendor', 'mediapipe', 'vision_bundle.mjs')))) throw new Error('Bundled MediaPipe runtime is missing.');
 const finalIndex = await readFile(indexPath, 'utf8');
 if (!finalIndex.includes('rel="canonical" href="' + DOMAIN + '/"')) throw new Error('Canonical URL not set to the REG.RU domain.');
 if (finalIndex.includes('download/Ya-Zaryadka-AI.apk')) throw new Error('Deployment bundle has a broken direct APK link.');
