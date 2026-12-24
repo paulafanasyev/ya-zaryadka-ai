@@ -92,14 +92,18 @@ CREATE TABLE IF NOT EXISTS yz_invite_codes (
 );
 CREATE INDEX IF NOT EXISTS yz_invite_codes_active_idx ON yz_invite_codes(organization_id,expires_at) WHERE status = 'active';
 CREATE TABLE IF NOT EXISTS yz_family_enrollments (
+ id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
  family_id UUID NOT NULL REFERENCES yz_families(id) ON DELETE CASCADE,
  organization_id UUID NOT NULL REFERENCES yz_organizations(id) ON DELETE CASCADE,
  cohort_id UUID REFERENCES yz_cohorts(id) ON DELETE SET NULL,
  invite_code_id UUID REFERENCES yz_invite_codes(id) ON DELETE SET NULL,
  enrolled_at TIMESTAMPTZ NOT NULL DEFAULT now(),
- status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active','withdrawn')),
- PRIMARY KEY (family_id,organization_id,cohort_id)
+ status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active','withdrawn'))
 );
+CREATE UNIQUE INDEX IF NOT EXISTS yz_family_enrollment_cohort_unique
+ ON yz_family_enrollments(family_id,organization_id,cohort_id) WHERE cohort_id IS NOT NULL;
+CREATE UNIQUE INDEX IF NOT EXISTS yz_family_enrollment_org_unique
+ ON yz_family_enrollments(family_id,organization_id) WHERE cohort_id IS NULL;
 CREATE TABLE IF NOT EXISTS yz_audit_events (
  id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
  actor_guardian_id UUID REFERENCES yz_guardians(id) ON DELETE SET NULL,
