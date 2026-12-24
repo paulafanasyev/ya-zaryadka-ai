@@ -72,19 +72,19 @@ html = html.replaceAll('https://ya-zaryadka-ai.vercel.app', DOMAIN);
 const apkPath = path.join(PUBLIC, 'download', 'Ya-Zaryadka-AI.apk');
 const apkIncluded = await exists(apkPath);
 if (!apkIncluded) {
-  html = html.replace(/href="download\\/Ya-Zaryadka-AI\\.apk"\\s+download/g, `href="${RUSTORE}" target="_blank" rel="noopener noreferrer"`);
+  html = html.replace(/href="download\/Ya-Zaryadka-AI\.apk"\s+download/g, `href="${RUSTORE}" target="_blank" rel="noopener noreferrer"`);
   html = html.replaceAll('Скачать APK для Android', 'Скачать в RuStore');
-  html = html.replace(/<p class="apk-note[^>]*>[\\s\\S]*?<\\/p>/, '<p class="apk-note rv" style="--i:3">Прямая ссылка на APK появится после добавления подписанного файла релиза. Пока приложение можно установить через RuStore.</p>');
+  html = html.replace(/<p class="apk-note[^>]*>[\s\S]*?<\/p>/, '<p class="apk-note rv" style="--i:3">Прямая ссылка на APK появится после добавления подписанного файла релиза. Пока приложение можно установить через RuStore.</p>');
   if (html.includes('download/Ya-Zaryadka-AI.apk')) throw new Error('В HTML осталась ссылка на отсутствующий APK');
 }
 await writeFile(indexPath, html, 'utf8');
 
 async function verifyHtml(file, documentRoot) {
   const source = await readFile(file, 'utf8');
-  const attr = /\\b(?:src|href|poster)\\s*=\\s*["']([^"']+)["']/gi;
+  const attr = /\b(?:src|href|poster)\s*=\s*["']([^"']+)["']/gi;
   for (const match of source.matchAll(attr)) {
     const ref = match[1].trim();
-    if (!ref || ref.startsWith('#') || /^(?:[a-z][a-z0-9+.-]*:|\\/\\/)/i.test(ref)) continue;
+    if (!ref || ref.startsWith('#') || /^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(ref)) continue;
     const local = ref.split(/[?#]/, 1)[0];
     if (!local || local.startsWith('api/') || local.startsWith('/api/')) continue;
     if (local.startsWith('assets/presentation/')) continue;
