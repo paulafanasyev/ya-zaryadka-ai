@@ -5,10 +5,15 @@ on:
     branches:
       - feat/gurny-2d-puppet-animation
       - feat/gurny-svg-rig-library-copy
+      - feat/gurny-exercise-session-api-v1
     paths:
       - "web-app/assets/champions/gurnov-puppet.svg.gz.b64"
       - "web-app/assets/champions/gurnov-puppet-head*.svg"
       - "web-app/assets/champions/gurny-2d-*.js"
+      - "web-app/assets/champions/gurnov-exercise-program.js"
+      - "web-app/index.html"
+      - "web-app/sw.js"
+      - "web-app/scripts/test-gurnov-exercise-program.mjs"
       - "web-app/assets/champions/gurnov-2d-face-expression.js"
       - "web-app/assets/champions/gurnov-voice.js"
       - "web-app/sw.js"
@@ -58,6 +63,9 @@ jobs:
       - name: Validate 17-layer puppet and three head views
         working-directory: web-app
         run: node --test scripts/test-gurnov-2d-puppet.mjs
+      - name: Validate finite exercise plans and safety gates
+        working-directory: web-app
+        run: node --test scripts/test-gurnov-exercise-program.mjs
       - name: Validate smooth choreography and interrupted sequences
         working-directory: web-app
         run: node --test scripts/test-gurnov-2d-motion-continuity.mjs
