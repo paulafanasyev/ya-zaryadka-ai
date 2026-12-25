@@ -12,7 +12,7 @@
  */
 'use strict';
 const { randomUUID } = require('node:crypto');
-const { PICO_SYSTEM, enforcePicoScope, redactPersonal } = require('../_pico/scope.js');
+const { PICO_SYSTEM, OFF_TOPIC, enforcePicoScope, enforceExerciseSafety, redactPersonal, firstMathStep } = require('../_pico/scope.js');
 
 const ALLOWED_ORIGINS = [
   'https://xn----8sbapnu4bzhe.xn--p1ai',
@@ -54,24 +54,50 @@ function readBody(req) {
 }
 
 async function askModel(messages) {
-  const key = process.env.AI_API_KEY;
-  const base = (process.env.AI_BASE_URL || '').replace(/\/+$/, '');
-  if (!key || !base) { const e = new Error('ai_not_configured'); e.code = 503; throw e; }
-  const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), Number(process.env.AI_TIMEOUT_MS) || 20000);
-  try {
-    const r = await fetch(base + '/chat/completions', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json', authorization: 'Bearer ' + key },
-      body: JSON.stringify({ model: process.env.AI_MODEL || 'am/free', messages, temperature: 0.4, max_tokens: 400 }),
-      signal: ctrl.signal,
-    });
-    if (!r.ok) { const e = new Error('ai_http_' + r.status); e.code = 502; throw e; }
-    const j = await r.json();
-    return j?.choices?.[0]?.message?.content || '';
-  } finally {
-    clearTimeout(timer);
+  async function request(maxTokens) {
+    const key = process.env.AI_API_KEY;
+    const base = (process.env.AI_BASE_URL || '').replace(/\/+$/, '');
+    if (!key || !base) { const e = new Error('ai_not_configured'); e.code = 503; throw e; }
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), Number(process.env.AI_TIMEOUT_MS) || 14000);
+    try {
+      const r = await fetch(base + '/chat/completions', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', authorization: 'Bearer ' + key },
+        body: JSON.stringify({ model: process.env.AI_MODEL || 'am/free', messages, temperature: 0.3, max_tokens: maxTokens }),
+        signal: ctrl.signal,
+      });
+      if (!r.ok) { const e = new Error('ai_http_' + r.status); e.code = 502; throw e; }
+      const j = await r.json();
+      const message = j?.choices?.[0]?.message;
+      const content = message?.content;
+      console.info('pico_provider_reply', {
+        status: r.status,
+        model: j?.model || process.env.AI_MODEL || 'am/free',
+        contentType: typeof content,
+        contentIsArray: Array.isArray(content),
+        contentLength: typeof content === 'string' ? content.length : null,
+        finishReason: j?.choices?.[0]?.finish_reason || null,
+        maxTokens,
+        hasUsage: !!j?.usage,
+      });
+      const text = typeof content === 'string' ? content :
+        Array.isArray(content) ? content.map((part) => typeof part === 'string' ? part : (part && typeof part.text === 'string' ? part.text : '')).filter(Boolean).join('\\n') :
+        (content && typeof content === 'object' && typeof content.text === 'string' ? content.text : '');
+      return { text, finishReason: j?.choices?.[0]?.finish_reason || null };
+    } finally {
+      clearTimeout(timer);
+    }
   }
+
+  const first = await request(400);
+  if (first.text.trim()) return first.text;
+  if (first.finishReason === 'length' || !first.text.trim()) {
+    console.warn('pico_provider_empty_retry', { finishReason: first.finishReason || null });
+    const retry = await request(800);
+    if (retry.text.trim()) return retry.text;
+  }
+  const e = new Error('ai_empty_response'); e.code = 502; throw e;
 }
 
 async function handler(req, res) {
@@ -99,14 +125,24 @@ async function handler(req, res) {
     .slice(-8)
     .map((m) => ({ role: m.role, content: redactPersonal(m.content.slice(0, 600)) }));
 
+  // Арифметические выражения обрабатываются детерминированно: модель не получает запрос с примером и не может выдать готовый ответ.
+  const guidedMath = firstMathStep(text);
+  if (guidedMath) {
+    const conversationId = typeof body.conversationId === 'string' && /^[A-Za-z0-9_-]{8,64}$/.test(body.conversationId) ? body.conversationId : randomUUID();
+    return res.status(200).json({ answer: guidedMath, conversationId, mode: 'guided-math' });
+  }
+
   try {
     const raw = await askModel([{ role: 'system', content: PICO_SYSTEM }, ...history, { role: 'user', content: text }]);
-    const answer = enforcePicoScope(raw);
+    const answer = enforceExerciseSafety(enforcePicoScope(raw), text);
+    if (answer === OFF_TOPIC) {
+      console.warn('pico_scope_fallback', { rawLength: raw.length, empty: !raw.trim() });
+    }
     const conversationId = typeof body.conversationId === 'string' && /^[\w-]{8,64}$/.test(body.conversationId) ? body.conversationId : randomUUID();
     return res.status(200).json({ answer, conversationId });
   } catch (err) {
     const code = err.code === 503 ? 503 : 502;
-    return res.status(code).json({ error: err.message === 'ai_not_configured' ? 'ai_not_configured' : 'ai_unavailable' });
+    return res.status(code).json({ error: err.message === 'ai_not_configured' ? 'ai_not_configured' : err.message === 'ai_empty_response' ? 'ai_empty_response' : 'ai_unavailable' });
   }
 }
 

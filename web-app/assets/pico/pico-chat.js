@@ -67,7 +67,7 @@
   var panel = el('div', { id: 'pk-panel', role: 'dialog', 'aria-label': 'Спроси Пико' });
   var head = el('div', { id: 'pk-head' }); head.appendChild(el('span', {}, 'Спроси Пико')); var gear = el('button', { type: 'button', 'aria-label': 'Для родителей' }, '⚙'); var close = el('button', { type: 'button', 'aria-label': 'Закрыть' }, '×'); head.appendChild(gear); head.appendChild(close);
   var chips = el('div', { id: 'pk-chips' });
-  [['💪 Зарядка', 'Как правильно делать приседания?'], ['📚 Домашка', 'Помоги мне с домашним заданием'], ['🎓 Урок', 'Расскажи мне что-нибудь интересное и проверь, понял ли я'], ['🎨 Рисуем', 'Давай нарисуем что-нибудь по шагам']].forEach(function (c) { var b = el('button', { type: 'button' }, c[0]); b.onclick = function () { send(c[1]); }; chips.appendChild(b); });
+  [['💪 Зарядка', 'chat', 'Как правильно делать приседания?'], ['📚 Домашка', 'math', ''], ['🎓 Урок', 'lesson', 'Давай проведём урок по шагам. Сначала спроси, какой предмет и тему я хочу разобрать. Не давай готовых ответов: объясняй по одному шагу и жди моего ответа.'], ['🎨 Рисуем', 'draw', '']].forEach(function (c) { var b = el('button', { type: 'button' }, c[0]); b.onclick = function () { if (c[1] === 'math' && window.PicoUI && window.PicoUI.openMath) { panel.classList.remove('on'); window.PicoUI.openMath(); return; } if (c[1] === 'draw' && window.PicoUI && window.PicoUI.openDraw) { panel.classList.remove('on'); window.PicoUI.openDraw(); return; } send(c[2]); }; chips.appendChild(b); });
   var log = el('div', { id: 'pk-log', 'aria-live': 'polite' });
   var form = el('form', { id: 'pk-form' }); var input = el('input', { type: 'text', maxlength: '500', placeholder: 'Напиши Пико…', 'aria-label': 'Сообщение' }); form.appendChild(input); form.appendChild(el('button', { type: 'submit' }, '➤'));
   var set = el('div', { id: 'pk-set' });
@@ -130,7 +130,7 @@
       .then(function (x) {
         if (x.s === 403 && cfg.conv) { cfg.conv = null; save(); }
         var ok = x.s === 200 && x.j && typeof x.j.answer === 'string';
-        var t = ok ? x.j.answer : x.s === 429 ? 'Я немного устал, давай через минутку!' : x.s === 401 ? 'Меня надо заново подключить. Позови взрослого.' : x.s === 503 ? 'Я пока отдыхаю. Давай порисуем или решим пример без интернета! (код 503)' : 'Что-то пошло не так. Попробуем ещё раз? (код ' + x.s + ')';
+        var t = ok ? x.j.answer : x.s === 429 ? 'Я немного устал, давай через минутку!' : x.s === 401 ? 'Меня надо заново подключить. Позови взрослого.' : x.s === 503 ? 'Я пока отдыхаю. Давай порисуем или решим пример без интернета! (код 503)' : x.j.error === 'ai_empty_response' ? 'Ответ пока не получился. Давай попробуем ещё раз через минуту.' : x.s === 502 ? 'Сейчас не получилось получить ответ. Попробуй ещё раз через минуту.' : 'Что-то пошло не так. Попробуем ещё раз? (код ' + x.s + ')';
         if (ok) { cfg.conv = x.j.conversationId; save(); remember('user', text); remember('assistant', t); }
         wait.textContent = t; speak(t);
       })

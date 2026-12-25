@@ -2,7 +2,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const handler = require('../api/pico/chat.js');
-const { enforcePicoScope, redactPersonal, OFF_TOPIC, PICO_SYSTEM } = require('../api/_pico/scope.js');
+const { enforcePicoScope, enforceExerciseSafety, redactPersonal, OFF_TOPIC, PICO_SYSTEM, firstMathStep } = require('../api/_pico/scope.js');
 
 function mockRes() {
   const r = { code: 0, headers: {}, body: null, ended: false };
@@ -19,6 +19,13 @@ test('системный промпт держит тему Я-Зарядки и
   assert.match(PICO_SYSTEM, /ТОЛЬКО ЭТИ/);
   assert.match(PICO_SYSTEM, /ГОТОВЫХ ОТВЕТОВ НА ДОМАШКУ НЕ ДАВАЙ/);
   assert.match(PICO_SYSTEM, /не давай ссылок/);
+});
+
+test('опасная подсказка по приседанию заменяется безопасной инструкцией', () => {
+  const out = enforceExerciseSafety('Опускайся, пока колени не коснутся пола, даже если неприятно.', 'Как правильно приседать?');
+  assert.match(out, /стопы примерно на ширине плеч/);
+  assert.match(out, /Если больно — остановись/);
+  assert.doesNotMatch(out, /колени.*пола/);
 });
 
 test('ответ со ссылками на сторонние сервисы заменяется', () => {
@@ -82,6 +89,28 @@ test('полный путь: модель отвечает, ответ филь�
   assert.equal(sent.body.messages.at(-1).content, 'как приседать?');
 });
 
+test('пустой ответ модели с finish_reason=length повторяется с большим лимитом', async () => {
+  process.env.AI_API_KEY = 'k'; process.env.AI_BASE_URL = 'https://ai.test/v1'; process.env.AI_MODEL = 'am/free';
+  const oldFetch = global.fetch; let calls = 0;
+  global.fetch = async (url, opts) => {
+    calls += 1;
+    const sent = JSON.parse(opts.body);
+    if (calls === 1) {
+      assert.equal(sent.max_tokens, 400);
+      return { ok: true, json: async () => ({ choices: [{ message: { content: '' }, finish_reason: 'length' }] }) };
+    }
+    assert.equal(sent.max_tokens, 800);
+    return { ok: true, json: async () => ({ choices: [{ message: { content: 'Поставь ноги на ширине плеч. Готов попробовать?' }, finish_reason: 'stop' }] }) };
+  };
+  try {
+    const res = mockRes();
+    await handler(req({ text: 'Как правильно начать приседать?' }), res);
+    assert.equal(calls, 2);
+    assert.equal(res.code, 200);
+    assert.match(res.body.answer, /ноги на ширине плеч/);
+  } finally { global.fetch = oldFetch; }
+});
+
 test('PICO_TOKEN: без токена 401, с токеном 200', async () => {
   process.env.PICO_TOKEN = 'secret';
   const a = mockRes(); await handler(req({ text: 'привет' }), a); assert.equal(a.code, 401);
@@ -103,4 +132,26 @@ test('GET — проверка без ключей, PUT — 405, пустой т
   if (old === undefined) delete process.env.AI_API_KEY; else process.env.AI_API_KEY = old;
   const a = mockRes(); await handler({ method: 'PUT', headers: {} }, a); assert.equal(a.code, 405);
   const b = mockRes(); await handler(req({ text: '   ' }), b); assert.equal(b.code, 400);
+});
+
+test('арифметика: Пико задаёт вопрос о первом шаге, не сообщает итог', () => {
+  const answer = firstMathStep('надо 2+2+3');
+  assert.match(answer, /2 \+ 2/);
+  assert.match(answer, /Как думаешь/);
+  assert.ok(!answer.includes('7'));
+  assert.match(firstMathStep('посчитай 4 + 3 * 2'), /3 × 2/);
+});
+
+test('сервер сам включает режим решения по шагам до вызова ИИ', async () => {
+  process.env.AI_API_KEY = 'k'; process.env.AI_BASE_URL = 'https://ai.test/v1';
+  const oldFetch = global.fetch;
+  global.fetch = async () => { throw new Error('модель не должна вызываться для простого примера'); };
+  try {
+    const res = mockRes();
+    await handler(req({ text: '2+2+3' }), res);
+    assert.equal(res.code, 200);
+    assert.equal(res.body.mode, 'guided-math');
+    assert.match(res.body.answer, /2 \+ 2/);
+    assert.ok(!res.body.answer.includes('7'));
+  } finally { global.fetch = oldFetch; }
 });

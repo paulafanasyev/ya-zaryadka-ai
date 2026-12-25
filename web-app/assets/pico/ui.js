@@ -235,7 +235,7 @@
     var g = gallery();
     screen('Рисуем с Пико', [
       h('div', { class: 'yz-say' }, [h('i', { text: '🎨' }), 'Выбери картинку. Я покажу пунктиром, что рисовать, а ты обводи пальцем.']),
-      h('div', { class: 'yz-tiles' }, T.LESSONS.map(function (l) { return h('button', { class: 'yz-tile', on: { click: function () { lesson(l, 0); } } }, [h('i', { text: l.e }), h('b', { text: l.t }), h('span', { text: l.steps.length + ' ' + plural(l.steps.length, 'шаг', 'шага', 'шагов') })]); })
+      h('div', { class: 'yz-tiles' }, T.LESSONS.filter(function (l) { if (!l.age) return true; var parts = l.age.split(/[–-]/).map(Number), age = Number((st() || {}).profile && st().profile.age) || 8; return age >= parts[0] && age <= parts[1]; }).map(function (l) { return h('button', { class: 'yz-tile', on: { click: function () { lesson(l, 0); } } }, [h('i', { text: l.e }), h('b', { text: l.t }), h('span', { text: (l.age ? 'Для ' + l.age + ' лет · ' : '') + l.steps.length + ' ' + plural(l.steps.length, 'шаг', 'шага', 'шагов') })]); })
         .concat([h('button', { class: 'yz-tile', on: { click: function () { lesson(null, 0); } } }, [h('i', { text: '✨' }), h('b', { text: 'Свой рисунок' }), h('span', { text: 'Рисуй что хочешь' })])])),
       g.length ? h('b', { text: 'Мои рисунки' }) : null,
       g.length ? h('div', { class: 'yz-gal' }, g.map(function (src) { return h('img', { src: src, alt: 'Мой рисунок' }); })) : null
