@@ -12,7 +12,7 @@
  */
 'use strict';
 const { randomUUID } = require('node:crypto');
-const { PICO_SYSTEM, enforcePicoScope, redactPersonal } = require('../_pico/scope.js');
+const { PICO_SYSTEM, enforcePicoScope, redactPersonal, firstMathStep } = require('../_pico/scope.js');
 
 const ALLOWED_ORIGINS = [
   'https://xn----8sbapnu4bzhe.xn--p1ai',
@@ -99,8 +99,7 @@ async function handler(req, res) {
     .slice(-8)
     .map((m) => ({ role: m.role, content: redactPersonal(m.content.slice(0, 600)) }));
 
-  try {
-    const raw = await askModel([{ role: 'system', content: PICO_SYSTEM }, ...history, { role: 'user', content: text }]);
+  // Арифметические выражения обрабатываются детерминированно: модель физически не может выдать готовый ответ на такой пример.\n  const guidedMath = firstMathStep(text);\n  if (guidedMath) {\n    const conversationId = typeof body.conversationId === 'string' && /^[\\w-]{8,64}$/.test(body.conversationId) ? body.conversationId : randomUUID();\n    return res.status(200).json({ answer: guidedMath, conversationId, mode: 'guided-math' });\n  }\n\n  try {\n    const raw = await askModel([{ role: 'system', content: PICO_SYSTEM }, ...history, { role: 'user', content: text }]);
     const answer = enforcePicoScope(raw);
     const conversationId = typeof body.conversationId === 'string' && /^[\w-]{8,64}$/.test(body.conversationId) ? body.conversationId : randomUUID();
     return res.status(200).json({ answer, conversationId });
