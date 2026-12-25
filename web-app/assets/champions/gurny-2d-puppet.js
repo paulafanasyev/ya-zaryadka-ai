@@ -70,13 +70,19 @@
     const r = degrees * Math.PI / 180, c = Math.cos(r), s = Math.sin(r);
     return [c, s, -s, c, x - c*x + s*y, y - s*x - c*y];
   }
+  function scaleAbout(scaleX, scaleY, x, y) {
+    return [scaleX, 0, 0, scaleY, x * (1 - scaleX), y * (1 - scaleY)];
+  }
   function render() {
     const worlds = new Map();
     function worldFor(id) {
       if (worlds.has(id)) return worlds.get(id);
       const [x,y] = pivots.get(id), own = rotationAbout(current[id] || 0, x, y);
       const parent = PARENTS[id];
-      const matrix = parent ? matrixMultiply(worldFor(parent), own) : own;
+      let matrix = parent ? matrixMultiply(worldFor(parent), own) : own;
+      if (id === 'torso' && current.breath) {
+        matrix = matrixMultiply(matrix, scaleAbout(1, 1 + current.breath * 0.004, x, y));
+      }
       worlds.set(id, matrix);
       return matrix;
     }
@@ -133,6 +139,7 @@
   function runPose(values, duration, token) {
     const from = { ...current }, to = {};
     for (const id of REQUIRED) to[id] = Number(values[id] || 0);
+    to.breath = Number(values.breath || 0);
     const ms = Math.max(0, Number(duration) || 0);
     if (!ms) { current = to; render(); return Promise.resolve(); }
     return new Promise(resolve => {
@@ -151,6 +158,7 @@
         const t = Math.min(1, (now - animation.start) / animation.duration);
         const eased = t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3)/2;
         for (const id of REQUIRED) current[id] = (from[id] || 0) + (to[id] - (from[id] || 0)) * eased;
+        current.breath = (from.breath || 0) + (to.breath - (from.breath || 0)) * eased;
         render();
         if (t < 1) raf = requestAnimationFrame(tick);
         else { raf = 0; current = to; render(); finish(); }
@@ -171,10 +179,10 @@
     }
     const safe = {};
     for (const [id, raw] of Object.entries(target)) {
-      if (!Object.prototype.hasOwnProperty.call(PARENTS, id)) throw new Error(`Неизвестный сустав: ${id}`);
+      if (id !== 'breath' && !Object.prototype.hasOwnProperty.call(PARENTS, id)) throw new Error(`Неизвестный сустав: ${id}`);
       const angle = Number(raw);
       if (!Number.isFinite(angle)) throw new Error(`Некорректный угол сустава: ${id}`);
-      const limit = JOINT_LIMITS[id];
+      const limit = id === 'breath' ? 1 : JOINT_LIMITS[id];
       safe[id] = Math.max(-limit, Math.min(limit, angle));
     }
     return safe;
@@ -249,6 +257,7 @@
       nodes.set(id, el); pivots.set(id, readPivot(el, id));
       current[id] = 0;
     }
+    current.breath = 0;
     for (const [id, parent] of Object.entries(PARENTS)) {
       if (parent && !nodes.has(parent)) throw new Error(`Нет родителя ${parent} для ${id}`);
       const seen = new Set([id]); let cursor = parent;
