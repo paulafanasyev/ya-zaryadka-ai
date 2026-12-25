@@ -2,7 +2,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const handler = require('../api/pico/chat.js');
-const { enforcePicoScope, redactPersonal, OFF_TOPIC, PICO_SYSTEM } = require('../api/_pico/scope.js');
+const { enforcePicoScope, redactPersonal, OFF_TOPIC, PICO_SYSTEM, firstMathStep } = require('../api/_pico/scope.js');
 
 function mockRes() {
   const r = { code: 0, headers: {}, body: null, ended: false };
@@ -103,4 +103,26 @@ test('GET — проверка без ключей, PUT — 405, пустой т
   if (old === undefined) delete process.env.AI_API_KEY; else process.env.AI_API_KEY = old;
   const a = mockRes(); await handler({ method: 'PUT', headers: {} }, a); assert.equal(a.code, 405);
   const b = mockRes(); await handler(req({ text: '   ' }), b); assert.equal(b.code, 400);
+});
+
+test('арифметика: Пико задаёт вопрос о первом шаге, не сообщает итог', () => {
+  const answer = firstMathStep('надо 2+2+3');
+  assert.match(answer, /2 \\+ 2/);
+  assert.match(answer, /Как думаешь/);
+  assert.ok(!answer.includes('7'));
+  assert.match(firstMathStep('посчитай 4 + 3 * 2'), /3 × 2/);
+});
+
+test('сервер сам включает режим решения по шагам до вызова ИИ', async () => {
+  process.env.AI_API_KEY = 'k'; process.env.AI_BASE_URL = 'https://ai.test/v1';
+  const oldFetch = global.fetch;
+  global.fetch = async () => { throw new Error('модель не должна вызываться для простого примера'); };
+  try {
+    const res = mockRes();
+    await handler(req({ text: '2+2+3' }), res);
+    assert.equal(res.code, 200);
+    assert.equal(res.body.mode, 'guided-math');
+    assert.match(res.body.answer, /2 \\+ 2/);
+    assert.ok(!res.body.answer.includes('7'));
+  } finally { global.fetch = oldFetch; }
 });
