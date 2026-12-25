@@ -82,6 +82,28 @@ test('полный путь: модель отвечает, ответ филь�
   assert.equal(sent.body.messages.at(-1).content, 'как приседать?');
 });
 
+test('пустой ответ модели с finish_reason=length повторяется с большим лимитом', async () => {
+  process.env.AI_API_KEY = 'k'; process.env.AI_BASE_URL = 'https://ai.test/v1'; process.env.AI_MODEL = 'am/free';
+  const oldFetch = global.fetch; let calls = 0;
+  global.fetch = async (url, opts) => {
+    calls += 1;
+    const sent = JSON.parse(opts.body);
+    if (calls === 1) {
+      assert.equal(sent.max_tokens, 400);
+      return { ok: true, json: async () => ({ choices: [{ message: { content: '' }, finish_reason: 'length' }] }) };
+    }
+    assert.equal(sent.max_tokens, 800);
+    return { ok: true, json: async () => ({ choices: [{ message: { content: 'Поставь ноги на ширине плеч. Готов попробовать?' }, finish_reason: 'stop' }] }) };
+  };
+  try {
+    const res = mockRes();
+    await handler(req({ text: 'Как правильно начать приседать?' }), res);
+    assert.equal(calls, 2);
+    assert.equal(res.code, 200);
+    assert.match(res.body.answer, /ноги на ширине плеч/);
+  } finally { global.fetch = oldFetch; }
+});
+
 test('PICO_TOKEN: без токена 401, с токеном 200', async () => {
   process.env.PICO_TOKEN = 'secret';
   const a = mockRes(); await handler(req({ text: 'привет' }), a); assert.equal(a.code, 401);
