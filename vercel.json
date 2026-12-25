@@ -5,6 +5,9 @@
     "api/pico/chat.js": {
       "maxDuration": 30
     },
+    "api/pico/provider-smoke.js": {
+      "maxDuration": 30
+    },
     "api/champion-video.js": {
       "maxDuration": 300
     }
