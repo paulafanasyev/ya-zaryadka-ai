@@ -102,7 +102,7 @@ async function handler(req, res) {
   // Арифметические выражения обрабатываются детерминированно: модель не получает запрос с примером и не может выдать готовый ответ.
   const guidedMath = firstMathStep(text);
   if (guidedMath) {
-    const conversationId = typeof body.conversationId === 'string' && /^[\\w-]{8,64}$/.test(body.conversationId) ? body.conversationId : randomUUID();
+    const conversationId = typeof body.conversationId === 'string' && /^[A-Za-z0-9_-]{8,64}$/.test(body.conversationId) ? body.conversationId : randomUUID();
     return res.status(200).json({ answer: guidedMath, conversationId, mode: 'guided-math' });
   }
 
