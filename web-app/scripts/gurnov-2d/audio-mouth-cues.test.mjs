@@ -63,3 +63,19 @@ test("rejects unsupported mouth frames", () => {
 test("rejects non-array cue tracks", () => {
   assert(validate({ audioDurationMs: 100, cues: null }).some(x => x.includes("cues must be an array")));
 });
+
+test("rejects null cue entries without throwing", () => {
+  const errors = validate({ audioDurationMs: 100, cues: [null] });
+  assert(errors.some(x => x.includes("cues[0].startMs")));
+  assert(errors.some(x => x.includes("cues[0].endMs")));
+  assert(errors.some(x => x.includes("cues[0].mouthFrame")));
+});
+
+test("rejects negative cue start and cue end beyond audio", () => {
+  const errors = validate({
+    audioDurationMs: 100,
+    cues: [{ startMs: -1, endMs: 101, mouthFrame: "open" }],
+  });
+  assert(errors.some(x => x.includes("0 <= startMs < endMs")));
+  assert(errors.some(x => x.includes("exceeds audioDurationMs")));
+});
