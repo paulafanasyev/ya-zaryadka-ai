@@ -9,8 +9,8 @@
   // Сколько Сердец ребёнок обычно зарабатывает (по умолчаниям приложения):
   // зарядка 6–8 ♥ (1–10 за качество), привычки до 8 ♥, дела 2–5 ♥, учёба и творчество 4–5 ♥ — обычно 15–25 ♥ в день.
   var TYPICAL_PER_DAY = 20;
-  var DEFAULT_RATE = 5; // ₽ за 1 Сердце: «Мороженое» 30 ♥ = 150 ₽, «Настольная игра» 250 ♥ = 1250 ₽ — как стандартные цели приложения
-  var CATS = [['family', 'Вместе с семьёй'], ['sweet', 'Вкусное'], ['art', 'Творчество'], ['book', 'Книги и игры'], ['sport', 'Спорт'], ['toy', 'Игрушки'], ['fun', 'Впечатления'], ['dream', 'Большая мечта']];
+  var DEFAULT_RATE = 1; // Фиксированный курс: 1 ❤️ = 1 ₽; 1 ⚡ = 1 ❤️ = 1 ₽. приложения
+  var CATS = [['family', 'Вместе с семьёй'], ['sweet', 'Вкусное'], ['art', 'Творчество'], ['book', 'Книги и игры'], ['sport', 'Спорт'], ['toy', 'Игрушки'], ['film', 'Кино'], ['theatre', 'Театр и культура'], ['fun', 'Впечатления'], ['dream', 'Большая мечта']];
   // Ориентировочные цены 2026 года, ₽ (родитель может поменять любую). Для бесплатных семейных наград rub = 0, цена задана в Сердцах (h).
   var CATALOG = [
     { id: 'movie-pick', t: 'Выбрать фильм для семейного вечера', e: '🍿', rub: 0, h: 40, c: 'family', kind: 'time' },
@@ -35,7 +35,9 @@
     { id: 'lego', t: 'Конструктор (небольшой)', e: '🧱', rub: 1500, c: 'toy', kind: 'item', q: 'конструктор для детей' },
     { id: 'doll', t: 'Кукла или мягкая игрушка', e: '🧸', rub: 1500, c: 'toy', kind: 'item', q: 'мягкая игрушка большая' },
     { id: 'rccar', t: 'Машинка на пульте', e: '🏎️', rub: 2500, c: 'toy', kind: 'item', q: 'машинка на радиоуправлении детская' },
-    { id: 'cinema', t: 'Билет в кино (ребёнку)', e: '🎬', rub: 500, c: 'fun', kind: 'treat' },
+    { id: 'cinema', t: 'Билет в кино (ребёнку)', e: '🎬', rub: 500, c: 'film', kind: 'event', q: 'кино билеты', source: 'afisha', priceStatus: 'indicative' },
+    { id: 'theatre', t: 'Билет в театр (ребёнку)', e: '🎭', rub: 1200, c: 'theatre', kind: 'event', q: 'детские спектакли театр билеты', source: 'afisha', priceStatus: 'indicative' },
+    { id: 'museum', t: 'Билет в музей или на выставку', e: '🖼️', rub: 700, c: 'theatre', kind: 'event', q: 'музеи выставки билеты детям', source: 'afisha', priceStatus: 'indicative' },
     { id: 'zoo', t: 'Билет в зоопарк (ребёнку)', e: '🦒', rub: 800, c: 'fun', kind: 'treat' },
     { id: 'trampoline', t: 'Час в батутном парке', e: '🤸', rub: 1000, c: 'fun', kind: 'treat' },
     { id: 'aqua', t: 'Аквапарк (детский билет)', e: '🌊', rub: 2000, c: 'fun', kind: 'treat' },
@@ -43,7 +45,7 @@
     { id: 'watch', t: 'Детские смарт-часы', e: '⌚', rub: 3500, c: 'dream', kind: 'item', q: 'детские смарт часы' },
     { id: 'bike', t: 'Велосипед', e: '🚲', rub: 12000, c: 'dream', kind: 'item', q: 'велосипед детский' }
   ];
-  function clampRate(r) { r = Math.round(+r); return isFinite(r) && r >= 1 ? Math.min(100, r) : DEFAULT_RATE; }
+  function clampRate() { return 1; }
   function heartsFor(rub, rate) { return Math.max(1, Math.min(99999, Math.ceil(Math.max(0, +rub || 0) / clampRate(rate)))); }
   function rubFor(hearts, rate) { return Math.round(Math.max(0, +hearts || 0) * clampRate(rate)); }
   function goalId(item) { return 'shop-' + item.id; }
@@ -68,10 +70,13 @@
   function plural(n, a, b, c) { n = Math.abs(n) % 100; var d = n % 10; return n > 10 && n < 20 ? c : d > 1 && d < 5 ? b : d === 1 ? a : c; }
   function daysText(d) { if (d <= 0) return 'уже хватает!'; if (d <= 1) return 'примерно за день'; if (d < 60) return '≈ ' + d + ' ' + plural(d, 'день', 'дня', 'дней'); var m = Math.round(d / 30); return '≈ ' + m + ' ' + plural(m, 'месяц', 'месяца', 'месяцев'); }
   function buyLinks(item) {
-    if (item.kind !== 'item') return [];
     var q = encodeURIComponent(item.q || item.t);
-    return [['Ozon', 'https://www.ozon.ru/search/?text=' + q], ['Wildberries', 'https://www.wildberries.ru/catalog/0/search.aspx?search=' + q], ['Яндекс Маркет', 'https://market.yandex.ru/search?text=' + q]];
+    if (item.source === 'afisha' || item.kind === 'event') return [['Яндекс Афиша', 'https://afisha.yandex.ru/']];
+    if (item.kind !== 'item') return [];
+    return [['Яндекс Маркет', 'https://market.yandex.ru/search?text=' + q], ['Ozon', 'https://www.ozon.ru/search/?text=' + q], ['Wildberries', 'https://www.wildberries.ru/catalog/0/search.aspx?search=' + q]];
   }
+  function priceSource(item) { return item && (item.source === 'afisha' || item.kind === 'event') ? 'Яндекс Афиша' : item && item.kind === 'item' ? 'Яндекс Маркет' : ''; }
+  function priceStatus(item) { return item && item.priceStatus === 'live' ? 'live' : item && (item.kind === 'item' || item.kind === 'event') ? 'indicative' : 'partner'; }
   function loadCfg(ls) {
     var c = {}; try { c = JSON.parse(ls.getItem(SHOP_KEY) || '{}') || {}; } catch (e) { c = {}; }
     return { rate: clampRate(c.rate || DEFAULT_RATE), budget: Math.max(0, Math.round(+c.budget || 0)), prices: c.prices && typeof c.prices === 'object' ? c.prices : {}, custom: Array.isArray(c.custom) ? c.custom.filter(function (x) { return x && typeof x.id === 'string' && typeof x.t === 'string' && x.rub > 0 && x.rub <= MAX_RUB; }).slice(0, 30) : [], hidden: Array.isArray(c.hidden) ? c.hidden : [], byChild: Array.isArray(c.byChild) ? c.byChild : [] };
@@ -132,5 +137,5 @@
   }
   return { SHOP_KEY: SHOP_KEY, PATCH_KEY: PATCH_KEY, NOTE_KEY: NOTE_KEY, CATS: CATS, CATALOG: CATALOG, DEFAULT_RATE: DEFAULT_RATE, TYPICAL_PER_DAY: TYPICAL_PER_DAY,
     clampRate: clampRate, heartsFor: heartsFor, rubFor: rubFor, goalId: goalId, findItem: findItem, itemRub: itemRub, earnRate: earnRate, daysToGoal: daysToGoal, daysText: daysText,
-    monthlyBudget: monthlyBudget, suggestRate: suggestRate, itemHearts: itemHearts, MAX_RUB: MAX_RUB, buyLinks: buyLinks, loadCfg: loadCfg, saveCfg: saveCfg, queuePatch: queuePatch, applyOp: applyOp, applyPending: applyPending, plural: plural, dayKey: dayKey };
+    monthlyBudget: monthlyBudget, suggestRate: suggestRate, itemHearts: itemHearts, MAX_RUB: MAX_RUB, buyLinks: buyLinks, priceSource: priceSource, priceStatus: priceStatus, loadCfg: loadCfg, saveCfg: saveCfg, queuePatch: queuePatch, applyOp: applyOp, applyPending: applyPending, plural: plural, dayKey: dayKey };
 });

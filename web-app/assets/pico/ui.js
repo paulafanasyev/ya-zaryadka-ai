@@ -121,7 +121,7 @@
     var cfg = E.loadCfg(LS), er = E.earnRate(s), rate = cfg.rate;
     tab = tab || 'goals';
     var seg = h('div', { class: 'seg' }, [['goals', 'Цели ребёнка'], ['shop', 'Каталог'], ['money', 'Курс и бюджет'], ['voice', 'Голос Пико'], ['chat', 'Спроси Пико'], ['docs', 'Документы']].map(function (t) { return h('button', { 'aria-pressed': String(tab === t[0]), text: t[1], on: { click: guard(function () { openParent(t[0]); }) } }); }));
-    var body = [h('div', { class: 'yz-note' }, [h('b', { text: 'Сердца — это игровые баллы, а не деньги. ' }), 'Приложение не принимает оплату и ничего не заказывает. Когда ребёнок накопит и попросит подарок, вы сами покупаете его за свои рубли (ссылки на магазины — для удобства) и подтверждаете запрос в «Запросах», после чего Сердца списываются.']), seg, dirty ? h('div', { class: 'yz-note', text: 'Изменения применятся, когда вы закроете кабинет (приложение перезапустится на секунду).' }) : null];
+    var body = [h('div', { class: 'yz-note' }, [h('b', { text: 'Сердца и Молнии — игровые баллы, а не деньги. ' }), 'Курс простой: 1 ❤️ = 1 ₽, а 1 ⚡ = 1 ❤️ = 1 ₽. Приложение не принимает оплату и ничего не заказывает. Когда ребёнок накопит и попросит подарок, вы сами покупаете его за свои рубли (ссылки на магазины — для удобства) и подтверждаете запрос в «Запросах», после чего Сердца списываются.']), seg, dirty ? h('div', { class: 'yz-note', text: 'Изменения применятся, когда вы закроете кабинет (приложение перезапустится на секунду).' }) : null];
     var pendRub = (s.requests || []).filter(function (r) { return r.kind === 'reward' && r.status === 'pending'; });
     if (tab === 'goals') {
       if (pendRub.length) body.push(h('div', { class: 'yz-note' }, [h('b', { text: 'Ребёнок накопил и просит: ' }), pendRub.map(function (r) { var ri2 = /^shop-/.test(r.goalId || '') ? E.findItem(cfg, String(r.goalId).slice(5)) : null; return r.title + ' (' + r.amount + ' ♥' + (ri2 && ri2.kind === 'time' ? ', бесплатно для бюджета' : ' ≈ ' + E.rubFor(r.amount, rate) + ' ₽') + ')'; }).join(', ') + '. Купите подарок и подтвердите запрос в разделе «Запросы» — Сердца спишутся.']));
@@ -138,7 +138,7 @@
       });
       if (!(s.goals || []).length) body.push(h('p', { class: 'empty', text: 'Целей пока нет. Выберите подарок в «Каталоге».' }));
       var nt = h('input', { type: 'text', class: 'yz-in wide', placeholder: 'Свой подарок, например «Поход в парк»', maxlength: '40' }), nr = h('input', { type: 'number', class: 'yz-in', placeholder: '₽', min: '1', max: String(Math.min(E.MAX_RUB, 99999 * rate)) });
-      body.push(h('div', { class: 'panel stack g8' }, [h('b', { text: 'Свой подарок' }), nt, h('div', { class: 'yz-row' }, [nr, h('span', { class: 'hint', text: '₽ → в Сердцах по курсу 1 ♥ = ' + rate + ' ₽' })]),
+      body.push(h('div', { class: 'panel stack g8' }, [h('b', { text: 'Свой подарок' }), nt, h('div', { class: 'yz-row' }, [nr, h('span', { class: 'hint', text: '₽ → столько же Сердец: 1 ₽ = 1 ❤️' })]),
         h('button', { class: 'btn', text: 'Добавить цель', on: { click: guard(function () {
           var t = nt.value.trim().slice(0, 40), r = Math.round(+nr.value), max = Math.min(E.MAX_RUB, 99999 * rate);
           if (!t || !(r > 0)) { toast('Укажите название и цену в рублях.'); return; }
@@ -148,28 +148,30 @@
           if (apply({ type: 'goal-add', id: 'shop-' + id, title: t, price: E.heartsFor(r, rate), rub: r, select: false })) { dirty = true; openParent('goals'); }
         }) } })]));
     } else if (tab === 'shop') {
-      body.push(h('p', { class: 'hint', text: 'Цены ориентировочные — поправьте под свой город. Ребёнок видит цену в Сердцах по курсу 1 ♥ = ' + rate + ' ₽; цена цели фиксируется, когда её выбирают. Скрытые подарки ребёнок не увидит в магазине.' }));
+      body.push(h('p', { class: 'hint', text: 'Для товаров откройте Яндекс Маркет, для фильмов и спектаклей — Яндекс Афишу. Цены в каталоге пока ориентировочные: проверьте актуальную цену и наличие по ссылке, затем подтвердите сумму в рублях. 1 ₽ = 1 ❤️ = 1 ⚡. Скрытые подарки ребёнок не увидит в магазине.' }));
       E.CATALOG.concat(cfg.custom).forEach(function (it) {
         var rub = E.itemRub(cfg, it), hid = cfg.hidden.indexOf(it.id) >= 0, hearts = E.itemHearts(cfg, it);
         var inp = rub > 0 ? h('input', { type: 'number', class: 'yz-in', value: String(rub), min: '1', max: String(E.MAX_RUB), 'aria-label': 'Цена, ₽', on: { change: guard(function () { var c2 = E.loadCfg(LS), v = Math.round(+inp.value); if (v > 0 && v <= E.MAX_RUB) { c2.prices[it.id] = v; if (!E.saveCfg(LS, c2)) { toast('Не хватает памяти телефона, цена не сохранена.'); return; } openParent('shop'); } else toast('Цена от 1 до ' + E.MAX_RUB + ' ₽.'); }) } }) : null;
+        var sourceLinks = E.buyLinks(it);
         body.push(h('div', { class: 'yz-item' }, [h('div', { class: 'yz-em', text: it.e || '🎁' }), h('div', { class: 'grow' }, [h('b', { text: it.t + (hid ? ' (скрыт)' : '') }),
-          inp ? h('div', { class: 'yz-row' }, [inp, h('span', { class: 'yz-rub', text: '₽ = ' + hearts + ' ♥' })]) : h('span', { class: 'yz-rub', text: 'бесплатно · ' + hearts + ' ♥' }),
+          inp ? h('div', { class: 'yz-row' }, [inp, h('span', { class: 'yz-rub', text: '₽ = ' + hearts + ' ❤️' })]) : h('span', { class: 'yz-rub', text: 'бесплатно · ' + hearts + ' ❤️' }),
+          sourceLinks.length ? h('div', { class: 'yz-row' }, sourceLinks.map(function (l) { return h('button', { class: 'btn sm soft', text: 'Проверить цену: ' + l[0], on: { click: guard(function () { openUrl(l[1]); }) } }); })) : null,
+          h('span', { class: 'hint', text: (E.priceStatus(it) === 'indicative' ? 'Цена ориентировочная — подтвердите её по ссылке перед выдачей.' : 'Семейная награда без покупки.') }),
           h('div', { class: 'yz-row' }, [h('button', { class: 'btn sm', text: 'Сделать целью', on: { click: guard(function () { if (apply({ type: 'goal-add', id: E.goalId(it), title: it.t, price: hearts, rub: rub, select: true })) { dirty = true; toast('«' + it.t + '» станет целью ребёнка.'); openParent('shop'); } }) } }),
             h('button', { class: 'btn sm soft', text: hid ? 'Показать ребёнку' : 'Скрыть', on: { click: guard(function () { var c2 = E.loadCfg(LS); c2.hidden = hid ? c2.hidden.filter(function (x) { return x !== it.id; }) : c2.hidden.concat([it.id]); if (!E.saveCfg(LS, c2)) { toast('Не хватает памяти телефона, не сохранено.'); return; } openParent('shop'); }) } })])])]));
       });
     } else if (tab === 'money') {
-      var ri = h('input', { type: 'number', class: 'yz-in', value: String(rate), min: '1', max: '100', 'aria-label': 'Рублей за одно Сердце' });
       var bi = h('input', { type: 'number', class: 'yz-in', value: cfg.budget ? String(cfg.budget) : '', placeholder: '₽', min: '0', 'aria-label': 'Бюджет в месяц' });
       body.push(h('div', { class: 'panel stack g8' }, [h('b', { text: 'Как устроена экономика' }), h('p', { class: 'small', text: 'Ребёнок получает Сердца: за зарядку 1–10 ♥ (за качество движений), за дела и привычки 1–5 ♥ после вашего подтверждения. ' + s.settings.piggyPercent + '% каждой награды уходит в Копилку — это отложенные Сердца, вывести их на баланс можно только с вашего согласия. Копилка раз в неделю приносит ' + s.settings.interestPercent + '% Молниями (бонус за терпение), 1 ⚡ = ' + s.settings.exchangeRate + ' ♥. Подарки стоят Сердца. Когда ребёнок накопил, он просит подарок, вы покупаете его за рубли и подтверждаете запрос — Сердца списываются. Совет: награждайте за самостоятельность и старание, а не за оценки и не «за любовь»; бесплатные семейные награды («Вместе с семьёй») дети ценят не меньше покупок.' })]));
-      body.push(h('div', { class: 'panel stack g8' }, [h('b', { text: 'Курс: сколько рублей стоит одно Сердце' }), h('div', { class: 'yz-row' }, ['1 ♥ =', ri, '₽']),
-        h('p', { class: 'small', text: 'Ребёнок зарабатывает ≈ ' + er.perDay + ' ♥ в день (' + (er.measured ? 'по данным за последние две недели' : 'типично для начала') + '). Номинально это до ≈ ' + E.monthlyBudget(er.perDay, rate) + ' ₽ в месяц, если все Сердца потратить на покупки (из них ' + s.settings.piggyPercent + '% сначала откладывается в Копилку). На деле часть копится на большие цели и уходит на бесплатные семейные награды, поэтому траты обычно меньше.' }),
-        h('div', { class: 'yz-row' }, ['Мой бюджет на награды в месяц:', bi, '₽']),
-        h('div', { class: 'yz-row' }, [h('button', { class: 'btn sm soft', text: 'Подобрать курс под бюджет', on: { click: guard(function () { var b = Math.round(+bi.value); if (!(b > 0)) { toast('Укажите бюджет в рублях.'); return; } ri.value = String(E.suggestRate(b, er.perDay)); toast('Курс под бюджет: 1 ♥ = ' + ri.value + ' ₽. Нажмите «Сохранить».'); }) } }),
-          h('button', { class: 'btn sm', text: 'Сохранить', on: { click: guard(function () {
-            var c2 = E.loadCfg(LS), nr2 = E.clampRate(ri.value); c2.rate = nr2; c2.budget = Math.max(0, Math.round(+bi.value) || 0); if (!E.saveCfg(LS, c2)) { toast('Не хватает памяти телефона, курс не сохранён.'); return; }
-            toast('Курс сохранён: 1 ♥ = ' + nr2 + ' ₽. Новые цели будут считаться по нему, уже выбранные не изменятся.'); openParent('money');
-          }) } })]),
-        h('p', { class: 'hint', text: 'Цены уже выбранных целей при смене курса не меняются, чтобы ребёнок не потерял накопленный прогресс.' })]));
+      body.push(h('div', { class: 'panel stack g8' }, [h('b', { text: 'Единая стоимость наград' }),
+        h('div', { class: 'yz-note', text: '1 ❤️ Сердце = 1 ₽. 1 ⚡ Молния = 1 ❤️ = 1 ₽. Звёзды и кубки — только значки достижений, отдельной стоимости у них нет.' }),
+        h('p', { class: 'small', text: 'Ребёнок зарабатывает ≈ ' + er.perDay + ' ❤️ в день (' + (er.measured ? 'по данным за последние две недели' : 'типично для начала') + '). Номинально это до ≈ ' + E.monthlyBudget(er.perDay, 1) + ' ₽ в месяц, если все Сердца потратить на покупки (из них ' + s.settings.piggyPercent + '% сначала откладывается в Копилку). На деле часть копится на большие цели и уходит на бесплатные семейные награды, поэтому траты обычно меньше.' }),
+        h('div', { class: 'yz-row' }, ['Бюджет семьи на награды в месяц:', bi, '₽']),
+        h('button', { class: 'btn sm', text: 'Сохранить бюджет', on: { click: guard(function () {
+          var c2 = E.loadCfg(LS); c2.rate = 1; c2.budget = Math.max(0, Math.round(+bi.value) || 0); if (!E.saveCfg(LS, c2)) { toast('Не хватает памяти телефона, бюджет не сохранён.'); return; }
+          toast('Сохранено. Курс всегда 1 ❤️ = 1 ₽.'); openParent('money');
+        }) } }),
+        h('p', { class: 'hint', text: 'Курс фиксированный и не меняется от бюджета. Родитель утверждает стоимость каждого подарка и подтверждает его выдачу.' })]));
     } else if (tab === 'chat') {
       var cc = {}; try { cc = JSON.parse(LS.getItem('yz_pico_chat_v1') || '{}') || {}; } catch (e) { cc = {}; }
       var cu = h('input', { type: 'url', class: 'yz-in wide', placeholder: 'Адрес Светланы, например https://svetlana.example.ru', value: cc.url || '' });

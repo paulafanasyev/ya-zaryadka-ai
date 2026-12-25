@@ -78,7 +78,7 @@
   function int(v, d, mn, mx) { return Math.round(num(v, d, mn, mx)); }
   function sanitize(raw) {
     var s = isObj(raw) ? raw : {}, set = isObj(s.settings) ? s.settings : {}, now = Date.now();
-    var settings = { piggyPercent: int(set.piggyPercent, 10, 0, 50), interestPercent: int(set.interestPercent, 1, 0, 10), exchangeRate: int(set.exchangeRate, 1, 1, 10), hintIntervalSec: int(set.hintIntervalSec, 8, 4, 20), showSkeleton: typeof set.showSkeleton === 'boolean' ? set.showSkeleton : true, voice: typeof set.voice === 'boolean' ? set.voice : true, music: typeof set.music === 'boolean' ? set.music : true, skin: set.skin === 'blue' ? 'blue' : 'green' };
+    var settings = { piggyPercent: int(set.piggyPercent, 10, 0, 50), interestPercent: int(set.interestPercent, 1, 0, 10), exchangeRate: 1, hintIntervalSec: int(set.hintIntervalSec, 8, 4, 20), showSkeleton: typeof set.showSkeleton === 'boolean' ? set.showSkeleton : true, voice: typeof set.voice === 'boolean' ? set.voice : true, music: typeof set.music === 'boolean' ? set.music : true, skin: set.skin === 'blue' ? 'blue' : 'green' };
     var p = isObj(s.profile) ? s.profile : null;
     var profile = p && typeof p.name === 'string' && p.name.trim() ? { name: p.name.trim().slice(0, 24), age: int(p.age, 8, 4, 16), consent: p.consent === true } : null;
     var tasks = Array.isArray(s.tasks) ? s.tasks.filter(function (t) { return isObj(t) && typeof t.id === 'string' && typeof t.title === 'string' && CATS.indexOf(t.category) >= 0; }).map(function (t) { return { id: t.id, title: str(t.title, 60), category: t.category, hearts: int(t.hearts, 1, 1, 20) }; }) : DEFAULT_TASKS.slice();
