@@ -68,7 +68,21 @@ async function askModel(messages) {
     });
     if (!r.ok) { const e = new Error('ai_http_' + r.status); e.code = 502; throw e; }
     const j = await r.json();
-    return j?.choices?.[0]?.message?.content || '';
+    const message = j?.choices?.[0]?.message;
+    const content = message?.content;
+    console.info('pico_provider_reply', {
+      status: r.status,
+      model: j?.model || process.env.AI_MODEL || 'am/free',
+      contentType: typeof content,
+      contentIsArray: Array.isArray(content),
+      contentLength: typeof content === 'string' ? content.length : null,
+      finishReason: j?.choices?.[0]?.finish_reason || null,
+      hasUsage: !!j?.usage,
+    });
+    if (typeof content === 'string') return content;
+    if (Array.isArray(content)) return content.map((part) => typeof part === 'string' ? part : (part && typeof part.text === 'string' ? part.text : '')).filter(Boolean).join('\\n');
+    if (content && typeof content === 'object' && typeof content.text === 'string') return content.text;
+    return '';
   } finally {
     clearTimeout(timer);
   }
@@ -109,6 +123,9 @@ async function handler(req, res) {
   try {
     const raw = await askModel([{ role: 'system', content: PICO_SYSTEM }, ...history, { role: 'user', content: text }]);
     const answer = enforcePicoScope(raw);
+    if (answer === require('../_pico/scope.js').OFF_TOPIC) {
+      console.warn('pico_scope_fallback', { rawLength: raw.length, empty: !raw.trim() });
+    }
     const conversationId = typeof body.conversationId === 'string' && /^[\w-]{8,64}$/.test(body.conversationId) ? body.conversationId : randomUUID();
     return res.status(200).json({ answer, conversationId });
   } catch (err) {
