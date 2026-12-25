@@ -2,7 +2,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const handler = require('../api/pico/chat.js');
-const { enforcePicoScope, redactPersonal, OFF_TOPIC, PICO_SYSTEM, firstMathStep } = require('../api/_pico/scope.js');
+const { enforcePicoScope, enforceExerciseSafety, redactPersonal, OFF_TOPIC, PICO_SYSTEM, firstMathStep } = require('../api/_pico/scope.js');
 
 function mockRes() {
   const r = { code: 0, headers: {}, body: null, ended: false };
@@ -19,6 +19,13 @@ test('системный промпт держит тему Я-Зарядки и
   assert.match(PICO_SYSTEM, /ТОЛЬКО ЭТИ/);
   assert.match(PICO_SYSTEM, /ГОТОВЫХ ОТВЕТОВ НА ДОМАШКУ НЕ ДАВАЙ/);
   assert.match(PICO_SYSTEM, /не давай ссылок/);
+});
+
+test('опасная подсказка по приседанию заменяется безопасной инструкцией', () => {
+  const out = enforceExerciseSafety('Опускайся, пока колени не коснутся пола, даже если неприятно.', 'Как правильно приседать?');
+  assert.match(out, /стопы примерно на ширине плеч/);
+  assert.match(out, /Если больно — остановись/);
+  assert.doesNotMatch(out, /колени.*пола/);
 });
 
 test('ответ со ссылками на сторонние сервисы заменяется', () => {
