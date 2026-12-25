@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pico provider smoke</title>
+<main><h1>Проверка внешней модели Пико</h1><p id="state">Запуск проверки…</p><pre id="result"></pre></main>
+<script>
+(async function () {
+  const state = document.getElementById('state');
+  const out = document.getElementById('result');
+  try {
+    const response = await fetch('/api/pico/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text: 'Подскажи один безопасный шаг, чтобы правильно начать приседание, и задай мне вопрос.', history: [] })
+    });
+    const data = await response.json();
+    out.textContent = JSON.stringify({ status: response.status, answer: data.answer || null, error: data.error || null }, null, 2);
+    state.textContent = response.status === 200 && data.answer ? 'Ответ получен' : 'Ошибка ответа';
+    document.documentElement.dataset.smoke = state.textContent;
+  } catch (error) {
+    out.textContent = String(error);
+    state.textContent = 'Ошибка сети';
+  }
+})();
+</script></html>
