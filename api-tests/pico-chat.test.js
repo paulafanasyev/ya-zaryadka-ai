@@ -107,7 +107,7 @@ test('GET — проверка без ключей, PUT — 405, пустой т
 
 test('арифметика: Пико задаёт вопрос о первом шаге, не сообщает итог', () => {
   const answer = firstMathStep('надо 2+2+3');
-  assert.match(answer, /2 \\+ 2/);
+  assert.match(answer, /2 \+ 2/);
   assert.match(answer, /Как думаешь/);
   assert.ok(!answer.includes('7'));
   assert.match(firstMathStep('посчитай 4 + 3 * 2'), /3 × 2/);
@@ -122,7 +122,7 @@ test('сервер сам включает режим решения по шаг
     await handler(req({ text: '2+2+3' }), res);
     assert.equal(res.code, 200);
     assert.equal(res.body.mode, 'guided-math');
-    assert.match(res.body.answer, /2 \\+ 2/);
+    assert.match(res.body.answer, /2 \+ 2/);
     assert.ok(!res.body.answer.includes('7'));
   } finally { global.fetch = oldFetch; }
 });
