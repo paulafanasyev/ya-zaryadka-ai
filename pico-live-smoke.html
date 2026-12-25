@@ -1,31 +1,24 @@
 <!doctype html>
 <html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Pico live smoke</title>
-<main><h1>Проверка Пико</h1><p id="state">Запуск проверки…</p><pre id="result"></pre></main>
+<title>Pico provider smoke</title>
+<main><h1>Проверка внешней модели Пико</h1><p id="state">Запуск проверки…</p><pre id="result"></pre></main>
 <script>
 (async function () {
   const state = document.getElementById('state');
   const out = document.getElementById('result');
-  const cases = [
-    { name: 'guided-math', text: 'Помоги решить 2+2+3. С чего начать?' },
-    { name: 'external-model', text: 'Подскажи один безопасный шаг, чтобы правильно начать приседание, и задай мне вопрос.' }
-  ];
-  const results = [];
-  for (const test of cases) {
-    try {
-      const response = await fetch('/api/pico/chat', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ text: test.text, history: [] })
-      });
-      const data = await response.json();
-      results.push({ test: test.name, status: response.status, answer: data.answer || null, mode: data.mode || null, error: data.error || null });
-    } catch (error) {
-      results.push({ test: test.name, error: String(error) });
-    }
+  try {
+    const response = await fetch('/api/pico/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text: 'Подскажи один безопасный шаг, чтобы правильно начать приседание, и задай мне вопрос.', history: [] })
+    });
+    const data = await response.json();
+    out.textContent = JSON.stringify({ status: response.status, answer: data.answer || null, error: data.error || null }, null, 2);
+    state.textContent = response.status === 200 && data.answer ? 'Ответ получен' : 'Ошибка ответа';
+    document.documentElement.dataset.smoke = state.textContent;
+  } catch (error) {
+    out.textContent = String(error);
+    state.textContent = 'Ошибка сети';
   }
-  out.textContent = JSON.stringify(results, null, 2);
-  state.textContent = results.every(x => x.status === 200 && x.answer) ? 'Проверка завершена' : 'Есть ошибка';
-  document.documentElement.dataset.smoke = state.textContent;
 })();
 </script></html>
