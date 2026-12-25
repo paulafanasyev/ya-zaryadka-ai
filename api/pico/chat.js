@@ -12,7 +12,7 @@
  */
 'use strict';
 const { randomUUID } = require('node:crypto');
-const { PICO_SYSTEM, OFF_TOPIC, enforcePicoScope, redactPersonal, firstMathStep } = require('../_pico/scope.js');
+const { PICO_SYSTEM, OFF_TOPIC, enforcePicoScope, enforceExerciseSafety, redactPersonal, firstMathStep } = require('../_pico/scope.js');
 
 const ALLOWED_ORIGINS = [
   'https://xn----8sbapnu4bzhe.xn--p1ai',
@@ -134,7 +134,7 @@ async function handler(req, res) {
 
   try {
     const raw = await askModel([{ role: 'system', content: PICO_SYSTEM }, ...history, { role: 'user', content: text }]);
-    const answer = enforcePicoScope(raw);
+    const answer = enforceExerciseSafety(enforcePicoScope(raw), text);
     if (answer === OFF_TOPIC) {
       console.warn('pico_scope_fallback', { rawLength: raw.length, empty: !raw.trim() });
     }
