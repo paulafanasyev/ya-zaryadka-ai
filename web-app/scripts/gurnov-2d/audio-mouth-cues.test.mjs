@@ -79,3 +79,14 @@ test("rejects negative cue start and cue end beyond audio", () => {
   assert(errors.some(x => x.includes("0 <= startMs < endMs")));
   assert(errors.some(x => x.includes("exceeds audioDurationMs")));
 });
+
+test("accepts cues that exactly cover audio boundaries and touch at half-open edges", () => {
+  const payload = {
+    audioDurationMs: 100,
+    cues: [
+      { startMs: 0, endMs: 40, mouthFrame: "open" },
+      { startMs: 40, endMs: 100, mouthFrame: "wide" },
+    ],
+  };
+  assert.deepEqual(validate(payload), []);
+});
