@@ -90,3 +90,17 @@ test("accepts cues that exactly cover audio boundaries and touch at half-open ed
   };
   assert.deepEqual(validate(payload), []);
 });
+
+test("rejects non-integer and non-finite end timestamps", () => {
+  const fractional = validate({
+    audioDurationMs: 100,
+    cues: [{ startMs: 10, endMs: 20.5, mouthFrame: "open" }],
+  });
+  assert(fractional.some(x => x.includes("endMs must be a finite integer")));
+
+  const infinite = validate({
+    audioDurationMs: 100,
+    cues: [{ startMs: 10, endMs: Infinity, mouthFrame: "open" }],
+  });
+  assert(infinite.some(x => x.includes("endMs must be a finite integer")));
+});
