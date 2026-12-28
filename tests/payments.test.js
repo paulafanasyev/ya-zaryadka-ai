@@ -42,6 +42,14 @@ test('Alfa acquiring base rejects HTTP and unapproved hosts', () => {
   }
 });
 
+test('Mobile-only navigation CTA stays hidden on desktop and visible in the open mobile menu', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const css = fs.readFileSync(path.join(__dirname, '..', 'assets/site/site.css'), 'utf8');
+  assert.match(css, /\.links a\.m-cta\s*\{\s*display:\s*none\s*\}/);
+  assert.match(css, /\.links\.open \.m-cta\s*\{[^}]*display:\s*flex/);
+});
+
 test('Parent feature cards keep text in a responsive, non-overflowing grid', () => {
   const fs = require('node:fs');
   const path = require('node:path');
