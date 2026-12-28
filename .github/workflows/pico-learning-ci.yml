@@ -14,6 +14,7 @@ on:
       - 'web-app/app.js'
       - 'web-app/parent-account.js'
       - 'web-app/index.html'
+      - 'web-app/sw.js'
       - 'web-app/tests/exercises.test.cjs'
       - 'web-app/tests/pico-learning.test.cjs'
       - 'web-app/tests/pico-drawing.test.cjs'
@@ -43,6 +44,7 @@ jobs:
           node --check api/pico/chat.js
           node --check api/_pico/scope.js
           node --check web-app/assets/pico/pico-chat.js
+          node --check web-app/assets/pico/ai-settings.js
           node --check web-app/assets/pico/tutor.js
           node --check web-app/assets/pico/learning-data.js
           node --check web-app/assets/pico/ui.js
