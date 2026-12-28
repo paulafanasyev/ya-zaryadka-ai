@@ -20,10 +20,10 @@
   function ageBand(age) { return age <= 6 ? 0 : age <= 10 ? 1 : 2; }
   function targetFor(ex, age) { return Math.max(3, ex.norms[ageBand(age)]); }
   var PROGRAMS = [
-    { id: 'morning', name: 'Утренняя зарядка', description: '5 упражнений для бодрого утра', exercises: ['arms', 'squat', 'jack', 'bend', 'heron'] },
-    { id: 'easy', name: 'Весёлый старт', description: 'Лёгкая зарядка для малышей 4–7 лет', exercises: ['twist', 'trunk', 'arms', 'knees', 'plane'] },
+    { id: 'morning', name: 'Утренняя зарядка', description: '6 упражнений для бодрого утра', exercises: ['arms', 'pushup', 'squat', 'jack', 'bend', 'heron'] },
+    { id: 'easy', name: 'Весёлый старт', description: '6 лёгких упражнений для детей 4–7 лет', exercises: ['twist', 'trunk', 'arms', 'pushup', 'knees', 'plane'] },
     { id: 'power', name: 'Сила и ловкость', description: 'Для тех, кто хочет посильнее', exercises: ['squat', 'pushup', 'punch', 'toes', 'knees', 'heron'] },
-    { id: 'all', name: 'Все базовые упражнения', description: '10 основных упражнений по очереди', exercises: ['arms', 'twist', 'trunk', 'squat', 'pushup', 'jack', 'bend', 'knees', 'toes', 'punch', 'plane', 'heron'] }
+    { id: 'all', name: 'Все базовые упражнения', description: '12 основных упражнений по очереди', exercises: ['arms', 'twist', 'trunk', 'squat', 'pushup', 'jack', 'bend', 'knees', 'toes', 'punch', 'plane', 'heron'] }
   ];
   var FRAME_HINTS = { no_person: 'Встань перед камерой, я тебя пока не вижу.', too_close: 'Отойди чуть назад, чтобы я видел тебя целиком, от головы до ног.', too_far: 'Подойди немного ближе к телефону.', multiple: 'Я вижу несколько человек. Пусть в кадре останется один спортсмен.', dark: 'Здесь темновато. Включи свет, пожалуйста.' };
   var STATUS_LABEL = { init: 'Готовлюсь', ok: 'Вижу тебя', no_person: 'Не вижу тебя', too_close: 'Слишком близко', too_far: 'Слишком далеко', multiple: 'Несколько людей', dark: 'Темно' };
