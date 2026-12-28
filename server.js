@@ -4,8 +4,23 @@ const app = express();
 app.disable('x-powered-by');
 app.use(express.json({ limit: '1mb', strict: true }));
 app.use(express.urlencoded({ extended: false, limit: '32kb' }));
+const { cors } = require('./api/_lib/common');
+app.use('/api', (req, res, next) => {
+  cors(req, res);
+  if (req.method === 'OPTIONS') return res.status(204).end();
+  if (['/pico/chat', '/champion-video'].includes(req.path)) return next();
+  if (process.env.YZ_CLOUD_ENABLED !== 'true') {
+    return res.status(503).json({
+      error: 'cloud_features_disabled',
+      message: 'Облачные функции включаются только после подтверждения российского размещения и обновления документов о персональных данных.'
+    });
+  }
+  return next();
+});
 
 const routes = [
+  ['/api/pico/chat', require('./api/pico/chat')],
+  ['/api/champion-video', require('./api/champion-video')],
   ['/api/auth/register', require('./api/auth/register')],
   ['/api/auth/login', require('./api/auth/login')],
   ['/api/auth/me', require('./api/auth/me')],

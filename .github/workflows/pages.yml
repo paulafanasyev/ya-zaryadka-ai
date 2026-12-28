@@ -44,11 +44,17 @@ jobs:
           rsync -a --exclude='.git/' --exclude='.github/' --exclude='api/' --exclude='migrations/' --exclude='deploy/' --exclude='tests/' --exclude='node_modules/' --exclude='package.json' --exclude='server.js' --exclude='Dockerfile' --exclude='docker-compose.yml' --exclude='.env.example' --exclude='docs/stream-statistics-acquiring.md' --exclude='yz-runtime-transfer.txt' --exclude='web-app/node_modules/' --exclude='web-app/android/' --exclude='web-app/ios/' ./ site/
 
           test -f site/index.html
+          test -f site/parent.html
+          test -f site/admin.html
+          test -f site/platform-config.js
           test -f site/privacy.html
           test -f site/terms.html
           test -f site/web-app/index.html
           test -f site/web-app/app.js
           test -f site/web-app/core.js
+          test -f site/web-app/platform-config.js
+          test -f site/web-app/cloud-sync.js
+          test -f site/web-app/live.html
           test -f site/web-app/detector.js
           test -f site/web-app/style.css
           test -f site/web-app/assets/tts/piko-tts.js
