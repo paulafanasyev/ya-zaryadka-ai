@@ -24,7 +24,7 @@ Vercel/GitHub Pages можно оставить для статических ф
 3. Подготовить длинный случайный пароль PostgreSQL (base64url без символов `@`, `/`, `:`), точный email администратора и разрешённые веб-origin.
 4. После документальной проверки российского размещения БД установить `YZ_DATA_LOCATION_CONFIRMED=true`. До завершения проверки оставить `false`.
 5. Выполнить `docker compose up -d --build`.
-6. Применить миграцию: `docker compose exec -T db psql -U yz_app -d ya_zaryadka < migrations/001_stream_platform.sql`.
+6. Применить миграцию: `docker compose exec -T db psql -U yz_app -d ya_zaryadka < backend/migrations/001_stream_platform.sql`.
 7. Настроить Nginx по шаблону `deploy/nginx/ya-zaryadka-api.conf.example`, TLS-сертификат и проксирование на `127.0.0.1:3100`.
 8. Проверить `https://API_HOST/health`. Только после успешной проверки БД и политики установить `YZ_CLOUD_ENABLED=true`.
 9. Записать HTTPS origin API в `platform-config.js` и `web-app/platform-config.js` (без завершающего `/api`). После этого пересобрать и опубликовать веб/Android-клиент.

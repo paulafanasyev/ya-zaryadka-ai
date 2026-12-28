@@ -1,7 +1,7 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { tbankToken, timingSafeHex, alfaBase } = require('../api/_lib/payments');
+const { tbankToken, timingSafeHex, alfaBase } = require('../backend/api/_lib/payments');
 
 test('T-Bank token calculation is independent of property order', () => {
   const left = { TerminalKey:'TERMINAL', Amount:100, OrderId:'order-1', Data:{ignored:true} };
