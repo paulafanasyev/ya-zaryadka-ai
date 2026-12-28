@@ -95,8 +95,8 @@ s1 = JSON.parse(localStorage.getItem(C.STORAGE_KEY));
 if (!s1.taskLogs.some((l) => l.taskId === "study-finance" && l.status === "pending")) fail("урок финансовой грамотности не ушёл на подтверждение родителю");
 // галерея: на экран подгружаются карточки раскрасок с возрастной фильтрацией
 UI.openColoringGallery();
-await new Promise((resolve) => setImmediate(resolve));
-if (!/\b\d{3,}\s+рисунков\b/i.test(ov().textContent)) fail("каталог раскрасок не загрузился или содержит меньше 100 рисунков");
+for (let i = 0; i < 10 && !/\b\d{3,}\s+рисунков\b/i.test(ov().textContent); i++) await new Promise((resolve) => setImmediate(resolve));
+if (!/\b\d{3,}\s+рисунков\b/i.test(ov().textContent)) fail("каталог раскрасок не загрузился или содержит меньше 100 рисунков: " + ov().textContent);
 if (ov().querySelectorAll("img").length < 1) fail("нет локальных превью раскрасок");
 btn("Осьминожка").click();
 if (!/Осьминожка/.test(ov().textContent)) fail("не открылся выбранный рисунок для раскрашивания");
