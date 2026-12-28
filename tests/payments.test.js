@@ -61,7 +61,7 @@ test('Parent feature cards keep text in a responsive, non-overflowing grid', () 
   assert.match(css, /\.p-list h3\s*\{[\s\S]*?overflow-wrap:\s*anywhere/);
   assert.match(css, /\.p-list p\s*\{[\s\S]*?line-height:\s*1\.55/);
   assert.match(css, /@media\s*\(max-width:\s*640px\)[\s\S]*?\.parents\s*\{\s*grid-template-columns:\s*minmax\(0,\s*1fr\)/);
-  assert.match(page, /assets\/site\/site\.css\?v=8/);
+  assert.match(page, /assets\/site\/site\.css\?v=9/);
   for (const heading of [
     'Камера только для движений',
     'Родительский режим под PIN',
