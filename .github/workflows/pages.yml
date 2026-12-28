@@ -41,7 +41,7 @@ jobs:
           set -euo pipefail
           rm -rf site
           mkdir -p site
-          rsync -a --exclude='.git/' --exclude='.github/' --exclude='yz-runtime-transfer.txt' --exclude='web-app/node_modules/' --exclude='web-app/android/' --exclude='web-app/ios/' ./ site/
+          rsync -a --exclude='.git/' --exclude='.github/' --exclude='api/' --exclude='migrations/' --exclude='deploy/' --exclude='tests/' --exclude='node_modules/' --exclude='package.json' --exclude='server.js' --exclude='Dockerfile' --exclude='docker-compose.yml' --exclude='.env.example' --exclude='docs/stream-statistics-acquiring.md' --exclude='yz-runtime-transfer.txt' --exclude='web-app/node_modules/' --exclude='web-app/android/' --exclude='web-app/ios/' ./ site/
 
           test -f site/index.html
           test -f site/privacy.html

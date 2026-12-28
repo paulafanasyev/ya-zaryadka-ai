@@ -11,6 +11,7 @@ const required = [
   "app.js",
   "core.js",
   "cloud-sync.js",
+  "platform-config.js",
   "live.html",
   "detector.js",
   ...PICO,
@@ -67,12 +68,13 @@ if (cap.appName !== "ЯЗарядка AI") throw new Error("Unexpected appName")
 // Всё, что подключает index.html, должно лежать там, куда сборка APK копирует файлы (корень www и assets/).
 const html = await readFile("index.html", "utf8");
 if (!html.includes('src="assets/champions/champions.js"')) throw new Error("index.html does not load the Champions catalog");
+if (html.indexOf('src="platform-config.js"') < 0 || html.indexOf('src="platform-config.js"') > html.indexOf('src="cloud-sync.js"')) throw new Error("platform-config.js must load before cloud-sync.js");
 for (const m of html.matchAll(/(?:src|href)="([^"]+\.(?:js|css))"/g)) {
   if (!/^(assets\/|[\w-]+\.(js|css)$)/.test(m[1])) throw new Error(`index.html: ${m[1]} не попадёт в APK`);
   if (!/^assets\/tts\//.test(m[1])) await access(m[1], constants.R_OK);
 }
 
-for (const file of ["app.js", "core.js", "detector.js", "etalon.js", "assets/champions/champions.js", ...PICO]) {
+for (const file of ["app.js", "core.js", "cloud-sync.js", "platform-config.js", "detector.js", "etalon.js", "assets/champions/champions.js", ...PICO]) {
   const r = spawnSync(process.execPath, ["--check", file], { encoding: "utf8" });
   if (r.status !== 0) {
     process.stderr.write(r.stderr || "");

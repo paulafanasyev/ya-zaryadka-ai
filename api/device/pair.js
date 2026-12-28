@@ -1,7 +1,17 @@
 'use strict';
 const { cors, send, body, hash, newToken, query, method } = require('../_lib/common');
+const attempts = new Map();
+function limited(req) {
+  const ip=String(req.headers['x-forwarded-for']||'unknown').split(',')[0].trim();
+  const now=Date.now(), item=attempts.get(ip)||{count:0,at:now};
+  if(now-item.at>60_000){item.count=0;item.at=now;}
+  item.count++;attempts.set(ip,item);
+  if(attempts.size>5000){for(const [key,value] of attempts) if(now-value.at>60_000) attempts.delete(key);}
+  return item.count>8;
+}
 module.exports = async function handler(req, res) {
   cors(req, res); if (!method(req, res, ['POST'])) return;
+  if (limited(req)) return send(res, 429, { error: 'pair_rate_limited' });
   const input = body(req), code = String(input.code || '').replace(/\D/g,'').slice(0,6), label = String(input.deviceLabel || 'Android').slice(0,60);
   if (!/^\d{6}$/.test(code)) return send(res, 400, { error: 'pair_code_invalid' });
   try {

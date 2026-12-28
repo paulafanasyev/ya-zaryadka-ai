@@ -58,7 +58,7 @@ jobs:
           set -euo pipefail
           rm -rf www
           mkdir -p www/assets www/fonts
-          cp index.html app.js core.js cloud-sync.js detector.js style.css bg-green.jpg bg-lines.png privacy.html live.html www/
+          cp index.html app.js core.js platform-config.js cloud-sync.js detector.js style.css bg-green.jpg bg-lines.png privacy.html live.html www/
           cp manifest.webmanifest www/
           cp -R assets/. www/assets/
           cp -R fonts/. www/fonts/

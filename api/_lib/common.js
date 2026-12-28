@@ -12,11 +12,11 @@ const ALLOWED_ORIGINS = new Set([
 ]);
 function cors(req, res) {
   const origin = req.headers.origin;
-  if (origin && (ALLOWED_ORIGINS.has(origin) || /^https:\/\/ya-zaryadka[a-z0-9-]*\.vercel\.app$/.test(origin))) {
+  if (origin && ALLOWED_ORIGINS.has(origin)) {
     res.setHeader('Access-Control-Allow-Origin', origin);
     res.setHeader('Vary', 'Origin');
     res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
-    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PATCH, OPTIONS');
     res.setHeader('Access-Control-Max-Age', '86400');
   }
   res.setHeader('Cache-Control', 'no-store');

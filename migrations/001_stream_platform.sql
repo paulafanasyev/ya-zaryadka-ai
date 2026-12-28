@@ -1,5 +1,5 @@
 -- Я-Зарядка AI: accounts, children, sync, live streams and acquiring.
--- Apply once to the Neon PostgreSQL database connected as DATABASE_URL.
+-- Apply once to the PostgreSQL instance hosted in the approved Russian Federation data center.
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
 
 CREATE TABLE IF NOT EXISTS parents (
@@ -27,6 +27,7 @@ CREATE TABLE IF NOT EXISTS children (
   display_name text NOT NULL,
   age smallint NOT NULL CHECK (age BETWEEN 4 AND 16),
   consent_at timestamptz NOT NULL,
+  consent_version text NOT NULL,
   created_at timestamptz NOT NULL DEFAULT now(),
   archived_at timestamptz
 );

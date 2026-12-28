@@ -1,0 +1,40 @@
+name: Validate Я-Зарядка AI platform changes
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [feat/stream-statistics-bank-acquiring]
+
+permissions:
+  contents: read
+
+jobs:
+  platform:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install API dependencies
+        run: npm install --ignore-scripts --no-audit --no-fund
+      - name: Check JavaScript syntax
+        run: |
+          set -euo pipefail
+          node --check server.js
+          find api -type f -name '*.js' -print0 | xargs -0 -n1 node --check
+          node --check web-app/app.js
+          node --check web-app/cloud-sync.js
+          node --check web-app/platform-config.js
+      - name: Test payment adapter utilities
+        run: npm test
+      - name: Verify safe defaults
+        run: |
+          grep -q '^YZ_DATA_LOCATION_CONFIRMED=false$' .env.example
+          grep -q '^YZ_CLOUD_ENABLED=false$' .env.example
+          grep -q '^YZ_PAYMENTS_ENABLED=false$' .env.example
+          grep -q "consent_version text NOT NULL" migrations/001_stream_platform.sql
+          ! grep -q "ya-zaryadka-ai.vercel.app/api" parent.html admin.html web-app/live.html web-app/cloud-sync.js

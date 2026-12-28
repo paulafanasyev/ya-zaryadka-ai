@@ -1,14 +1,14 @@
 (function (root) {
   'use strict';
-  var API = 'https://ya-zaryadka-ai.vercel.app/api';
+  var API = root.YZ_API_BASE ? root.YZ_API_BASE.replace(/\/$/,'') + '/api' : '';
   var KEY = 'yz_child_device_token_v1';
   function token() { try { return localStorage.getItem(KEY) || ''; } catch (_) { return ''; } }
   function isPaired() { return token().length >= 32; }
   async function request(path, payload) {
-    var t = token();
+    if (!API) throw new Error('Облачный сервер ещё не подключён. Локальная работа приложения доступна.');
     var response = await fetch(API + path, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + t },
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token() },
       body: JSON.stringify(payload)
     });
     var data = await response.json().catch(function () { return {}; });
@@ -27,15 +27,17 @@
     return request('/device/sync', { sessions: sessions.slice(0, 100) });
   }
   async function syncFromLocal() {
-    if (!isPaired() || !navigator.onLine) return;
+    if (!isPaired() || !navigator.onLine || !API) return;
     try { await syncSessions(readLocalSessions()); } catch (_) { /* local mode remains available */ }
   }
   async function pair(code) {
     var value = String(code || '').replace(/\D/g, '');
+    if (!API) throw new Error('Облачный сервер ещё не подключён.');
     if (!/^\d{6}$/.test(value)) throw new Error('Введите шестизначный код привязки');
     if (!navigator.onLine) throw new Error('Для привязки нужно подключение к интернету');
     var response = await fetch(API + '/device/pair', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ code: value, deviceLabel: /Android/i.test(navigator.userAgent) ? 'Android' : 'Web app' })
     });
     var data = await response.json().catch(function () { return {}; });

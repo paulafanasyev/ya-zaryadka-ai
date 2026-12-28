@@ -8,7 +8,7 @@ module.exports = async function handler(req, res) {
     const input = body(req);
     const sessions = (Array.isArray(input.sessions) ? input.sessions : []).slice(0,100).map(s => ({
       client_session_id: String(s.id || '').slice(0,80),
-      occurred_at: new Date(Number(s.at)).toISOString(),
+      occurred_at: Number.isFinite(Number(s.at)) && Number(s.at) > 0 ? new Date(Number(s.at)).toISOString() : '',
       program: String(s.program || 'Зарядка').slice(0,60),
       repetitions: Math.max(0,Math.min(10000,Math.round(Number(s.reps)||0))),
       accuracy: Math.max(0,Math.min(100,Math.round(Number(s.accuracy)||0))),

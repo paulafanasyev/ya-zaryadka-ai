@@ -3,6 +3,7 @@ const express = require('express');
 const app = express();
 app.disable('x-powered-by');
 app.use(express.json({ limit: '1mb', strict: true }));
+app.use(express.urlencoded({ extended: false, limit: '32kb' }));
 
 const routes = [
   ['/api/auth/register', require('./api/auth/register')],

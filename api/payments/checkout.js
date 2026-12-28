@@ -3,6 +3,13 @@ const crypto = require('node:crypto');
 const { cors,send,body,requireParent,query,method }=require('../_lib/common');
 const {tbankToken,alfaBase,postJson,postForm}=require('../_lib/payments');
 const APP=()=>String(process.env.YZ_PUBLIC_APP_URL||'https://paulafanasyev.github.io/ya-zaryadka-ai').replace(/\/$/,'');
+const API=()=>{
+  const value=String(process.env.YZ_API_PUBLIC_URL||'').trim();
+  if(!value) throw new Error('payment_callback_api_url_missing');
+  const url=new URL(value);
+  if(url.protocol!=='https:' || url.pathname!=='/' || url.search || url.hash) throw new Error('payment_callback_api_url_invalid');
+  return url.origin;
+};
 module.exports=async function handler(req,res) {
   cors(req,res); if(!method(req,res,['POST'])) return;
   try {
@@ -27,7 +34,7 @@ module.exports=async function handler(req,res) {
       const terminal=process.env.TBANK_TERMINAL_KEY, password=process.env.TBANK_PASSWORD, apiToken=process.env.TBANK_API_TOKEN;
       if(!terminal||!password||!apiToken) return send(res,503,{error:'tbank_not_configured'});
       const payload={TerminalKey:terminal,Amount:plan.amount_kopeks,OrderId:orderId,Description:String(plan.title).slice(0,140),PayType:'O',
-        NotificationURL:APP()+'/api/payments/notify/tbank',
+        NotificationURL:API()+'/api/payments/notify/tbank',
         SuccessURL:returnUrl,FailURL:returnUrl};
       payload.Token=tbankToken(payload,password);
       const data=await postJson('https://securepay.tinkoff.ru/v2/Init',payload,{Authorization:'Bearer '+apiToken});
@@ -42,7 +49,7 @@ module.exports=async function handler(req,res) {
         userName,password,orderNumber:orderId,amount:String(plan.amount_kopeks),
         returnUrl,description:String(plan.title).slice(0,100),language:'ru'
       });
-      if(data.errorCode!=='0'||!data.formUrl||!data.orderId) throw new Error('alfa_register_failed');
+      if(String(data.errorCode)!=='0'||!data.formUrl||!data.orderId) throw new Error('alfa_register_failed');
       paymentUrl=data.formUrl;
       await query(`UPDATE payment_orders SET status='pending',provider_order_id=$2,payment_url=$3,updated_at=now() WHERE id=$1`,[orderId,String(data.orderId),paymentUrl]);
     }
