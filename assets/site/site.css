@@ -372,6 +372,8 @@ footer{padding:56px 0 48px;color:var(--snow)}
   .day{grid-template-columns:1fr 1fr;row-gap:40px}.day::before{display:none}
 }
 .m-cta{display:none}
+/* The generic .links a display rule must not expose the mobile-only CTA on desktop. */
+.links a.m-cta{display:none}
 @media (max-width:640px){
   :root{--wrap:calc(100% - 24px);--r-lg:28px;--inset:22px}
   body{font-size:1rem}
