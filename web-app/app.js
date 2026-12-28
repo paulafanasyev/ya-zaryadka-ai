@@ -47,7 +47,7 @@ async function verifyPin(pin) {
 }
 
 // ---------- UI state ----------
-var ui = { tab: 'home', screen: null, ob: 0, obName: '', obAge: 8, obConsent: false, obSkin: null, deedCat: 'deed', parentUntil: 0, ptab: 'inbox', pin: '', pinMode: null, pinFirst: '', pinMsg: '', pinBusy: false, confirmDel: false, result: null, menuView: null, championReturnTab: 'workout' };
+var ui = { tab: 'home', coloringCat: '', screen: null, ob: 0, obName: '', obAge: 8, obConsent: false, obSkin: null, deedCat: 'deed', parentUntil: 0, ptab: 'inbox', pin: '', pinMode: null, pinFirst: '', pinMsg: '', pinBusy: false, confirmDel: false, result: null, menuView: null, championReturnTab: 'workout' };
 var PARENT_TTL = 15 * 60 * 1000;
 function parentOpen() { return Date.now() < ui.parentUntil; }
 function touchParent() { if (parentOpen()) ui.parentUntil = Date.now() + PARENT_TTL; }
@@ -359,7 +359,7 @@ function toast(msg) { var old = $('.toast'); if (old) old.remove(); var el = doc
 
 // ---------- render ----------
 function pendingCount() { return state.taskLogs.filter(function (l) { return l.status === 'pending'; }).length + state.requests.filter(function (r) { return r.status === 'pending'; }).length; }
-var TABS = [['home', 'home', 'Главная'], ['rewards', 'award', 'Награды'], ['workout', 'run', 'Зарядка'], ['deeds', 'thumb', 'Дела'], ['menu', 'grid', 'Меню']];
+var TABS = [['home', 'home', 'Главная'], ['rewards', 'award', 'Награды'], ['workout', 'run', 'Зарядка'], ['deeds', 'thumb', 'Дела'], ['creative', 'flower', 'Творчество'], ['menu', 'grid', 'Меню']];
 function render() {
   var main = $('#main'), tabs = $('#tabs');
   if (S && ui.screen === 'session') return;
@@ -372,7 +372,7 @@ function render() {
   else if (ui.screen === 'parent') { html = parentOpen() ? vParent() : vPin(); tabs.hidden = true; }
   else {
     tabs.hidden = false;
-    html = ui.tab === 'home' ? vHome() : ui.tab === 'rewards' ? vRewards() : ui.tab === 'workout' ? vWorkout() : ui.tab === 'deeds' ? vDeeds() : vMenu();
+    html = ui.tab === 'home' ? vHome() : ui.tab === 'rewards' ? vRewards() : ui.tab === 'workout' ? vWorkout() : ui.tab === 'deeds' ? vDeeds() : ui.tab === 'creative' ? vColoring() : vMenu();
   }
   main.innerHTML = html;
   main.className = (light ? 'paper' : 'dark') + (tabs.hidden ? ' notabs' : '');
@@ -465,10 +465,10 @@ function vWorkout() {
   var championCard = champion ? '<button class="card prog champion-prog" data-act="champion-open"><span class="pnum champion-star" aria-hidden="true">★</span><div class="pbody"><b class="ptitle">Зарядка чемпионов</b><span class="hint">Первый участник — ' + esc(champion.name) + '</span><span class="hint">' + esc(champion.description) + '</span><div class="chips"><span class="chip">Полный комплекс</span><span class="chip">Тренировка с Пико</span></div></div><span class="pgo">' + IC.play + '</span></button>' : '';
   return hdr('<h1 class="hdr-t">Зарядка</h1><p class="hdr-s">Выбери программу. Пико посчитает повторы и подскажет технику.</p>') + '<div class="page">' + championCard +
     progs.map(function (p, i) {
-      var secs = p.exercises.reduce(function (a, k) { var e = C.EXERCISES[k]; return a + (e.unit === 'сек' ? C.targetFor(e, age) : C.targetFor(e, age) * 2.2) + 8; }, 0);
+      var secs = p.exercises.reduce(function (a, k) { var e = C.exerciseForAge ? C.exerciseForAge(k, age) : C.EXERCISES[k]; return a + (e.unit === 'сек' ? C.targetFor(e, age) : C.targetFor(e, age) * 2.2) + 8; }, 0);
       var mins = Math.max(2, Math.round(secs / 60));
       return '<button class="card prog" data-act="prep" data-arg="' + p.id + '"><span class="pnum">' + p.exercises.length + '</span><div class="pbody"><b class="ptitle">' + esc(p.name) + (i === 0 ? ' <em class="tagp">для тебя</em>' : '') + '</b><span class="hint">' + esc(p.description) + ' · ~' + mins + ' мин</span><div class="chips">' +
-        p.exercises.slice(0, 4).map(function (k) { return '<span class="chip">' + esc(C.EXERCISES[k].name) + '</span>'; }).join('') + (p.exercises.length > 4 ? '<span class="chip">+' + (p.exercises.length - 4) + '</span>' : '') + '</div></div><span class="pgo">' + IC.play + '</span></button>';
+        p.exercises.slice(0, 4).map(function (k) { var ex = C.exerciseForAge ? C.exerciseForAge(k, age) : C.EXERCISES[k]; return '<span class="chip">' + esc(ex.name) + '</span>'; }).join('') + (p.exercises.length > 4 ? '<span class="chip">+' + (p.exercises.length - 4) + '</span>' : '') + '</div></div><span class="pgo">' + IC.play + '</span></button>';
     }).join('') + '</div>';
 }
 
@@ -851,7 +851,7 @@ function later(fn, ms) { var my = S; var id = setTimeout(function () { if (S ===
 function nextExercise() {
   S.idx++;
   if (S.idx >= S.prog.exercises.length) return endSession();
-  var ex = C.EXERCISES[S.prog.exercises[S.idx]];
+  var ex = C.exerciseForAge ? C.exerciseForAge(S.prog.exercises[S.idx], state.profile.age) : C.EXERCISES[S.prog.exercises[S.idx]];
   var routineMove = S.championRoutine ? S.championMovements[S.idx] : null;
   S.ex = ex; S.target = C.targetFor(ex, state.profile.age); S.det = YZ.createDetector(ex.kind); S.cur = []; S.n = 0; S.phase = 'prep';
   $('#exStep').textContent = (S.championRoutine ? 'Движение ' : 'Упражнение ') + (S.idx + 1) + ' из ' + S.prog.exercises.length;
