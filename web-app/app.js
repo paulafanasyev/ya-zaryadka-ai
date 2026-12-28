@@ -744,8 +744,22 @@ function pInbox() {
   var logs = state.taskLogs.filter(function (l) { return l.status === 'pending'; }), reqs = state.requests.filter(function (r) { return r.status === 'pending'; });
   if (!logs.length && !reqs.length) return '<p class="empty">Всё разобрано. Новые дела и запросы ребёнка появятся здесь.</p>';
   var row = function (title, sub, a, id) { return '<div class="item"><div class="grow"><b>' + esc(title) + '</b><div class="small muted">' + sub + '</div></div><button class="btn sm danger" data-act="' + a + '-no" data-arg="' + esc(id) + '" aria-label="Отклонить">Нет</button><button class="btn sm" data-act="' + a + '-yes" data-arg="' + esc(id) + '">Да</button></div>'; };
+  var drawingGallery = '';
+  if (logs.some(function (l) { return l.taskId === 'art-draw'; })) {
+    var images = [];
+    try {
+      var saved = JSON.parse(localStorage.getItem('yz_gallery_v1') || '[]');
+      if (Array.isArray(saved)) images = saved.filter(function (src) {
+        return typeof src === 'string' && src.length <= 60000 && /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(src);
+      }).slice(0, 6);
+    } catch (e) { images = []; }
+    drawingGallery = '<div class="panel stack g8"><b>Недавние рисунки ребёнка</b>' +
+      (images.length ? '<div class="row" style="flex-wrap:wrap;gap:8px">' + images.map(function (src) { return '<img src="' + src + '" alt="Рисунок ребёнка" style="width:76px;height:76px;object-fit:cover;border-radius:12px;border:1px solid var(--line)">'; }).join('') + '</div>' :
+        '<p class="small muted">Сохранённые рисунки на этом устройстве не найдены. Попросите ребёнка открыть галерею Пико.</p>') +
+      '<p class="small muted">Изображения читаются только из галереи этого устройства. Проверьте рисунок перед подтверждением задания.</p></div>';
+  }
   return (reqs.length ? '<section class="section"><h3>Награды и Копилка</h3><div class="list">' + reqs.map(function (r) { return row(r.title, (r.kind === 'withdraw' ? 'Вывести ' : 'Списать ') + r.amount + ' ♥ · ' + fmtTime(r.at), 'req', r.id); }).join('') + '</div></section>' : '') +
-    (logs.length ? '<section class="section"><h3>Дела</h3><div class="list">' + logs.map(function (l) { return row(l.title, '+' + l.hearts + ' ♥ · ' + fmtTime(l.at), 'log', l.id); }).join('') + '</div></section>' : '');
+    (logs.length ? '<section class="section"><h3>Дела</h3>' + drawingGallery + '<div class="list">' + logs.map(function (l) { return row(l.title, '+' + l.hearts + ' ♥ · ' + fmtTime(l.at), 'log', l.id); }).join('') + '</div></section>' : '');
 }
 function pTasks() {
   return '<section class="section"><h3>Дела</h3><div class="list">' + (state.tasks.length ? '' : '<p class="empty">Дел пока нет. Добавьте первое ниже.</p>') + state.tasks.map(function (t) { return '<div class="item"><div class="grow"><b>' + esc(t.title) + '</b><div class="small muted">' + CATS[t.category] + ' · +' + t.hearts + ' ♥</div></div><button class="btn sm ghost" data-act="del-task" data-arg="' + esc(t.id) + '">Убрать</button></div>'; }).join('') + '</div>' +

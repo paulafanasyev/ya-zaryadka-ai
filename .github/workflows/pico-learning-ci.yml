@@ -33,5 +33,8 @@ jobs:
           node --check web-app/assets/pico/pico-chat.js
           node --check web-app/assets/pico/tutor.js
           node --check web-app/assets/pico/ui.js
-      - name: Run Pico API tests
-        run: node --test api-tests/pico-chat.test.js
+      - name: Run Pico API and drawing evaluator tests
+        run: node --test api-tests/pico-chat.test.js web-app/tests/pico-drawing.test.cjs
+      - name: Run Pico UI smoke
+        working-directory: web-app
+        run: node scripts/pico-ui-smoke.mjs

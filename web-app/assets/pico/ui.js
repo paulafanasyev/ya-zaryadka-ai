@@ -184,7 +184,7 @@
       body.push(docLinks());
     } else {
       var vc = window.PikoVoice ? window.PikoVoice.get() : null;
-      body.push(h('p', { class: 'hint', text: 'Пико говорит голосом Ирины: он встроен в приложение, работает без интернета, фразы никуда не отправляются. Если хотите, можно выбрать голос телефона, но перед выбором прослушайте пример.' }));
+      body.push(h('p', { class: 'hint', text: window.PikoVoice && window.PikoVoice.hasBundled ? 'По умолчанию используется нейросетевой голос Piper «Ирина»: он встроен в сборку, работает без интернета, текст фраз остаётся на устройстве. Можно явно выбрать голос телефона и сначала прослушать пример.' : 'В этой сборке нейросетевой голос не найден. Пико не будет незаметно включать роботизированный голос браузера: текстовые подсказки останутся доступны. Проверьте обновление сборки или выберите голос телефона вручную.' }));
       var box = h('div', { class: 'stack g8' }, [h('p', { class: 'hint', text: 'Ищу голоса на телефоне…' })]); body.push(box);
       if (window.PikoVoice) window.PikoVoice.voices().then(function (list) {
         box.textContent = '';
@@ -286,30 +286,54 @@
     }
     var cur2 = null;
     function pos(e) { var r = draw.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.width]; }
-    draw.addEventListener('pointerdown', function (e) { e.preventDefault(); try { draw.setPointerCapture(e.pointerId); } catch (x) { /* ignore */ } cur2 = { c: color, w: eraser ? size * 3 : size, er: eraser, p: [pos(e)] }; strokes.push(cur2); redraw(); });
+    draw.addEventListener('pointerdown', function (e) { e.preventDefault(); try { draw.setPointerCapture(e.pointerId); } catch (x) { /* ignore */ } cur2 = { c: color, w: eraser ? size * 3 : size, er: eraser, step: l ? stepIdx : -1, p: [pos(e)] }; strokes.push(cur2); redraw(); });
     draw.addEventListener('pointermove', function (e) { if (!cur2) return; e.preventDefault(); cur2.p.push(pos(e)); redraw(); });
     ['pointerup', 'pointercancel'].forEach(function (ev) { draw.addEventListener(ev, function () { cur2 = null; }); });
+    function stepResult(i) {
+      return T.evaluateDrawingStep(l.steps[i], strokes.filter(function (stroke) { return stroke.step === i; }));
+    }
+    function requireStep(i) {
+      var result = stepResult(i);
+      if (result.pass) return true;
+      toast('Пока не получилось обвести образец. Пройди по пунктирным линиям и попробуй ещё раз.');
+      speak('Линии пока не совпали с образцом. Попробуй ещё раз.');
+      return false;
+    }
     function setStep(i) {
       stepIdx = i; nav.textContent = '';
       var text = l ? 'Шаг ' + (i + 1) + ' из ' + l.steps.length + '. ' + l.steps[i].say + ' Начинай с зелёной точки.' : 'Рисуй что хочешь! Когда закончишь, нажми «Готово».';
       say.lastChild.textContent = text; speak(l ? l.steps[i].say : 'Рисуй что хочешь!');
       if (l) setColor(l.steps[i].c);
       if (l && i > 0) nav.appendChild(h('button', { class: 'btn-soft sm', text: '← Назад', on: { click: function () { setStep(i - 1); } } }));
-      if (l && i < l.steps.length - 1) nav.appendChild(h('button', { class: 'btn-green sm grow', text: 'Дальше →', on: { click: function () { setStep(i + 1); } } }));
+      if (l && i < l.steps.length - 1) nav.appendChild(h('button', { class: 'btn-green sm grow', text: 'Дальше →', on: { click: function () { if (requireStep(i)) setStep(i + 1); } } }));
       else nav.appendChild(h('button', { class: 'btn-green sm grow', text: 'Готово!', on: { click: finish } }));
       paintGuide();
     }
     function finish() {
       if (!strokes.some(function (s2) { return !s2.er; })) { toast('Сначала нарисуй хотя бы одну линию.'); return; }
+      if (l) {
+        for (var si = 0; si < l.steps.length; si++) {
+          if (!stepResult(si).pass) {
+            setStep(si);
+            toast('Не все линии обведены. Вернись к подсвеченному шагу и закончи его.');
+            speak('Нужно закончить каждый шаг по пунктиру. Давай попробуем ещё раз.');
+            return;
+          }
+        }
+      }
       var out = document.createElement('canvas'), N = 300; out.width = N; out.height = N; var X = out.getContext('2d');
       X.fillStyle = '#fff'; X.fillRect(0, 0, N, N); X.drawImage(draw, 0, 0, N, N);
       var g = gallery(); g.unshift(out.toDataURL('image/jpeg', 0.6));
       for (var k = Math.min(g.length, 6); k > 0; k--) { try { LS.setItem(GAL, JSON.stringify(g.slice(0, k))); break; } catch (e) { /* мало места — храним меньше */ } }
-      screen('Ура, готово!', [h('img', { src: g[0], alt: 'Мой рисунок', style: 'width:100%;border-radius:24px;box-shadow:var(--sh)' }),
-        h('div', { class: 'yz-say' }, [h('i', { text: '🤖' }), 'Какая красота! Ты настоящий художник.']),
-        h('button', { class: 'btn-green wide', text: 'Показать родителю (+♥)', on: { click: function () { if (apply({ type: 'task-submit', taskId: 'art-draw', note: l ? l.t : 'свой рисунок', at: Date.now() })) reloadSoon(); } } }),
+      var resultText = l
+        ? 'Все ' + l.steps.length + ' шагов пройдены: нарисованные линии совпали с пунктирным образцом в пределах допуска.'
+        : 'Рисунок сохранён в «Мои рисунки». Я пока не умею оценивать произвольные картинки. Покажи его родителю — он сможет посмотреть рисунок на этом устройстве.';
+      var taskNote = l ? l.t + ' — все шаги обведены по образцу' : 'Свободный рисунок сохранён; требуется проверка взрослого';
+      screen(l ? 'Ура, готово!' : 'Рисунок сохранён', [h('img', { src: g[0], alt: 'Мой рисунок', style: 'width:100%;border-radius:24px;box-shadow:var(--sh)' }),
+        h('div', { class: 'yz-say' }, [h('i', { text: '🤖' }), resultText]),
+        h('button', { class: 'btn-green wide', text: 'Показать родителю для проверки', on: { click: function () { if (apply({ type: 'task-submit', taskId: 'art-draw', note: taskNote, at: Date.now() })) reloadSoon(); } } }),
         h('button', { class: 'btn-ghost wide', text: 'Нарисовать ещё', on: { click: function () { openDraw(); } } })]);
-      speak('Какая красота! Ты настоящий художник.');
+      speak(l ? 'Все шаги рисунка пройдены по образцу. Покажи рисунок родителю.' : 'Рисунок сохранён. Я не могу оценить его автоматически. Покажи рисунок родителю.');
     }
     screen(l ? 'Рисуем: ' + l.t : 'Свой рисунок', [say, wrap, pal, nav, h('button', { class: 'btn-ghost', text: 'Начать заново', on: { click: function () { strokes = []; redraw(); } } })], { back: openDraw });
     paintPal(); requestAnimationFrame(function () { fit(); setStep(stepIdx); });

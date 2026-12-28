@@ -181,5 +181,68 @@
       { say: 'Два колеса — круги внизу.', c: '#212121', g: [{ c: [0.3, 0.68, 0.07] }, { c: [0.7, 0.68, 0.07] }] },
       { say: 'Окошки и фара. Би-бип!', c: '#1e88e5', g: [{ l: [[0.4, 0.38], [0.49, 0.38], [0.49, 0.48], [0.35, 0.48], [0.4, 0.38]] }, { l: [[0.51, 0.38], [0.6, 0.38], [0.65, 0.48], [0.51, 0.48], [0.51, 0.38]] }, { f: [0.83, 0.55, 0.018] }] }] }
   ];
-  return { generate: generate, parse: parse, hints: hints, steps: steps, check: check, show: show, LESSONS: LESSONS, calc: calc };
+  // Сопоставляет штрихи ребёнка с формой образца в текущем шаге.
+  // Это проверка обводки геометрии, а не оценка художественного качества.
+  function addSamplesOnSegment(out, a, b, step) {
+    var dx = b[0] - a[0], dy = b[1] - a[1], dist = Math.sqrt(dx * dx + dy * dy);
+    var n = Math.max(1, Math.ceil(dist / (step || 0.012)));
+    for (var i = 0; i <= n; i++) {
+      var t = i / n;
+      out.push([a[0] + dx * t, a[1] + dy * t]);
+    }
+  }
+  function guideSamples(shape, out) {
+    if (shape.f) { out.push([shape.f[0], shape.f[1]]); return; }
+    if (shape.l && shape.l.length) {
+      if (shape.l.length === 1) out.push(shape.l[0].slice());
+      for (var i = 1; i < shape.l.length; i++) addSamplesOnSegment(out, shape.l[i - 1], shape.l[i], 0.012);
+      return;
+    }
+    var cx, cy, rx, ry, start = 0, span = 360, steps;
+    if (shape.c) { cx = shape.c[0]; cy = shape.c[1]; rx = ry = shape.c[2]; }
+    else if (shape.e) { cx = shape.e[0]; cy = shape.e[1]; rx = shape.e[2]; ry = shape.e[3]; }
+    else if (shape.a) {
+      cx = shape.a[0]; cy = shape.a[1]; rx = ry = shape.a[2];
+      start = shape.a[3]; span = shape.a[4] - shape.a[3];
+      while (span < 0) span += 360;
+      if (span === 0) span = 360;
+    } else return;
+    steps = Math.max(8, Math.ceil(Math.abs(span) / 5));
+    for (var j = 0; j <= steps; j++) {
+      var angle = (start + span * j / steps) * Math.PI / 180;
+      out.push([cx + rx * Math.cos(angle), cy + ry * Math.sin(angle)]);
+    }
+  }
+  function strokeSamples(strokes) {
+    var out = [];
+    (strokes || []).forEach(function (stroke) {
+      if (!stroke || stroke.er || !Array.isArray(stroke.p) || !stroke.p.length) return;
+      if (stroke.p.length === 1) { out.push(stroke.p[0]); return; }
+      for (var i = 1; i < stroke.p.length; i++) addSamplesOnSegment(out, stroke.p[i - 1], stroke.p[i], 0.012);
+    });
+    return out;
+  }
+  function nearestWithin(point, points, maxDistSq) {
+    for (var i = 0; i < points.length; i++) {
+      var dx = point[0] - points[i][0], dy = point[1] - points[i][1];
+      if (dx * dx + dy * dy <= maxDistSq) return true;
+    }
+    return false;
+  }
+  function evaluateDrawingStep(step, strokes) {
+    var expected = [], drawn = strokeSamples(strokes), toleranceSq = 0.045 * 0.045;
+    if (step && Array.isArray(step.g)) step.g.forEach(function (shape) { guideSamples(shape, expected); });
+    if (!expected.length || !drawn.length) return { pass: false, coverage: 0, precision: 0, expectedPoints: expected.length, drawnPoints: drawn.length };
+    var covered = expected.filter(function (p) { return nearestWithin(p, drawn, toleranceSq); }).length;
+    var fitted = drawn.filter(function (p) { return nearestWithin(p, expected, toleranceSq); }).length;
+    var coverage = covered / expected.length, precision = fitted / drawn.length;
+    return {
+      pass: coverage >= 0.62 && precision >= 0.32 && drawn.length >= (expected.length <= 3 ? 1 : 5),
+      coverage: Math.round(coverage * 100),
+      precision: Math.round(precision * 100),
+      expectedPoints: expected.length,
+      drawnPoints: drawn.length
+    };
+  }
+  return { generate: generate, parse: parse, hints: hints, steps: steps, check: check, show: show, LESSONS: LESSONS, calc: calc, evaluateDrawingStep: evaluateDrawingStep };
 });

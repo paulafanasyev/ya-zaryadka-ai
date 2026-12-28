@@ -63,11 +63,14 @@ let s1 = JSON.parse(localStorage.getItem(C.STORAGE_KEY)); const g1 = s1.goals.fi
 if (!g1 || s1.selectedGoalId !== g1.id) fail("цель из магазина не применилась");
 if (C.sanitize(s1).goals.length !== s1.goals.length) fail("цель не проходит проверку app (sanitize)");
 // рисование
-UI.openDraw(); btn("Котик").click();
+UI.openDraw(); btn("Свой рисунок").click();
 const cv = ov().querySelectorAll("canvas")[1]; cv.fire("pointerdown"); cv.fire("pointermove", { clientX: 50, clientY: 60 }); cv.fire("pointerup");
-for (let i = 0; i < 4; i++) btn("Дальше").click();
-btn("Готово").click(); btn("Показать родителю").click(); E.applyPending(localStorage, C.STORAGE_KEY);
+btn("Готово!").click();
+if (!/не умею оценивать произвольные картинки/i.test(ov().textContent)) fail("свободный рисунок получил ложную автоматическую оценку");
+if (/Какая красота|ты настоящий художник/i.test(ov().textContent)) fail("осталась автоматическая похвала для любого рисунка");
+btn("Показать родителю для проверки").click(); E.applyPending(localStorage, C.STORAGE_KEY);
 s1 = JSON.parse(localStorage.getItem(C.STORAGE_KEY)); if (!s1.taskLogs.some((l) => l.taskId === "art-draw" && l.status === "pending")) fail("рисунок не ушёл родителю на проверку");
+if (s1.hearts !== 120) fail("сердца начислены до решения родителя");
 if (!JSON.parse(localStorage.getItem("yz_gallery_v1")).length) fail("рисунок не сохранился в галерею");
 // математика: домашка по шагам, неверный шаг → подсказка, верный → дальше
 UI.openMath(); const inp = ov().all((c) => c.tagName === "INPUT")[0]; inp.value = "34+58=91"; btn("Решаем вместе").click();
