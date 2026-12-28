@@ -50,6 +50,21 @@ test('Mobile-only navigation CTA stays hidden on desktop and visible in the open
   assert.match(css, /\.links\.open \.m-cta\s*\{[^}]*display:\s*flex/);
 });
 
+test('Standalone parent and policy pages wrap consent text and long titles on mobile', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const read = (file) => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
+  const parent = read('parent.html');
+  const privacy = read('privacy.html');
+  const terms = read('terms.html');
+  assert.match(parent, /\.check\{display:block;position:relative;padding-left:26px/);
+  assert.match(parent, /\.check input\{width:16px;height:16px;position:absolute/);
+  for (const page of [privacy, terms]) {
+    assert.match(page, /h1\{color:#1e6f31;font-size:clamp\(1\.25rem,5\.4vw,2rem\)/);
+    assert.match(page, /overflow-wrap:anywhere/);
+  }
+});
+
 test('Parent feature cards keep text in a responsive, non-overflowing grid', () => {
   const fs = require('node:fs');
   const path = require('node:path');
