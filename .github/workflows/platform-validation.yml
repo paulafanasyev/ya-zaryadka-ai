@@ -43,6 +43,7 @@ jobs:
           test -f .vercel-output/parent.html
           test -f .vercel-output/admin.html
           test -f .vercel-output/web-app/index.html
+          test -f .vercel-output/web-app/parent-account.js
           test -f .vercel-output/api/pico/chat.js
           test ! -e .vercel-output/backend
           test ! -e .vercel-output/migrations
