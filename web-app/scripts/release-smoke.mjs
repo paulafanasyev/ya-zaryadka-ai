@@ -4,7 +4,7 @@ import { constants, existsSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { runInNewContext } from "node:vm";
 
-const PICO = ["assets/pico/pico-templates.js", "assets/pico/tutor.js", "assets/pico/economy.js", "assets/pico/voice.js", "assets/pico/pico-chat.js", "assets/pico/ui.js"];
+const PICO = ["assets/pico/pico-templates.js", "assets/pico/tutor.js", "assets/pico/economy.js", "assets/pico/voice.js", "assets/pico/pico-chat.js", "assets/pico/learning-data.js", "assets/pico/ui.js"];
 const required = [
   "index.html",
   "assets/champions/champions.js",
@@ -17,6 +17,8 @@ const required = [
   ...PICO,
   "assets/pico/pico.css",
   "assets/pico/exercises.json",
+  "assets/pico/learning-data.js",
+  "assets/coloring/catalog.json",
   "style.css",
   "privacy.html",
   "manifest.webmanifest",
@@ -30,6 +32,22 @@ const required = [
 
 for (const file of required) {
   await access(file, constants.R_OK);
+}
+
+const coloringCatalog = JSON.parse(await readFile("assets/coloring/catalog.json", "utf8"));
+if (!Array.isArray(coloringCatalog.items) || coloringCatalog.items.length !== 100) throw new Error("Coloring catalog must contain exactly 100 items");
+if (new Set(coloringCatalog.items.map((item) => item.id)).size !== 100) throw new Error("Coloring catalog contains duplicate item IDs");
+if (process.env.YZ_REQUIRE_COLORING === "1") {
+  for (const item of coloringCatalog.items) await access("assets/coloring/openclipart/" + item.id + ".svg", constants.R_OK);
+}
+const learningSource = await readFile("assets/pico/learning-data.js", "utf8");
+const learningWindow = {};
+runInNewContext(learningSource, { window: learningWindow });
+const learning = learningWindow.YZLearning;
+if (!learning || learning.drawing.length < 15 || learning.finance.length < 25) throw new Error("Age-graded drawing/finance curriculum is incomplete");
+for (let age = 6; age <= 17; age++) {
+  if (!learning.drawing.some((lesson) => age >= lesson.minAge && age <= lesson.maxAge)) throw new Error("No drawing content for age " + age);
+  if (!learning.finance.some((lesson) => age >= lesson.minAge && age <= lesson.maxAge)) throw new Error("No finance content for age " + age);
 }
 
 // Каталог чемпионов обязан корректно загружаться и содержать проверяемую структуру источника.
