@@ -6,6 +6,7 @@
     squat: { id: 'squat', kind: 'squat', name: 'Приседания', description: 'Ноги на ширине плеч, приседаем и встаём.', cue: 'Приседай, как будто садишься на стул.', norms: [6, 8, 12], unit: 'раз', maxSec: 90 },
     jack: { id: 'jack', kind: 'jack', name: 'Прыжки «Звёздочка»', description: 'Прыжок: ноги в стороны, руки вверх. Прыжок обратно.', cue: 'Ноги в стороны, руки над головой!', norms: [8, 12, 16], unit: 'раз', maxSec: 90 },
     arms: { id: 'arms', kind: 'arms', name: 'Руки к солнцу', description: 'Поднимаем прямые руки вверх и опускаем.', cue: 'Тянись руками к солнышку.', norms: [6, 8, 10], unit: 'раз', maxSec: 90 },
+    pushup: { id: 'pushup', kind: 'pushup', name: 'Отжимания от стены', description: 'Ладони на стене на ширине плеч. Сгибаем локти, приближаем корпус к стене и плавно отталкиваемся.', cue: 'Держи тело ровно, сгибай и выпрямляй руки без рывков.', norms: [4, 6, 8], unit: 'раз', maxSec: 90 },
     bend: { id: 'bend', kind: 'bend', name: 'Наклоны в стороны', description: 'Руки на пояс, наклон вправо и влево.', cue: 'Наклоняйся в сторону, бёдра на месте.', norms: [6, 8, 10], unit: 'раз', maxSec: 90 },
     knees: { id: 'knees', kind: 'knees', name: 'Высокие колени', description: 'Шагаем на месте, поднимая колени высоко.', cue: 'Поднимай колени до пояса.', norms: [12, 20, 30], unit: 'раз', maxSec: 90 },
     toes: { id: 'toes', kind: 'toes', name: 'Достань до носочков', description: 'Наклон вниз к носкам и обратно.', cue: 'Тянись руками к носочкам, колени прямые.', norms: [5, 6, 8], unit: 'раз', maxSec: 90 },
@@ -21,8 +22,8 @@
   var PROGRAMS = [
     { id: 'morning', name: 'Утренняя зарядка', description: '5 упражнений для бодрого утра', exercises: ['arms', 'squat', 'jack', 'bend', 'heron'] },
     { id: 'easy', name: 'Весёлый старт', description: 'Лёгкая зарядка для малышей 4–7 лет', exercises: ['twist', 'trunk', 'arms', 'knees', 'plane'] },
-    { id: 'power', name: 'Сила и ловкость', description: 'Для тех, кто хочет посильнее', exercises: ['squat', 'punch', 'toes', 'knees', 'heron'] },
-    { id: 'all', name: 'Все базовые упражнения', description: '10 основных упражнений по очереди', exercises: ['arms', 'twist', 'trunk', 'squat', 'jack', 'bend', 'knees', 'toes', 'punch', 'plane', 'heron'] }
+    { id: 'power', name: 'Сила и ловкость', description: 'Для тех, кто хочет посильнее', exercises: ['squat', 'pushup', 'punch', 'toes', 'knees', 'heron'] },
+    { id: 'all', name: 'Все базовые упражнения', description: '10 основных упражнений по очереди', exercises: ['arms', 'twist', 'trunk', 'squat', 'pushup', 'jack', 'bend', 'knees', 'toes', 'punch', 'plane', 'heron'] }
   ];
   var FRAME_HINTS = { no_person: 'Встань перед камерой, я тебя пока не вижу.', too_close: 'Отойди чуть назад, чтобы я видел тебя целиком, от головы до ног.', too_far: 'Подойди немного ближе к телефону.', multiple: 'Я вижу несколько человек. Пусть в кадре останется один спортсмен.', dark: 'Здесь темновато. Включи свет, пожалуйста.' };
   var STATUS_LABEL = { init: 'Готовлюсь', ok: 'Вижу тебя', no_person: 'Не вижу тебя', too_close: 'Слишком близко', too_far: 'Слишком далеко', multiple: 'Несколько людей', dark: 'Темно' };
