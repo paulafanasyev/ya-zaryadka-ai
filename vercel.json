@@ -1,6 +1,6 @@
 {
-  "buildCommand": "cd web-app && npm install --omit=dev --no-audit --no-fund && test -s vendor/mediapipe/pose_landmarker_lite.task && rm -rf node_modules",
-  "outputDirectory": ".",
+  "buildCommand": "cd web-app && npm install --omit=dev --no-audit --no-fund && test -s vendor/mediapipe/pose_landmarker_lite.task && rm -rf node_modules && cd .. && node scripts/prepare-vercel-output.mjs",
+  "outputDirectory": ".vercel-output",
   "functions": {
     "api/pico/chat.js": {
       "maxDuration": 30

@@ -1,0 +1,9 @@
+# Personal-data API and database infrastructure are deployed only to an approved RU server.
+backend/
+migrations/
+deploy/
+tests/
+Dockerfile
+docker-compose.yml
+.env
+.env.*
