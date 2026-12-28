@@ -97,7 +97,7 @@ test('каждый SVG из каталога присутствует локал
 
 test('служебный worker обновляет офлайн-кэш и заранее загружает раскраски', () => {
   const sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
-  assert.match(sw, /yz-v24/);
+  assert.match(sw, /yz-v25/);
   assert.match(sw, /assets\/coloring\/catalog\.json/);
   assert.match(sw, /prefetchColoring/);
   assert.match(sw, /assets\/pico\/coloring-library\.js/);
