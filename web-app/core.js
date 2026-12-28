@@ -19,6 +19,28 @@
   };
   function ageBand(age) { return age <= 6 ? 0 : age <= 10 ? 1 : 2; }
   function targetFor(ex, age) { return Math.max(3, ex.norms[ageBand(age)]); }
+  function exerciseForAge(id, age) {
+    var ex = EXERCISES[id];
+    if (!ex || id !== 'pushup') return ex;
+    var copy = Object.assign({}, ex);
+    if (age <= 7) {
+      copy.name = 'Отжимания от стены';
+      copy.description = 'Ладони на устойчивой стене на ширине плеч. Сгибаем локти, приближаем корпус к стене и плавно отталкиваемся.';
+      copy.cue = 'Держи тело ровно, не прогибай поясницу.';
+      copy.norms = [4, 6, 8];
+    } else if (age <= 11) {
+      copy.name = 'Отжимания с колен';
+      copy.description = 'Ладони под плечами, колени на мягкой нескользкой поверхности. Опускай грудь к полу, сохраняя прямую линию от головы до колен.';
+      copy.cue = 'Не прогибай поясницу, опускайся подконтрольно.';
+      copy.norms = [4, 6, 8];
+    } else {
+      copy.name = 'Классические отжимания';
+      copy.description = 'Ладони чуть шире плеч, тело прямое от головы до пяток. Опускай грудь к полу и возвращайся вверх без провисания таза.';
+      copy.cue = 'Сохраняй прямую линию корпуса и контролируй каждое повторение.';
+      copy.norms = [3, 5, 8];
+    }
+    return copy;
+  }
   var PROGRAMS = [
     { id: 'morning', name: 'Утренняя зарядка', description: '6 упражнений для бодрого утра', exercises: ['arms', 'pushup', 'squat', 'jack', 'bend', 'heron'] },
     { id: 'easy', name: 'Весёлый старт', description: '6 лёгких упражнений для детей 4–7 лет', exercises: ['twist', 'trunk', 'arms', 'pushup', 'knees', 'plane'] },
@@ -174,5 +196,5 @@
     while (days[dayKey(t)]) { k++; t -= DAY; }
     return k;
   }
-  return { reservedHearts: reservedHearts, EXERCISES: EXERCISES, PROGRAMS: PROGRAMS, ageBand: ageBand, targetFor: targetFor, FRAME_HINTS: FRAME_HINTS, STATUS_LABEL: STATUS_LABEL, FORM_HINTS: FORM_HINTS, motivation: motivation, computeScore: computeScore, heartsForScore: heartsForScore, STORAGE_KEY: STORAGE_KEY, WEEK: WEEK, uid: uid, dayKey: dayKey, DEFAULT_SETTINGS: DEFAULT_SETTINGS, initialData: initialData, sanitize: sanitize, piggyShare: piggyShare, earn: earn, applyInterest: applyInterest, exchangeLightning: exchangeLightning, lightningToPiggy: lightningToPiggy, requestWithdraw: requestWithdraw, requestReward: requestReward, decideRequest: decideRequest, todayLog: todayLog, submitTask: submitTask, decideTask: decideTask, habitStreak: habitStreak, workoutStreak: workoutStreak };
+  return { reservedHearts: reservedHearts, EXERCISES: EXERCISES, PROGRAMS: PROGRAMS, ageBand: ageBand, targetFor: targetFor, exerciseForAge: exerciseForAge, FRAME_HINTS: FRAME_HINTS, STATUS_LABEL: STATUS_LABEL, FORM_HINTS: FORM_HINTS, motivation: motivation, computeScore: computeScore, heartsForScore: heartsForScore, STORAGE_KEY: STORAGE_KEY, WEEK: WEEK, uid: uid, dayKey: dayKey, DEFAULT_SETTINGS: DEFAULT_SETTINGS, initialData: initialData, sanitize: sanitize, piggyShare: piggyShare, earn: earn, applyInterest: applyInterest, exchangeLightning: exchangeLightning, lightningToPiggy: lightningToPiggy, requestWithdraw: requestWithdraw, requestReward: requestReward, decideRequest: decideRequest, todayLog: todayLog, submitTask: submitTask, decideTask: decideTask, habitStreak: habitStreak, workoutStreak: workoutStreak };
 });
