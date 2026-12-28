@@ -32,8 +32,20 @@ test('обновлённые комплексы включают поворот�
 });
 
 test('отжимания от стены доступны и распознаются отдельным детектором', () => {
-  assert.equal(C.EXERCISES.pushup.name, 'Отжимания от стены');
+  assert.equal(C.exerciseForAge('pushup', 6).name, 'Отжимания от стены');
+  assert.equal(C.exerciseForAge('pushup', 9).name, 'Отжимания с колен');
+  assert.equal(C.exerciseForAge('pushup', 14).name, 'Классические отжимания');
   assert.equal(Detector.createDetector('pushup').supported, true);
   assert.ok(C.PROGRAMS.find((p) => p.id === 'power').exercises.includes('pushup'));
   assert.ok(C.PROGRAMS.find((p) => p.id === 'all').exercises.includes('pushup'));
+});
+
+test('вариант отжиманий выбирается по возрасту', () => {
+  assert.match(C.exerciseForAge('pushup', 7).description, /стене/);
+  assert.match(C.exerciseForAge('pushup', 8).description, /колени/);
+  assert.match(C.exerciseForAge('pushup', 12).description, /пяток/);
+});
+test('нормы отжиманий различаются по возрастным уровням', () => {
+  assert.deepEqual(C.exerciseForAge('pushup', 6).norms, [4, 6, 8]);
+  assert.deepEqual(C.exerciseForAge('pushup', 14).norms, [3, 5, 8]);
 });
