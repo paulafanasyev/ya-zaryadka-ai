@@ -2,9 +2,11 @@ name: Validate Я-Зарядка AI platform changes
 
 on:
   pull_request:
-    branches: [main]
+    branches:
+      - main
   push:
-    branches: [feat/stream-statistics-bank-acquiring]
+    branches:
+      - feat/stream-statistics-bank-acquiring
 
 permissions:
   contents: read
@@ -15,14 +17,17 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
           node-version: 22
+
       - name: Install API dependencies
         run: |
           npm install --ignore-scripts --no-audit --no-fund
           npm install --prefix backend --ignore-scripts --no-audit --no-fund
+
       - name: Check JavaScript syntax
         run: |
           set -euo pipefail
@@ -32,20 +37,17 @@ jobs:
           node --check web-app/app.js
           node --check web-app/cloud-sync.js
           node --check web-app/platform-config.js
+
       - name: Test payment adapter utilities
         run: npm test
+
       - name: Verify safe defaults
         run: |
+          set -euo pipefail
           grep -q '^YZ_DATA_LOCATION_CONFIRMED=false$' .env.example
           grep -q '^YZ_CLOUD_ENABLED=false$' .env.example
-          grep -q '^YZ_PAYMENTS_ENABLED=false
-          grep -q "consent_version text NOT NULL" backend/migrations/001_stream_platform.sql
+          grep -q '^YZ_PAYMENTS_ENABLED=false$' .env.example
+          grep -q '^YZ_FISCALIZATION_CONFIRMED=false$' .env.example
+          grep -q 'consent_version text NOT NULL' backend/migrations/001_stream_platform.sql
           grep -q "YZ_FISCALIZATION_CONFIRMED!=='true'" backend/api/payments/checkout.js
-          ! grep -q "ya-zaryadka-ai.vercel.app/api" parent.html admin.html web-app/live.html web-app/cloud-sync.js
- .env.example
-          grep -q '^YZ_FISCALIZATION_CONFIRMED=false
-          grep -q "consent_version text NOT NULL" backend/migrations/001_stream_platform.sql
-          ! grep -q "ya-zaryadka-ai.vercel.app/api" parent.html admin.html web-app/live.html web-app/cloud-sync.js
- .env.example
-          grep -q "consent_version text NOT NULL" backend/migrations/001_stream_platform.sql
-          ! grep -q "ya-zaryadka-ai.vercel.app/api" parent.html admin.html web-app/live.html web-app/cloud-sync.js
+          ! grep -q 'ya-zaryadka-ai.vercel.app/api' parent.html admin.html web-app/live.html web-app/cloud-sync.js
