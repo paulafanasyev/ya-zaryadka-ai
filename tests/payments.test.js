@@ -47,7 +47,8 @@ test('Parent feature cards keep text in a responsive, non-overflowing grid', () 
   const path = require('node:path');
   const css = fs.readFileSync(path.join(__dirname, '..', 'assets/site/site.css'), 'utf8');
   const page = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
-  assert.doesNotMatch(css, /\.p-list\s+div\s*\{/);\n  assert.match(css, /\.p-list>div\s*\{[\s\S]*?grid-template-columns:\s*48px\s+minmax\(0,\s*1fr\)/);
+  assert.doesNotMatch(css, /\.p-list\s+div\s*\{/);
+  assert.match(css, /\.p-list>div\s*\{[\s\S]*?grid-template-columns:\s*48px\s+minmax\(0,\s*1fr\)/);
   assert.match(css, /\.p-list>div>div\s*\{[\s\S]*?display:\s*block/);
   assert.match(css, /\.p-list h3\s*\{[\s\S]*?overflow-wrap:\s*anywhere/);
   assert.match(css, /\.p-list p\s*\{[\s\S]*?line-height:\s*1\.55/);
