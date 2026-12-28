@@ -61,7 +61,7 @@ const v=$('#promo'),vs=$('#video');
 const showV=()=>{vs.hidden=false};
 v.addEventListener('loadedmetadata',showV);
 if(v.readyState>=1)showV();
-const srcs=v.querySelectorAll('source');srcs[srcs.length-1].addEventListener('error',()=>vs.remove());
+const srcs=v.querySelectorAll('source');if(srcs.length)srcs[srcs.length-1].addEventListener('error',()=>vs.remove());else vs.remove();
 
 /* ---------- запись голоса ---------- */
 const recBtn=$('#recBtn'),recTitle=$('#recTitle'),recHint=$('#recHint'),timer=$('#timer'),meter=$('#meter'),player=$('#player'),acts=$('#recActions'),dl=$('#dl'),mailBtn=$('#mailBtn'),again=$('#again'),msg=$('#recMsg'),shareBtn=$('#shareBtn'),icoMic=$('#icoMic'),icoStop=$('#icoStop');
