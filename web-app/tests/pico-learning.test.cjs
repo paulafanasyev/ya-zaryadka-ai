@@ -95,6 +95,11 @@ test('каждый SVG из каталога присутствует локал
   }
 });
 
+test('галерея выводит локальные SVG-превью из каталога, а не внешние изображения', () => {
+  const ui = fs.readFileSync(path.join(root, 'assets/pico/ui.js'), 'utf8');
+  assert.match(ui, /h\('img', \{ src: 'assets\/coloring\/openclipart\/' \+ item\.id \+ '\.svg'/);
+});
+
 test('служебный worker обновляет офлайн-кэш и заранее загружает раскраски', () => {
   const sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
   assert.match(sw, /yz-v25/);
