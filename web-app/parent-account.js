@@ -25,7 +25,7 @@
   }
   function render(profile) {
     var t = token(), data = cache(), children = Array.isArray(data.children) ? data.children : [];
-    if (!t) return '<section class="section"><h3>Аккаунт родителя</h3><p class="small muted">Создайте аккаунт или войдите. Один и тот же email и пароль используются на сайте и в приложении.</p><label class="small" for="cloudAccountEmail">Email</label><input id="cloudAccountEmail" type="email" autocomplete="username" placeholder="name@example.ru"><label class="small" for="cloudAccountPassword">Пароль · от 10 символов</label><input id="cloudAccountPassword" type="password" minlength="10" autocomplete="current-password" placeholder="Не менее 10 символов"><div class="row"><button class="btn sm" data-act="cloud-account-register">Регистрация</button><button class="btn sm soft" data-act="cloud-account-login">Войти</button></div><p id="cloudAccountStatus" class="small muted" role="status">' + esc(message) + '</p></section>';
+    if (!t) return '<section class="section"><h3>Аккаунт родителя</h3><p class="small muted">Создайте аккаунт или войдите. Один и тот же email и пароль используются на сайте и в приложении.</p><label class="small" for="cloudAccountEmail">Email</label><input id="cloudAccountEmail" type="email" autocomplete="username" placeholder="name@example.ru"><label class="small" for="cloudAccountPassword">Пароль · от 10 символов</label><input id="cloudAccountPassword" type="password" minlength="10" autocomplete="new-password" placeholder="Не менее 10 символов"><label class="check small"><input id="cloudTermsConsent" type="checkbox"> Принимаю <a href="../terms.html" target="_blank" rel="noopener">условия использования</a> и <a href="../privacy.html" target="_blank" rel="noopener">политику конфиденциальности</a>.</label><div class="row"><button class="btn sm" data-act="cloud-account-register">Регистрация</button><button class="btn sm soft" data-act="cloud-account-login">Войти</button></div><p id="cloudAccountStatus" class="small muted" role="status">' + esc(message) + '</p></section>';
     var options = children.map(function (child) { return '<option value="' + esc(child.id) + '"' + (data.selectedChild === child.id ? ' selected' : '') + '>' + esc(child.display_name) + ' · ' + esc(child.age) + ' лет</option>'; }).join('');
     var p = profile || {};
     return '<section class="section"><h3>Аккаунт родителя</h3><div class="row"><b>' + esc((data.parent || {}).email || 'Вход выполнен') + '</b><button class="btn sm soft" data-act="cloud-account-logout">Выйти</button></div><button class="btn sm soft" data-act="cloud-account-refresh">Обновить профили</button>' +
@@ -38,7 +38,12 @@
     var password = (document.getElementById('cloudAccountPassword') || {}).value || '';
     try {
       if (action === 'register' || action === 'login') {
-        var result = await request('/auth/' + action, { method: 'POST', body: JSON.stringify({ email: email, password: password }) });
+        var credentials = { email: email, password: password };
+        if (action === 'register') {
+          if (!((document.getElementById('cloudTermsConsent') || {}).checked)) throw new Error('Подтвердите согласие с условиями и политикой конфиденциальности.');
+          credentials.termsAccepted = true; credentials.termsVersion = '2026-12-28-v1';
+        }
+        var result = await request('/auth/' + action, { method: 'POST', body: JSON.stringify(credentials) });
         localStorage.setItem(TOKEN_KEY, result.token);
         await refresh();
         message = action === 'register' ? 'Аккаунт создан. Теперь добавьте профиль ребёнка.' : 'Вход выполнен. Профили загружены.';
