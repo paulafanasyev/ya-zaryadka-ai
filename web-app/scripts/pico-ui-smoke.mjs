@@ -77,6 +77,8 @@ if (!JSON.parse(localStorage.getItem("yz_gallery_v1")).length) fail("рисун�
 // школа рисования: возрастной маршрут и ссылка на открытый учебник
 UI.openArtSchool();
 if (!/Формы вокруг нас/.test(ov().textContent)) fail("нет возрастного урока школы рисования");
+if (!/Российский учебник рисования/.test(ov().textContent) || !/Открыть учебник в РГБ/.test(ov().textContent)) fail("не подключён российский бесплатный учебник РГБ");
+if (/Project Gutenberg|What to Draw and How to Draw It/i.test(ov().textContent)) fail("в школе рисования осталась ссылка на Project Gutenberg");
 btn("Формы вокруг нас").click();
 if (!/Собери фигуру из простых объёмов|простые формы/.test(ov().textContent)) fail("не открылся урок рисования");
 // финансовая грамотность: тест нельзя зачесть неверным ответом, правильный ответ уходит родителю
