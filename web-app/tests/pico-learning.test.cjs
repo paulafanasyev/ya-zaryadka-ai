@@ -109,5 +109,7 @@ test('возрастная библиотека творчества подкл�
   assert.match(app, /function vColoring\(\)/);
   assert.match(app, /done===100[\s\S]*coloring-next-batch/);
   assert.match(app, /coloring-next-age/);
-  assert.match(app, /yz_coloring_progress_v1/);
+  const library = fs.readFileSync(path.join(root, 'assets/pico/coloring-library.js'), 'utf8');
+  assert.match(library, /yz_coloring_progress_v1/);
+  assert.match(library, /function complete\(id\)/);
 });
