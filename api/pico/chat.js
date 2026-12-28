@@ -62,7 +62,7 @@ function timeoutSignal(ms) {
 }
 async function askDefaultModel(messages) {
   const key = process.env.AI_API_KEY;
-  const base = (process.env.AI_BASE_URL || '').replace(/\\/+$/, '');
+  const base = (process.env.AI_BASE_URL || '').replace(/\/+$/, '');
   if (!key || !base) { const e = new Error('ai_not_configured'); e.code = 503; throw e; }
   const timeout = timeoutSignal(Number(process.env.AI_TIMEOUT_MS) || 20000);
   try {
