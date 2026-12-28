@@ -18,7 +18,6 @@
   function sd(a) { if (a.length < 2) return 0; var m = avg(a), v = 0; for (var i = 0; i < a.length; i++) v += (a[i] - m) * (a[i] - m); return Math.sqrt(v / a.length); }
   function shoulderW(P) { return Math.max(0.03, dist(P[LS], P[RS])); }
   var SQUAT = { down: 0.6, up: 0.2, partial: 0.3, ampAt: 1.0, minRepMs: 500 };
-  var SPRING = { down: 0.3, up: 0.12, partial: 0, ampAt: 0.5, minRepMs: 300 };
   function createDetector(kind) {
     var st = { t0: null, lastRep: null, issues: {}, n: 0, phase: 'idle' };
     var out = [];
@@ -246,7 +245,7 @@
         st.baseDepth = st.baseDepth * 0.8 + depth * 0.2;
       }
     }
-    var FN = { squat: function (P, t) { squatLike(P, t, SQUAT); }, spring: function (P, t) { squatLike(P, t, SPRING); }, jack: jack, arms: arms, bend: bend, knees: knees, toes: toes, punch: punch, heron: heron, plane: plane, neck: neck, twist: twist, trunk: trunk };
+    var FN = { squat: function (P, t) { squatLike(P, t, SQUAT); }, jack: jack, arms: arms, bend: bend, knees: knees, toes: toes, punch: punch, heron: heron, plane: plane, neck: neck, twist: twist, trunk: trunk };
     var fn = FN[kind] || null;
     return { kind: kind, supported: !!fn, reset: function (t) { st.t0 = t; st.h = null; if (kind === 'neck' || kind === 'twist' || kind === 'trunk') { st.phase = 'idle'; delete st.twistBase; delete st.baseHeight; delete st.baseDepth; } }, update: function (P, t) { out = []; if (fn && P && P.length >= 33) fn(P, t); return out; }, count: function () { return st.n; } };
   }
