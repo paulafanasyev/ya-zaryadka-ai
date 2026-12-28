@@ -187,7 +187,7 @@
       body.push(docLinks());
     } else {
       var vc = window.PikoVoice ? window.PikoVoice.get() : null;
-      body.push(h('p', { class: 'hint', text: window.PikoVoice && window.PikoVoice.hasBundled ? 'По умолчанию используется нейросетевой голос Piper «Ирина»: он встроен в сборку, работает без интернета, текст фраз остаётся на устройстве. Можно явно выбрать голос телефона и сначала прослушать пример.' : 'В этой сборке нейросетевой голос не найден. Пико не будет незаметно включать роботизированный голос браузера: текстовые подсказки останутся доступны. Проверьте обновление сборки или выберите голос телефона вручную.' }));
+      body.push(h('p', { class: 'hint', text: window.PikoVoice && window.PikoVoice.hasBundled ? 'По умолчанию используется нейросетевой голос Piper «Ирина»: он встроен в сборку, работает без интернета, текст фраз остаётся на устройстве. Можно явно выбрать голос телефона и сначала прослушать пример.' : 'В этой сборке нейросетевой голос Piper не включён. По умолчанию Пико автоматически выберет русский голос телефона; если русского голоса нет, установите его в настройках синтеза речи.' }));
       var box = h('div', { class: 'stack g8' }, [h('p', { class: 'hint', text: 'Ищу голоса на телефоне…' })]); body.push(box);
       if (window.PikoVoice) window.PikoVoice.voices().then(function (list) {
         box.textContent = '';
@@ -198,6 +198,7 @@
             h('button', { class: 'btn sm', text: on ? 'Выбран' : 'Выбрать', disabled: on, on: { click: guard(function () { window.PikoVoice.set(Object.assign({}, vc, c)); toast('Голос Пико: ' + title); openParent('voice'); }) } })])])]);
         };
         if (window.PikoVoice.hasBundled) box.appendChild(row('Ирина', 'встроенный женский голос, без интернета', { mode: 'irina', voice: '' }));
+        else box.appendChild(row('Авто', 'автоматический выбор русского голоса телефона; по возможности офлайн', { mode: 'auto', voice: '' }));
         var rest = list.filter(function (v) { return !v.female; });
         list.filter(function (v) { return v.female; }).forEach(function (v) { box.appendChild(row(v.name, 'женский · ' + (v.local ? 'без интернета' : 'нужен интернет'), { mode: 'system', voice: v.id })); });
         if (rest.length) { var more = h('button', { class: 'btn sm ghost', text: 'Показать остальные голоса (' + rest.length + ')', on: { click: function () { more.remove(); rest.forEach(function (v) { box.appendChild(row(v.name, (v.male ? 'мужской' : 'пол не указан') + ' · ' + (v.local ? 'без интернета' : 'нужен интернет'), { mode: 'system', voice: v.id })); }); } } }); box.appendChild(more); }
