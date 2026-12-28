@@ -30,3 +30,10 @@ test('обновлённые комплексы включают поворот�
   assert.ok(!easy.exercises.includes('spring'));
   assert.ok(!all.exercises.includes('spring'));
 });
+
+test('отжимания от стены доступны и распознаются отдельным детектором', () => {
+  assert.equal(C.EXERCISES.pushup.name, 'Отжимания от стены');
+  assert.equal(Detector.createDetector('pushup').supported, true);
+  assert.ok(C.PROGRAMS.find((p) => p.id === 'power').exercises.includes('pushup'));
+  assert.ok(C.PROGRAMS.find((p) => p.id === 'all').exercises.includes('pushup'));
+});
