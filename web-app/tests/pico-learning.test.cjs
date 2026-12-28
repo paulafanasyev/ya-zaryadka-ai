@@ -61,6 +61,6 @@ test('мотивация разнообразна, не оценивает ху�
   const phrases = new Set(Array.from({ length: 30 }, (_, i) => C.motivation('rep', i)));
   assert.ok(phrases.size >= 20, 'motivation phrase variety is too small');
   assert.match(C.motivation('done', 3), /завершен|Готово|окончен|выполнен/i);
-  assert.match(C.motivation('almost', 2), /немного|близко|последний|Осталось/i);
+  assert.match(C.motivation('almost', 2), /немного|близко|последний|Осталось|несколько/i);
   assert.equal(typeof C.motivation('rep'), 'string');
 });

@@ -80,7 +80,7 @@ test("аватар подключён к экрану «Зарядка чемп�
 
   const sw = read(path.join(WEB_APP, "sw.js"));
   assert.match(sw, /assets\/champions\/avatar-stage\.js/, "avatar-stage в оболочке кэша");
-  assert.match(sw, /yz-v22/, "версия кэша обновлена");
+  assert.match(sw, /yz-v23/, "версия кэша обновлена для новых офлайн-ресурсов");
 
   const css = read(path.join(WEB_APP, "style.css"));
   assert.match(css, /\.champion-avatar-stage/, "стили сцены аватара");
