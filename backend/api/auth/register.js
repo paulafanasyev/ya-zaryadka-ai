@@ -11,7 +11,7 @@ module.exports = async function handler(req, res) {
   if (limit.count > 8) return send(res, 429, { error: 'rate_limited' });
   const input = body(req), email = String(input.email || '').trim().toLowerCase(), password = String(input.password || '');
   if (!emailValid(email) || password.length < 10 || password.length > 200) return send(res, 400, { error: 'email_or_password_invalid', message: 'Укажите корректный email и пароль не короче 10 символов.' });
-  if (input.termsAccepted !== true || input.termsVersion !== '2026-12-28-v1') return send(res, 400, { error: 'terms_consent_required', message: 'Для регистрации подтвердите согласие с условиями и политикой конфиденциальности.' });
+  if (input.termsAccepted !== true || input.termsVersion !== '2026-10-14-v1') return send(res, 400, { error: 'terms_consent_required', message: 'Для регистрации подтвердите согласие с условиями и политикой конфиденциальности.' });
   try {
     const salt = crypto.randomBytes(16).toString('hex');
     const passwordHash = crypto.scryptSync(password, salt, 64).toString('hex');
