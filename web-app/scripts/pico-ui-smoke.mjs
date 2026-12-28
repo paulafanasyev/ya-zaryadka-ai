@@ -79,18 +79,29 @@ UI.openArtSchool();
 if (!/Формы вокруг нас/.test(ov().textContent)) fail("нет возрастного урока школы рисования");
 btn("Формы вокруг нас").click();
 if (!/Собери фигуру из простых объёмов|простые формы/.test(ov().textContent)) fail("не открылся урок рисования");
-// финансовая грамотность: тест нельзя зачесть неверным ответом, правильный ответ уходит родителю
+// Финансовая грамотность: возрастная траектория → голосовое объяснение → игровой выбор → задание в «Дела → Учёба».
 UI.openFinance();
-if (!/Зачем нужны деньги/.test(ov().textContent)) fail("нет финансового урока для возраста 8");
-btn("Зачем нужны деньги").click();
-btn("Обменивать каждый товар на другой").click();
-if (/Верно\./.test(ov().textContent)) fail("ошибочный ответ был принят как правильный");
-btn("Использовать общую денежную единицу").click();
-if (!/Верно\./.test(ov().textContent)) fail("правильный финансовый ответ не принят");
-btn("Отправить родителю").click();
+if (!/Мой первый финансовый план/.test(ov().textContent)) fail("нет возрастного курса для 8 лет");
+btn("Открыть программу").click();
+if (!/Откуда берутся доходы семьи/.test(ov().textContent)) fail("нет первого урока траектории 7–10 лет");
+btn("Откуда берутся доходы семьи").click();
+if (!/Объяснение Пико/.test(ov().textContent) || !/Начать игру/.test(ov().textContent)) fail("Пико не ведёт вводную часть урока");
+btn("Начать игру").click();
+btn("Покупка продуктов").click();
+if (/Верно!/.test(ov().textContent)) fail("ошибочный ответ был принят как правильный");
+btn("Оплата за выполненную работу").click();
+if (!/Верно!/.test(ov().textContent)) fail("правильный ответ не принят в игровом задании");
+btn("Перейти к практическому заданию").click();
+if (!/Пико добавит это задание|Добавлю это задание|Дела/.test(ov().textContent)) fail("не показан переход к практическому заданию");
+btn("Добавить задание в").click();
 E.applyPending(localStorage, C.STORAGE_KEY);
 s1 = JSON.parse(localStorage.getItem(C.STORAGE_KEY));
-if (!s1.taskLogs.some((l) => l.taskId === "study-finance" && l.status === "pending")) fail("урок финансовой грамотности не ушёл на подтверждение родителю");
+const financeTask = s1.tasks.find((task) => /^finance-finance-7-10-01$/.test(task.id));
+if (!financeTask || financeTask.category !== "study" || !financeTask.description) fail("задание Пико не появилось в категории Учёба");
+if (s1.taskLogs.some((log) => log.taskId === financeTask.id)) fail("задание отмечено выполненным до действий ребёнка");
+if (s1.hearts !== 120) fail("игровые Сердца начислены до родительской проверки");
+const financeProgress = JSON.parse(localStorage.getItem("yz_finance_progress_v2"));
+if (!financeProgress.completed["finance-7-10-01"] || !financeProgress.assigned["finance-7-10-01"]) fail("прогресс урока не сохранился");
 // галерея: на экран подгружаются карточки раскрасок с возрастной фильтрацией
 UI.openColoringGallery();
 await new Promise((resolve) => setImmediate(resolve));
