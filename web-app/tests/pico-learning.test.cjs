@@ -19,15 +19,18 @@ test('библиотека раскрасок содержит 100 уникал�
   for (const item of catalog.items) {
     assert.match(item.sourceUrl, /^https:\/\/openclipart\.org\/detail\//);
     assert.match(item.downloadUrl, /^https:\/\/openclipart\.org\/download\//);
-    assert.ok(item.minAge >= 6 && item.maxAge <= 17 && item.minAge <= item.maxAge);
+    assert.ok(item.minAge >= 4 && item.maxAge <= 17 && item.minAge <= item.maxAge);
     assert.ok(item.title && item.category);
   }
 });
 
-test('раскраски покрывают все возрастные группы 6–17', () => {
-  for (let age = 6; age <= 17; age++) {
+test('раскраски покрывают возраст 4–17, а алфавит доступен только до 7 лет', () => {
+  for (let age = 4; age <= 17; age++) {
     assert.ok(catalog.items.some((item) => age >= item.minAge && age <= item.maxAge), 'нет раскрасок для возраста ' + age);
   }
+  assert.ok(catalog.items.some((item) => item.minAge <= 4 && item.maxAge >= 4), 'нет материалов для 4 лет');
+  assert.ok(catalog.items.filter((item) => item.category === 'Алфавит').every((item) => item.maxAge <= 7));
+  assert.ok(!catalog.items.some((item) => item.category === 'Алфавит' && item.minAge <= 8 && item.maxAge >= 8));
 });
 
 test('школа рисования содержит уроки от простых форм до академического портфолио', () => {
@@ -81,4 +84,12 @@ test('в школе рисования используются бесплатн
   assert.match(ui, /search\.rsl\.ru\/ru\/record\/01000734634/);
   assert.match(ui, /search\.rsl\.ru\/ru\/record\/01002714778/);
   assert.doesNotMatch(ui, /gutenberg\.org/);
+});
+
+test('каждый SVG из каталога присутствует локально для офлайн-режима', () => {
+  for (const item of catalog.items) {
+    const asset = path.join(root, 'assets/coloring/openclipart', item.id + '.svg');
+    assert.ok(fs.existsSync(asset), 'нет локального SVG: ' + item.id);
+    assert.ok(fs.statSync(asset).size > 100, 'пустой SVG: ' + item.id);
+  }
 });
