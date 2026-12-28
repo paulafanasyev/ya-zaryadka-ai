@@ -97,8 +97,9 @@ if (!s1.taskLogs.some((l) => l.taskId === "study-finance" && l.status === "pendi
 UI.openColoringGallery();
 for (let i = 0; i < 10 && !/\d{3,}\s+рисунков/i.test(ov().textContent); i++) await new Promise((resolve) => setImmediate(resolve));
 if (!/\d{3,}\s+рисунков/i.test(ov().textContent)) fail("каталог раскрасок не загрузился или содержит меньше 100 рисунков: " + ov().textContent);
-if (ov().querySelectorAll("img").length < 1) fail("нет локальных превью раскрасок");
-btn("Осьминожка").click();
+const coloringCard = btn("Осьминожка");
+if (!coloringCard.all((node) => node.tagName === "IMG").length) fail("у карточки раскраски нет локального SVG-превью");
+coloringCard.click();
 if (!/Осьминожка/.test(ov().textContent)) fail("не открылся выбранный рисунок для раскрашивания");
 // математика: домашка по шагам, неверный шаг → подсказка, верный → дальше
 UI.openMath(); const inp = ov().all((c) => c.tagName === "INPUT")[0]; inp.value = "34+58=91"; btn("Решаем вместе").click();
