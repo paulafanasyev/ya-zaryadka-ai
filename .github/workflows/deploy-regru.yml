@@ -1,0 +1,135 @@
+name: Deploy Я-Зарядка to REG.RU
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_production:
+        description: "Type DEPLOY_YA_ZARYADKA to publish to the production hosting"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: regru-production-deploy
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: ${{ inputs.confirm_production == 'DEPLOY_YA_ZARYADKA' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Build static site and offline voice
+        working-directory: web-app
+        run: |
+          set -euo pipefail
+          npm install --no-audit --no-fund
+          node scripts/fetch-coloring.mjs
+          node scripts/build-piko-tts.mjs
+
+      - name: Assemble deploy directory
+        run: |
+          set -euo pipefail
+          rm -rf site
+          mkdir -p site
+          rsync -a --exclude='.git/' --exclude='.github/' --exclude='yz-runtime-transfer.txt' --exclude='web-app/node_modules/' --exclude='web-app/android/' --exclude='web-app/ios/' ./ site/
+          test -s site/index.html
+          test -s site/privacy.html
+          test -s site/terms.html
+          test -s site/web-app/index.html
+          test -s site/web-app/app.js
+          test -s site/web-app/core.js
+          test -s site/web-app/detector.js
+          test -s site/web-app/style.css
+          test -s site/web-app/assets/tts/piko-tts.js
+          test -s site/web-app/assets/tts/ru_RU-irina-medium.onnx
+          test -s site/web-app/assets/tts/piper_phonemize.wasm
+          test -s site/web-app/assets/pico/learning-data.js
+          test -s site/web-app/assets/coloring/catalog.json
+          test "$(find site/web-app/assets/coloring/openclipart -maxdepth 1 -name '*.svg' | wc -l)" -eq 100
+          printf 'commit=%s\nbuilt_at=%s\n' "$GITHUB_SHA" "$(date -u +%FT%TZ)" > site/DEPLOY_STAMP.txt
+
+      - name: Upload deploy artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ya-zaryadka-regru-site
+          path: site/
+          if-no-files-found: error
+          retention-days: 3
+
+  deploy:
+    needs: build
+    if: ${{ inputs.confirm_production == 'DEPLOY_YA_ZARYADKA' }}
+    runs-on: ubuntu-latest
+    environment: regru-production
+    steps:
+      - name: Download deploy artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: ya-zaryadka-regru-site
+          path: site
+
+      - name: Validate deployment configuration
+        env:
+          REGRU_SFTP_HOST: ${{ secrets.REGRU_SFTP_HOST }}
+          REGRU_SFTP_PORT: ${{ secrets.REGRU_SFTP_PORT }}
+          REGRU_SFTP_USER: ${{ secrets.REGRU_SFTP_USER }}
+          REGRU_REMOTE_PATH: ${{ secrets.REGRU_REMOTE_PATH }}
+          REGRU_SSH_PRIVATE_KEY: ${{ secrets.REGRU_SSH_PRIVATE_KEY }}
+          REGRU_SSH_KNOWN_HOSTS: ${{ secrets.REGRU_SSH_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          for name in REGRU_SFTP_HOST REGRU_SFTP_PORT REGRU_SFTP_USER REGRU_REMOTE_PATH REGRU_SSH_PRIVATE_KEY REGRU_SSH_KNOWN_HOSTS; do
+            if [ -z "${!name:-}" ]; then echo "::error::Missing GitHub secret: $name"; exit 1; fi
+          done
+          case "$REGRU_SFTP_PORT" in *[!0-9]*|'') echo "::error::Invalid SSH port"; exit 1;; esac
+          case "$REGRU_REMOTE_PATH" in
+            /var/www/u3590869/data/www/xn----8sbapnu4bzhe.xn--p1ai|/var/www/u3590869/data/www/xn----8sbapnu4bzhe.xn--p1ai/)
+              ;;
+            *) echo "::error::Remote path does not match the authorized Я-Зарядка document root"; exit 1;;
+          esac
+          test -s site/index.html
+
+      - name: Install SSH credentials
+        env:
+          REGRU_SSH_PRIVATE_KEY: ${{ secrets.REGRU_SSH_PRIVATE_KEY }}
+          REGRU_SSH_KNOWN_HOSTS: ${{ secrets.REGRU_SSH_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$REGRU_SSH_PRIVATE_KEY" > ~/.ssh/regru_deploy
+          chmod 600 ~/.ssh/regru_deploy
+          printf '%s\n' "$REGRU_SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+
+      - name: Upload files to Я-Зарядка document root
+        env:
+          REGRU_SFTP_HOST: ${{ secrets.REGRU_SFTP_HOST }}
+          REGRU_SFTP_PORT: ${{ secrets.REGRU_SFTP_PORT }}
+          REGRU_SFTP_USER: ${{ secrets.REGRU_SFTP_USER }}
+          REGRU_REMOTE_PATH: ${{ secrets.REGRU_REMOTE_PATH }}
+        run: |
+          set -euo pipefail
+          rsync -az --omit-dir-times --no-perms --no-owner --no-group \
+            -e "ssh -i ~/.ssh/regru_deploy -p $REGRU_SFTP_PORT -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=~/.ssh/known_hosts" \
+            site/ "$REGRU_SFTP_USER@$REGRU_SFTP_HOST:$REGRU_REMOTE_PATH/"
+
+      - name: Verify published release stamp
+        env:
+          REGRU_SFTP_HOST: ${{ secrets.REGRU_SFTP_HOST }}
+          REGRU_SFTP_PORT: ${{ secrets.REGRU_SFTP_PORT }}
+          REGRU_SFTP_USER: ${{ secrets.REGRU_SFTP_USER }}
+          REGRU_REMOTE_PATH: ${{ secrets.REGRU_REMOTE_PATH }}
+        run: |
+          set -euo pipefail
+          ssh -i ~/.ssh/regru_deploy -p "$REGRU_SFTP_PORT" -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=~/.ssh/known_hosts \
+            "$REGRU_SFTP_USER@$REGRU_SFTP_HOST" "test -s '$REGRU_REMOTE_PATH/DEPLOY_STAMP.txt' && cat '$REGRU_REMOTE_PATH/DEPLOY_STAMP.txt'"
