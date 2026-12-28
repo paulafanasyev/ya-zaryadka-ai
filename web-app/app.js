@@ -772,7 +772,7 @@ function numSet(key, label, sub, min, max) { return '<label class="item"><span c
 function boolSet(key, label, sub) { return '<div class="item"><div class="grow"><b>' + label + '</b><div class="small muted">' + sub + '</div></div><label class="switch"><input type="checkbox" data-set="' + key + '"' + (state.settings[key] ? ' checked' : '') + ' aria-label="' + label + '"><span></span></label></div>'; }
 function pSettings() {
   return '<div class="list">' + numSet('piggyPercent', 'Доля в Копилку, %', 'Сколько от каждой награды откладывается', 0, 50) + numSet('interestPercent', 'Проценты Копилки, %', 'Начисляются Молниями раз в неделю', 0, 10) + numSet('exchangeRate', 'Курс Молнии', 'Сколько Сердец за 1 Молнию', 1, 10) + numSet('hintIntervalSec', 'Пауза между подсказками, сек', 'Как часто Пико поправляет технику', 4, 20) +
-    boolSet('showSkeleton', 'Показывать скелет', 'Линии поверх видео во время зарядки') + boolSet('voice', 'Голос Пико', 'Озвучка подсказок, иначе только субтитры') + '</div>';
+    boolSet('showSkeleton', 'Показывать скелет', 'Линии поверх видео во время зарядки') + boolSet('voice', 'Голос Пико', 'Озвучка подсказок, иначе только субтитры') + '</div>' + (window.YZAiSettings ? window.YZAiSettings.render() : '');
 }
 function pStats() {
   if (!state.sessions.length) return '<p class="empty">Зарядок пока не было.</p>';
