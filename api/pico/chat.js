@@ -39,7 +39,7 @@ function rateLimited(ip, now = Date.now()) {
 
 function cors(req, res) {
   const origin = req.headers.origin;
-  if (origin && (ALLOWED_ORIGINS.includes(origin))) {
+  if (origin && (ALLOWED_ORIGINS.includes(origin) || /^https:\/\/ya-zaryadka-[a-z0-9]+-xongphavietnam-8810\.vercel\.app$/.test(origin))) {
     res.setHeader('Access-Control-Allow-Origin', origin);
     res.setHeader('Vary', 'Origin');
   }
