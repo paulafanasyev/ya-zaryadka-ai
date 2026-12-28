@@ -96,7 +96,7 @@ if (!s1.taskLogs.some((l) => l.taskId === "study-finance" && l.status === "pendi
 // галерея: на экран подгружаются карточки раскрасок с возрастной фильтрацией
 UI.openColoringGallery();
 await new Promise((resolve) => setImmediate(resolve));
-if (!/более 100 рисунков/i.test(ov().textContent)) fail("каталог раскрасок не загрузился");
+if (!/\b\d{3,}\s+рисунков\b/i.test(ov().textContent)) fail("каталог раскрасок не загрузился или содержит меньше 100 рисунков");
 if (ov().querySelectorAll("img").length < 1) fail("нет локальных превью раскрасок");
 btn("Осьминожка").click();
 if (!/Осьминожка/.test(ov().textContent)) fail("не открылся выбранный рисунок для раскрашивания");
