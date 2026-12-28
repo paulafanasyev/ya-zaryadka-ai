@@ -70,3 +70,15 @@ test('мотивация разнообразна, не оценивает ху�
   assert.match(C.motivation('almost', 2), /немного|близко|последний|Осталось|несколько/i);
   assert.equal(typeof C.motivation('rep'), 'string');
 });
+
+test('в школе рисования используются бесплатные российские учебники РГБ вместо Project Gutenberg', () => {
+  const sources = learning.sources.filter((source) => /рисовать|рисунка/i.test(source.title));
+  assert.ok(sources.some((source) => source.url === 'https://search.rsl.ru/ru/record/01000734634'));
+  assert.ok(sources.some((source) => source.url === 'https://search.rsl.ru/ru/record/01002714778'));
+  assert.ok(!learning.sources.some((source) => /gutenberg/i.test(source.url)));
+  const ui = fs.readFileSync(path.join(root, 'assets/pico/ui.js'), 'utf8');
+  assert.match(ui, /Российский учебник рисования/);
+  assert.match(ui, /search\.rsl\.ru\/ru\/record\/01000734634/);
+  assert.match(ui, /search\.rsl\.ru\/ru\/record\/01002714778/);
+  assert.doesNotMatch(ui, /gutenberg\.org/);
+});
