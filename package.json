@@ -1,17 +1,14 @@
 {
-  "name": "ya-zaryadka-ai-platform",
+  "name": "ya-zaryadka-ai-validation",
   "private": true,
   "version": "1.0.0",
-  "description": "Russia-hosted API for Ya-Zaryadka AI parent accounts, analytics, streams and acquiring",
   "engines": {
     "node": ">=22"
   },
   "scripts": {
-    "start": "node server.js",
     "test": "node --test tests/payments.test.js"
   },
-  "dependencies": {
-    "express": "^5.1.0",
+  "devDependencies": {
     "pg": "^8.16.3"
   }
 }
