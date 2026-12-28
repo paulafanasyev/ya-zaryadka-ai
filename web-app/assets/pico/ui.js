@@ -351,7 +351,7 @@
   function openColoringGallery() {
     var profile = st() && st().profile, age = profile ? profile.age : 8;
     var catalog = null, category = 'Все', search = '', page = 0, pageSize = 12;
-    var root = screen('Раскраски', [h('p', { class: 'hint', text: 'Подборка из 100 открытых SVG-рисунков. Пико подбирает уровень по возрасту, а качество свободной раскраски проверяет родитель.' })], { back: openHub });
+    var root = screen('Раскраски', [h('p', { class: 'hint', text: 'Подборка: более 100 рисунков в открытом доступе. Пико подбирает уровень по возрасту, а качество свободной раскраски проверяет родитель.' })], { back: openHub });
     var body = root.querySelector('.yzo-b');
     function clear() { while (body.firstChild) body.removeChild(body.firstChild); }
     function render() {
