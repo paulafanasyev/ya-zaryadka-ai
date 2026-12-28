@@ -15,6 +15,7 @@ class El {
   setAttribute(k, v) { this.attrs[k] = String(v); if (k === "hidden") this.hidden = true; if (k === "value") this.value = String(v); }
   getAttribute(k) { return this.attrs[k] ?? null; }
   appendChild(c) { if (c.parentNode) c.remove(); c.parentNode = this; this.children.push(c); return c; }
+  removeChild(c) { if (!c || c.parentNode !== this) throw new Error('Node is not a child'); this.children = this.children.filter((x) => x !== c); c.parentNode = null; return c; }
   insertBefore(c, ref) { if (c.parentNode) c.remove(); c.parentNode = this; const i = ref ? this.children.indexOf(ref) : -1; if (i < 0) this.children.push(c); else this.children.splice(i, 0, c); return c; }
   remove() { if (this.parentNode) { const p = this.parentNode; p.children = p.children.filter((x) => x !== this); this.parentNode = null; } }
   get firstChild() { return this.children[0] || null; } get lastChild() { return this.children[this.children.length - 1] || null; } get nextSibling() { const p = this.parentNode; return p ? p.children[p.children.indexOf(this) + 1] || null : null; }
