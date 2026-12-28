@@ -10,6 +10,8 @@ const required = [
   "assets/champions/champions.js",
   "app.js",
   "core.js",
+  "cloud-sync.js",
+  "live.html",
   "detector.js",
   ...PICO,
   "assets/pico/pico.css",

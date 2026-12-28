@@ -1,0 +1,46 @@
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ya_zaryadka
+      POSTGRES_USER: yz_app
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      - yz_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U yz_app -d ya_zaryadka"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks: [private]
+  api:
+    build: .
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      DATABASE_URL: postgres://yz_app:${POSTGRES_PASSWORD}@db:5432/ya_zaryadka
+      YZ_DATA_REGION: ru
+      YZ_DATA_LOCATION_CONFIRMED: ${YZ_DATA_LOCATION_CONFIRMED:-false}
+      YZ_ADMIN_EMAILS: ${YZ_ADMIN_EMAILS:?Set YZ_ADMIN_EMAILS in .env}
+      YZ_PUBLIC_APP_URL: ${YZ_PUBLIC_APP_URL:?Set YZ_PUBLIC_APP_URL in .env}
+      YZ_ALLOWED_ORIGINS: ${YZ_ALLOWED_ORIGINS:?Set YZ_ALLOWED_ORIGINS in .env}
+      YZ_PAYMENTS_ENABLED: ${YZ_PAYMENTS_ENABLED:-false}
+      TBANK_TERMINAL_KEY: ${TBANK_TERMINAL_KEY:-}
+      TBANK_API_TOKEN: ${TBANK_API_TOKEN:-}
+      TBANK_PASSWORD: ${TBANK_PASSWORD:-}
+      ALFA_API_BASE: ${ALFA_API_BASE:-}
+      ALFA_MERCHANT_LOGIN: ${ALFA_MERCHANT_LOGIN:-}
+      ALFA_MERCHANT_PASSWORD: ${ALFA_MERCHANT_PASSWORD:-}
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:3100:3000"
+    networks: [private]
+volumes:
+  yz_postgres_data:
+networks:
+  private:
+    driver: bridge

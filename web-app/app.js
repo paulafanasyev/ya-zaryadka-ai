@@ -735,8 +735,8 @@ function vPin() {
 
 // ---------- parent ----------
 function vParent() {
-  var tabs = [['inbox', 'Запросы'], ['tasks', 'Дела и цели'], ['settings', 'Настройки'], ['stats', 'Зарядки'], ['safety', 'Профиль и данные']];
-  var body = ui.ptab === 'inbox' ? pInbox() : ui.ptab === 'tasks' ? pTasks() : ui.ptab === 'settings' ? pSettings() : ui.ptab === 'stats' ? pStats() : pSafety();
+  var tabs = [['inbox', 'Запросы'], ['tasks', 'Дела и цели'], ['settings', 'Настройки'], ['stats', 'Зарядки'], ['cloud', 'Облако'], ['safety', 'Профиль и данные']];
+  var body = ui.ptab === 'inbox' ? pInbox() : ui.ptab === 'tasks' ? pTasks() : ui.ptab === 'settings' ? pSettings() : ui.ptab === 'stats' ? pStats() : ui.ptab === 'cloud' ? pCloud() : pSafety();
   return '<div class="topbar"><button class="icon-btn" data-act="close-parent" aria-label="Выйти">' + IC.back + '</button><div class="grow" style="flex:1"><b>Родительский режим</b><div class="xs muted">Заблокируется сам через 15 минут</div></div><button class="btn sm soft" data-act="lock-parent">' + IC.lock.replace('<svg', '<svg width="18" height="18"') + 'Закрыть</button></div>' +
     '<div class="pad stack g24" style="padding-top:16px"><div class="seg">' + tabs.map(function (t) { return '<button data-act="ptab" data-arg="' + t[0] + '" aria-pressed="' + (ui.ptab === t[0]) + '">' + t[1] + '</button>'; }).join('') + '</div>' + body + '</div>';
 }
@@ -763,6 +763,13 @@ function pStats() {
   if (!state.sessions.length) return '<p class="empty">Зарядок пока не было.</p>';
   return '<div class="list">' + state.sessions.slice(0, 30).map(function (x) { return '<div class="item"><div class="grow"><b>' + esc(x.program) + '</b><div class="small muted">' + fmtTime(x.at) + ' · ' + x.reps + ' повт. · Точность ' + x.accuracy + ' · Меткость ' + x.precision + ' · Кучность ' + x.consistency + '</div></div>' + coin('h', '+' + x.hearts) + '</div>'; }).join('') + '</div>';
 }
+function pCloud() {
+  var linked = !!(window.YZCloudSync && window.YZCloudSync.isPaired());
+  return '<section class="section"><h3>Облачный кабинет родителя</h3><p class="small muted">Создайте аккаунт и профиль ребёнка в кабинете. Облачная статистика будет доступна на других устройствах, а видео и фотографии камеры не отправляются.</p><a class="btn sm soft" href="https://paulafanasyev.github.io/ya-zaryadka-ai/parent.html" target="_blank" rel="noopener">Открыть кабинет родителя</a></section>' +
+    '<section class="section"><h3>Привязать это устройство</h3><p class="small muted">Введите одноразовый шестизначный код из кабинета родителя.</p><div class="row"><input id="cloudPairCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" aria-label="Код привязки"><button class="btn sm" data-act="cloud-pair">Привязать</button></div><p class="small muted">' + (linked ? 'Устройство привязано. История занятий будет синхронизироваться при появлении сети.' : 'Устройство пока не привязано.') + '</p><p id="cloudStatus" class="small muted" aria-live="polite"></p></section>' +
+    '<section class="section"><h3>Онлайн-стримы</h3><p class="small muted">Откройте расписание стримов и отметьте участие после подключения к трансляции.</p><a class="btn sm soft" href="live.html">Открыть стримы</a></section>';
+}
+
 function pSafety() {
   var ages = ''; for (var a = 4; a <= 16; a++) ages += '<option value="' + a + '"' + (state.profile.age === a ? ' selected' : '') + '>' + a + '</option>';
   return '<section class="section"><h3>Ребёнок</h3><div class="row"><input type="text" id="pfName" maxlength="24" value="' + esc(state.profile.name) + '" aria-label="Имя"><select id="pfAge" style="max-width:90px" aria-label="Возраст">' + ages + '</select></div><button class="btn sm soft" data-act="save-profile">Сохранить</button></section>' +
@@ -966,6 +973,7 @@ function finishSession(groups, prog, manual) {
     else n = C.earn(n, hearts, 'Зарядка: ' + prog.name);
     return Object.assign({}, n, { sessions: [{ id: C.uid(), at: Date.now(), program: prog.name + (manual ? ' (без камеры)' : ''), reps: score.reps, accuracy: score.accuracy, precision: score.precision, consistency: score.consistency, hearts: hearts }].concat(n.sessions).slice(0, 100) });
   });
+  if (window.YZCloudSync) window.YZCloudSync.syncSessions(state.sessions).catch(function () {});
   ui.result = { score: score, hearts: hearts, toPiggy: toPiggy, program: prog.name, manual: !!(manual && hearts) };
   ui.screen = 'result'; render();
   speak(!score.reps ? 'В этот раз я не насчитал повторов. Попробуем ещё?' : manual ? 'Зарядка окончена! Сердца придут, когда родитель подтвердит.' : 'Зарядка окончена! Тебе начислено ' + hearts + ' ' + plural(hearts, 'Сердце', 'Сердца', 'Сердец') + '. Молодец!', score.reps ? 'happy' : 'idle');
@@ -1035,6 +1043,21 @@ var ACT = {
   'close-parent': function () { ui.parentUntil = 0; ui.screen = null; ui.pinMode = null; ui.pin = ''; render(); },
   'lock-parent': function () { ui.parentUntil = 0; ui.screen = null; render(); toast('Родительский режим закрыт'); },
   ptab: function (a) { ui.ptab = a; ui.confirmDel = false; render(); },
+  'cloud-pair': async function () {
+    var code = ($('#cloudPairCode') || {}).value || '';
+    if (!window.YZCloudSync) { toast('Модуль синхронизации не загружен'); return; }
+    var status = $('#cloudStatus');
+    if (status) status.textContent = 'Привязываем устройство…';
+    try {
+      await window.YZCloudSync.pair(code);
+      if (status) status.textContent = 'Устройство привязано. История отправлена на синхронизацию.';
+      toast('Устройство привязано');
+      render();
+    } catch (error) {
+      if (status) status.textContent = error.message || 'Не удалось привязать устройство';
+      toast('Проверьте код и подключение к интернету');
+    }
+  },
   'req-yes': function (a) { var r = C.decideRequest(state, a, true); state = r.s; save(); render(); if (r.error) toast(r.error); },
   'req-no': function (a) { state = C.decideRequest(state, a, false).s; save(); render(); },
   'log-yes': function (a) { update(function (s) { return C.decideTask(s, a, true); }); render(); },
