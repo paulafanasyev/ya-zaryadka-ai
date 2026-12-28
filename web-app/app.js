@@ -736,7 +736,11 @@ function pInbox() {
       '<p class="small muted">Изображения читаются только из галереи этого устройства. Проверьте рисунок перед подтверждением задания.</p></div>';
   }
   return (reqs.length ? '<section class="section"><h3>Награды и Копилка</h3><div class="list">' + reqs.map(function (r) { return row(r.title, (r.kind === 'withdraw' ? 'Вывести ' : 'Списать ') + r.amount + ' ♥ · ' + fmtTime(r.at), 'req', r.id); }).join('') + '</div></section>' : '') +
-    (logs.length ? '<section class="section"><h3>Дела</h3>' + drawingGallery + '<div class="list">' + logs.map(function (l) { return row(l.title, '+' + l.hearts + ' ♥ · ' + fmtTime(l.at), 'log', l.id); }).join('') + '</div></section>' : '');
+    (logs.length ? '<section class="section"><h3>Дела</h3>' + drawingGallery + '<div class="list">' + logs.map(function (l) {
+      var task = state.tasks.find(function (t) { return t.id === l.taskId; });
+      var detail = task && task.description ? ' · ' + esc(task.description) : '';
+      return row(l.title, '+' + l.hearts + ' ♥ · ' + fmtTime(l.at) + detail, 'log', l.id);
+    }).join('') + '</div></section>' : '');
 }
 function pTasks() {
   return '<section class="section"><h3>Дела</h3><div class="list">' + (state.tasks.length ? '' : '<p class="empty">Дел пока нет. Добавьте первое ниже.</p>') + state.tasks.map(function (t) { return '<div class="item"><div class="grow"><b>' + esc(t.title) + '</b>' + (t.description ? '<div class="small muted">' + esc(t.description) + '</div>' : '') + '<div class="small muted">' + CATS[t.category] + ' · +' + t.hearts + ' ♥</div></div><button class="btn sm ghost" data-act="del-task" data-arg="' + esc(t.id) + '">Убрать</button></div>'; }).join('') + '</div>' +
