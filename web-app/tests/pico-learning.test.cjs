@@ -12,9 +12,10 @@ vm.runInNewContext(learningSource, { window: learningWindow });
 const learning = learningWindow.YZLearning;
 const catalog = JSON.parse(fs.readFileSync(path.join(root, 'assets/coloring/catalog.json'), 'utf8'));
 
-test('библиотека раскрасок содержит 100 уникальных SVG с источниками и лицензией', () => {
-  assert.equal(catalog.items.length, 100);
-  assert.equal(new Set(catalog.items.map((item) => item.id)).size, 100);
+test('библиотека раскрасок содержит не менее 100 уникальных SVG с источниками и лицензией', () => {
+  assert.ok(catalog.items.length >= 100);
+  assert.equal(catalog.count, catalog.items.length);
+  assert.equal(new Set(catalog.items.map((item) => item.id)).size, catalog.items.length);
   assert.equal(catalog.license.name, 'Public Domain');
   for (const item of catalog.items) {
     assert.match(item.sourceUrl, /^https:\/\/openclipart\.org\/detail\//);
