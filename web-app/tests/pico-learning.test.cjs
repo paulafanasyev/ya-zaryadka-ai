@@ -101,3 +101,13 @@ test('служебный worker обновляет офлайн-кэш и зар
   assert.match(sw, /prefetchColoring/);
   assert.match(sw, /assets\/pico\/coloring-library\.js/);
 });
+
+test('возрастная библиотека творчества подключена к приложению и открывает следующую сотню после 100 отметок', () => {
+  const app = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
+  assert.match(app, /\['creative', 'flower', 'Творчество'\]/);
+  assert.match(app, /ui\.tab === 'creative' \? vColoring\(\)/);
+  assert.match(app, /function vColoring\(\)/);
+  assert.match(app, /done===100[\s\S]*coloring-next-batch/);
+  assert.match(app, /coloring-next-age/);
+  assert.match(app, /yz_coloring_progress_v1/);
+});
