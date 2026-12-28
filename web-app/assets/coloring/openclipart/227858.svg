@@ -1,0 +1,227 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Created with Inkscape (http://www.inkscape.org/) -->
+
+<svg
+   xmlns:dc="http://purl.org/dc/elements/1.1/"
+   xmlns:cc="http://creativecommons.org/ns#"
+   xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+   xmlns:svg="http://www.w3.org/2000/svg"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   width="765"
+   height="990"
+   id="svg2"
+   version="1.1"
+   inkscape:version="0.48.3.1 r9886"
+   sodipodi:docname="pi-coloring5.svg">
+  <defs
+     id="defs4">
+    <marker
+       inkscape:stockid="Arrow1Lend"
+       orient="auto"
+       refY="0.0"
+       refX="0.0"
+       id="Arrow1Lend"
+       style="overflow:visible;">
+      <path
+         id="path5534"
+         d="M 0.0,0.0 L 5.0,-5.0 L -12.5,0.0 L 5.0,5.0 L 0.0,0.0 z "
+         style="fill-rule:evenodd;stroke:#000000;stroke-width:1.0pt;"
+         transform="scale(0.8) rotate(180) translate(12.5,0)" />
+    </marker>
+    <marker
+       inkscape:stockid="Arrow1Lstart"
+       orient="auto"
+       refY="0.0"
+       refX="0.0"
+       id="Arrow1Lstart"
+       style="overflow:visible">
+      <path
+         id="path5531"
+         d="M 0.0,0.0 L 5.0,-5.0 L -12.5,0.0 L 5.0,5.0 L 0.0,0.0 z "
+         style="fill-rule:evenodd;stroke:#000000;stroke-width:1.0pt"
+         transform="scale(0.8) translate(12.5,0)" />
+    </marker>
+    <marker
+       inkscape:stockid="Arrow2Lend"
+       orient="auto"
+       refY="0.0"
+       refX="0.0"
+       id="Arrow2Lend"
+       style="overflow:visible;">
+      <path
+         id="path5552"
+         style="fill-rule:evenodd;stroke-width:0.62500000;stroke-linejoin:round;"
+         d="M 8.7185878,4.0337352 L -2.2072895,0.016013256 L 8.7185884,-4.0017078 C 6.9730900,-1.6296469 6.9831476,1.6157441 8.7185878,4.0337352 z "
+         transform="scale(1.1) rotate(180) translate(1,0)" />
+    </marker>
+  </defs>
+  <sodipodi:namedview
+     id="base"
+     pagecolor="#ffffff"
+     bordercolor="#666666"
+     borderopacity="1.0"
+     inkscape:pageopacity="0.0"
+     inkscape:pageshadow="2"
+     inkscape:zoom="0.70710678"
+     inkscape:cx="316.75732"
+     inkscape:cy="583.44226"
+     inkscape:document-units="px"
+     inkscape:current-layer="layer1"
+     showgrid="false"
+     inkscape:window-width="1920"
+     inkscape:window-height="1025"
+     inkscape:window-x="-3"
+     inkscape:window-y="-3"
+     inkscape:window-maximized="1" />
+  <metadata
+     id="metadata7">
+    <rdf:RDF>
+      <cc:Work
+         rdf:about="">
+        <dc:format>image/svg+xml</dc:format>
+        <dc:type
+           rdf:resource="http://purl.org/dc/dcmitype/StillImage" />
+        <dc:title />
+      </cc:Work>
+    </rdf:RDF>
+  </metadata>
+  <g
+     inkscape:label="Layer 1"
+     inkscape:groupmode="layer"
+     id="layer1"
+     transform="translate(0,-62.362183)">
+    <g
+       id="g7439"
+       transform="translate(0,-15.279419)">
+      <path
+         sodipodi:nodetypes="cccc"
+         inkscape:connector-curvature="0"
+         id="path5525"
+         d="m 160.02027,703.94339 c 39.44062,22.77105 78.88125,45.54211 118.32187,68.31316 m 54.61009,31.52915 c 39.44063,22.77106 78.88125,45.54211 118.32188,68.31317"
+         style="fill:none;stroke:#000000;stroke-width:2;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:4, 2;stroke-dashoffset:0;marker-start:url(#Arrow1Lstart);marker-mid:none;marker-end:url(#Arrow1Lend)" />
+      <flowRoot
+         transform="matrix(0.5124617,0,0,0.5124617,29.720165,123.60579)"
+         style="font-size:40px;font-style:normal;font-weight:normal;line-height:125%;letter-spacing:0px;word-spacing:0px;fill:none;stroke:#000000;stroke-width:5.85409594;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none;font-family:Sans"
+         id="flowRoot4126"
+         xml:space="preserve"><flowRegion
+           id="flowRegion4128"><rect
+             style="fill:none;stroke:#000000;stroke-width:5.85409594;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none"
+             y="42.476913"
+             x="33.941124"
+             height="340.02179"
+             width="1316.0259"
+             id="rect4130" /></flowRegion><flowPara
+           style="font-size:144px;font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;text-align:center;line-height:100%;text-anchor:middle;fill:none;stroke:#000000;stroke-width:5.85409594;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none;font-family:Sans;-inkscape-font-specification:Adobe Helvetica Bold"
+           id="flowPara4132">Happy Pi Day!</flowPara></flowRoot>      <path
+         transform="matrix(1.1881188,0,0,1.1881188,10.993725,165.44688)"
+         d="m 398,524 c 0,82.84271 -67.15729,150 -150,150 -82.84271,0 -150,-67.15729 -150,-150 0,-82.84271 67.15729,-150 150,-150 82.84271,0 150,67.15729 150,150 z"
+         sodipodi:ry="150"
+         sodipodi:rx="150"
+         sodipodi:cy="524"
+         sodipodi:cx="248"
+         id="path4908"
+         style="fill:none;stroke:#000000;stroke-width:3;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none"
+         sodipodi:type="arc" />
+      <path
+         sodipodi:nodetypes="cssssssssc"
+         inkscape:connector-curvature="0"
+         id="path4908-3"
+         d="m 238.42237,591.26441 c 12.67407,-4.37455 25.81387,-7.54654 39.24798,-9.41705 13.4341,-1.8705 27.16253,-2.43949 41.01384,-1.60802 13.85131,0.83146 27.82551,3.0634 41.75119,6.79478 111.40545,29.851 177.5184,144.36198 147.6674,255.76743 C 478.25178,954.207 363.7408,1020.32 252.33535,990.469 140.9299,960.61795 74.816946,846.10697 104.66795,734.70152 c 3.73137,-13.92569 8.78556,-27.14367 14.99115,-39.55499 6.20557,-12.41132 13.56255,-24.01599 21.89951,-34.71502 8.33695,-10.69902 17.65388,-20.49243 27.77939,-29.28122"
+         style="fill:none;stroke:#000000;stroke-width:2;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:3.99999999, 1.99999999;stroke-dashoffset:0;marker-start:url(#Arrow1Lstart);marker-end:url(#Arrow2Lend)" />
+      <flowRoot
+         transform="matrix(0.44380485,-0.25623085,0.25623085,0.44380485,10.351956,651.02049)"
+         style="font-size:40px;font-style:normal;font-weight:normal;line-height:125%;letter-spacing:0px;word-spacing:0px;fill:none;stroke:#000000;stroke-width:5.85409594;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none;font-family:Sans"
+         id="flowRoot4126-9"
+         xml:space="preserve"><flowRegion
+           id="flowRegion4128-1"><rect
+             style="fill:none;stroke:#000000;stroke-width:5.85409594;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none"
+             y="42.476913"
+             x="33.941124"
+             height="478.00418"
+             width="667.50879"
+             id="rect4130-1" /></flowRegion><flowPara
+           style="font-size:144px;font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;text-align:center;line-height:100%;text-anchor:middle;fill:none;stroke:#000000;stroke-width:5.85409594;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none;font-family:Sans;-inkscape-font-specification:Adobe Helvetica Bold"
+           id="flowPara4132-3">c</flowPara></flowRoot>      <flowRoot
+         transform="matrix(0.44380485,0.25623085,-0.25623085,0.44380485,170.29334,648.564)"
+         style="font-size:40px;font-style:normal;font-weight:normal;line-height:125%;letter-spacing:0px;word-spacing:0px;fill:none;stroke:#000000;stroke-width:5.85409594;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none;font-family:Sans"
+         id="flowRoot4126-9-7"
+         xml:space="preserve"><flowRegion
+           id="flowRegion4128-1-0"><rect
+             style="fill:none;stroke:#000000;stroke-width:5.85409594;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none"
+             y="42.476913"
+             x="33.941124"
+             height="478.00418"
+             width="667.50879"
+             id="rect4130-1-6" /></flowRegion><flowPara
+           style="font-size:144px;font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;text-align:center;line-height:100%;text-anchor:middle;fill:none;stroke:#000000;stroke-width:5.85409594;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none;font-family:Sans;-inkscape-font-specification:Adobe Helvetica Bold"
+           id="flowPara4132-3-6">d</flowPara></flowRoot>      <g
+         transform="translate(-35.41401,30.870058)"
+         id="g7419">
+        <g
+           id="g7382"
+           style="stroke-width:1.24173117;stroke-miterlimit:4;stroke-dasharray:none"
+           transform="matrix(2.415982,0,0,2.415982,-297.92128,-456.90441)">
+          <flowRoot
+             transform="matrix(0.5124617,0,0,0.5124617,194.99307,249.44237)"
+             style="font-size:40px;font-style:normal;font-weight:normal;line-height:125%;letter-spacing:0px;word-spacing:0px;fill:none;stroke:#000000;stroke-width:2.42307115;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none;font-family:Sans"
+             id="flowRoot4126-6"
+             xml:space="preserve"><flowRegion
+               id="flowRegion4128-0"><rect
+                 style="fill:none;stroke:#000000;stroke-width:2.42307115;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none"
+                 y="42.476913"
+                 x="33.941124"
+                 height="478.00418"
+                 width="667.50879"
+                 id="rect4130-3" /></flowRegion><flowPara
+               style="font-size:144px;font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;text-align:center;line-height:100%;text-anchor:middle;fill:none;stroke:#000000;stroke-width:2.42307115;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none;font-family:Sans;-inkscape-font-specification:Adobe Helvetica Bold"
+               id="flowPara4132-2">c</flowPara></flowRoot>          <flowRoot
+             transform="matrix(0.5124617,0,0,0.5124617,195.55157,341.28825)"
+             style="font-size:40px;font-style:normal;font-weight:normal;line-height:125%;letter-spacing:0px;word-spacing:0px;fill:none;stroke:#000000;stroke-width:2.42307115;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none;font-family:Sans"
+             id="flowRoot4126-6-5"
+             xml:space="preserve"><flowRegion
+               id="flowRegion4128-0-0"><rect
+                 style="fill:none;stroke:#000000;stroke-width:2.42307115;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none"
+                 y="42.476913"
+                 x="33.941124"
+                 height="478.00418"
+                 width="667.50879"
+                 id="rect4130-3-4" /></flowRegion><flowPara
+               style="font-size:144px;font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;text-align:center;line-height:100%;text-anchor:middle;fill:none;stroke:#000000;stroke-width:2.42307115;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none;font-family:Sans;-inkscape-font-specification:Adobe Helvetica Bold"
+               id="flowPara4132-2-7">d</flowPara></flowRoot>          <flowRoot
+             transform="matrix(0.5124617,0,0,0.5124617,194.07424,253.87391)"
+             style="font-size:40px;font-style:normal;font-weight:normal;line-height:125%;letter-spacing:0px;word-spacing:0px;fill:none;stroke:#000000;stroke-width:2.42307115;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none;font-family:Sans"
+             id="flowRoot4126-6-9"
+             xml:space="preserve"><flowRegion
+               id="flowRegion4128-0-7"><rect
+                 style="fill:none;stroke:#000000;stroke-width:2.42307115;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none"
+                 y="42.476913"
+                 x="33.941124"
+                 height="478.00418"
+                 width="667.50879"
+                 id="rect4130-3-9" /></flowRegion><flowPara
+               style="font-size:144px;font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;text-align:center;line-height:100%;text-anchor:middle;fill:none;stroke:#000000;stroke-width:2.42307115;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none;font-family:Sans;-inkscape-font-specification:Adobe Helvetica Bold"
+               id="flowPara4132-2-9">_</flowPara></flowRoot>        </g>
+        <flowRoot
+           xml:space="preserve"
+           id="flowRoot4126-6-52"
+           style="font-size:40px;font-style:normal;font-weight:normal;line-height:125%;letter-spacing:0px;word-spacing:0px;fill:none;stroke:#000000;stroke-width:2.42307091;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none;font-family:Sans"
+           transform="matrix(1.2380983,0,0,1.2380983,19.638398,246.02873)"><flowRegion
+             id="flowRegion4128-0-07"><rect
+               id="rect4130-3-7"
+               width="667.50879"
+               height="478.00418"
+               x="33.941124"
+               y="42.476913"
+               style="fill:none;stroke:#000000;stroke-width:2.42307091;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none" /></flowRegion><flowPara
+             id="flowPara4132-2-2"
+             style="font-size:144px;font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;text-align:center;line-height:100%;text-anchor:middle;fill:none;stroke:#000000;stroke-width:2.42307091;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none;font-family:Sans;-inkscape-font-specification:Adobe Helvetica Bold">=</flowPara></flowRoot>        <path
+           inkscape:connector-curvature="0"
+           style="fill:none;stroke:#000000;stroke-width:3;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none"
+           d="m 157.31686,345.23777 7.64921,0.56662 c 7.93247,-8.97127 11.04884,-35.50735 57.79384,-30.31345 -1.69981,113.69904 -51.56116,125.69222 -48.44478,149.01751 1.13311,13.22083 11.61541,21.34221 22.94748,21.81436 35.79064,-1.22766 34.18525,-49.48364 45.3286,-171.11519 l 46.17831,0 c -2.45529,42.87324 -9.1601,85.74646 -9.9155,127.76979 0.56657,27.9526 17.56484,42.87325 39.94567,43.0621 36.82948,1.22764 48.44489,-41.74003 48.44489,-60.0603 l -7.93247,0 c -0.7555,15.10951 -8.02698,25.96947 -23.51417,26.6305 -42.21223,0.56662 -18.98131,-74.22544 -18.69796,-136.83547 l 50.1446,0.2833 -0.28325,-32.01326 c -208.42066,-1.00962 -181.96616,-5.0956 -209.64447,61.19349 z"
+           id="path3857-2" />
+      </g>
+    </g>
+  </g>
+</svg>
