@@ -54,7 +54,7 @@
       h('div', { class: 'yz-say' }, [h('i', { text: '🤖' }), 'Чем займёмся? Я помогу нарисовать картинку, решить пример или выбрать подарок, на который ты будешь копить.']),
       h('div', { class: 'yz-tiles' }, [
         tile('🎨', 'Рисуем', 'Пошаговые картинки и свободный рисунок', function () { openDraw(); }),
-        tile('🖍️', 'Раскраски', '100 рисунков по возрасту и темам', function () { openColoringGallery(); }),
+        tile('🖍️', 'Раскраски', 'Более 100 рисунков по возрасту и темам', function () { openColoringGallery(); }),
         tile('🎓', 'Школа рисования', 'От простых форм до академического рисунка', function () { openArtSchool(); }),
         tile('₽', 'Финансовая грамотность', 'Учимся планировать деньги и понимать экономику', function () { openFinance(); }),
         tile('➗', 'Математика', 'Тренировка и помощь с домашкой', function () { openMath(); }),
@@ -187,7 +187,7 @@
       body.push(docLinks());
     } else {
       var vc = window.PikoVoice ? window.PikoVoice.get() : null;
-      body.push(h('p', { class: 'hint', text: window.PikoVoice && window.PikoVoice.hasBundled ? 'По умолчанию используется нейросетевой голос Piper «Ирина»: он встроен в сборку, работает без интернета, текст фраз остаётся на устройстве. Можно явно выбрать голос телефона и сначала прослушать пример.' : 'В этой сборке нейросетевой голос не найден. Пико не будет незаметно включать роботизированный голос браузера: текстовые подсказки останутся доступны. Проверьте обновление сборки или выберите голос телефона вручную.' }));
+      body.push(h('p', { class: 'hint', text: window.PikoVoice && window.PikoVoice.hasBundled ? 'По умолчанию используется нейросетевой голос Piper «Ирина»: он встроен в сборку, работает без интернета, текст фраз остаётся на устройстве. Можно явно выбрать голос телефона и сначала прослушать пример.' : 'В этой сборке нейросетевой голос Piper не включён. По умолчанию Пико автоматически выберет русский голос телефона; если русского голоса нет, установите его в настройках синтеза речи.' }));
       var box = h('div', { class: 'stack g8' }, [h('p', { class: 'hint', text: 'Ищу голоса на телефоне…' })]); body.push(box);
       if (window.PikoVoice) window.PikoVoice.voices().then(function (list) {
         box.textContent = '';
@@ -198,6 +198,7 @@
             h('button', { class: 'btn sm', text: on ? 'Выбран' : 'Выбрать', disabled: on, on: { click: guard(function () { window.PikoVoice.set(Object.assign({}, vc, c)); toast('Голос Пико: ' + title); openParent('voice'); }) } })])])]);
         };
         if (window.PikoVoice.hasBundled) box.appendChild(row('Ирина', 'встроенный женский голос, без интернета', { mode: 'irina', voice: '' }));
+        else box.appendChild(row('Авто', 'автоматический выбор русского голоса телефона; по возможности офлайн', { mode: 'auto', voice: '' }));
         var rest = list.filter(function (v) { return !v.female; });
         list.filter(function (v) { return v.female; }).forEach(function (v) { box.appendChild(row(v.name, 'женский · ' + (v.local ? 'без интернета' : 'нужен интернет'), { mode: 'system', voice: v.id })); });
         if (rest.length) { var more = h('button', { class: 'btn sm ghost', text: 'Показать остальные голоса (' + rest.length + ')', on: { click: function () { more.remove(); rest.forEach(function (v) { box.appendChild(row(v.name, (v.male ? 'мужской' : 'пол не указан') + ' · ' + (v.local ? 'без интернета' : 'нужен интернет'), { mode: 'system', voice: v.id })); }); } } }); box.appendChild(more); }
@@ -351,7 +352,7 @@
   function openColoringGallery() {
     var profile = st() && st().profile, age = profile ? profile.age : 8;
     var catalog = null, category = 'Все', search = '', page = 0, pageSize = 12;
-    var root = screen('Раскраски', [h('p', { class: 'hint', text: 'Подборка из 100 открытых SVG-рисунков. Пико подбирает уровень по возрасту, а качество свободной раскраски проверяет родитель.' })], { back: openHub });
+    var root = screen('Раскраски', [h('p', { class: 'hint', text: 'Подборка: более 100 рисунков в открытом доступе. Пико подбирает уровень по возрасту, а качество свободной раскраски проверяет родитель.' })], { back: openHub });
     var body = root.querySelector('.yzo-b');
     function clear() { while (body.firstChild) body.removeChild(body.firstChild); }
     function render() {
@@ -496,10 +497,14 @@
         h('span', { text: lesson.goal })
       ]));
     });
+    var book = age <= 9
+      ? { title: '«Учись рисовать». Изобразительное искусство в начальной школе, 1–2 классы', authors: 'В. С. Кузин, Э. И. Кубышкина', note: 'Российский учебник для начальной школы. Полный текст доступен бесплатно в электронном читальном зале Российской государственной библиотеки.', url: 'https://search.rsl.ru/ru/record/01000734634', button: 'Открыть учебник в РГБ' }
+      : { title: '«Изобразительное искусство». Основы рисунка, 5–8 классы', authors: 'Н. М. Сокольникова', note: 'Российский учебник: форма, объём, пропорции, перспектива, натюрморт, пейзаж и композиция. Полный текст доступен бесплатно в электронном читальном зале Российской государственной библиотеки. Для старших подростков — дополнительная база к продвинутым практическим урокам Пико.', url: 'https://search.rsl.ru/ru/record/01002714778', button: 'Открыть учебник в РГБ' };
     body.appendChild(h('div', { class: 'panel stack g8' }, [
-      h('b', { text: 'Классический учебник' }),
-      h('p', { class: 'hint', text: 'Edwin George Lutz, «What to Draw and How to Draw It» (1913). Электронная книга доступна на Project Gutenberg; в США обозначена как общественное достояние. Это дополнительный англоязычный первоисточник, а не официальный учебник художественной школы России.' }),
-      h('button', { class: 'btn-ghost wide', text: 'Открыть учебник в Project Gutenberg', on: { click: function () { openUrl('https://www.gutenberg.org/ebooks/74518'); } } })
+      h('b', { text: 'Российский учебник рисования' }),
+      h('p', { text: book.title }),
+      h('p', { class: 'hint', text: book.authors + '. ' + book.note }),
+      h('button', { class: 'btn-ghost wide', text: book.button, on: { click: function () { openUrl(book.url); } } })
     ]));
     body.appendChild(h('p', { class: 'hint', text: 'После практического задания ребёнок может отправить отметку родителю. Пико не оценивает художественный стиль или талант.' }));
   }

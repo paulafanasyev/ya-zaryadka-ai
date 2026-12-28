@@ -3,7 +3,7 @@ name: Import Openclipart coloring SVG assets
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, feat/parent-account-exercises]
     paths:
       - "web-app/assets/coloring/catalog.json"
       - "web-app/scripts/fetch-coloring.mjs"
@@ -23,7 +23,7 @@ jobs:
       - name: Checkout main
         uses: actions/checkout@v4
         with:
-          ref: main
+          ref: ${{ github.ref }}
           fetch-depth: 0
 
       - name: Setup Node
@@ -46,4 +46,4 @@ jobs:
             exit 0
           fi
           git commit -m "assets(coloring): import 100 public-domain SVG pages"
-          git push origin HEAD:main
+          git push origin HEAD:${{ github.ref_name }}

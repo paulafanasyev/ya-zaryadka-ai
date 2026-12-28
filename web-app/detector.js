@@ -18,7 +18,6 @@
   function sd(a) { if (a.length < 2) return 0; var m = avg(a), v = 0; for (var i = 0; i < a.length; i++) v += (a[i] - m) * (a[i] - m); return Math.sqrt(v / a.length); }
   function shoulderW(P) { return Math.max(0.03, dist(P[LS], P[RS])); }
   var SQUAT = { down: 0.6, up: 0.2, partial: 0.3, ampAt: 1.0, minRepMs: 500 };
-  var SPRING = { down: 0.3, up: 0.12, partial: 0, ampAt: 0.5, minRepMs: 300 };
   function createDetector(kind) {
     var st = { t0: null, lastRep: null, issues: {}, n: 0, phase: 'idle' };
     var out = [];
@@ -90,6 +89,26 @@
         if (st.el < 130) issue(t, 'elbows');
         if (st.as > 0.5) issue(t, 'arms_asym');
         emitRep(t, st.hi / 1.1 * 100, 100 - Math.max(0, 150 - st.el) * 1.5 - Math.max(0, st.as - 0.15) * 100, null, 500);
+      }
+    }
+    function pushup(P, t) {
+      // Side-on view is required: the elbow angle is not reliable from a frontal view.
+      var left = ang(P[LS], P[LE], P[LW]), right = ang(P[RS], P[RE], P[RW]);
+      var elbow = Math.min(left, right);
+      var shoulder = mid(P[LS], P[RS]), hip = mid(P[LH], P[RH]);
+      var ankle = mid(P[LA], P[RA]);
+      var torsoAngle = ang(shoulder, hip, ankle);
+      if (st.phase !== 'down') {
+        if (elbow < 115) { st.phase = 'down'; st.minElbow = elbow; st.maxTorso = torsoAngle; return; }
+        return;
+      }
+      st.minElbow = Math.min(st.minElbow, elbow);
+      st.maxTorso = Math.max(st.maxTorso, Math.abs(180 - torsoAngle));
+      if (elbow > 155) {
+        st.phase = 'up';
+        if (st.maxTorso > 35) issue(t, 'pushup_body');
+        if (st.minElbow > 95) issue(t, 'pushup_shallow');
+        emitRep(t, clamp((155 - st.minElbow) / 65, 0, 1) * 100, 100 - Math.max(0, st.maxTorso - 12) * 2, null, 700);
       }
     }
     function bend(P, t) {
@@ -246,7 +265,7 @@
         st.baseDepth = st.baseDepth * 0.8 + depth * 0.2;
       }
     }
-    var FN = { squat: function (P, t) { squatLike(P, t, SQUAT); }, spring: function (P, t) { squatLike(P, t, SPRING); }, jack: jack, arms: arms, bend: bend, knees: knees, toes: toes, punch: punch, heron: heron, plane: plane, neck: neck, twist: twist, trunk: trunk };
+    var FN = { pushup: pushup, squat: function (P, t) { squatLike(P, t, SQUAT); }, jack: jack, arms: arms, bend: bend, knees: knees, toes: toes, punch: punch, heron: heron, plane: plane, neck: neck, twist: twist, trunk: trunk };
     var fn = FN[kind] || null;
     return { kind: kind, supported: !!fn, reset: function (t) { st.t0 = t; st.h = null; if (kind === 'neck' || kind === 'twist' || kind === 'trunk') { st.phase = 'idle'; delete st.twistBase; delete st.baseHeight; delete st.baseDepth; } }, update: function (P, t) { out = []; if (fn && P && P.length >= 33) fn(P, t); return out; }, count: function () { return st.n; } };
   }

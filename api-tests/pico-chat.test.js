@@ -91,6 +91,58 @@ test('PICO_TOKEN: без токена 401, с токеном 200', async () => {
   delete process.env.PICO_TOKEN;
 });
 
+test('GigaChat OAuth and chat completion use the current api.giga.chat endpoint', async () => {
+  const names = ['GIGACHAT_AUTH_KEY', 'GIGACHAT_SCOPE', 'GIGACHAT_MODEL'];
+  const previous = Object.fromEntries(names.map((name) => [name, process.env[name]]));
+  const originalFetch = global.fetch;
+  process.env.GIGACHAT_AUTH_KEY = 'encoded-auth-key';
+  process.env.GIGACHAT_SCOPE = 'GIGACHAT_API_PERS';
+  process.env.GIGACHAT_MODEL = 'GigaChat';
+  const calls = [];
+  global.fetch = async (url, options) => {
+    calls.push({ url, options });
+    if (String(url).includes('/api/v2/oauth')) return { ok: true, json: async () => ({ access_token: 'giga-test-token', expires_at: Date.now() + 1800000 }) };
+    return { ok: true, json: async () => ({ choices: [{ message: { content: 'Давай начнём с простого шага.' } }] }) };
+  };
+  try {
+    const res = mockRes();
+    await handler(req({ text: 'Помоги с уроком', provider: 'gigachat' }), res);
+    assert.equal(res.code, 200);
+    assert.equal(res.body.answer, 'Давай начнём с простого шага.');
+    assert.equal(calls[0].url, 'https://ngw.devices.sberbank.ru:9443/api/v2/oauth');
+    assert.equal(calls[0].options.headers.authorization, 'Basic encoded-auth-key');
+    assert.match(calls[0].options.headers.RqUID, /^[0-9a-f-]{36}$/i);
+    assert.match(calls[0].options.body, /scope=GIGACHAT_API_PERS/);
+    assert.equal(calls[1].url, 'https://api.giga.chat/v1/chat/completions');
+    assert.equal(calls[1].options.headers.authorization, 'Bearer giga-test-token');
+    assert.equal(JSON.parse(calls[1].options.body).model, 'GigaChat');
+  } finally {
+    global.fetch = originalFetch;
+    for (const name of names) { if (previous[name] === undefined) delete process.env[name]; else process.env[name] = previous[name]; }
+  }
+});
+
+test('GET reports provider availability without exposing credentials', async () => {
+  const oldKey = process.env.GIGACHAT_AUTH_KEY;
+  const oldAi = process.env.AI_API_KEY;
+  const oldBase = process.env.AI_BASE_URL;
+  process.env.GIGACHAT_AUTH_KEY = 'must-not-leak';
+  process.env.AI_API_KEY = 'ai-secret';
+  process.env.AI_BASE_URL = 'https://ai.test/v1';
+  try {
+    const res = mockRes();
+    await handler({ method: 'GET', headers: {} }, res);
+    assert.equal(res.body.providers.gigachat, true);
+    assert.equal(res.body.providers.default, true);
+    assert.ok(!JSON.stringify(res.body).includes('must-not-leak'));
+    assert.ok(!JSON.stringify(res.body).includes('ai-secret'));
+  } finally {
+    if (oldKey === undefined) delete process.env.GIGACHAT_AUTH_KEY; else process.env.GIGACHAT_AUTH_KEY = oldKey;
+    if (oldAi === undefined) delete process.env.AI_API_KEY; else process.env.AI_API_KEY = oldAi;
+    if (oldBase === undefined) delete process.env.AI_BASE_URL; else process.env.AI_BASE_URL = oldBase;
+  }
+});
+
 test('лимит запросов: 429 после 12 в минуту', async () => {
   const ip = { 'x-forwarded-for': '10.9.9.9' };
   let last;

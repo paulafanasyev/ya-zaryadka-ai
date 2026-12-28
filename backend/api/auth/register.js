@@ -11,10 +11,11 @@ module.exports = async function handler(req, res) {
   if (limit.count > 8) return send(res, 429, { error: 'rate_limited' });
   const input = body(req), email = String(input.email || '').trim().toLowerCase(), password = String(input.password || '');
   if (!emailValid(email) || password.length < 10 || password.length > 200) return send(res, 400, { error: 'email_or_password_invalid', message: 'Укажите корректный email и пароль не короче 10 символов.' });
+  if (input.termsAccepted !== true || input.termsVersion !== '2026-10-14-v1') return send(res, 400, { error: 'terms_consent_required', message: 'Для регистрации подтвердите согласие с условиями и политикой конфиденциальности.' });
   try {
     const salt = crypto.randomBytes(16).toString('hex');
     const passwordHash = crypto.scryptSync(password, salt, 64).toString('hex');
-    const rows = await query('INSERT INTO parents(email,password_salt,password_hash) VALUES($1,$2,$3) ON CONFLICT(email) DO NOTHING RETURNING id,email', [email, salt, passwordHash]);
+    const rows = await query('INSERT INTO parents(email,password_salt,password_hash,terms_accepted_at,terms_version) VALUES($1,$2,$3,now(),$4) ON CONFLICT(email) DO NOTHING RETURNING id,email', [email, salt, passwordHash, input.termsVersion]);
     if (!rows[0]) return send(res, 409, { error: 'email_exists' });
     const token = newToken();
     await query('INSERT INTO parent_sessions(parent_id,token_hash,expires_at) VALUES($1,$2,now()+interval \'30 days\')', [rows[0].id, hash(token)]);

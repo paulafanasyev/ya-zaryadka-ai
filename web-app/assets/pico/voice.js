@@ -15,7 +15,7 @@
   var FEMALE = /female|женск|irina|ирин|milena|милен|alena|алён|алена|elena|елена|anna\b|анна|tatyana|татьян|svetlana|светлан|daria|дарья|katya|катя|ekaterina|екатерин|xenia|ксени/i;
   var MALE = /(^|[^e])male|мужск|dmitr|дмитр|pavel|павел|yuri|юри|maxim|максим|denis|денис|ruslan|руслан/i;
   function settle(p, ms) { return Promise.race([Promise.resolve(p), new Promise(function (_, rej) { setTimeout(function () { rej(new Error('tts timeout')); }, ms); })]); }
-  function cfg() { var c; try { c = Object.assign({ mode: 'irina', voice: '', rate: 1, pitch: 1 }, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { c = { mode: 'irina', voice: '', rate: 1, pitch: 1 }; } if (c.mode !== 'system') c.mode = 'irina'; return c; }
+  function cfg() { var fallback = orig ? 'irina' : 'auto', c; try { c = Object.assign({ mode: fallback, voice: '', rate: 1, pitch: 1 }, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { c = { mode: fallback, voice: '', rate: 1, pitch: 1 }; } if (['irina', 'system', 'auto'].indexOf(c.mode) < 0) c.mode = fallback; if (!orig && c.mode === 'irina') c.mode = 'auto'; return c; }
   function setCfg(c) { try { localStorage.setItem(KEY, JSON.stringify(c)); } catch (e) { /* нет места */ } window.ruVoice = { name: label(c) }; }
   function isRu(v) { return /^ru/i.test(v.lang || '') || /russian|рус/i.test(v.name || ''); }
   // Встроенный движок тоже может зависнуть: ограничиваем ожидание, чтобы подсказки Пико не останавливались.
@@ -42,7 +42,7 @@
     });
   }
   var autoPick = null; // женский русский голос телефона, найденный автоматически
-  function label(c) { if (c.mode === 'system' && c.voice) return 'Голос телефона: ' + c.voice; if (c.mode === 'auto' && autoPick) return 'Авто: ' + autoPick.name; return orig ? 'Ирина (Piper, встроенный нейросетевой голос)' : 'Нейросетевой голос не загружен'; }
+  function label(c) { if (c.mode === 'system' && c.voice) return 'Голос телефона: ' + c.voice; if (c.mode === 'auto') return 'Авто: ' + (autoPick ? autoPick.name : 'русский голос телефона'); return orig ? 'Ирина (Piper, встроенный нейросетевой голос)' : 'Нейросетевой голос не загружен'; }
   function sysSpeak(text, c) {
     return voices().then(function (list) {
       var v = list.find(function (x) { return x.id === c.voice || x.name === c.voice; });
@@ -56,14 +56,22 @@
       }), limit);
     });
   }
+  function autoSpeak(text) {
+    return voices().then(function (list) {
+      var v = list.find(function (x) { return x.female && x.local; }) || list.find(function (x) { return x.local; }) || list.find(function (x) { return x.female; }) || list[0];
+      if (!v) throw new Error('No Russian speech voice is installed');
+      autoPick = v;
+      return sysSpeak(text, { mode: 'system', voice: v.id, rate: cfg().rate, pitch: cfg().pitch });
+    });
+  }
   var api = {
     voiceId: orig ? orig.voiceId : 'system', isBundled: !!orig,
-    available: function () { var c = cfg(); return !!orig || (c.mode === 'system' && !!c.voice) || (c.mode === 'auto' && !!autoPick); },
+    available: function () { var c = cfg(); return !!orig || (c.mode === 'system' && !!c.voice) || (c.mode === 'auto' && (!!plugin || 'speechSynthesis' in window)); },
     ready: function () { return Promise.all([bundledReady(), voices()]); },
     speak: function (text) {
       var c = cfg();
-      if (c.mode === 'system' && c.voice) return sysSpeak(text, c).catch(function () { lost(); if (orig) return bundledSpeak(text); return Promise.resolve(); });
-      if (c.mode === 'auto' && autoPick) return sysSpeak(text, Object.assign({}, c, { voice: autoPick.id })).catch(function () { autoPick = null; if (orig) return bundledSpeak(text); return Promise.resolve(); });
+      if (c.mode === 'system' && c.voice) return sysSpeak(text, c).catch(function () { lost(); if (orig) return bundledSpeak(text); return autoSpeak(text); });
+      if (c.mode === 'auto') return autoSpeak(text).catch(function (e) { if (orig) return bundledSpeak(text); throw e; });
       if (orig) return bundledSpeak(text);
       if (!warned) {
         warned = true;
@@ -81,5 +89,5 @@
   if (orig || plugin || 'speechSynthesis' in window) window.PikoBundledTTS = api;
   voices().then(function (list) { autoPick = list.find(function (v) { return v.female && v.local; }) || list.find(function (v) { return v.female; }) || null; window.ruVoice = { name: label(cfg()) }; });
   window.ruVoice = { name: label(cfg()) }; // app.js показывает window.ruVoice.name в профиле (раньше переменная не была объявлена)
-  window.PikoVoice = { auto: function () { return autoPick; }, voices: voices, get: cfg, set: setCfg, label: label, test: function (c) { var text = 'Привет! Я Пико. Давай сделаем зарядку вместе!'; return c && c.mode === 'system' ? sysSpeak(text, c) : orig ? bundledSpeak(text) : api.speak(text); }, autoNote: 'Авто выбирает только голос с явным женским именем; если такого нет, используется Ирина', hasBundled: !!orig };
+  window.PikoVoice = { auto: function () { return autoPick; }, voices: voices, get: cfg, set: setCfg, label: label, test: function (c) { var text = 'Привет! Я Пико. Давай сделаем зарядку вместе!'; if (c && c.mode === 'system') return sysSpeak(text, c); if (c && c.mode === 'auto') return autoSpeak(text); return orig ? bundledSpeak(text) : autoSpeak(text); }, autoNote: 'Авто выбирает только голос с явным женским именем; если такого нет, используется Ирина', hasBundled: !!orig };
 })();

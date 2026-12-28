@@ -53,7 +53,8 @@
     {title:'FinCult: материалы для обучения детей финансовой грамотности',url:'https://fincult.info/teaching/'},
     {title:'FinCult: раскраска «Как сорока карту потеряла»',url:'https://fincult.info/teaching/knizhka-raskraska-kak-soroka-kartu-poteryala/'},
     {title:'FinCult: задачи и ребусы «Путешествие в мир финансов»',url:'https://fincult.info/teaching/sbornik-zadach-i-rebusov-dlya-detey-puteshestvie-v-mir-finansov/'},
-    {title:'Учебник по рисованию E. G. Lutz (1913), Project Gutenberg',url:'https://www.gutenberg.org/ebooks/74518'}
+    {title:'РГБ: «Учись рисовать» — В. С. Кузин, Э. И. Кубышкина, учебник для 1–2 классов',url:'https://search.rsl.ru/ru/record/01000734634'},
+    {title:'РГБ: «Изобразительное искусство. Основы рисунка» — Н. М. Сокольникова, учебник для 5–8 классов',url:'https://search.rsl.ru/ru/record/01002714778'}
   ];
   root.YZLearning = {version:1,drawing:drawing,finance:finance,sources:sources};
 })(typeof window !== 'undefined' ? window : this);

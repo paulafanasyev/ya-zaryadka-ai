@@ -85,7 +85,7 @@
     if (gate && gate.parentNode) { log.scrollTop = log.scrollHeight; return; }
     gate = el('div', { class: 'pk-m pk-pico pk-gate' });
     gate.appendChild(el('b', {}, 'Для взрослого'));
-    gate.appendChild(el('p', {}, 'Чтобы Пико отвечал, вопросы ребёнка отправляются на сервер Я-Зарядки и во внешнюю ИИ-модель. Имя, возраст и видео с камеры туда не уходят, но ребёнок может сам написать что-то личное. Чтобы разрешить чат, введите PIN родителя.'));
+    gate.appendChild(el('p', {}, cfg.provider === 'offline' ? 'Локальная модель обрабатывает вопросы на этом устройстве. Текст не отправляется в интернет. Чтобы разрешить детский ИИ-чат, введите PIN родителя.' : 'Чтобы Пико отвечал, вопросы ребёнка отправляются на сервер Я-Зарядки и выбранному внешнему ИИ-агенту. Имя, возраст и видео с камеры туда не уходят, но ребёнок может сам написать что-то личное. Чтобы разрешить чат, введите PIN родителя.'));
     var row = el('div', { class: 'pk-gate-row' });
     var pin = el('input', { type: 'password', inputmode: 'numeric', maxlength: '4', autocomplete: 'off', placeholder: 'PIN', 'aria-label': 'PIN родителя' });
     var ok = el('button', { type: 'button' }, 'Разрешить');
@@ -116,21 +116,33 @@
   function send(text) {
     text = String(text || '').trim(); if (!text || busy) return;
     cfg = load();
+    var provider = cfg.provider || 'default';
     var url = serverUrl();
-    if (!url) { say('Чат со мной выключен взрослым. Зато рисовать и решать примеры можно и без интернета!'); return; }
+    if (provider !== 'offline' && !url) { say('Чат со мной выключен взрослым. Зато рисовать и решать примеры можно и без интернета!'); return; }
     if (!consented()) { input.value = ''; askConsent(text); return; }
     busy = true; say(text, 'me'); input.value = ''; var wait = say('Пико думает…');
+    if (provider === 'offline') {
+      if (!window.YZAiSettings || !window.YZAiSettings.isOfflineReady()) {
+        wait.textContent = 'Офлайн-модель ещё не загружена. Взрослый может скачать её в Меню → Родительский режим → Настройки → ИИ-агенты Пико.';
+        busy = false; return;
+      }
+      window.YZAiSettings.generate(history, text).then(function (answer) {
+        wait.textContent = answer; remember('user', text); remember('assistant', answer); speak(answer);
+      }).catch(function () { wait.textContent = 'Локальная модель не запустилась. Проверьте память устройства или повторно загрузите модель.'; })
+        .then(function () { busy = false; });
+      return;
+    }
     var headers = { 'Content-Type': 'application/json' };
     if (cfg.token) headers.Authorization = 'Bearer ' + cfg.token;
     var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
     var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 30000) : null;
     var past = history.slice();
-    fetch(url.replace(/\/+$/, '') + '/api/pico/chat', { method: 'POST', headers: headers, body: JSON.stringify({ text: text, history: past, conversationId: cfg.conv || undefined }), signal: ctrl ? ctrl.signal : undefined })
+    fetch(url.replace(/\/+$/, '') + '/api/pico/chat', { method: 'POST', headers: headers, body: JSON.stringify({ text: text, history: past, conversationId: cfg.conv || undefined, provider: provider === 'gigachat' ? 'gigachat' : 'default' }), signal: ctrl ? ctrl.signal : undefined })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { s: r.status, j: j || {} }; }); })
       .then(function (x) {
         if (x.s === 403 && cfg.conv) { cfg.conv = null; save(); }
         var ok = x.s === 200 && x.j && typeof x.j.answer === 'string';
-        var t = ok ? x.j.answer : x.s === 429 ? 'Я немного устал, давай через минутку!' : x.s === 401 ? 'Меня надо заново подключить. Позови взрослого.' : x.s === 503 ? 'Я пока отдыхаю. Давай порисуем или решим пример без интернета! (код 503)' : 'Что-то пошло не так. Попробуем ещё раз? (код ' + x.s + ')';
+        var t = ok ? x.j.answer : x.s === 429 ? 'Я немного устал, давай через минутку!' : x.s === 401 ? 'Меня надо заново подключить. Позови взрослого.' : x.s === 503 ? 'Этот ИИ-агент ещё не подключён на сервере. Выбери основной ИИ или офлайн-модель в настройках.' : 'Что-то пошло не так. Попробуем ещё раз? (код ' + x.s + ')';
         if (ok) { cfg.conv = x.j.conversationId; save(); remember('user', text); remember('assistant', t); }
         wait.textContent = t; speak(t);
       })
@@ -140,13 +152,14 @@
   form.onsubmit = function (e) { e.preventDefault(); send(input.value); };
   btn.onclick = function () {
     cfg = load(); panel.classList.add('on');
-    if (!log.childNodes.length) say(serverUrl() ? 'Привет! Я Пико. С чем помочь: зарядка, домашка, урок или порисуем?' : 'Привет! Я Пико. Чат со мной сейчас выключен взрослым, но рисовать и решать примеры можно без интернета!');
-    if (serverUrl() && !consented()) askConsent();
+    var provider = cfg.provider || 'default';
+    if (!log.childNodes.length) say(provider === 'offline' ? 'Привет! Я Пико. Сейчас отвечаю локальной моделью на этом устройстве.' : serverUrl() ? 'Привет! Я Пико. С чем помочь: зарядка, домашка, урок или порисуем?' : 'Привет! Я Пико. Чат со мной сейчас выключен взрослым, но рисовать и решать примеры можно без интернета!');
+    if ((provider === 'offline' || serverUrl()) && !consented()) askConsent();
     input.focus();
   };
   close.onclick = function () { panel.classList.remove('on'); set.classList.remove('on'); };
   gear.onclick = function () {
-    say('Для взрослых: я подключён к серверу Я-Зарядки и отвечаю только про зарядку, учёбу, рисование и полезные дела. Вопросы ребёнка уходят на сервер и во внешнюю ИИ-модель, поэтому чат работает только с разрешения родителя. Отключить меня или указать свой сервер можно в разделе Меню → Родительский режим → «Магазин целей: цены в рублях и курс» → «Спроси Пико».');
+    say('Для взрослых: выберите агента в Меню → Родительский режим → Настройки → ИИ-агенты Пико. Облачные агенты отправляют текст вопроса на сервер и выбранному провайдеру. Локальная модель отвечает на устройстве без отправки текста в облако. Разрешение детского чата можно отозвать здесь.');
     if (consented()) {
       var m = say('Чат разрешён родителем.');
       var b = el('button', { type: 'button', class: 'pk-revoke' }, 'Отозвать разрешение');

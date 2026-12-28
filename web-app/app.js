@@ -47,7 +47,7 @@ async function verifyPin(pin) {
 }
 
 // ---------- UI state ----------
-var ui = { tab: 'home', screen: null, ob: 0, obName: '', obAge: 8, obConsent: false, obSkin: null, deedCat: 'deed', parentUntil: 0, ptab: 'inbox', pin: '', pinMode: null, pinFirst: '', pinMsg: '', pinBusy: false, confirmDel: false, result: null, menuView: null, championReturnTab: 'workout' };
+var ui = { tab: 'home', coloringCat: '', screen: null, ob: 0, obName: '', obAge: 8, obConsent: false, obSkin: null, deedCat: 'deed', parentUntil: 0, ptab: 'inbox', pin: '', pinMode: null, pinFirst: '', pinMsg: '', pinBusy: false, confirmDel: false, result: null, menuView: null, championReturnTab: 'workout' };
 var PARENT_TTL = 15 * 60 * 1000;
 function parentOpen() { return Date.now() < ui.parentUntil; }
 function touchParent() { if (parentOpen()) ui.parentUntil = Date.now() + PARENT_TTL; }
@@ -143,8 +143,7 @@ var NATIVE = (function () {
   return { on: on, platform: on && Cap.getPlatform ? Cap.getPlatform() : 'web', tts: plug('TextToSpeech'), awake: plug('KeepAwake'), app: plug('App'), splash: plug('SplashScreen'), bar: plug('StatusBar') };
 })();
 // ---------- голос Пико ----------
-// Пико использует встроенный офлайн-голос Irina из APK/веб-сборки.
-// Системные голоса Android/iOS не перечисляются и не выбираются.
+// Пико использует встроенную Ирину Piper в Android-релизе; если её нет (например, в web-сборке), автоматически выбирает русский голос устройства.
 var VQ = { cur: null, queue: [], timer: 0, keep: 0, gen: 0, cancelledAt: 0, fails: 0, ok: 0, warned: false };
 function bundledTTS() { return window.PikoBundledTTS || null; }
 function canTalk() { var t = bundledTTS(); return state.settings.voice && !!(t && typeof t.speak === 'function' && (t.isBundled || (typeof t.available === 'function' && t.available()))); }
@@ -208,15 +207,20 @@ function pump() {
 function voiceProblem(kind) {
   if (VQ.warned) return; VQ.warned = true;
   toast(kind === 'bundled'
-    ? 'Встроенный голос Пико не запустился. Переустановите последнюю версию приложения.'
+    ? 'Голос Пико не запустился. Проверьте громкость и наличие русского синтезатора речи в настройках телефона.'
     : 'Голос Пико недоступен.'); 
 }
-function voiceInfoNative() {
-  return Promise.resolve('Встроенный офлайн-голос Пико: Irina. Интернет и системные голоса для речи не требуются.');
-}
 function voiceInfo() {
-  return 'Встроенный офлайн-голос Пико: Irina. Системные голоса не используются.';
+  var t = bundledTTS();
+  if (t && t.isBundled) return Promise.resolve('Встроенный офлайн-голос Пико: Irina (Piper).');
+  if (!window.PikoVoice) return Promise.resolve('Модуль голосового выбора не загружен.');
+  var cfg = window.PikoVoice.get();
+  return window.PikoVoice.voices().then(function (list) {
+    var chosen = cfg.mode === 'system' ? list.find(function (v) { return v.id === cfg.voice || v.name === cfg.voice; }) : list.find(function (v) { return v.female && v.local; }) || list.find(function (v) { return v.local; }) || list.find(function (v) { return v.female; }) || list[0];
+    return chosen ? 'Голос телефона: ' + chosen.name + (chosen.local ? ' (доступен офлайн).' : ' (нужен интернет).') : 'Русский голос телефона не найден. Установите его в настройках синтеза речи.';
+  });
 }
+function voiceInfoNative() { return voiceInfo(); }
 function speak(text, after) {
   setAvatarTalking(true);
   clearTimeout(window.__avatarTalkTimer);
@@ -299,10 +303,12 @@ var Music = (function () {
 // ---------- тренер Пико: что говорить во время зарядки ----------
 var COACH = {
   squat: { steps: ['Встань прямо, ноги на ширине плеч.', 'Руки вытяни вперёд, будто держишь руль.', 'Приседай, как будто садишься на стульчик, и вставай.'], nudge: ['Давай присядем! Попа назад, спинка ровная.', 'Я жду приседание! Вниз и вверх.', 'Садимся на невидимый стульчик!'] },
-  spring: { steps: ['Встань ровно, руки на пояс.', 'Чуть-чуть сгибай колени и выпрямляйся, как пружинка.'], nudge: ['Пружиним! Колени чуть согнули и выпрямились.', 'Ну-ка, пружинка, прыг-скок коленками!'] },
   jack: { steps: ['Встань прямо, руки вдоль тела.', 'Прыжок: ноги в стороны, руки над головой.', 'Прыжок обратно: ноги вместе, руки вниз.'], nudge: ['Прыгаем звёздочкой! Руки вверх, ноги в стороны.', 'Давай, звёздочка, прыжок!'] },
   arms: { steps: ['Встань прямо, руки внизу.', 'Подними прямые руки высоко вверх, к солнышку.', 'И плавно опусти вниз.'], nudge: ['Тянемся к солнышку! Руки вверх.', 'Выше, выше, до самого неба!'] },
   bend: { steps: ['Поставь руки на пояс.', 'Наклонись в одну сторону и вернись. Потом в другую.', 'Ноги и бёдра стоят на месте.'], nudge: ['Наклон в сторону, как деревце на ветру!', 'Качаемся вправо и влево!'] },
+  pushup: { steps: ['Встань лицом к устойчивой стене на расстоянии шага.', 'Поставь ладони на стену на ширине плеч, примерно на уровне груди.', 'Сохраняя тело ровным, плавно согни локти и приблизься к стене.', 'Мягко оттолкнись и выпрями руки. Камера должна видеть тебя сбоку целиком.'], nudge: ['Не прогибай поясницу и не торопись.', 'Локти сгибаются плавно, корпус остаётся ровным. Если трудно — подойди ближе к стене.'] },
+  twist: { steps: ['Встань устойчиво, ноги на ширине плеч.', 'Плавно поверни плечи вправо, затем вернись в центр.', 'Поверни плечи влево. Таз оставляй на месте, не делай рывков.'], nudge: ['Поворачиваем плечи вправо и влево, спокойно и без спешки.', 'Таз смотрит вперёд, плечи мягко поворачиваются в стороны.'] },
+  trunk: { steps: ['Встань устойчиво, ноги на ширине плеч.', 'Мягко наклони корпус вперёд в комфортной амплитуде.', 'Плавно вернись в исходное положение. Не округляй спину и не делай рывков.'], nudge: ['Наклоняйся только настолько, насколько удобно.', 'Держи движение плавным: наклон и спокойное возвращение.'] },
   knees: { steps: ['Шагаем на месте.', 'Поднимай колено высоко, до пояса.', 'Меняй ноги: левая, правая.'], nudge: ['Шагаем! Колени высоко!', 'Маршируем, как на параде!'] },
   toes: { steps: ['Встань прямо, ноги вместе.', 'Медленно наклонись и потянись руками к носочкам.', 'Колени держи прямыми, потом выпрямись.'], nudge: ['Тянемся к носочкам! Медленно вниз.', 'Достань до пальчиков на ногах!'] },
   punch: { steps: ['Встань устойчиво, кулачки у груди.', 'По очереди выпрямляй руку в сторону, на уровне плеча.', 'Левой, правой, как настоящий боксёр!'] , nudge: ['Удар в сторону! Рука прямая.', 'Бах! Бах! Работают кулачки!'] },
@@ -357,7 +363,7 @@ function toast(msg) { var old = $('.toast'); if (old) old.remove(); var el = doc
 
 // ---------- render ----------
 function pendingCount() { return state.taskLogs.filter(function (l) { return l.status === 'pending'; }).length + state.requests.filter(function (r) { return r.status === 'pending'; }).length; }
-var TABS = [['home', 'home', 'Главная'], ['rewards', 'award', 'Награды'], ['workout', 'run', 'Зарядка'], ['deeds', 'thumb', 'Дела'], ['menu', 'grid', 'Меню']];
+var TABS = [['home', 'home', 'Главная'], ['rewards', 'award', 'Награды'], ['workout', 'run', 'Зарядка'], ['deeds', 'thumb', 'Дела'], ['creative', 'flower', 'Творчество'], ['menu', 'grid', 'Меню']];
 function render() {
   var main = $('#main'), tabs = $('#tabs');
   if (S && ui.screen === 'session') return;
@@ -370,7 +376,7 @@ function render() {
   else if (ui.screen === 'parent') { html = parentOpen() ? vParent() : vPin(); tabs.hidden = true; }
   else {
     tabs.hidden = false;
-    html = ui.tab === 'home' ? vHome() : ui.tab === 'rewards' ? vRewards() : ui.tab === 'workout' ? vWorkout() : ui.tab === 'deeds' ? vDeeds() : vMenu();
+    html = ui.tab === 'home' ? vHome() : ui.tab === 'rewards' ? vRewards() : ui.tab === 'workout' ? vWorkout() : ui.tab === 'deeds' ? vDeeds() : ui.tab === 'creative' ? vColoring() : vMenu();
   }
   main.innerHTML = html;
   main.className = (light ? 'paper' : 'dark') + (tabs.hidden ? ' notabs' : '');
@@ -463,10 +469,10 @@ function vWorkout() {
   var championCard = champion ? '<button class="card prog champion-prog" data-act="champion-open"><span class="pnum champion-star" aria-hidden="true">★</span><div class="pbody"><b class="ptitle">Зарядка чемпионов</b><span class="hint">Первый участник — ' + esc(champion.name) + '</span><span class="hint">' + esc(champion.description) + '</span><div class="chips"><span class="chip">Полный комплекс</span><span class="chip">Тренировка с Пико</span></div></div><span class="pgo">' + IC.play + '</span></button>' : '';
   return hdr('<h1 class="hdr-t">Зарядка</h1><p class="hdr-s">Выбери программу. Пико посчитает повторы и подскажет технику.</p>') + '<div class="page">' + championCard +
     progs.map(function (p, i) {
-      var secs = p.exercises.reduce(function (a, k) { var e = C.EXERCISES[k]; return a + (e.unit === 'сек' ? C.targetFor(e, age) : C.targetFor(e, age) * 2.2) + 8; }, 0);
+      var secs = p.exercises.reduce(function (a, k) { var e = C.exerciseForAge ? C.exerciseForAge(k, age) : C.EXERCISES[k]; return a + (e.unit === 'сек' ? C.targetFor(e, age) : C.targetFor(e, age) * 2.2) + 8; }, 0);
       var mins = Math.max(2, Math.round(secs / 60));
       return '<button class="card prog" data-act="prep" data-arg="' + p.id + '"><span class="pnum">' + p.exercises.length + '</span><div class="pbody"><b class="ptitle">' + esc(p.name) + (i === 0 ? ' <em class="tagp">для тебя</em>' : '') + '</b><span class="hint">' + esc(p.description) + ' · ~' + mins + ' мин</span><div class="chips">' +
-        p.exercises.slice(0, 4).map(function (k) { return '<span class="chip">' + esc(C.EXERCISES[k].name) + '</span>'; }).join('') + (p.exercises.length > 4 ? '<span class="chip">+' + (p.exercises.length - 4) + '</span>' : '') + '</div></div><span class="pgo">' + IC.play + '</span></button>';
+        p.exercises.slice(0, 4).map(function (k) { var ex = C.exerciseForAge ? C.exerciseForAge(k, age) : C.EXERCISES[k]; return '<span class="chip">' + esc(ex.name) + '</span>'; }).join('') + (p.exercises.length > 4 ? '<span class="chip">+' + (p.exercises.length - 4) + '</span>' : '') + '</div></div><span class="pgo">' + IC.play + '</span></button>';
     }).join('') + '</div>';
 }
 
@@ -616,6 +622,28 @@ function vDeeds() {
     }).join('') + '</div>' : '<div class="card"><p class="hint">В этой категории пока пусто. Родитель может добавить свои дела.</p></div>') + '</div>';
 }
 
+function activeColorBand() {
+  var lib=window.YZColoring, saved=''; if(!lib) return null;
+  try { saved=localStorage.getItem('yz_coloring_active_band')||''; } catch(e) {}
+  return lib.BANDS.find(function(b){return b.id===saved;}) || lib.bandForAge(state.profile.age);
+}
+function vColoring() {
+  var lib=window.YZColoring; if(!lib) return hdr('<h1 class="hdr-t">Творчество</h1>')+'<div class="page"><div class="card">Библиотека заданий загружается.</div></div>';
+  var band=activeColorBand(), key='yz_coloring_batch_'+band.id, batch=Math.max(0,+(localStorage.getItem(key)||0));
+  var items=lib.items(band,batch), done=lib.completed(items), cats=band.cats;
+  if(!ui.coloringCat||cats.indexOf(ui.coloringCat)<0) ui.coloringCat=cats[0];
+  var filtered=items.filter(function(x){return x.category===ui.coloringCat;}), bandIndex=lib.BANDS.indexOf(band), next=lib.BANDS[bandIndex+1], visibleBands=lib.BANDS.slice(0,bandIndex+1);
+  var progress=lib.progress();
+  var cards=filtered.map(function(x){var yes=!!progress[x.id];return '<article class="card stack g8"><b>'+esc(x.title)+'</b><span class="hint">'+esc(x.category)+'</span><div style="background:#fff;border:1px solid #ddd;border-radius:12px;padding:8px">'+x.svg+'</div><button class="'+(yes?'btn-soft':'btn-green')+' sm wide" data-act="coloring-done" data-arg="'+esc(x.id)+'">'+(yes?'Выполнено ✓':'Отметить выполненным')+'</button></article>';}).join('');
+  return hdr('<h1 class="hdr-t">Раскраски и задания</h1><p class="hdr-s">Набор для '+esc(band.label)+'. Выполнено '+done+' из 100.</p>')+
+  '<div class="page stack g16"><div class="card stack g8"><div class="row between"><b>Набор '+(batch+1)+'</b><b class="num">'+done+'%</b></div><div style="height:9px;background:#e8eee8;border-radius:9px;overflow:hidden"><i style="display:block;width:'+done+'%;height:100%;background:#3a9c39"></i></div><span class="hint">Следующая сотня откроется после выполнения всех 100 заданий.</span></div>'+
+  '<div class="seg" style="overflow:auto">'+visibleBands.map(function(b){return '<button data-act="coloring-select-age" data-arg="'+b.id+'" aria-pressed="'+(band.id===b.id)+'">'+esc(b.label)+'</button>';}).join('')+'</div>'+
+  '<div class="seg" style="overflow:auto">'+cats.map(function(c){return '<button data-act="coloring-category" data-arg="'+esc(c)+'" aria-pressed="'+(ui.coloringCat===c)+'">'+esc(c)+'</button>';}).join('')+'</div>'+
+  '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px">'+(cards||'<div class="card">Нет заданий в этой категории.</div>')+'</div>'+
+  (done===100?'<div class="card stack g8"><b>Набор завершён</b><button class="btn-green wide" data-act="coloring-next-batch">Открыть следующую сотню</button></div>':'')+
+  (next?'<div class="card stack g8"><b>Следующий возраст: '+esc(next.label)+'</b><p class="hint">Можно подключить следующий возрастной набор отдельно. Алфавит есть только в наборе 6–7 лет.</p><button class="btn-soft wide" data-act="coloring-next-age" data-arg="'+next.id+'">Добавить следующий возраст</button></div>':'')+
+  '<p class="hint">Материалы можно раскрашивать на экране или распечатать через меню печати. Прогресс сохраняется на устройстве.</p></div>';
+}
 // ---------- menu ----------
 function vMenu() {
   if (ui.menuView === 'history') return subPage('Баланс', '<div class="duo"><div class="tile lg"><span class="ti">' + IC.hheart + '</span><b>' + state.hearts + '</b><span>на балансе</span></div><div class="tile lg"><span class="ti">' + IC.pig + '</span><b>' + state.piggy + '</b><span>в Копилке</span></div></div>' + '<div class="card list">' +
@@ -748,7 +776,7 @@ function numSet(key, label, sub, min, max) { return '<label class="item"><span c
 function boolSet(key, label, sub) { return '<div class="item"><div class="grow"><b>' + label + '</b><div class="small muted">' + sub + '</div></div><label class="switch"><input type="checkbox" data-set="' + key + '"' + (state.settings[key] ? ' checked' : '') + ' aria-label="' + label + '"><span></span></label></div>'; }
 function pSettings() {
   return '<div class="list">' + numSet('piggyPercent', 'Доля в Копилку, %', 'Сколько от каждой награды откладывается', 0, 50) + numSet('interestPercent', 'Проценты Копилки, %', 'Начисляются Молниями раз в неделю', 0, 10) + numSet('exchangeRate', 'Курс Молнии', 'Сколько Сердец за 1 Молнию', 1, 10) + numSet('hintIntervalSec', 'Пауза между подсказками, сек', 'Как часто Пико поправляет технику', 4, 20) +
-    boolSet('showSkeleton', 'Показывать скелет', 'Линии поверх видео во время зарядки') + boolSet('voice', 'Голос Пико', 'Озвучка подсказок, иначе только субтитры') + '</div>';
+    boolSet('showSkeleton', 'Показывать скелет', 'Линии поверх видео во время зарядки') + boolSet('voice', 'Голос Пико', 'Озвучка подсказок, иначе только субтитры') + '</div>' + (window.YZAiSettings ? window.YZAiSettings.render() : '');
 }
 function pStats() {
   if (!state.sessions.length) return '<p class="empty">Зарядок пока не было.</p>';
@@ -756,8 +784,9 @@ function pStats() {
 }
 function pCloud() {
   var linked = !!(window.YZCloudSync && window.YZCloudSync.isPaired());
-  return '<section class="section"><h3>Облачный кабинет родителя</h3><p class="small muted">Создайте аккаунт и профиль ребёнка в кабинете. Облачная статистика будет доступна на других устройствах, а видео и фотографии камеры не отправляются.</p><a class="btn sm soft" href="../parent.html" target="_blank" rel="noopener">Открыть кабинет родителя</a></section>' +
-    '<section class="section"><h3>Привязать это устройство</h3><p class="small muted">Введите одноразовый шестизначный код из кабинета родителя.</p><div class="row"><input id="cloudPairCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" aria-label="Код привязки"><button class="btn sm" data-act="cloud-pair">Привязать</button></div><p class="small muted">' + (linked ? 'Устройство привязано. История занятий будет синхронизироваться при появлении сети.' : 'Устройство пока не привязано.') + '</p><p id="cloudStatus" class="small muted" aria-live="polite"></p></section>' +
+  var account = window.YZParentAccount ? window.YZParentAccount.render(state.profile) : '<p class="small muted">Модуль аккаунта родителя не загружен.</p>';
+  return account +
+    '<section class="section"><h3>Привязка по коду</h3><p class="small muted">Если код уже выпущен на сайте, его можно ввести здесь.</p><div class="row"><input id="cloudPairCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" aria-label="Код привязки"><button class="btn sm" data-act="cloud-pair">Привязать</button></div><p class="small muted">' + (linked ? 'Устройство привязано. История занятий будет синхронизироваться при появлении сети.' : 'Устройство пока не привязано.') + '</p><p id="cloudStatus" class="small muted" aria-live="polite"></p><a class="small" href="../parent.html" target="_blank" rel="noopener">Открыть полный кабинет на сайте</a></section>' +
     '<section class="section"><h3>Онлайн-стримы</h3><p class="small muted">Откройте расписание стримов и отметьте участие после подключения к трансляции.</p><a class="btn sm soft" href="live.html">Открыть стримы</a></section>';
 }
 
@@ -848,7 +877,7 @@ function later(fn, ms) { var my = S; var id = setTimeout(function () { if (S ===
 function nextExercise() {
   S.idx++;
   if (S.idx >= S.prog.exercises.length) return endSession();
-  var ex = C.EXERCISES[S.prog.exercises[S.idx]];
+  var ex = C.exerciseForAge ? C.exerciseForAge(S.prog.exercises[S.idx], state.profile.age) : C.EXERCISES[S.prog.exercises[S.idx]];
   var routineMove = S.championRoutine ? S.championMovements[S.idx] : null;
   S.ex = ex; S.target = C.targetFor(ex, state.profile.age); S.det = YZ.createDetector(ex.kind); S.cur = []; S.n = 0; S.phase = 'prep';
   $('#exStep').textContent = (S.championRoutine ? 'Движение ' : 'Упражнение ') + (S.idx + 1) + ' из ' + S.prog.exercises.length;
@@ -974,6 +1003,11 @@ function abortSession() { stopCamera(); S = null; hush(); Music.stop(); ui.scree
 // ---------- events ----------
 var ACT = {
   tab: function (a) { ui.tab = a; ui.menuView = null; hush(); render(); },
+  'coloring-select-age': function(a){localStorage.setItem('yz_coloring_active_band',a);ui.coloringCat='';render();},
+  'coloring-category': function(a){ui.coloringCat=a;render();},
+  'coloring-done': function(a){if(window.YZColoring){window.YZColoring.complete(a);render();}},
+  'coloring-next-batch': function(){var b=activeColorBand(),k='yz_coloring_batch_'+b.id,n=Math.max(0,+(localStorage.getItem(k)||0)),xs=window.YZColoring.items(b,n);if(window.YZColoring.completed(xs)===100){localStorage.setItem(k,String(n+1));ui.coloringCat=b.cats[0];render();}},
+  'coloring-next-age': function(a){var b=window.YZColoring.BANDS.find(function(x){return x.id===a;});if(b){localStorage.setItem('yz_coloring_active_band',b.id);ui.coloringCat=b.cats[0];render();}},
   'ob-skin': function (a) { ui.obName = ($('#obName') || {}).value || ui.obName; ui.obSkin = a; render(); },
   'set-skin': function (a) { update(function (s) { return Object.assign({}, s, { settings: Object.assign({}, s.settings, { skin: a }) }); }); render(); speak(a === 'blue' ? 'Привет! Теперь я синий. Погнали!' : 'Привет! Я снова зелёный. Заряжаемся!', 'happy'); },
   prep: function (a) { hush(); ui.prepProg = a; ui.screen = 'prep'; render(); speak('Поставь телефон вертикально и отойди так, чтобы я видел тебя целиком.', 'idle'); },
@@ -1018,7 +1052,7 @@ var ACT = {
     else { S.exStart += t - S.pausedAt; S.det.reset(t); $('#pauseBtn').innerHTML = IC.pause; Music.resume(); speak('Продолжаем!'); }
   },
   's-music': function () { update(function (s) { return Object.assign({}, s, { settings: Object.assign({}, s.settings, { music: !s.settings.music }) }); }); var b = $('#musicBtn'); if (b) { b.innerHTML = state.settings.music ? IC.note : IC.noteOff; b.setAttribute('aria-pressed', String(!!state.settings.music)); } if (state.settings.music) { if (!S || !S.paused) Music.start(); } else Music.stop(0.3); },
-  'sound-test': function () { var ok = Music.beep(); hush(); VQ.warned = false; say('Привет! Это Пико. Ты меня слышишь?', { prio: 3, mood: 'happy' }); var el = $('#soundInfo'); var pre = ok ? 'Музыка: работает. ' : 'Музыка: звук не поддерживается. '; if (NATIVE.tts) { if (el) el.textContent = pre + 'Проверяю голос…'; voiceInfoNative().then(function (t) { var e2 = $('#soundInfo'); if (e2) e2.textContent = pre + t; }); } else if (el) el.textContent = pre + voiceInfo(); },
+  'sound-test': function () { var ok = Music.beep(); hush(); VQ.warned = false; say('Привет! Это Пико. Ты меня слышишь?', { prio: 3, mood: 'happy' }); var el = $('#soundInfo'); var pre = ok ? 'Музыка: работает. ' : 'Музыка: звук не поддерживается. '; if (el) { el.textContent = pre + 'Проверяю голос…'; voiceInfo().then(function (t) { var e2 = $('#soundInfo'); if (e2) e2.textContent = pre + t; }).catch(function () { var e2 = $('#soundInfo'); if (e2) e2.textContent = pre + 'Голос не ответил. Проверьте настройки синтеза речи.'; }); } },
   's-voice': function () { update(function (s) { return Object.assign({}, s, { settings: Object.assign({}, s.settings, { voice: !s.settings.voice }) }); }); var b = $('#voiceBtn'); if (b) { b.innerHTML = state.settings.voice ? IC.speak : IC.mute; b.setAttribute('aria-pressed', String(!!state.settings.voice)); } if (!state.settings.voice) { hush(); toast('Пико говорит субтитрами'); } else say('Я снова с тобой! Слушай подсказки.', { prio: 3 }); },
   's-skip': function () { if (S && S.phase === 'go') finishExercise(false); },
   's-manual': function () { if (!S || S.phase !== 'go' || S.paused) return; var t = performance.now(); var last = S.lastManual || S.exStart; S.lastManual = t; onRep({ amp: 70, form: 75, dur: Math.max(0.3, (t - last) / 1000) }); },
@@ -1034,6 +1068,12 @@ var ACT = {
   'close-parent': function () { ui.parentUntil = 0; ui.screen = null; ui.pinMode = null; ui.pin = ''; render(); },
   'lock-parent': function () { ui.parentUntil = 0; ui.screen = null; render(); toast('Родительский режим закрыт'); },
   ptab: function (a) { ui.ptab = a; ui.confirmDel = false; render(); },
+  'cloud-account-register': async function () { if (window.YZParentAccount) { await window.YZParentAccount.handle('register', state.profile); render(); } },
+  'cloud-account-login': async function () { if (window.YZParentAccount) { await window.YZParentAccount.handle('login', state.profile); render(); } },
+  'cloud-account-refresh': async function () { if (window.YZParentAccount) { await window.YZParentAccount.handle('refresh', state.profile); render(); } },
+  'cloud-account-create-child': async function () { if (window.YZParentAccount) { await window.YZParentAccount.handle('create-child', state.profile); render(); } },
+  'cloud-account-pair': async function () { if (window.YZParentAccount) { await window.YZParentAccount.handle('pair', state.profile); render(); } },
+  'cloud-account-logout': async function () { if (window.YZParentAccount) { await window.YZParentAccount.handle('logout', state.profile); render(); } },
   'cloud-pair': async function () {
     var code = ($('#cloudPairCode') || {}).value || '';
     if (!window.YZCloudSync) { toast('Модуль синхронизации не загружен'); return; }

@@ -9,6 +9,13 @@ on:
       - 'api-tests/pico-chat.test.js'
       - 'web-app/assets/pico/**'
       - 'web-app/assets/coloring/**'
+      - 'web-app/core.js'
+      - 'web-app/detector.js'
+      - 'web-app/app.js'
+      - 'web-app/parent-account.js'
+      - 'web-app/index.html'
+      - 'web-app/sw.js'
+      - 'web-app/tests/exercises.test.cjs'
       - 'web-app/tests/pico-learning.test.cjs'
       - 'web-app/tests/pico-drawing.test.cjs'
       - '.github/workflows/pico-learning-ci.yml'
@@ -37,11 +44,16 @@ jobs:
           node --check api/pico/chat.js
           node --check api/_pico/scope.js
           node --check web-app/assets/pico/pico-chat.js
+          node --check web-app/assets/pico/ai-settings.js
           node --check web-app/assets/pico/tutor.js
           node --check web-app/assets/pico/learning-data.js
           node --check web-app/assets/pico/ui.js
+          node --check web-app/core.js
+          node --check web-app/detector.js
+          node --check web-app/app.js
+          node --check web-app/parent-account.js
       - name: Run Pico API, drawing and learning tests
-        run: node --test api-tests/pico-chat.test.js web-app/tests/pico-drawing.test.cjs web-app/tests/pico-learning.test.cjs
+        run: node --test api-tests/pico-chat.test.js web-app/tests/exercises.test.cjs web-app/tests/pico-drawing.test.cjs web-app/tests/pico-learning.test.cjs web-app/tests/voice.test.cjs
       - name: Run Pico UI smoke
         working-directory: web-app
         run: node scripts/pico-ui-smoke.mjs

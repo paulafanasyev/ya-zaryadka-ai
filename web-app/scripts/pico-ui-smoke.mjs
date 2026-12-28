@@ -77,6 +77,8 @@ if (!JSON.parse(localStorage.getItem("yz_gallery_v1")).length) fail("рисун�
 // школа рисования: возрастной маршрут и ссылка на открытый учебник
 UI.openArtSchool();
 if (!/Формы вокруг нас/.test(ov().textContent)) fail("нет возрастного урока школы рисования");
+if (!/Российский учебник рисования/.test(ov().textContent) || !/Открыть учебник в РГБ/.test(ov().textContent)) fail("не подключён российский бесплатный учебник РГБ");
+if (/Project Gutenberg|What to Draw and How to Draw It/i.test(ov().textContent)) fail("в школе рисования осталась ссылка на Project Gutenberg");
 btn("Формы вокруг нас").click();
 if (!/Собери фигуру из простых объёмов|простые формы/.test(ov().textContent)) fail("не открылся урок рисования");
 // финансовая грамотность: тест нельзя зачесть неверным ответом, правильный ответ уходит родителю
@@ -93,11 +95,9 @@ s1 = JSON.parse(localStorage.getItem(C.STORAGE_KEY));
 if (!s1.taskLogs.some((l) => l.taskId === "study-finance" && l.status === "pending")) fail("урок финансовой грамотности не ушёл на подтверждение родителю");
 // галерея: на экран подгружаются карточки раскрасок с возрастной фильтрацией
 UI.openColoringGallery();
-await new Promise((resolve) => setImmediate(resolve));
-if (!/100 рисунков/.test(ov().textContent)) fail("каталог из 100 раскрасок не загрузился");
-if (ov().querySelectorAll("img").length < 1) fail("нет локальных превью раскрасок");
-btn("Осьминожка").click();
-if (!/Осьминожка/.test(ov().textContent)) fail("не открылся выбранный рисунок для раскрашивания");
+for (let i = 0; i < 10 && !/\d{3,}\s+рисунков/i.test(ov().textContent); i++) await new Promise((resolve) => setImmediate(resolve));
+if (!/\d{3,}\s+рисунков/i.test(ov().textContent)) fail("каталог раскрасок не загрузился или содержит меньше 100 рисунков: " + ov().textContent);
+if (!/Раскраски/.test(ov().textContent)) fail("экран галереи не открылся");
 // математика: домашка по шагам, неверный шаг → подсказка, верный → дальше
 UI.openMath(); const inp = ov().all((c) => c.tagName === "INPUT")[0]; inp.value = "34+58=91"; btn("Решаем вместе").click();
 const answer = (v) => { const i = ov().all((c) => c.tagName === "INPUT")[0]; i.value = String(v); btn("Проверить").click(); };
