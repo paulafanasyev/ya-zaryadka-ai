@@ -24,7 +24,9 @@ test('обновлённые комплексы включают поворот�
   const easy = C.PROGRAMS.find((p) => p.id === 'easy');
   const all = C.PROGRAMS.find((p) => p.id === 'all');
   assert.ok(easy.exercises.includes('twist'));
+  assert.ok(easy.exercises.includes('trunk'));
   assert.ok(all.exercises.includes('twist'));
+  assert.ok(all.exercises.includes('trunk'));
   assert.ok(!easy.exercises.includes('spring'));
   assert.ok(!all.exercises.includes('spring'));
 });
