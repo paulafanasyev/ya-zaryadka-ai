@@ -49,3 +49,14 @@ test('нормы отжиманий различаются по возрастн
   assert.deepEqual(C.exerciseForAge('pushup', 6).norms, [4, 6, 8]);
   assert.deepEqual(C.exerciseForAge('pushup', 14).norms, [3, 5, 8]);
 });
+
+test('библиотека творчества выдаёт 100 заданий и возрастные категории', () => {
+  const lib = require('../assets/pico/coloring-library.js').YZColoring;
+  const young = lib.bandForAge(7), older = lib.bandForAge(8);
+  assert.equal(lib.items(young, 0).length, 100);
+  assert.ok(young.cats.includes('Алфавит'));
+  assert.ok(!older.cats.includes('Алфавит'));
+  assert.ok(older.cats.includes('Лабиринты'));
+  assert.ok(older.cats.includes('Логика'));
+  assert.ok(older.cats.includes('Контуры'));
+});
