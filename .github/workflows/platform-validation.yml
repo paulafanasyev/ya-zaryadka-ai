@@ -37,6 +37,14 @@ jobs:
         run: |
           grep -q '^YZ_DATA_LOCATION_CONFIRMED=false$' .env.example
           grep -q '^YZ_CLOUD_ENABLED=false$' .env.example
-          grep -q '^YZ_PAYMENTS_ENABLED=false$' .env.example
+          grep -q '^YZ_PAYMENTS_ENABLED=false
+          grep -q "consent_version text NOT NULL" backend/migrations/001_stream_platform.sql
+          grep -q "YZ_FISCALIZATION_CONFIRMED!=='true'" backend/api/payments/checkout.js
+          ! grep -q "ya-zaryadka-ai.vercel.app/api" parent.html admin.html web-app/live.html web-app/cloud-sync.js
+ .env.example
+          grep -q '^YZ_FISCALIZATION_CONFIRMED=false
+          grep -q "consent_version text NOT NULL" backend/migrations/001_stream_platform.sql
+          ! grep -q "ya-zaryadka-ai.vercel.app/api" parent.html admin.html web-app/live.html web-app/cloud-sync.js
+ .env.example
           grep -q "consent_version text NOT NULL" backend/migrations/001_stream_platform.sql
           ! grep -q "ya-zaryadka-ai.vercel.app/api" parent.html admin.html web-app/live.html web-app/cloud-sync.js

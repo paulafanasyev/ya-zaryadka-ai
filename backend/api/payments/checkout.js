@@ -14,7 +14,7 @@ module.exports=async function handler(req,res) {
   cors(req,res); if(!method(req,res,['POST'])) return;
   try {
     const parent=await requireParent(req,res); if(!parent) return;
-    if(process.env.YZ_PAYMENTS_ENABLED!=='true') return send(res,503,{error:'payments_disabled',message:'Приём платежей будет включён после тестов и настройки чеков.'});
+    if(process.env.YZ_PAYMENTS_ENABLED!=='true' || process.env.YZ_FISCALIZATION_CONFIRMED!=='true') return send(res,503,{error:'payments_disabled',message:'Приём платежей будет включён после тестов, договора и подтверждения фискализации.'});
     const input=body(req),provider=String(input.provider||''),planCode=String(input.planCode||''),childId=String(input.childId||'');
     if(!['tbank','alfa'].includes(provider)) return send(res,400,{error:'provider_invalid'});
     const child=await query('SELECT id FROM children WHERE id=$1 AND parent_id=$2 AND archived_at IS NULL LIMIT 1',[childId,parent.id]);
