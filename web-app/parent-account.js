@@ -54,7 +54,7 @@
         var age = Number((document.getElementById('cloudChildAge') || {}).value || (profile && profile.age));
         var consent = !!((document.getElementById('cloudChildConsent') || {}).checked);
         if (!consent) throw new Error('Подтвердите согласие родителя перед созданием профиля.');
-        var created = await request('/parent/children', { method: 'POST', body: JSON.stringify({ name: name, age: age, consent: true, consentVersion: '2026-10-14-v1' }) });
+        var created = await request('/parent/children', { method: 'POST', body: JSON.stringify({ name: name, age: age, consent: true, consentVersion: '2026-12-28-v1' }) });
         await refresh();
         save(Object.assign({}, cache(), { selectedChild: created.child.id }));
         message = 'Профиль ребёнка создан. Выберите его и привяжите устройство.';
