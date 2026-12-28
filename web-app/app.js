@@ -147,7 +147,7 @@ var NATIVE = (function () {
 // Системные голоса Android/iOS не перечисляются и не выбираются.
 var VQ = { cur: null, queue: [], timer: 0, keep: 0, gen: 0, cancelledAt: 0, fails: 0, ok: 0, warned: false };
 function bundledTTS() { return window.PikoBundledTTS || null; }
-function canTalk() { return state.settings.voice && (!!bundledTTS() || ('speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined')); }
+function canTalk() { var t = bundledTTS(); return state.settings.voice && !!(t && typeof t.speak === 'function' && (t.isBundled || (typeof t.available === 'function' && t.available()))); }
 function showSub(text) { document.querySelectorAll('[data-sub]').forEach(function (el) { el.textContent = text; }); }
 function say(text, o) {
   o = o || {};
@@ -193,39 +193,16 @@ function pump() {
     VQ.timer = setTimeout(function () { VQ.fails++; voiceProblem('bundled'); finished(); }, est + 15000);
     b.speak(it.text).then(function () { VQ.ok++; VQ.fails = 0; finished(); }).catch(function () {
       VQ.fails++;
-      // В веб-режиме допускаем системный fallback только при сбое встроенного движка.
-      // В нативном APK/IPA встроенный голос остаётся единственным источником речи.
-      if (!NATIVE.on && 'speechSynthesis' in window) {
-        try {
-          var u = new SpeechSynthesisUtterance(it.text);
-          u.lang = 'ru-RU'; u.rate = 0.96; u.pitch = 1.05; u.volume = 1;
-          u.onstart = function () { VQ.ok++; VQ.fails = 0; };
-          u.onend = finished;
-          u.onerror = finished;
-          speechSynthesis.speak(u);
-          VQ.keep = setInterval(function () { try { if (speechSynthesis.paused) speechSynthesis.resume(); } catch (e) { } }, 4000);
-          return;
-        } catch (e) { }
-      }
-      voiceProblem('bundled'); finished();
+      voiceProblem('bundled');
+      finished();
     });
     return;
   }
 
-  // Веб-запасной режим: системный синтезатор без перечисления/выбора голосов.
-  if (canTalk() && 'speechSynthesis' in window && !NATIVE.on) {
-    try {
-      var u2 = new SpeechSynthesisUtterance(it.text);
-      u2.lang = 'ru-RU'; u2.rate = 0.96; u2.pitch = 1.05; u2.volume = 1;
-      u2.onstart = function () { VQ.ok++; VQ.fails = 0; };
-      u2.onend = finished; u2.onerror = finished;
-      speechSynthesis.speak(u2);
-      VQ.keep = setInterval(function () { try { if (speechSynthesis.paused) speechSynthesis.resume(); } catch (e) { } }, 4000);
-      VQ.timer = setTimeout(finished, est + 8000);
-      return;
-    } catch (e) { }
-  }
-
+  // Без встроенного нейросетевого голоса и без явно выбранного родителем
+  // системного голоса оставляем текстовую подсказку. Не подменяем Пико
+  // браузерным синтезатором, который звучит роботизированно и зависит от ОС.
+  voiceProblem('bundled');
   VQ.timer = setTimeout(finished, est);
 }
 function voiceProblem(kind) {
@@ -418,7 +395,7 @@ function stepDots(n) { var s = ''; for (var i = 1; i <= 3; i++) s += '<i class="
 function vOnboarding() {
   if (ui.ob === 0) return vSplash('ob-next');
   if (ui.ob === 1) {
-    var ages = ''; for (var a = 4; a <= 16; a++) ages += '<button data-act="ob-age" data-arg="' + a + '" aria-pressed="' + (ui.obAge === a) + '">' + a + '</button>';
+    var ages = ''; for (var a = 4; a <= 17; a++) ages += '<button data-act="ob-age" data-arg="' + a + '" aria-pressed="' + (ui.obAge === a) + '">' + a + '</button>';
     return '<div class="ob"><div class="ob-top">' + logo('sm') + stepDots(1) + '</div><div class="stack g24"><h1>Как тебя зовут?</h1>' +
       '<label class="field">Имя или прозвище<input type="text" id="obName" maxlength="24" autocomplete="off" value="' + esc(ui.obName) + '" placeholder="Например, Катенька"></label>' +
       '<div class="stack g12"><span class="eyebrow">Сколько тебе лет</span><div class="age">' + ages + '</div><p class="hint">По возрасту Пико подберёт, сколько повторов делать.</p></div>' +
@@ -661,7 +638,7 @@ function vMenu() {
 }
 function subPage(title, body) { return hdr('<div class="row hdr-sub"><button class="round-back light" data-act="menu-view" data-arg="" aria-label="Назад">' + IC.back + '</button><h1 class="hdr-t">' + title + '</h1></div>') + '<div class="page">' + body + '</div>'; }
 function aboutHtml() {
-  return logo('md dark') + '<p>Детская утренняя зарядка с тренером Пико для детей 4–16 лет. Пико смотрит через камеру, считает повторы и подсказывает технику.</p>' +
+  return logo('md dark') + '<p>Детская утренняя зарядка с тренером Пико для детей 4–17 лет. Пико смотрит через камеру, считает повторы и подсказывает технику.</p>' +
     '<h3>Камера</h3><p class="hint">Кадры обрабатываются на устройстве моделью MediaPipe Pose Landmarker. Видео и фото не записываются и никуда не отправляются. Микрофон не используется.</p>' +
     '<h3>Сеть</h3><p class="hint">Кадры камеры, имя, возраст, баланс и история остаются на устройстве. Если модель распознавания не встроена в установку, при первой зарядке браузер скачивает её с публичного сервера (jsDelivr, Google): этот сервер видит технические данные запроса, например IP-адрес.</p>' +
     '<h3>Данные</h3><p class="hint">Имя, возраст, баланс, дела и история хранятся только в этом браузере. PIN хранится как хеш PBKDF2 с солью. Удалить всё можно в родительском режиме.</p>' +
@@ -735,8 +712,8 @@ function vPin() {
 
 // ---------- parent ----------
 function vParent() {
-  var tabs = [['inbox', 'Запросы'], ['tasks', 'Дела и цели'], ['settings', 'Настройки'], ['stats', 'Зарядки'], ['safety', 'Профиль и данные']];
-  var body = ui.ptab === 'inbox' ? pInbox() : ui.ptab === 'tasks' ? pTasks() : ui.ptab === 'settings' ? pSettings() : ui.ptab === 'stats' ? pStats() : pSafety();
+  var tabs = [['inbox', 'Запросы'], ['tasks', 'Дела и цели'], ['settings', 'Настройки'], ['stats', 'Зарядки'], ['cloud', 'Облако'], ['safety', 'Профиль и данные']];
+  var body = ui.ptab === 'inbox' ? pInbox() : ui.ptab === 'tasks' ? pTasks() : ui.ptab === 'settings' ? pSettings() : ui.ptab === 'stats' ? pStats() : ui.ptab === 'cloud' ? pCloud() : pSafety();
   return '<div class="topbar"><button class="icon-btn" data-act="close-parent" aria-label="Выйти">' + IC.back + '</button><div class="grow" style="flex:1"><b>Родительский режим</b><div class="xs muted">Заблокируется сам через 15 минут</div></div><button class="btn sm soft" data-act="lock-parent">' + IC.lock.replace('<svg', '<svg width="18" height="18"') + 'Закрыть</button></div>' +
     '<div class="pad stack g24" style="padding-top:16px"><div class="seg">' + tabs.map(function (t) { return '<button data-act="ptab" data-arg="' + t[0] + '" aria-pressed="' + (ui.ptab === t[0]) + '">' + t[1] + '</button>'; }).join('') + '</div>' + body + '</div>';
 }
@@ -744,8 +721,22 @@ function pInbox() {
   var logs = state.taskLogs.filter(function (l) { return l.status === 'pending'; }), reqs = state.requests.filter(function (r) { return r.status === 'pending'; });
   if (!logs.length && !reqs.length) return '<p class="empty">Всё разобрано. Новые дела и запросы ребёнка появятся здесь.</p>';
   var row = function (title, sub, a, id) { return '<div class="item"><div class="grow"><b>' + esc(title) + '</b><div class="small muted">' + sub + '</div></div><button class="btn sm danger" data-act="' + a + '-no" data-arg="' + esc(id) + '" aria-label="Отклонить">Нет</button><button class="btn sm" data-act="' + a + '-yes" data-arg="' + esc(id) + '">Да</button></div>'; };
+  var drawingGallery = '';
+  if (logs.some(function (l) { return l.taskId === 'art-draw'; })) {
+    var images = [];
+    try {
+      var saved = JSON.parse(localStorage.getItem('yz_gallery_v1') || '[]');
+      if (Array.isArray(saved)) images = saved.filter(function (src) {
+        return typeof src === 'string' && src.length <= 60000 && /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(src);
+      }).slice(0, 6);
+    } catch (e) { images = []; }
+    drawingGallery = '<div class="panel stack g8"><b>Недавние рисунки ребёнка</b>' +
+      (images.length ? '<div class="row" style="flex-wrap:wrap;gap:8px">' + images.map(function (src) { return '<img src="' + src + '" alt="Рисунок ребёнка" style="width:76px;height:76px;object-fit:cover;border-radius:12px;border:1px solid var(--line)">'; }).join('') + '</div>' :
+        '<p class="small muted">Сохранённые рисунки на этом устройстве не найдены. Попросите ребёнка открыть галерею Пико.</p>') +
+      '<p class="small muted">Изображения читаются только из галереи этого устройства. Проверьте рисунок перед подтверждением задания.</p></div>';
+  }
   return (reqs.length ? '<section class="section"><h3>Награды и Копилка</h3><div class="list">' + reqs.map(function (r) { return row(r.title, (r.kind === 'withdraw' ? 'Вывести ' : 'Списать ') + r.amount + ' ♥ · ' + fmtTime(r.at), 'req', r.id); }).join('') + '</div></section>' : '') +
-    (logs.length ? '<section class="section"><h3>Дела</h3><div class="list">' + logs.map(function (l) { return row(l.title, '+' + l.hearts + ' ♥ · ' + fmtTime(l.at), 'log', l.id); }).join('') + '</div></section>' : '');
+    (logs.length ? '<section class="section"><h3>Дела</h3>' + drawingGallery + '<div class="list">' + logs.map(function (l) { return row(l.title, '+' + l.hearts + ' ♥ · ' + fmtTime(l.at), 'log', l.id); }).join('') + '</div></section>' : '');
 }
 function pTasks() {
   return '<section class="section"><h3>Дела</h3><div class="list">' + (state.tasks.length ? '' : '<p class="empty">Дел пока нет. Добавьте первое ниже.</p>') + state.tasks.map(function (t) { return '<div class="item"><div class="grow"><b>' + esc(t.title) + '</b><div class="small muted">' + CATS[t.category] + ' · +' + t.hearts + ' ♥</div></div><button class="btn sm ghost" data-act="del-task" data-arg="' + esc(t.id) + '">Убрать</button></div>'; }).join('') + '</div>' +
@@ -763,8 +754,15 @@ function pStats() {
   if (!state.sessions.length) return '<p class="empty">Зарядок пока не было.</p>';
   return '<div class="list">' + state.sessions.slice(0, 30).map(function (x) { return '<div class="item"><div class="grow"><b>' + esc(x.program) + '</b><div class="small muted">' + fmtTime(x.at) + ' · ' + x.reps + ' повт. · Точность ' + x.accuracy + ' · Меткость ' + x.precision + ' · Кучность ' + x.consistency + '</div></div>' + coin('h', '+' + x.hearts) + '</div>'; }).join('') + '</div>';
 }
+function pCloud() {
+  var linked = !!(window.YZCloudSync && window.YZCloudSync.isPaired());
+  return '<section class="section"><h3>Облачный кабинет родителя</h3><p class="small muted">Создайте аккаунт и профиль ребёнка в кабинете. Облачная статистика будет доступна на других устройствах, а видео и фотографии камеры не отправляются.</p><a class="btn sm soft" href="https://paulafanasyev.github.io/ya-zaryadka-ai/parent.html" target="_blank" rel="noopener">Открыть кабинет родителя</a></section>' +
+    '<section class="section"><h3>Привязать это устройство</h3><p class="small muted">Введите одноразовый шестизначный код из кабинета родителя.</p><div class="row"><input id="cloudPairCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" aria-label="Код привязки"><button class="btn sm" data-act="cloud-pair">Привязать</button></div><p class="small muted">' + (linked ? 'Устройство привязано. История занятий будет синхронизироваться при появлении сети.' : 'Устройство пока не привязано.') + '</p><p id="cloudStatus" class="small muted" aria-live="polite"></p></section>' +
+    '<section class="section"><h3>Онлайн-стримы</h3><p class="small muted">Откройте расписание стримов и отметьте участие после подключения к трансляции.</p><a class="btn sm soft" href="live.html">Открыть стримы</a></section>';
+}
+
 function pSafety() {
-  var ages = ''; for (var a = 4; a <= 16; a++) ages += '<option value="' + a + '"' + (state.profile.age === a ? ' selected' : '') + '>' + a + '</option>';
+  var ages = ''; for (var a = 4; a <= 17; a++) ages += '<option value="' + a + '"' + (state.profile.age === a ? ' selected' : '') + '>' + a + '</option>';
   return '<section class="section"><h3>Ребёнок</h3><div class="row"><input type="text" id="pfName" maxlength="24" value="' + esc(state.profile.name) + '" aria-label="Имя"><select id="pfAge" style="max-width:90px" aria-label="Возраст">' + ages + '</select></div><button class="btn sm soft" data-act="save-profile">Сохранить</button></section>' +
     '<section class="section"><h3>PIN</h3><button class="btn sm soft" data-act="change-pin">Сменить PIN</button></section>' +
     '<section class="section"><h3>Удалить все данные</h3><p class="small muted">Профиль, баланс, дела, история и PIN будут удалены с устройства. Восстановить нельзя.</p>' +
@@ -966,6 +964,7 @@ function finishSession(groups, prog, manual) {
     else n = C.earn(n, hearts, 'Зарядка: ' + prog.name);
     return Object.assign({}, n, { sessions: [{ id: C.uid(), at: Date.now(), program: prog.name + (manual ? ' (без камеры)' : ''), reps: score.reps, accuracy: score.accuracy, precision: score.precision, consistency: score.consistency, hearts: hearts }].concat(n.sessions).slice(0, 100) });
   });
+  if (window.YZCloudSync) window.YZCloudSync.syncSessions(state.sessions).catch(function () {});
   ui.result = { score: score, hearts: hearts, toPiggy: toPiggy, program: prog.name, manual: !!(manual && hearts) };
   ui.screen = 'result'; render();
   speak(!score.reps ? 'В этот раз я не насчитал повторов. Попробуем ещё?' : manual ? 'Зарядка окончена! Сердца придут, когда родитель подтвердит.' : 'Зарядка окончена! Тебе начислено ' + hearts + ' ' + plural(hearts, 'Сердце', 'Сердца', 'Сердец') + '. Молодец!', score.reps ? 'happy' : 'idle');
@@ -1035,6 +1034,21 @@ var ACT = {
   'close-parent': function () { ui.parentUntil = 0; ui.screen = null; ui.pinMode = null; ui.pin = ''; render(); },
   'lock-parent': function () { ui.parentUntil = 0; ui.screen = null; render(); toast('Родительский режим закрыт'); },
   ptab: function (a) { ui.ptab = a; ui.confirmDel = false; render(); },
+  'cloud-pair': async function () {
+    var code = ($('#cloudPairCode') || {}).value || '';
+    if (!window.YZCloudSync) { toast('Модуль синхронизации не загружен'); return; }
+    var status = $('#cloudStatus');
+    if (status) status.textContent = 'Привязываем устройство…';
+    try {
+      await window.YZCloudSync.pair(code);
+      if (status) status.textContent = 'Устройство привязано. История отправлена на синхронизацию.';
+      toast('Устройство привязано');
+      render();
+    } catch (error) {
+      if (status) status.textContent = error.message || 'Не удалось привязать устройство';
+      toast('Проверьте код и подключение к интернету');
+    }
+  },
   'req-yes': function (a) { var r = C.decideRequest(state, a, true); state = r.s; save(); render(); if (r.error) toast(r.error); },
   'req-no': function (a) { state = C.decideRequest(state, a, false).s; save(); render(); },
   'log-yes': function (a) { update(function (s) { return C.decideTask(s, a, true); }); render(); },

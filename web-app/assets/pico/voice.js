@@ -22,7 +22,7 @@
   function bundledSpeak(text) { return settle(orig.speak(text), 15000 + String(text).length * 120); }
   function bundledReady() { return orig && orig.ready ? settle(orig.ready(), 15000).catch(function () { return null; }) : null; }
   var warned = false;
-  function lost() { if (warned) return; warned = true; try { if (window.PicoToast) window.PicoToast('Выбранный голос больше недоступен. Пико использует Ирину'); } catch (e) { /* ignore */ } }
+  function lost() { if (warned) return; warned = true; try { if (window.PicoToast) window.PicoToast(orig ? 'Выбранный голос недоступен. Пико переключился на встроенную Ирину.' : 'Выбранный голос недоступен. Проверьте синтез речи в настройках телефона.'); } catch (e) { /* ignore */ } }
   var cache = null;
   /** Все русские голоса устройства: [{ id, name, female, local, index }]. */
   function voices() {
@@ -42,7 +42,7 @@
     });
   }
   var autoPick = null; // женский русский голос телефона, найденный автоматически
-  function label(c) { if (c.mode === 'system' && c.voice) return 'Голос телефона: ' + c.voice; if (c.mode === 'auto' && autoPick) return 'Авто: ' + autoPick.name; return orig ? 'Ирина (встроенный женский голос)' : 'Русский голос телефона'; }
+  function label(c) { if (c.mode === 'system' && c.voice) return 'Голос телефона: ' + c.voice; if (c.mode === 'auto' && autoPick) return 'Авто: ' + autoPick.name; return orig ? 'Ирина (Piper, встроенный нейросетевой голос)' : 'Нейросетевой голос не загружен'; }
   function sysSpeak(text, c) {
     return voices().then(function (list) {
       var v = list.find(function (x) { return x.id === c.voice || x.name === c.voice; });
@@ -57,15 +57,19 @@
     });
   }
   var api = {
-    voiceId: orig ? orig.voiceId : 'system', isBundled: true,
+    voiceId: orig ? orig.voiceId : 'system', isBundled: !!orig,
+    available: function () { var c = cfg(); return !!orig || (c.mode === 'system' && !!c.voice) || (c.mode === 'auto' && !!autoPick); },
     ready: function () { return Promise.all([bundledReady(), voices()]); },
     speak: function (text) {
       var c = cfg();
       if (c.mode === 'system' && c.voice) return sysSpeak(text, c).catch(function () { lost(); if (orig) return bundledSpeak(text); return Promise.resolve(); });
       if (c.mode === 'auto' && autoPick) return sysSpeak(text, Object.assign({}, c, { voice: autoPick.id })).catch(function () { autoPick = null; if (orig) return bundledSpeak(text); return Promise.resolve(); });
       if (orig) return bundledSpeak(text);
-      // Ирины нет (сборка для iPhone/веба): говорим русским голосом телефона, женский и офлайн в приоритете.
-      return voices().then(function (l) { var v = l.find(function (x) { return x.female && x.local; }) || l.find(function (x) { return x.local; }) || l[0]; return v ? sysSpeak(text, Object.assign({}, c, { voice: v.id })).catch(function () { return null; }) : null; });
+      if (!warned) {
+        warned = true;
+        try { if (window.PicoToast) window.PicoToast('Голосовой модуль Пико не загружен. Обновите приложение; пока доступны текстовые подсказки.'); } catch (e) { /* ignore */ }
+      }
+      return Promise.reject(new Error('Bundled neural voice is unavailable'));
     },
     stop: function () {
       try { if (plugin && plugin.stop) plugin.stop(); } catch (e) { /* ignore */ }

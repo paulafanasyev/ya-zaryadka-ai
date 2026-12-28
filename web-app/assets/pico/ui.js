@@ -53,10 +53,13 @@
     screen('Привет, ' + s.profile.name + '!', [
       h('div', { class: 'yz-say' }, [h('i', { text: '🤖' }), 'Чем займёмся? Я помогу нарисовать картинку, решить пример или выбрать подарок, на который ты будешь копить.']),
       h('div', { class: 'yz-tiles' }, [
-        tile('🎨', 'Рисуем', 'Пошаговые картинки: обводи линии', function () { openDraw(); }),
+        tile('🎨', 'Рисуем', 'Пошаговые картинки и свободный рисунок', function () { openDraw(); }),
+        tile('🖍️', 'Раскраски', '100 рисунков по возрасту и темам', function () { openColoringGallery(); }),
+        tile('🎓', 'Школа рисования', 'От простых форм до академического рисунка', function () { openArtSchool(); }),
+        tile('₽', 'Финансовая грамотность', 'Учимся планировать деньги и понимать экономику', function () { openFinance(); }),
         tile('➗', 'Математика', 'Тренировка и помощь с домашкой', function () { openMath(); }),
         tile('🎁', 'Магазин целей', 'Выбери настоящий подарок', function () { openShop(); }),
-        tile('💬', 'Спроси Пико', 'Вопросы, уроки (нужен интернет)', function () { close(); var b = document.getElementById('pk-btn'); if (b) b.click(); })
+        tile('💬', 'Спроси Пико', 'Вопросы и уроки (нужен интернет)', function () { close(); var b = document.getElementById('pk-btn'); if (b) b.click(); })
       ]),
       docLinks()
     ]);
@@ -184,7 +187,7 @@
       body.push(docLinks());
     } else {
       var vc = window.PikoVoice ? window.PikoVoice.get() : null;
-      body.push(h('p', { class: 'hint', text: 'Пико говорит голосом Ирины: он встроен в приложение, работает без интернета, фразы никуда не отправляются. Если хотите, можно выбрать голос телефона, но перед выбором прослушайте пример.' }));
+      body.push(h('p', { class: 'hint', text: window.PikoVoice && window.PikoVoice.hasBundled ? 'По умолчанию используется нейросетевой голос Piper «Ирина»: он встроен в сборку, работает без интернета, текст фраз остаётся на устройстве. Можно явно выбрать голос телефона и сначала прослушать пример.' : 'В этой сборке нейросетевой голос не найден. Пико не будет незаметно включать роботизированный голос браузера: текстовые подсказки останутся доступны. Проверьте обновление сборки или выберите голос телефона вручную.' }));
       var box = h('div', { class: 'stack g8' }, [h('p', { class: 'hint', text: 'Ищу голоса на телефоне…' })]); body.push(box);
       if (window.PikoVoice) window.PikoVoice.voices().then(function (list) {
         box.textContent = '';
@@ -238,7 +241,10 @@
       h('div', { class: 'yz-tiles' }, T.LESSONS.map(function (l) { return h('button', { class: 'yz-tile', on: { click: function () { lesson(l, 0); } } }, [h('i', { text: l.e }), h('b', { text: l.t }), h('span', { text: l.steps.length + ' ' + plural(l.steps.length, 'шаг', 'шага', 'шагов') })]); })
         .concat([h('button', { class: 'yz-tile', on: { click: function () { lesson(null, 0); } } }, [h('i', { text: '✨' }), h('b', { text: 'Свой рисунок' }), h('span', { text: 'Рисуй что хочешь' })])])),
       g.length ? h('b', { text: 'Мои рисунки' }) : null,
-      g.length ? h('div', { class: 'yz-gal' }, g.map(function (src) { return h('img', { src: src, alt: 'Мой рисунок' }); })) : null
+      g.length ? h('div', { class: 'yz-gal' }, g.map(function (src) { return h('img', { src: src, alt: 'Мой рисунок' }); })) : null,
+      h('button', { class: 'btn-green wide', text: 'Открыть 100 раскрасок', on: { click: openColoringGallery } }),
+      h('button', { class: 'btn-ghost wide', text: 'Школа рисования', on: { click: openArtSchool } }),
+      h('button', { class: 'btn-ghost wide', text: 'Финансовая грамотность', on: { click: openFinance } })
     ]);
     speak('Выбери картинку, и я покажу, как её нарисовать.');
   }
@@ -286,34 +292,283 @@
     }
     var cur2 = null;
     function pos(e) { var r = draw.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.width]; }
-    draw.addEventListener('pointerdown', function (e) { e.preventDefault(); try { draw.setPointerCapture(e.pointerId); } catch (x) { /* ignore */ } cur2 = { c: color, w: eraser ? size * 3 : size, er: eraser, p: [pos(e)] }; strokes.push(cur2); redraw(); });
+    draw.addEventListener('pointerdown', function (e) { e.preventDefault(); try { draw.setPointerCapture(e.pointerId); } catch (x) { /* ignore */ } cur2 = { c: color, w: eraser ? size * 3 : size, er: eraser, step: l ? stepIdx : -1, p: [pos(e)] }; strokes.push(cur2); redraw(); });
     draw.addEventListener('pointermove', function (e) { if (!cur2) return; e.preventDefault(); cur2.p.push(pos(e)); redraw(); });
     ['pointerup', 'pointercancel'].forEach(function (ev) { draw.addEventListener(ev, function () { cur2 = null; }); });
+    function stepResult(i) {
+      return T.evaluateDrawingStep(l.steps[i], strokes.filter(function (stroke) { return stroke.step === i; }));
+    }
+    function requireStep(i) {
+      var result = stepResult(i);
+      if (result.pass) return true;
+      toast('Пока не получилось обвести образец. Пройди по пунктирным линиям и попробуй ещё раз.');
+      speak('Линии пока не совпали с образцом. Попробуй ещё раз.');
+      return false;
+    }
     function setStep(i) {
       stepIdx = i; nav.textContent = '';
       var text = l ? 'Шаг ' + (i + 1) + ' из ' + l.steps.length + '. ' + l.steps[i].say + ' Начинай с зелёной точки.' : 'Рисуй что хочешь! Когда закончишь, нажми «Готово».';
       say.lastChild.textContent = text; speak(l ? l.steps[i].say : 'Рисуй что хочешь!');
       if (l) setColor(l.steps[i].c);
       if (l && i > 0) nav.appendChild(h('button', { class: 'btn-soft sm', text: '← Назад', on: { click: function () { setStep(i - 1); } } }));
-      if (l && i < l.steps.length - 1) nav.appendChild(h('button', { class: 'btn-green sm grow', text: 'Дальше →', on: { click: function () { setStep(i + 1); } } }));
+      if (l && i < l.steps.length - 1) nav.appendChild(h('button', { class: 'btn-green sm grow', text: 'Дальше →', on: { click: function () { if (requireStep(i)) setStep(i + 1); } } }));
       else nav.appendChild(h('button', { class: 'btn-green sm grow', text: 'Готово!', on: { click: finish } }));
       paintGuide();
     }
     function finish() {
       if (!strokes.some(function (s2) { return !s2.er; })) { toast('Сначала нарисуй хотя бы одну линию.'); return; }
+      if (l) {
+        for (var si = 0; si < l.steps.length; si++) {
+          if (!stepResult(si).pass) {
+            setStep(si);
+            toast('Не все линии обведены. Вернись к подсвеченному шагу и закончи его.');
+            speak('Нужно закончить каждый шаг по пунктиру. Давай попробуем ещё раз.');
+            return;
+          }
+        }
+      }
       var out = document.createElement('canvas'), N = 300; out.width = N; out.height = N; var X = out.getContext('2d');
       X.fillStyle = '#fff'; X.fillRect(0, 0, N, N); X.drawImage(draw, 0, 0, N, N);
       var g = gallery(); g.unshift(out.toDataURL('image/jpeg', 0.6));
       for (var k = Math.min(g.length, 6); k > 0; k--) { try { LS.setItem(GAL, JSON.stringify(g.slice(0, k))); break; } catch (e) { /* мало места — храним меньше */ } }
-      screen('Ура, готово!', [h('img', { src: g[0], alt: 'Мой рисунок', style: 'width:100%;border-radius:24px;box-shadow:var(--sh)' }),
-        h('div', { class: 'yz-say' }, [h('i', { text: '🤖' }), 'Какая красота! Ты настоящий художник.']),
-        h('button', { class: 'btn-green wide', text: 'Показать родителю (+♥)', on: { click: function () { if (apply({ type: 'task-submit', taskId: 'art-draw', note: l ? l.t : 'свой рисунок', at: Date.now() })) reloadSoon(); } } }),
+      var resultText = l
+        ? 'Все ' + l.steps.length + ' шагов пройдены: нарисованные линии совпали с пунктирным образцом в пределах допуска.'
+        : 'Рисунок сохранён в «Мои рисунки». Я пока не умею оценивать произвольные картинки. Покажи его родителю — он сможет посмотреть рисунок на этом устройстве.';
+      var taskNote = l ? l.t + ' — все шаги обведены по образцу' : 'Свободный рисунок сохранён; требуется проверка взрослого';
+      screen(l ? 'Ура, готово!' : 'Рисунок сохранён', [h('img', { src: g[0], alt: 'Мой рисунок', style: 'width:100%;border-radius:24px;box-shadow:var(--sh)' }),
+        h('div', { class: 'yz-say' }, [h('i', { text: '🤖' }), resultText]),
+        h('button', { class: 'btn-green wide', text: 'Показать родителю для проверки', on: { click: function () { if (apply({ type: 'task-submit', taskId: 'art-draw', note: taskNote, at: Date.now() })) reloadSoon(); } } }),
         h('button', { class: 'btn-ghost wide', text: 'Нарисовать ещё', on: { click: function () { openDraw(); } } })]);
-      speak('Какая красота! Ты настоящий художник.');
+      speak(l ? 'Все шаги рисунка пройдены по образцу. Покажи рисунок родителю.' : 'Рисунок сохранён. Я не могу оценить его автоматически. Покажи рисунок родителю.');
     }
     screen(l ? 'Рисуем: ' + l.t : 'Свой рисунок', [say, wrap, pal, nav, h('button', { class: 'btn-ghost', text: 'Начать заново', on: { click: function () { strokes = []; redraw(); } } })], { back: openDraw });
     paintPal(); requestAnimationFrame(function () { fit(); setStep(stepIdx); });
     window.addEventListener('resize', fit); cleanup = function () { window.removeEventListener('resize', fit); };
+  }
+
+
+  // ---------- библиотека локальных раскрасок ----------
+  function openColoringGallery() {
+    var profile = st() && st().profile, age = profile ? profile.age : 8;
+    var catalog = null, category = 'Все', search = '', page = 0, pageSize = 12;
+    var root = screen('Раскраски', [h('p', { class: 'hint', text: 'Подборка из 100 открытых SVG-рисунков. Пико подбирает уровень по возрасту, а качество свободной раскраски проверяет родитель.' })], { back: openHub });
+    var body = root.querySelector('.yzo-b');
+    function clear() { while (body.firstChild) body.removeChild(body.firstChild); }
+    function render() {
+      clear();
+      if (!catalog) {
+        body.appendChild(h('p', { class: 'hint', text: 'Загружаю каталог раскрасок…' }));
+        return;
+      }
+      var categories = ['Все'].concat(Array.from(new Set(catalog.items.map(function (x) { return x.category; }))).sort());
+      var select = h('select', { class: 'yz-in wide', 'aria-label': 'Тема раскраски' });
+      categories.forEach(function (name) { var opt = h('option', { value: name, text: name }); if (name === category) opt.setAttribute('selected', 'selected'); select.appendChild(opt); });
+      select.addEventListener('change', function () { category = select.value; page = 0; render(); });
+      var find = h('input', { class: 'yz-in wide', type: 'search', placeholder: 'Найти рисунок…', value: search, 'aria-label': 'Поиск раскраски' });
+      find.addEventListener('input', function () { search = find.value; page = 0; render(); });
+      body.appendChild(h('div', { class: 'stack g8' }, [h('p', { class: 'hint', text: 'Подборка для возраста ' + age + ' лет · ' + catalog.items.length + ' рисунков' }), select, find]));
+      var filtered = catalog.items.filter(function (item) {
+        var ageOk = age >= item.minAge && age <= item.maxAge;
+        var categoryOk = category === 'Все' || item.category === category;
+        var textOk = !search || (item.title + ' ' + item.category).toLowerCase().indexOf(search.toLowerCase()) >= 0;
+        return ageOk && categoryOk && textOk;
+      });
+      if (!filtered.length) {
+        body.appendChild(h('p', { class: 'empty', text: 'Для этого фильтра рисунков нет. Выбери другую тему или очисти поиск.' }));
+        return;
+      }
+      var totalPages = Math.ceil(filtered.length / pageSize);
+      page = Math.max(0, Math.min(page, totalPages - 1));
+      var grid = h('div', { class: 'yz-tiles' });
+      filtered.slice(page * pageSize, (page + 1) * pageSize).forEach(function (item) {
+        var card = h('button', { class: 'yz-tile', on: { click: function () { openColoringItem(item); } } }, [
+          h('img', { src: 'assets/coloring/openclipart/' + item.id + '.svg', alt: item.title, loading: 'lazy', style: 'width:100%;height:120px;object-fit:contain;background:#fff;border-radius:12px' }),
+          h('b', { text: item.title }),
+          h('span', { text: item.category + ' · ' + item.level + ' · ' + item.minAge + '–' + item.maxAge + ' лет' })
+        ]);
+        grid.appendChild(card);
+      });
+      body.appendChild(grid);
+      body.appendChild(h('p', { class: 'hint', text: 'Страница ' + (page + 1) + ' из ' + totalPages + ' · найдено ' + filtered.length }));
+      body.appendChild(h('div', { class: 'yz-row' }, [
+        h('button', { class: 'btn sm soft', text: '← Назад', disabled: page <= 0, on: { click: function () { page--; render(); } } }),
+        h('button', { class: 'btn sm soft grow', text: 'Дальше →', disabled: page >= totalPages - 1, on: { click: function () { page++; render(); } } })
+      ]));
+      body.appendChild(h('p', { class: 'hint', text: 'Источник SVG: Openclipart, общественное достояние. Список источников хранится в каталоге проекта.' }));
+    }
+    fetch('assets/coloring/catalog.json').then(function (response) {
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+      return response.json();
+    }).then(function (data) {
+      if (!data || !Array.isArray(data.items) || data.items.length < 100) throw new Error('Каталог неполный');
+      catalog = data; render();
+    }).catch(function () {
+      clear();
+      body.appendChild(h('p', { class: 'yz-note', text: 'Каталог пока не загружен. Установи последнюю сборку приложения или подключись к интернету для первой загрузки.' }));
+      body.appendChild(h('button', { class: 'btn-ghost wide', text: 'Повторить', on: { click: openColoringGallery } }));
+    });
+  }
+
+  function openColoringItem(item) {
+    var strokes = [], current = null, color = '#e53935', size = 6, eraser = false;
+    var root = screen(item.title, [
+      h('p', { class: 'hint', text: 'Раскрась рисунок пальцем или мышью. Сохранённая работа останется на этом устройстве; оценку и Сердца подтверждает родитель.' })
+    ], { back: openColoringGallery });
+    var body = root.querySelector('.yzo-b');
+    var frame = h('div', { style: 'position:relative;width:100%;aspect-ratio:1/1;background:#fff;border:1px solid #dfe5df;border-radius:16px;overflow:hidden;touch-action:none' });
+    var image = h('img', { src: 'assets/coloring/openclipart/' + item.id + '.svg', alt: item.title, style: 'position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff' });
+    var canvas = h('canvas', { 'aria-label': 'Поле раскрашивания', style: 'position:absolute;inset:0;width:100%;height:100%;touch-action:none' });
+    frame.appendChild(image); frame.appendChild(canvas);
+    var palette = h('div', { class: 'yz-row', style: 'flex-wrap:wrap;gap:8px' });
+    ['#e53935','#ff8f00','#ffca28','#43a047','#1e88e5','#8e24aa','#ec407a','#8d6e63','#212121','#ffffff'].forEach(function (c) {
+      palette.appendChild(h('button', { class: 'btn sm soft', 'aria-label': 'Цвет ' + c, style: 'width:32px;height:32px;min-width:32px;padding:0;background:' + c + ';border:1px solid #999', on: { click: function () { color = c; eraser = false; } } }));
+    });
+    function geometry() {
+      var rect = canvas.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
+      var w = Math.max(1, Math.round(rect.width * dpr)), hgt = Math.max(1, Math.round(rect.height * dpr));
+      if (canvas.width !== w || canvas.height !== hgt) { canvas.width = w; canvas.height = hgt; redraw(); }
+    }
+    function redraw() {
+      if (!canvas.width || !canvas.height) return;
+      var ctx = canvas.getContext('2d'); ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      strokes.forEach(function (stroke) {
+        if (!stroke.points.length) return;
+        ctx.globalCompositeOperation = stroke.erase ? 'destination-out' : 'source-over';
+        ctx.strokeStyle = stroke.color; ctx.lineWidth = stroke.size * Math.min(2, window.devicePixelRatio || 1);
+        ctx.beginPath();
+        stroke.points.forEach(function (p, i) { if (i) ctx.lineTo(p[0] * canvas.width, p[1] * canvas.height); else ctx.moveTo(p[0] * canvas.width, p[1] * canvas.height); });
+        if (stroke.points.length === 1) ctx.lineTo(stroke.points[0][0] * canvas.width + 0.1, stroke.points[0][1] * canvas.height);
+        ctx.stroke();
+      });
+      ctx.globalCompositeOperation = 'source-over';
+    }
+    function position(event) {
+      var rect = canvas.getBoundingClientRect();
+      return [Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width)), Math.max(0, Math.min(1, (event.clientY - rect.top) / rect.height))];
+    }
+    canvas.addEventListener('pointerdown', function (event) { event.preventDefault(); try { canvas.setPointerCapture(event.pointerId); } catch (e) {} current = { color: color, size: eraser ? size * 4 : size, erase: eraser, points: [position(event)] }; strokes.push(current); redraw(); });
+    canvas.addEventListener('pointermove', function (event) { if (!current) return; event.preventDefault(); current.points.push(position(event)); redraw(); });
+    ['pointerup','pointercancel','lostpointercapture'].forEach(function (name) { canvas.addEventListener(name, function () { current = null; }); });
+    palette.appendChild(h('button', { class: 'btn sm soft', text: 'Ластик', on: { click: function () { eraser = true; } } }));
+    palette.appendChild(h('button', { class: 'btn sm soft', text: 'Отменить', on: { click: function () { strokes.pop(); redraw(); } } }));
+    palette.appendChild(h('button', { class: 'btn sm soft', text: 'Очистить', on: { click: function () { strokes = []; redraw(); } } }));
+    var sizes = h('div', { class: 'yz-row' }, [4,8,14].map(function (n) { return h('button', { class: 'btn sm soft', text: 'Кисть ' + n, on: { click: function () { size = n; eraser = false; } } }); }));
+    var saveButton = h('button', { class: 'btn-green wide', text: 'Сохранить и отправить родителю на проверку', on: { click: function () {
+      if (!strokes.length) { toast('Сначала добавь хотя бы один цветной штрих.'); return; }
+      if (!image.complete || !image.naturalWidth) { toast('Рисунок ещё загружается. Попробуй через секунду.'); return; }
+      var output = document.createElement('canvas'), N = 600; output.width = N; output.height = N;
+      var ctx = output.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0,0,N,N);
+      var scale = Math.min(N / image.naturalWidth, N / image.naturalHeight), iw = image.naturalWidth * scale, ih = image.naturalHeight * scale;
+      ctx.drawImage(image, (N-iw)/2, (N-ih)/2, iw, ih);
+      var scaleCanvas = document.createElement('canvas'); scaleCanvas.width = N; scaleCanvas.height = N;
+      scaleCanvas.getContext('2d').drawImage(canvas,0,0,N,N);
+      ctx.drawImage(scaleCanvas,0,0,N,N);
+      var saved = gallery(); saved.unshift(output.toDataURL('image/jpeg',0.78));
+      var stored = false;
+      for (var count = Math.min(saved.length,6); count>0; count--) { try { LS.setItem(GAL,JSON.stringify(saved.slice(0,count))); stored=true; break; } catch(e) {} }
+      if (!stored) { toast('Не хватило памяти для сохранения. Удали старые рисунки и повтори.'); return; }
+      screen('Раскраска готова', [
+        h('img', { src: saved[0], alt: item.title + ' — работа ребёнка', style: 'width:100%;border-radius:16px' }),
+        h('div', { class: 'yz-say' }, [h('i', { text: '🤖' }), 'Работа сохранена. Пико не ставит оценку художественному качеству — родитель сможет посмотреть раскраску и подтвердить задание.']),
+        h('button', { class: 'btn-green wide', text: 'Отправить родителю (+♥ после проверки)', on: { click: function () { if (apply({type:'task-submit',taskId:'art-draw',note:'Раскраска: '+item.title,at:Date.now()})) reloadSoon(); } } }),
+        h('button', { class: 'btn-ghost wide', text: 'Выбрать следующую раскраску', on: { click: openColoringGallery } })
+      ], { back: openColoringGallery });
+    } } });
+    body.appendChild(frame); body.appendChild(palette); body.appendChild(sizes); body.appendChild(saveButton);
+    requestAnimationFrame(geometry);
+    window.addEventListener('resize', geometry);
+    cleanup = function () { window.removeEventListener('resize', geometry); };
+  }
+
+  // ---------- школа рисования: возрастной маршрут 6–17 ----------
+  function openArtSchool() {
+    var data = window.YZLearning, profile = st() && st().profile, age = profile ? profile.age : 8;
+    if (!data || !Array.isArray(data.drawing)) { toast('Учебная программа ещё не загружена.'); return; }
+    var lessons = data.drawing.filter(function (lesson) { return age >= lesson.minAge && age <= lesson.maxAge; });
+    var root = screen('Школа рисования', [
+      h('div', { class: 'yz-say' }, [h('i', { text: '🎓' }), 'Учимся постепенно: от простых форм до академического рисунка и собственного портфолио.'])
+    ], { back: openHub });
+    var body = root.querySelector('.yzo-b');
+    lessons.forEach(function (lesson) {
+      body.appendChild(h('button', { class: 'yz-tile', on: { click: function () { openArtLesson(lesson); } } }, [
+        h('b', { text: lesson.title }), h('span', { text: lesson.level + ' · возраст ' + lesson.minAge + '–' + lesson.maxAge }),
+        h('span', { text: lesson.goal })
+      ]));
+    });
+    body.appendChild(h('div', { class: 'panel stack g8' }, [
+      h('b', { text: 'Классический учебник' }),
+      h('p', { class: 'hint', text: 'Edwin George Lutz, «What to Draw and How to Draw It» (1913). Электронная книга доступна на Project Gutenberg; в США обозначена как общественное достояние. Это дополнительный англоязычный первоисточник, а не официальный учебник художественной школы России.' }),
+      h('button', { class: 'btn-ghost wide', text: 'Открыть учебник в Project Gutenberg', on: { click: function () { openUrl('https://www.gutenberg.org/ebooks/74518'); } } })
+    ]));
+    body.appendChild(h('p', { class: 'hint', text: 'После практического задания ребёнок может отправить отметку родителю. Пико не оценивает художественный стиль или талант.' }));
+  }
+  function openArtLesson(lesson) {
+    var body = [
+      h('p', { class: 'hint', text: lesson.level + ' · возраст ' + lesson.minAge + '–' + lesson.maxAge }),
+      h('div', { class: 'panel stack g8' }, [h('b', { text: 'Чему научимся' }), h('p', { text: lesson.goal })]),
+      h('b', { text: 'Порядок работы' })
+    ];
+    lesson.steps.forEach(function (step, index) { body.push(h('div', { class: 'yz-item' }, [h('b', { text: 'Шаг ' + (index + 1) }), h('span', { text: step })])); });
+    body.push(h('div', { class: 'panel stack g8' }, [h('b', { text: 'Практика' }), h('p', { text: lesson.practice })]));
+    body.push(h('p', { class: 'hint', text: 'Сделай работу на бумаге или в разделе «Рисуем». Результат должен посмотреть взрослый.' }));
+    body.push(h('button', { class: 'btn-green wide', text: 'Отправить урок родителю (+♥ после проверки)', on: { click: function () { if (apply({type:'task-submit',taskId:'art-school',note:lesson.title,at:Date.now()})) reloadSoon(); } } }));
+    screen(lesson.title, body, { back: openArtSchool });
+    speak(lesson.steps[0] || lesson.goal);
+  }
+
+  // ---------- финансовая грамотность: 6–17 лет ----------
+  function openFinance() {
+    var data = window.YZLearning, profile = st() && st().profile, age = profile ? profile.age : 8;
+    if (!data || !Array.isArray(data.finance)) { toast('Финансовая программа ещё не загружена.'); return; }
+    var lessons = data.finance.filter(function (lesson) { return age >= lesson.minAge && age <= lesson.maxAge; });
+    var root = screen('Финансовая грамотность', [
+      h('div', { class: 'yz-say' }, [h('i', { text: '₽' }), 'Учимся обращаться с деньгами, понимать семейный бюджет, банки и экономику России. Все примеры учебные.'])
+    ], { back: openHub });
+    var body = root.querySelector('.yzo-b');
+    lessons.forEach(function (lesson) {
+      body.appendChild(h('button', { class: 'yz-tile', on: { click: function () { openFinanceLesson(lesson); } } }, [
+        h('b', { text: lesson.title }), h('span', { text: lesson.topic + ' · ' + lesson.minAge + '–' + lesson.maxAge + ' лет' }),
+        h('span', { text: lesson.intro.slice(0,120) + (lesson.intro.length>120?'…':'') })
+      ]));
+    });
+    body.appendChild(h('div', { class: 'panel stack g8' }, [
+      h('b', { text: 'Официальные материалы' }),
+      h('p', { class: 'hint', text: 'Курс Банка России включает уроки для 3–6 и 7–11 классов. FinCult публикует игровые материалы, раскраски и задачи. Наша программа — авторское дополнение, а не замена учебного курса.' }),
+      h('button', { class: 'btn-ghost wide', text: 'Материалы Банка России', on: { click: function () { openUrl('https://www.cbr.ru/press/event/?id=26899'); } } }),
+      h('button', { class: 'btn-ghost wide', text: 'Детские материалы FinCult', on: { click: function () { openUrl('https://fincult.info/teaching/'); } } }),
+      h('button', { class: 'btn-ghost wide', text: 'Раскраска FinCult про банковскую карту', on: { click: function () { openUrl('https://fincult.info/teaching/knizhka-raskraska-kak-soroka-kartu-poteryala/'); } } })
+    ]));
+  }
+  function openFinanceLesson(lesson) {
+    var tries = 0;
+    var body = [
+      h('p', { class: 'hint', text: lesson.topic + ' · возраст ' + lesson.minAge + '–' + lesson.maxAge }),
+      h('p', { text: lesson.intro }),
+      h('div', { class: 'panel stack g8' }, [h('b', { text: 'Пример' }), h('p', { text: lesson.example })]),
+      h('b', { text: lesson.question })
+    ];
+    var feedback = h('div', { class: 'yz-note', hidden: true });
+    var choices = h('div', { class: 'stack g8' });
+    var done = false;
+    lesson.options.forEach(function (option, index) {
+      choices.appendChild(h('button', { class: 'btn-ghost wide', text: option, on: { click: function () {
+        if (done) return;
+        if (index === lesson.correct) {
+          done = true;
+          feedback.hidden = false;
+          feedback.textContent = 'Верно. ' + lesson.explanation + ' Практика: ' + lesson.practice;
+          choices.appendChild(h('button', { class: 'btn-green wide', text: 'Отправить родителю (+♥ после проверки)', on: { click: function () { if (apply({type:'task-submit',taskId:'study-finance',note:lesson.title,at:Date.now()})) reloadSoon(); } } }));
+          speak('Верно. ' + lesson.explanation);
+        } else {
+          tries++;
+          feedback.hidden = false;
+          feedback.textContent = tries < 3 ? 'Не совсем. Подумай ещё раз и перечитай пример.' : 'Пока неверно. Перечитай объяснение в примере и попробуй снова.';
+        }
+      } } }));
+    });
+    body.push(choices, feedback);
+    screen(lesson.title, body, { back: openFinance });
   }
 
   // ---------- математика ----------
@@ -400,5 +655,5 @@
   inject();
   // уведомление после перезапуска (что применилось)
   try { var notes = JSON.parse(LS.getItem(E.NOTE_KEY) || 'null'); if (notes && notes.length) { LS.removeItem(E.NOTE_KEY); setTimeout(function () { toast(notes.join(' ')); }, 700); } } catch (e) { /* ignore */ }
-  window.PicoUI = { openHub: openHub, openShop: openShop, openDraw: openDraw, openMath: openMath, openDoc: openDoc, close: close };
+  window.PicoUI = { openHub: openHub, openShop: openShop, openDraw: openDraw, openColoringGallery: openColoringGallery, openArtSchool: openArtSchool, openFinance: openFinance, openMath: openMath, openDoc: openDoc, close: close };
 })();

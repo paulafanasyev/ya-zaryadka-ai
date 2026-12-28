@@ -16,7 +16,19 @@ A Soviet sports-coaching list dates his birth to **11 November 1941**.
 - [Interview with Alexander Beloglazov](https://www.sc.zharikov.design/article/Interview-beloglazov.html): describes Gurny leading the USSR group-acrobatics team formed in 1982; the eight-person team placed fourth at the 1985 World Championships in Yugoslavia and received a best-debut award.
 - [Project meeting on RUTUBE](https://rutube.ru/video/e1fca7b7cb83b37ff53304e616176278/): project partner describes him as world champion and head coach of the USSR parachuting team and confirms a meeting around Ya-Zaryadka.
 
-Exact lists of every championship and the dates/results for each title were not established from these sources. Do not expand the achievement list without further archival evidence.
+## Achievements from Vladimir Borisovich's own account
+
+The project team identifies a video in the archive below in which Gurny speaks about his career. The following figures are included in the public profile as **his own account**, not represented as independently checked championship-by-championship records:
+
+- six-time world champion;
+- participated in setting 36 world records;
+- prepared more than 30 world champions;
+- served as senior coach of the USSR for eight years;
+- more than 60 years of sports and coaching work.
+
+These are kept separate from the published «Чемпионат» biography's figure of 42 USSR records. The two statements describe different categories and are not silently combined. The exact video filename and timecode still need to be indexed for a precise clip citation.
+
+
 
 ## Source video archive
 

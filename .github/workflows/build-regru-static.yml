@@ -28,11 +28,12 @@ jobs:
         with:
           node-version: 22
 
-      - name: Build bundled offline Piko voice
+      - name: Download 100 public-domain coloring SVGs and build offline voice
         working-directory: web-app
         run: |
           set -euo pipefail
           npm install
+          node scripts/fetch-coloring.mjs
           node scripts/build-piko-tts.mjs
 
       - name: Prepare static site
@@ -52,6 +53,9 @@ jobs:
           test -f site/web-app/assets/tts/piko-tts.js
           test -f site/web-app/assets/tts/ru_RU-irina-medium.onnx
           test -f site/web-app/assets/tts/piper_phonemize.wasm
+          test -f site/web-app/assets/pico/learning-data.js
+          test -f site/web-app/assets/coloring/catalog.json
+          test "$(find site/web-app/assets/coloring/openclipart -maxdepth 1 -name '*.svg' | wc -l)" -eq 100
 
       - name: Upload static site archive
         uses: actions/upload-artifact@v4

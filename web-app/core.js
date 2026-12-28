@@ -28,8 +28,40 @@
   var FRAME_HINTS = { no_person: 'Встань перед камерой, я тебя пока не вижу.', too_close: 'Отойди чуть назад, чтобы я видел тебя целиком, от головы до ног.', too_far: 'Подойди немного ближе к телефону.', multiple: 'Я вижу несколько человек. Пусть в кадре останется один спортсмен.', dark: 'Здесь темновато. Включи свет, пожалуйста.' };
   var STATUS_LABEL = { init: 'Готовлюсь', ok: 'Вижу тебя', no_person: 'Не вижу тебя', too_close: 'Слишком близко', too_far: 'Слишком далеко', multiple: 'Несколько людей', dark: 'Темно' };
   var FORM_HINTS = { tilt: 'Держи корпус ровно, не заваливайся в сторону.', legs_asym: 'Сгибай обе ноги одинаково.', shallow: 'Присядь чуть глубже, у тебя получится!', arms_asym: 'Поднимай обе руки одновременно.', elbows: 'Выпрями руки в локтях.', hips: 'Бёдра держи на месте, наклоняйся только корпусом.', knees_higher: 'Поднимай колени повыше!', knees_bent: 'Старайся не сгибать колени.', punch_height: 'Выбрасывай руку на уровне плеча.', wobble: 'Держи равновесие, смотри в одну точку.', hold_lost: 'Попробуй ещё раз и удержи позу.', arms_level: 'Держи руки ровно, как крылья самолёта.', jack_legs: 'Прыгай шире, ноги в стороны!' };
-  var REP_PHRASES = ['Отлично!', 'Так держать!', 'Супер!', 'Ты заряжаешься!', 'Молодец!'];
-  function motivation(kind, n) { if (kind === 'done') return 'Упражнение выполнено! Ты молодец!'; if (kind === 'almost') return 'Ещё чуть-чуть!'; return REP_PHRASES[n % REP_PHRASES.length] + ' Уже ' + n + '!'; }
+  var REP_PHRASES = [
+    'Хороший ритм!', 'Ты справляешься!', 'Каждое повторение — шаг вперёд!',
+    'Отличная настойчивость!', 'Движение за движением!', 'Ты держишь темп!',
+    'Здорово, продолжаем!', 'С каждым разом увереннее!', 'Ты не сдаёшься!',
+    'Отличная работа над техникой!', 'Вижу старание!', 'Так рождается привычка!',
+    'Ты стал внимательнее к движению!', 'Сильный шаг!', 'Продолжай в своём темпе!',
+    'Ты учишься контролировать движение!', 'Уже заметный прогресс!', 'Верно выбранный темп!',
+    'Ты работаешь аккуратно!', 'Ещё один шаг к цели!', 'Классная выдержка!',
+    'Ты становишься увереннее!', 'Хорошая концентрация!', 'Старание приносит результат!',
+    'Ты держишь равновесие!', 'Техника становится точнее!', 'Ты умеешь продолжать!',
+    'Отлично, без спешки!', 'Твоё упорство важно!', 'Ты выполнил ещё один шаг!'
+  ];
+  var DONE_PHRASES = [
+    'Упражнение завершено. Ты выполнил план!',
+    'Готово! Ты уделил время своему здоровью.',
+    'Тренировка окончена. Отметь свой результат и отдохни.',
+    'Ты довёл занятие до конца. Это хорошая привычка.',
+    'План выполнен. Завтра можно продолжить.'
+  ];
+  var ALMOST_PHRASES = [
+    'Осталось немного. Продолжай в удобном темпе.',
+    'Ты уже близко к цели. Не торопись и соблюдай технику.',
+    'Ещё несколько движений — и план будет выполнен.',
+    'Сделай паузу, если нужно, и продолжай.',
+    'Остался последний отрезок. Ты справляешься.'
+  ];
+  function motivation(kind, n) {
+    n = Math.max(0, Math.floor(Number(n) || 0));
+    if (kind === 'done') return DONE_PHRASES[n % DONE_PHRASES.length];
+    if (kind === 'almost') return ALMOST_PHRASES[n % ALMOST_PHRASES.length];
+    if (n > 0 && n % 20 === 0) return 'Уже ' + n + ' повторений! Ты сохраняешь хороший ритм.';
+    if (n > 0 && n % 10 === 0) return 'Отличный этап: ' + n + ' повторений. Продолжай аккуратно.';
+    return REP_PHRASES[n % REP_PHRASES.length] + (n ? ' Уже ' + n + '!' : '');
+  }
 
   function mean(a) { return a.length ? a.reduce(function (x, y) { return x + y; }, 0) / a.length : 0; }
   function sdv(a) { if (a.length < 2) return 0; var m = mean(a); return Math.sqrt(mean(a.map(function (v) { return (v - m) * (v - m); }))); }
@@ -62,8 +94,10 @@
     { id: 'habit-sleep', title: 'Лёг спать вовремя', category: 'habit', hearts: 3 },
     { id: 'study-read', title: 'Читал книгу 20 минут', category: 'study', hearts: 4 },
     { id: 'study-math', title: 'Решил 10 примеров', category: 'study', hearts: 4 },
+    { id: 'study-finance', title: 'Прошёл урок финансовой грамотности', category: 'study', hearts: 4 },
     { id: 'study-poem', title: 'Выучил стихотворение', category: 'study', hearts: 5 },
-    { id: 'art-draw', title: 'Нарисовал рисунок', category: 'creativity', hearts: 4 },
+    { id: 'art-draw', title: 'Нарисовал рисунок или раскраску', category: 'creativity', hearts: 4 },
+    { id: 'art-school', title: 'Выполнил урок школы рисования', category: 'creativity', hearts: 5 },
     { id: 'art-craft', title: 'Сделал поделку', category: 'creativity', hearts: 5 },
     { id: 'art-music', title: 'Занимался музыкой или танцами', category: 'creativity', hearts: 4 }
   ];
@@ -80,7 +114,7 @@
     var s = isObj(raw) ? raw : {}, set = isObj(s.settings) ? s.settings : {}, now = Date.now();
     var settings = { piggyPercent: int(set.piggyPercent, 10, 0, 50), interestPercent: int(set.interestPercent, 1, 0, 10), exchangeRate: int(set.exchangeRate, 1, 1, 10), hintIntervalSec: int(set.hintIntervalSec, 8, 4, 20), showSkeleton: typeof set.showSkeleton === 'boolean' ? set.showSkeleton : true, voice: typeof set.voice === 'boolean' ? set.voice : true, music: typeof set.music === 'boolean' ? set.music : true, skin: set.skin === 'blue' ? 'blue' : 'green' };
     var p = isObj(s.profile) ? s.profile : null;
-    var profile = p && typeof p.name === 'string' && p.name.trim() ? { name: p.name.trim().slice(0, 24), age: int(p.age, 8, 4, 16), consent: p.consent === true } : null;
+    var profile = p && typeof p.name === 'string' && p.name.trim() ? { name: p.name.trim().slice(0, 24), age: int(p.age, 8, 4, 17), consent: p.consent === true } : null;
     var tasks = Array.isArray(s.tasks) ? s.tasks.filter(function (t) { return isObj(t) && typeof t.id === 'string' && typeof t.title === 'string' && CATS.indexOf(t.category) >= 0; }).map(function (t) { return { id: t.id, title: str(t.title, 60), category: t.category, hearts: int(t.hearts, 1, 1, 20) }; }) : DEFAULT_TASKS.slice();
     var goals = Array.isArray(s.goals) ? s.goals.filter(function (g) { return isObj(g) && typeof g.id === 'string' && typeof g.title === 'string'; }).map(function (g) { return { id: g.id, title: str(g.title, 40), price: int(g.price, 1, 1, 99999) }; }) : DEFAULT_GOALS.slice();
     var taskLogs = Array.isArray(s.taskLogs) ? s.taskLogs.filter(function (l) { return isObj(l) && typeof l.id === 'string' && typeof l.taskId === 'string' && STATUSES.indexOf(l.status) >= 0; }).slice(0, 500).map(function (l) { return { id: l.id, taskId: l.taskId, title: str(l.title, 60), hearts: int(l.hearts, 0, 0, 100), at: num(l.at, 0, 0, now), day: str(l.day, 12), status: l.status }; }) : [];

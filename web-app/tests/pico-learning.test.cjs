@@ -1,0 +1,72 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+const path = require('node:path');
+
+const root = path.resolve(__dirname, '..');
+const learningSource = fs.readFileSync(path.join(root, 'assets/pico/learning-data.js'), 'utf8');
+const learningWindow = {};
+vm.runInNewContext(learningSource, { window: learningWindow });
+const learning = learningWindow.YZLearning;
+const catalog = JSON.parse(fs.readFileSync(path.join(root, 'assets/coloring/catalog.json'), 'utf8'));
+
+test('библиотека раскрасок содержит 100 уникальных SVG с источниками и лицензией', () => {
+  assert.equal(catalog.items.length, 100);
+  assert.equal(new Set(catalog.items.map((item) => item.id)).size, 100);
+  assert.equal(catalog.license.name, 'Public Domain');
+  for (const item of catalog.items) {
+    assert.match(item.sourceUrl, /^https:\/\/openclipart\.org\/detail\//);
+    assert.match(item.downloadUrl, /^https:\/\/openclipart\.org\/download\//);
+    assert.ok(item.minAge >= 6 && item.maxAge <= 17 && item.minAge <= item.maxAge);
+    assert.ok(item.title && item.category);
+  }
+});
+
+test('раскраски покрывают все возрастные группы 6–17', () => {
+  for (let age = 6; age <= 17; age++) {
+    assert.ok(catalog.items.some((item) => age >= item.minAge && age <= item.maxAge), 'нет раскрасок для возраста ' + age);
+  }
+});
+
+test('школа рисования содержит уроки от простых форм до академического портфолио', () => {
+  assert.ok(learning.drawing.length >= 15);
+  assert.ok(learning.drawing.some((lesson) => lesson.id === 'shapes-1' && lesson.minAge === 6));
+  assert.ok(learning.drawing.some((lesson) => lesson.id === 'plaster-1' && lesson.maxAge === 17));
+  assert.ok(learning.drawing.some((lesson) => lesson.id === 'portfolio-1' && lesson.minAge === 15));
+  for (let age = 6; age <= 17; age++) {
+    assert.ok(learning.drawing.some((lesson) => age >= lesson.minAge && age <= lesson.maxAge), 'нет урока рисования для возраста ' + age);
+  }
+});
+
+test('финансовая программа содержит минимум 25 уроков и покрывает каждый возраст 6–17', () => {
+  assert.ok(learning.finance.length >= 25);
+  for (let age = 6; age <= 17; age++) {
+    assert.ok(learning.finance.some((lesson) => age >= lesson.minAge && age <= lesson.maxAge), 'нет финансового урока для возраста ' + age);
+  }
+});
+
+test('у каждого финансового урока есть корректный тест, объяснение и практика', () => {
+  for (const lesson of learning.finance) {
+    assert.ok(lesson.title && lesson.intro && lesson.example && lesson.question && lesson.explanation && lesson.practice, lesson.id);
+    assert.equal(lesson.options.length, 3, lesson.id);
+    assert.ok(Number.isInteger(lesson.correct) && lesson.correct >= 0 && lesson.correct < lesson.options.length, lesson.id);
+    assert.ok(lesson.minAge >= 6 && lesson.maxAge <= 17 && lesson.minAge <= lesson.maxAge, lesson.id);
+  }
+});
+
+test('профиль ребёнка принимает возраст 17 лет', () => {
+  const C = require('../core.js');
+  const profile = C.sanitize({ profile: { name: 'Проба', age: 17, consent: true } }).profile;
+  assert.equal(profile.age, 17);
+});
+
+test('мотивация разнообразна, не оценивает художественный талант и работает при пустом счётчике', () => {
+  const C = require('../core.js');
+  const phrases = new Set(Array.from({ length: 30 }, (_, i) => C.motivation('rep', i)));
+  assert.ok(phrases.size >= 20, 'motivation phrase variety is too small');
+  assert.match(C.motivation('done', 3), /завершен|Готово|окончен|выполнен|до конца/i);
+  assert.match(C.motivation('almost', 2), /немного|близко|последний|Осталось|несколько/i);
+  assert.equal(typeof C.motivation('rep'), 'string');
+});

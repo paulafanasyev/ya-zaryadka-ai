@@ -1,0 +1,49 @@
+name: Import Openclipart coloring SVG assets
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "web-app/assets/coloring/catalog.json"
+      - "web-app/scripts/fetch-coloring.mjs"
+      - ".github/workflows/import-coloring-assets.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: import-coloring-assets
+  cancel-in-progress: false
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Download and validate 100 SVG files
+        working-directory: web-app
+        run: node scripts/fetch-coloring.mjs
+
+      - name: Commit local coloring assets to main
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add web-app/assets/coloring/openclipart
+          if git diff --cached --quiet; then
+            echo "All coloring SVG assets are already committed."
+            exit 0
+          fi
+          git commit -m "assets(coloring): import 100 public-domain SVG pages"
+          git push origin HEAD:main

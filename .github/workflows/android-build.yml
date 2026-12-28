@@ -1,11 +1,15 @@
 name: Build Я-Зарядка AI for Android (permanent release APK)
 
-# Temporarily manual-only: avoid automatic APK builds while the Android build quota is unavailable.
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "web-app/**"
+      - ".github/workflows/android-build.yml"
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: android-build
@@ -41,6 +45,10 @@ jobs:
         working-directory: web-app
         run: npm install
 
+      - name: Download 100 public-domain coloring SVGs
+        working-directory: web-app
+        run: node scripts/fetch-coloring.mjs
+
       - name: Build bundled offline Piko voice
         working-directory: web-app
         run: node scripts/build-piko-tts.mjs
@@ -50,6 +58,7 @@ jobs:
         env:
           YZ_REQUIRE_TTS: "1"
           YZ_REQUIRE_VENDOR: "1"
+          YZ_REQUIRE_COLORING: "1"
         run: npm test
 
       - name: Prepare Capacitor web assets
@@ -58,7 +67,7 @@ jobs:
           set -euo pipefail
           rm -rf www
           mkdir -p www/assets www/fonts
-          cp index.html app.js core.js detector.js style.css bg-green.jpg bg-lines.png privacy.html www/
+          cp index.html app.js core.js platform-config.js cloud-sync.js detector.js style.css bg-green.jpg bg-lines.png privacy.html live.html www/
           cp manifest.webmanifest www/
           cp -R assets/. www/assets/
           cp -R fonts/. www/fonts/
@@ -222,10 +231,12 @@ jobs:
           echo "apk_name=${APK_NAME}" >> "$GITHUB_OUTPUT"
           ls -lh "build/artifacts/${APK_NAME}"
 
-      - name: Upload signed release APK
-        uses: actions/upload-artifact@v4
+      - name: Publish signed APK as a GitHub Release asset
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
         with:
-          name: ya-zaryadka-ai-android-${{ steps.package.outputs.apk_name }}
-          path: web-app/build/artifacts/${{ steps.package.outputs.apk_name }}
-          if-no-files-found: error
-          retention-days: 7
+          tag_name: ya-zaryadka-ai-v1.1.2
+          name: Я-Зарядка AI 1.1.2
+          body: Signed Android APK with 100 offline coloring pages, drawing school and financial literacy lessons.
+          files: web-app/build/artifacts/*.apk
+          fail_on_unmatched_files: true

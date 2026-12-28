@@ -4,16 +4,21 @@ import { constants, existsSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { runInNewContext } from "node:vm";
 
-const PICO = ["assets/pico/pico-templates.js", "assets/pico/tutor.js", "assets/pico/economy.js", "assets/pico/voice.js", "assets/pico/pico-chat.js", "assets/pico/ui.js"];
+const PICO = ["assets/pico/pico-templates.js", "assets/pico/tutor.js", "assets/pico/economy.js", "assets/pico/voice.js", "assets/pico/pico-chat.js", "assets/pico/learning-data.js", "assets/pico/ui.js"];
 const required = [
   "index.html",
   "assets/champions/champions.js",
   "app.js",
   "core.js",
+  "cloud-sync.js",
+  "platform-config.js",
+  "live.html",
   "detector.js",
   ...PICO,
   "assets/pico/pico.css",
   "assets/pico/exercises.json",
+  "assets/pico/learning-data.js",
+  "assets/coloring/catalog.json",
   "style.css",
   "privacy.html",
   "manifest.webmanifest",
@@ -27,6 +32,22 @@ const required = [
 
 for (const file of required) {
   await access(file, constants.R_OK);
+}
+
+const coloringCatalog = JSON.parse(await readFile("assets/coloring/catalog.json", "utf8"));
+if (!Array.isArray(coloringCatalog.items) || coloringCatalog.items.length !== 100) throw new Error("Coloring catalog must contain exactly 100 items");
+if (new Set(coloringCatalog.items.map((item) => item.id)).size !== 100) throw new Error("Coloring catalog contains duplicate item IDs");
+if (process.env.YZ_REQUIRE_COLORING === "1") {
+  for (const item of coloringCatalog.items) await access("assets/coloring/openclipart/" + item.id + ".svg", constants.R_OK);
+}
+const learningSource = await readFile("assets/pico/learning-data.js", "utf8");
+const learningWindow = {};
+runInNewContext(learningSource, { window: learningWindow });
+const learning = learningWindow.YZLearning;
+if (!learning || learning.drawing.length < 15 || learning.finance.length < 25) throw new Error("Age-graded drawing/finance curriculum is incomplete");
+for (let age = 6; age <= 17; age++) {
+  if (!learning.drawing.some((lesson) => age >= lesson.minAge && age <= lesson.maxAge)) throw new Error("No drawing content for age " + age);
+  if (!learning.finance.some((lesson) => age >= lesson.minAge && age <= lesson.maxAge)) throw new Error("No finance content for age " + age);
 }
 
 // Каталог чемпионов обязан корректно загружаться и содержать проверяемую структуру источника.
@@ -65,12 +86,13 @@ if (cap.appName !== "ЯЗарядка AI") throw new Error("Unexpected appName")
 // Всё, что подключает index.html, должно лежать там, куда сборка APK копирует файлы (корень www и assets/).
 const html = await readFile("index.html", "utf8");
 if (!html.includes('src="assets/champions/champions.js"')) throw new Error("index.html does not load the Champions catalog");
+if (html.indexOf('src="platform-config.js"') < 0 || html.indexOf('src="platform-config.js"') > html.indexOf('src="cloud-sync.js"')) throw new Error("platform-config.js must load before cloud-sync.js");
 for (const m of html.matchAll(/(?:src|href)="([^"]+\.(?:js|css))"/g)) {
   if (!/^(assets\/|[\w-]+\.(js|css)$)/.test(m[1])) throw new Error(`index.html: ${m[1]} не попадёт в APK`);
   if (!/^assets\/tts\//.test(m[1])) await access(m[1], constants.R_OK);
 }
 
-for (const file of ["app.js", "core.js", "detector.js", "etalon.js", "assets/champions/champions.js", ...PICO]) {
+for (const file of ["app.js", "core.js", "cloud-sync.js", "platform-config.js", "detector.js", "etalon.js", "assets/champions/champions.js", ...PICO]) {
   const r = spawnSync(process.execPath, ["--check", file], { encoding: "utf8" });
   if (r.status !== 0) {
     process.stderr.write(r.stderr || "");

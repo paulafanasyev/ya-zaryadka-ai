@@ -8,14 +8,20 @@ on:
       - 'api/_pico/**'
       - 'api-tests/pico-chat.test.js'
       - 'web-app/assets/pico/**'
+      - 'web-app/assets/coloring/**'
+      - 'web-app/tests/pico-learning.test.cjs'
+      - 'web-app/tests/pico-drawing.test.cjs'
       - '.github/workflows/pico-learning-ci.yml'
   push:
-    branches: [feat/pico-guided-learning-drawing]
+    branches: [main, feat/stream-statistics-bank-acquiring]
     paths:
       - 'api/pico/**'
       - 'api/_pico/**'
       - 'api-tests/pico-chat.test.js'
       - 'web-app/assets/pico/**'
+      - 'web-app/assets/coloring/**'
+      - 'web-app/tests/pico-learning.test.cjs'
+      - 'web-app/tests/pico-drawing.test.cjs'
       - '.github/workflows/pico-learning-ci.yml'
 
 jobs:
@@ -32,6 +38,10 @@ jobs:
           node --check api/_pico/scope.js
           node --check web-app/assets/pico/pico-chat.js
           node --check web-app/assets/pico/tutor.js
+          node --check web-app/assets/pico/learning-data.js
           node --check web-app/assets/pico/ui.js
-      - name: Run Pico API tests
-        run: node --test api-tests/pico-chat.test.js
+      - name: Run Pico API, drawing and learning tests
+        run: node --test api-tests/pico-chat.test.js web-app/tests/pico-drawing.test.cjs web-app/tests/pico-learning.test.cjs
+      - name: Run Pico UI smoke
+        working-directory: web-app
+        run: node scripts/pico-ui-smoke.mjs

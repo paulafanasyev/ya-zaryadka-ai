@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#eaf5e7"><title>Онлайн-стримы — Я-Зарядка AI</title>
+<style>body{margin:0;background:#f1f6ef;color:#203327;font:16px/1.5 system-ui,sans-serif}.wrap{max-width:820px;margin:auto;padding:20px 14px 50px}section{background:white;border:1px solid #dce7dc;border-radius:16px;padding:16px;margin:12px 0}button,a{background:#287d39;color:white;padding:10px 14px;border:0;border-radius:9px;text-decoration:none;display:inline-block}small{color:#607166}.muted{color:#607166;font-size:14px}</style></head>
+<body><main class="wrap"><h1>Онлайн-стримы Я-Зарядка AI</h1><p class="muted">Расписание занятий и отметка участия. Видеотрансляция открывается на подключённой площадке ведущего.</p><div id="list">Загружаем расписание…</div></main>
+<script src="platform-config.js"></script><script>
+(async()=>{
+ const api=(window.YZ_API_BASE||'').replace(/\/$/,'')+'/api',list=document.getElementById('list');
+ if(!window.YZ_API_BASE){list.textContent='Облачный сервер ещё не подключён.';return;}
+ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ try{
+  const r=await fetch(api+'/streams/index');if(!r.ok)throw new Error('schedule unavailable');
+  const data=await r.json();
+  list.innerHTML=(data.streams||[]).map(s=>{
+   let url='';try{const parsed=new URL(s.stream_url);if(parsed.protocol==='https:')url=parsed.href;}catch(_){}
+   return '<section><h2>'+esc(s.title)+'</h2><p>'+new Date(s.starts_at).toLocaleString('ru-RU')+' · '+esc(s.status)+'</p><p>'+esc(s.description||'')+'</p>'+
+   (url?'<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">Открыть трансляцию</a>':'')+
+   ' <button data-join="'+esc(s.id)+'">Отметить участие</button><small id="m-'+esc(s.id)+'"></small></section>';
+  }).join('')||'Пока нет опубликованных трансляций.';
+  document.querySelectorAll('[data-join]').forEach(button=>button.onclick=async()=>{
+   const token=localStorage.getItem('yz_child_device_token_v1')||'',label=document.getElementById('m-'+button.dataset.join);
+   if(!token){label.textContent=' Привяжите устройство одноразовым кодом в родительском кабинете.';return;}
+   const q=await fetch(api+'/streams/join',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({streamId:button.dataset.join})});
+   label.textContent=q.ok?' Участие отмечено.':' Не удалось зарегистрировать участие.';
+  });
+ }catch(_){list.textContent='Не удалось загрузить расписание.';}
+})();
+</script></body></html>

@@ -1,0 +1,67 @@
+name: Validate Я-Зарядка AI platform changes
+
+on:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - feat/stream-statistics-bank-acquiring
+
+permissions:
+  contents: read
+
+jobs:
+  platform:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install API dependencies
+        run: |
+          npm install --ignore-scripts --no-audit --no-fund
+          npm install --prefix backend --ignore-scripts --no-audit --no-fund
+
+      - name: Check JavaScript syntax and Vercel preview artifact
+        run: |
+          set -euo pipefail
+          node --check backend/server.js
+          node --check scripts/prepare-vercel-output.mjs
+          find backend/api api -type f -name '*.js' -print0 | xargs -0 -n1 node --check
+          node --check web-app/app.js
+          node --check web-app/cloud-sync.js
+          node --check web-app/platform-config.js
+          node scripts/prepare-vercel-output.mjs
+          test -f .vercel-output/index.html
+          test -f .vercel-output/parent.html
+          test -f .vercel-output/admin.html
+          test -f .vercel-output/web-app/index.html
+          test -f .vercel-output/api/pico/chat.js
+          test ! -e .vercel-output/backend
+          test ! -e .vercel-output/migrations
+          test ! -e .vercel-output/docs
+
+      - name: Test payment adapter utilities
+        run: npm test
+
+      - name: Verify REG.RU production configuration and safe defaults
+        run: |
+          set -euo pipefail
+          grep -q '^YZ_DATA_LOCATION_CONFIRMED=false$' .env.example
+          grep -q '^YZ_CLOUD_ENABLED=false$' .env.example
+          grep -q '^YZ_PAYMENTS_ENABLED=false$' .env.example
+          grep -q '^YZ_FISCALIZATION_CONFIRMED=false$' .env.example
+          grep -q '^YZ_PUBLIC_APP_URL=https://xn----8sbapnu4bzhe.xn--p1ai$' .env.example
+          grep -q '^YZ_API_PUBLIC_URL=https://api.xn----8sbapnu4bzhe.xn--p1ai$' .env.example
+          grep -q 'api.xn----8sbapnu4bzhe.xn--p1ai' platform-config.js
+          grep -q 'api.xn----8sbapnu4bzhe.xn--p1ai' web-app/platform-config.js
+          ! grep -q 'github.io' .env.example platform-config.js web-app/platform-config.js
+          grep -q 'consent_version text NOT NULL' backend/migrations/001_stream_platform.sql
+          grep -q "YZ_FISCALIZATION_CONFIRMED!=='true'" backend/api/payments/checkout.js
+          ! grep -q 'ya-zaryadka-ai.vercel.app/api' parent.html admin.html web-app/live.html web-app/cloud-sync.js

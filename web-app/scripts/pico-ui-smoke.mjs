@@ -15,6 +15,7 @@ class El {
   setAttribute(k, v) { this.attrs[k] = String(v); if (k === "hidden") this.hidden = true; if (k === "value") this.value = String(v); }
   getAttribute(k) { return this.attrs[k] ?? null; }
   appendChild(c) { if (c.parentNode) c.remove(); c.parentNode = this; this.children.push(c); return c; }
+  removeChild(c) { if (!c || c.parentNode !== this) throw new Error('Node is not a child'); this.children = this.children.filter((x) => x !== c); c.parentNode = null; return c; }
   insertBefore(c, ref) { if (c.parentNode) c.remove(); c.parentNode = this; const i = ref ? this.children.indexOf(ref) : -1; if (i < 0) this.children.push(c); else this.children.splice(i, 0, c); return c; }
   remove() { if (this.parentNode) { const p = this.parentNode; p.children = p.children.filter((x) => x !== this); this.parentNode = null; } }
   get firstChild() { return this.children[0] || null; } get lastChild() { return this.children[this.children.length - 1] || null; } get nextSibling() { const p = this.parentNode; return p ? p.children[p.children.indexOf(this) + 1] || null : null; }
@@ -39,7 +40,8 @@ const document = { body, head, createElement: (t) => new El(t), createTextNode: 
 let reloads = 0, spoken = [];
 const ctx = { console, document, localStorage, setTimeout: (f) => { f(); return 0; }, clearTimeout() {}, setInterval: () => 0, requestAnimationFrame: (f) => f(), Promise, JSON, Math, Date, Object, Array, String, Number, RegExp, Error, isFinite, encodeURIComponent,
   location: { reload: () => { reloads++; } }, MutationObserver: class { observe() {} }, devicePixelRatio: 1, addEventListener() {},
-  PikoBundledTTS: { voiceId: "ru_RU-irina-medium", speak: (t) => { spoken.push(t); return Promise.resolve(); }, stop: () => Promise.resolve(), ready: () => Promise.resolve() } };
+  PikoBundledTTS: { voiceId: "ru_RU-irina-medium", speak: (t) => { spoken.push(t); return Promise.resolve(); }, stop: () => Promise.resolve(), ready: () => Promise.resolve() },
+  fetch: async (url) => ({ ok: true, json: async () => JSON.parse(fs.readFileSync(path.join(ROOT, "assets/coloring/catalog.json"), "utf8")) }) };
 ctx.window = ctx; ctx.self = ctx;
 vm.createContext(ctx);
 const load = (f) => vm.runInContext(fs.readFileSync(path.join(ROOT, f), "utf8"), ctx, { filename: f });
@@ -47,7 +49,7 @@ load("core.js");
 const C = ctx.YZCore;
 const s0 = C.initialData(); s0.profile = { name: "Маша", age: 8, consent: true }; s0.hearts = 120; s0.lightning = 3;
 localStorage.setItem(C.STORAGE_KEY, JSON.stringify(s0));
-for (const f of ["assets/pico/tutor.js", "assets/pico/economy.js", "assets/pico/voice.js", "assets/pico/ui.js"]) load(f);
+for (const f of ["assets/pico/tutor.js", "assets/pico/economy.js", "assets/pico/voice.js", "assets/pico/learning-data.js", "assets/pico/ui.js"]) load(f);
 const UI = ctx.PicoUI, E = ctx.YZShop; if (!UI) fail("экраны Пико не поднялись");
 const ov = () => shell.querySelector(".yzo");
 const btn = (text) => { const b = ov().all((c) => (c.tagName === "BUTTON" || c.tagName === "A") && c.textContent.includes(text))[0]; if (!b) fail("нет кнопки «" + text + "» на экране «" + ov().querySelector("h2").textContent + "»"); return b; };
@@ -63,12 +65,39 @@ let s1 = JSON.parse(localStorage.getItem(C.STORAGE_KEY)); const g1 = s1.goals.fi
 if (!g1 || s1.selectedGoalId !== g1.id) fail("цель из магазина не применилась");
 if (C.sanitize(s1).goals.length !== s1.goals.length) fail("цель не проходит проверку app (sanitize)");
 // рисование
-UI.openDraw(); btn("Котик").click();
+UI.openDraw(); btn("Свой рисунок").click();
 const cv = ov().querySelectorAll("canvas")[1]; cv.fire("pointerdown"); cv.fire("pointermove", { clientX: 50, clientY: 60 }); cv.fire("pointerup");
-for (let i = 0; i < 4; i++) btn("Дальше").click();
-btn("Готово").click(); btn("Показать родителю").click(); E.applyPending(localStorage, C.STORAGE_KEY);
+btn("Готово!").click();
+if (!/не умею оценивать произвольные картинки/i.test(ov().textContent)) fail("свободный рисунок получил ложную автоматическую оценку");
+if (/Какая красота|ты настоящий художник/i.test(ov().textContent)) fail("осталась автоматическая похвала для любого рисунка");
+btn("Показать родителю для проверки").click(); E.applyPending(localStorage, C.STORAGE_KEY);
 s1 = JSON.parse(localStorage.getItem(C.STORAGE_KEY)); if (!s1.taskLogs.some((l) => l.taskId === "art-draw" && l.status === "pending")) fail("рисунок не ушёл родителю на проверку");
+if (s1.hearts !== 120) fail("сердца начислены до решения родителя");
 if (!JSON.parse(localStorage.getItem("yz_gallery_v1")).length) fail("рисунок не сохранился в галерею");
+// школа рисования: возрастной маршрут и ссылка на открытый учебник
+UI.openArtSchool();
+if (!/Формы вокруг нас/.test(ov().textContent)) fail("нет возрастного урока школы рисования");
+btn("Формы вокруг нас").click();
+if (!/Собери фигуру из простых объёмов|простые формы/.test(ov().textContent)) fail("не открылся урок рисования");
+// финансовая грамотность: тест нельзя зачесть неверным ответом, правильный ответ уходит родителю
+UI.openFinance();
+if (!/Зачем нужны деньги/.test(ov().textContent)) fail("нет финансового урока для возраста 8");
+btn("Зачем нужны деньги").click();
+btn("Обменивать каждый товар на другой").click();
+if (/Верно\./.test(ov().textContent)) fail("ошибочный ответ был принят как правильный");
+btn("Использовать общую денежную единицу").click();
+if (!/Верно\./.test(ov().textContent)) fail("правильный финансовый ответ не принят");
+btn("Отправить родителю").click();
+E.applyPending(localStorage, C.STORAGE_KEY);
+s1 = JSON.parse(localStorage.getItem(C.STORAGE_KEY));
+if (!s1.taskLogs.some((l) => l.taskId === "study-finance" && l.status === "pending")) fail("урок финансовой грамотности не ушёл на подтверждение родителю");
+// галерея: на экран подгружаются карточки раскрасок с возрастной фильтрацией
+UI.openColoringGallery();
+await new Promise((resolve) => setImmediate(resolve));
+if (!/100 рисунков/.test(ov().textContent)) fail("каталог из 100 раскрасок не загрузился");
+if (ov().querySelectorAll("img").length < 1) fail("нет локальных превью раскрасок");
+btn("Осьминожка").click();
+if (!/Осьминожка/.test(ov().textContent)) fail("не открылся выбранный рисунок для раскрашивания");
 // математика: домашка по шагам, неверный шаг → подсказка, верный → дальше
 UI.openMath(); const inp = ov().all((c) => c.tagName === "INPUT")[0]; inp.value = "34+58=91"; btn("Решаем вместе").click();
 const answer = (v) => { const i = ov().all((c) => c.tagName === "INPUT")[0]; i.value = String(v); btn("Проверить").click(); };
