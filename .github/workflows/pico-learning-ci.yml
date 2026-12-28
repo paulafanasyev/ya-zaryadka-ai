@@ -53,7 +53,7 @@ jobs:
           node --check web-app/app.js
           node --check web-app/parent-account.js
       - name: Run Pico API, drawing and learning tests
-        run: node --test api-tests/pico-chat.test.js web-app/tests/exercises.test.cjs web-app/tests/pico-drawing.test.cjs web-app/tests/pico-learning.test.cjs
+        run: node --test api-tests/pico-chat.test.js web-app/tests/exercises.test.cjs web-app/tests/pico-drawing.test.cjs web-app/tests/pico-learning.test.cjs web-app/tests/voice.test.cjs
       - name: Run Pico UI smoke
         working-directory: web-app
         run: node scripts/pico-ui-smoke.mjs
