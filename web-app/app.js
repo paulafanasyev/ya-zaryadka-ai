@@ -633,7 +633,8 @@ function vColoring() {
   var cards=filtered.map(function(x){var yes=!!progress[x.id];return '<article class="card stack g8"><b>'+esc(x.title)+'</b><span class="hint">'+esc(x.category)+'</span><div style="background:#fff;border:1px solid #ddd;border-radius:12px;padding:8px">'+x.svg+'</div><button class="'+(yes?'btn-soft':'btn-green')+' sm wide" data-act="coloring-done" data-arg="'+esc(x.id)+'">'+(yes?'Выполнено ✓':'Отметить выполненным')+'</button></article>';}).join('');
   return hdr('<h1 class="hdr-t">Раскраски и задания</h1><p class="hdr-s">Набор для '+esc(band.label)+'. Выполнено '+done+' из 100.</p>')+
   '<div class="page stack g16"><div class="card stack g8"><div class="row between"><b>Набор '+(batch+1)+'</b><b class="num">'+done+'%</b></div><div style="height:9px;background:#e8eee8;border-radius:9px;overflow:hidden"><i style="display:block;width:'+done+'%;height:100%;background:#3a9c39"></i></div><span class="hint">Следующая сотня откроется после выполнения всех 100 заданий.</span></div>'+
-  '<div class="seg" style="overflow:auto">'+visibleBands.map(function(b){return '<button data-act="coloring-select-age" data-arg="'+b.id+'" aria-pressed="'+(band.id===b.id)+'">'+esc(b.label)+'</button>';}).join('')+'</div>'+\n  '<div class="seg" style="overflow:auto">'+cats.map(function(c){return '<button data-act="coloring-category" data-arg="'+esc(c)+'" aria-pressed="'+(ui.coloringCat===c)+'">'+esc(c)+'</button>';}).join('')+'</div>'+
+  '<div class="seg" style="overflow:auto">'+visibleBands.map(function(b){return '<button data-act="coloring-select-age" data-arg="'+b.id+'" aria-pressed="'+(band.id===b.id)+'">'+esc(b.label)+'</button>';}).join('')+'</div>'+
+  '<div class="seg" style="overflow:auto">'+cats.map(function(c){return '<button data-act="coloring-category" data-arg="'+esc(c)+'" aria-pressed="'+(ui.coloringCat===c)+'">'+esc(c)+'</button>';}).join('')+'</div>'+
   '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px">'+(cards||'<div class="card">Нет заданий в этой категории.</div>')+'</div>'+
   (done===100?'<div class="card stack g8"><b>Набор завершён</b><button class="btn-green wide" data-act="coloring-next-batch">Открыть следующую сотню</button></div>':'')+
   (next?'<div class="card stack g8"><b>Следующий возраст: '+esc(next.label)+'</b><p class="hint">Можно подключить следующий возрастной набор отдельно. Алфавит есть только в наборе 6–7 лет.</p><button class="btn-soft wide" data-act="coloring-next-age" data-arg="'+next.id+'">Добавить следующий возраст</button></div>':'')+
@@ -998,7 +999,8 @@ function abortSession() { stopCamera(); S = null; hush(); Music.stop(); ui.scree
 // ---------- events ----------
 var ACT = {
   tab: function (a) { ui.tab = a; ui.menuView = null; hush(); render(); },
-  'coloring-select-age': function(a){localStorage.setItem('yz_coloring_active_band',a);ui.coloringCat='';render();},\n  'coloring-category': function(a){ui.coloringCat=a;render();},
+  'coloring-select-age': function(a){localStorage.setItem('yz_coloring_active_band',a);ui.coloringCat='';render();},
+  'coloring-category': function(a){ui.coloringCat=a;render();},
   'coloring-done': function(a){if(window.YZColoring){window.YZColoring.complete(a);render();}},
   'coloring-next-batch': function(){var b=activeColorBand(),k='yz_coloring_batch_'+b.id,n=Math.max(0,+(localStorage.getItem(k)||0)),xs=window.YZColoring.items(b,n);if(window.YZColoring.completed(xs)===100){localStorage.setItem(k,String(n+1));ui.coloringCat=b.cats[0];render();}},
   'coloring-next-age': function(a){var b=window.YZColoring.BANDS.find(function(x){return x.id===a;});if(b){localStorage.setItem('yz_coloring_active_band',b.id);ui.coloringCat=b.cats[0];render();}},
