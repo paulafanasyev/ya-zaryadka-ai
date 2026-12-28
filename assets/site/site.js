@@ -71,7 +71,7 @@ const MAX=120,LIMIT=20*1024*1024;
 let stream=null,ac=null,mraf=0,url=null,tInt=0,cur=null,busy=false,lastFile=null;
 const fmt=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
 const SUBJ='Конкурс голоса Пико';
-const RULES='https://paulafanasyev.github.io/ya-zaryadka-ai/voice-contest.html';
+const RULES='https://xn----8sbapnu4bzhe.xn--p1ai/voice-contest.html';
 const BODY=['Здравствуйте!','','Отправляю запись для конкурса «Стань голосом Пико».','','ФИО участника: ','Возраст участника: ','Город: ','Телефон или Telegram: ','','Если участник младше 18 лет:','ФИО ребёнка: ','ФИО родителя или законного представителя: ','','Согласие:','Я, [ФИО], ознакомлен(а) с правилами конкурса «Стань голосом Пико» ('+RULES+') и даю АНО «Центр поддержки самозанятых „Мир Самозанятых“» (ИНН 9724016805) согласие на обработку моих ФИО, возраста, города, контактных данных и голосовой записи для проведения конкурса, связи со мной и подведения итогов.','Если участник младше 18 лет: я, [ФИО законного представителя], являюсь законным представителем [ФИО ребёнка] и даю согласие на его участие в конкурсе и обработку его данных и голосовой записи на тех же условиях.','','Файл записи во вложении.'].join('\n');
 const mailHref=`mailto:${EMAIL}?subject=${encodeURIComponent(SUBJ)}&body=${encodeURIComponent(BODY)}`;
 mailBtn.href=mailHref;document.querySelectorAll('[data-mail]').forEach(a=>a.href=mailHref);
@@ -123,7 +123,7 @@ addEventListener('pagehide',()=>{if(cur&&cur.state==='recording'){try{cur.stop()
 
 /* Новый Пико: картинки из приложения (те же 5 настроений), с анимацией и сменой настроения под реплики */
 (()=>{const box=document.querySelector('.piko');if(!box)return;
-const B='https://cdn.jsdelivr.net/gh/paulafanasyev/ya-zaryadka-ai@330460da75608edf3b5dde684543b0f0bf677dbe/web-app/assets/pico/art/green-',M=['idle','talk','think','happy','sad'];
+const B='web-app/assets/pico/art/green-',M=['idle','talk','think','happy','sad'];
 const st=document.createElement('style');st.textContent='.piko.pk-on{width:190px}.piko.pk-on svg{display:none}.piko .pk-img{display:block;width:100%;height:auto;transform-origin:50% 100%;filter:drop-shadow(0 22px 26px oklch(25% .08 145 / .35));animation:pkI 3.2s ease-in-out infinite}.piko[data-m=talk] .pk-img{animation:pkT .55s ease-in-out infinite}.piko[data-m=happy] .pk-img{animation:pkH .9s cubic-bezier(.3,1.5,.5,1) infinite}.piko[data-m=think] .pk-img{animation:pkK 2.4s ease-in-out infinite}@keyframes pkI{50%{transform:translateY(-3%) scale(1.015,.985)}}@keyframes pkT{25%{transform:translateY(-3%) rotate(-2deg)}75%{transform:translateY(-1%) rotate(2deg)}}@keyframes pkH{40%{transform:translateY(-9%) scale(1.03,.97)}}@keyframes pkK{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}@media (max-width:640px){.piko.pk-on{width:120px}}@media (prefers-reduced-motion:reduce){.piko .pk-img{animation:none!important}}';document.head.appendChild(st);
 let left=M.length;const done=()=>{const A=window.PicoArt&&window.PicoArt.green;if(!A||!A.idle)return;const img=new Image();img.className='pk-img';img.alt='Пико';img.src=A.idle[1];
 box.appendChild(img);box.classList.add('pk-on');const set=m=>{if(A[m]){img.src=A[m][1];box.dataset.m=m}};set('idle');

@@ -756,7 +756,7 @@ function pStats() {
 }
 function pCloud() {
   var linked = !!(window.YZCloudSync && window.YZCloudSync.isPaired());
-  return '<section class="section"><h3>Облачный кабинет родителя</h3><p class="small muted">Создайте аккаунт и профиль ребёнка в кабинете. Облачная статистика будет доступна на других устройствах, а видео и фотографии камеры не отправляются.</p><a class="btn sm soft" href="https://paulafanasyev.github.io/ya-zaryadka-ai/parent.html" target="_blank" rel="noopener">Открыть кабинет родителя</a></section>' +
+  return '<section class="section"><h3>Облачный кабинет родителя</h3><p class="small muted">Создайте аккаунт и профиль ребёнка в кабинете. Облачная статистика будет доступна на других устройствах, а видео и фотографии камеры не отправляются.</p><a class="btn sm soft" href="../parent.html" target="_blank" rel="noopener">Открыть кабинет родителя</a></section>' +
     '<section class="section"><h3>Привязать это устройство</h3><p class="small muted">Введите одноразовый шестизначный код из кабинета родителя.</p><div class="row"><input id="cloudPairCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" aria-label="Код привязки"><button class="btn sm" data-act="cloud-pair">Привязать</button></div><p class="small muted">' + (linked ? 'Устройство привязано. История занятий будет синхронизироваться при появлении сети.' : 'Устройство пока не привязано.') + '</p><p id="cloudStatus" class="small muted" aria-live="polite"></p></section>' +
     '<section class="section"><h3>Онлайн-стримы</h3><p class="small muted">Откройте расписание стримов и отметьте участие после подключения к трансляции.</p><a class="btn sm soft" href="live.html">Открыть стримы</a></section>';
 }

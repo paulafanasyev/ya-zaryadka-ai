@@ -498,3 +498,32 @@ h1,h2,h3,h4{letter-spacing:-.012em;line-height:1.14;overflow-wrap:break-word;wor
 .champions-side>p:not(.eyebrow){max-width:62ch}
 .champions-list li{line-height:1.55}
 @media(max-width:480px){.champions-profile-copy .champions-credentials{font-size:.86rem;line-height:1.45}}
+
+/* Final responsive alignment pass: keep navigation, cards and CTAs inside the viewport. */
+.nav{min-width:0}
+.nav>.logo{flex:0 0 auto}
+.links{min-width:0;align-items:center}
+.links a{white-space:nowrap}
+.hero-grid>*,.f-grid>*,.c-split>*{min-width:0}
+.cta-row{align-items:stretch}
+.cta-row>.btn{min-width:0;max-width:100%;text-align:center;white-space:normal;line-height:1.25;padding-block:12px}
+.f-grid nav a{width:fit-content;max-width:100%;line-height:1.35;padding-block:8px}
+.f-bottom{align-items:center}
+.f-bottom>span{min-width:0;max-width:100%}
+.f-bottom .dev{line-height:1.5;overflow-wrap:anywhere}
+.reach a{min-width:0}
+.reach a span{min-width:0;overflow-wrap:anywhere}
+@media(max-width:1060px){
+  .nav{gap:16px}
+  .links.open{align-items:stretch}
+  .links.open a{white-space:normal;min-height:48px}
+}
+@media(max-width:640px){
+  .cta-row{width:100%;gap:10px}
+  .cta-row>.btn{flex:1 1 100%;width:100%}
+  .hero-facts{gap:8px 14px}
+  .f-grid{align-items:start}
+  .f-grid nav a{width:100%}
+  .f-bottom{align-items:flex-start}
+  .f-bottom .dev{align-items:flex-start}
+}
