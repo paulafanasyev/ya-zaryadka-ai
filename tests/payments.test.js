@@ -41,3 +41,22 @@ test('Alfa acquiring base rejects HTTP and unapproved hosts', () => {
     else process.env.ALFA_API_BASE=previous;
   }
 });
+
+test('Parent feature cards keep text in a responsive, non-overflowing grid', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const css = fs.readFileSync(path.join(__dirname, '..', 'assets/site/site.css'), 'utf8');
+  const page = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  assert.match(css, /\.p-list>div\s*\{[\s\S]*?grid-template-columns:\s*48px\s+minmax\(0,\s*1fr\)/);
+  assert.match(css, /\.p-list>div>div\s*\{[\s\S]*?display:\s*block/);
+  assert.match(css, /\.p-list h3\s*\{[\s\S]*?overflow-wrap:\s*anywhere/);
+  assert.match(css, /\.p-list p\s*\{[\s\S]*?line-height:\s*1\.55/);
+  assert.match(css, /@media\s*\(max-width:\s*640px\)[\s\S]*?\.parents\s*\{\s*grid-template-columns:\s*minmax\(0,\s*1fr\)/);
+  assert.match(page, /assets\/site\/site\.css\?v=8/);
+  for (const heading of [
+    'Камера только для движений',
+    'Родительский режим под PIN',
+    'Прогресс без сравнений',
+    'Без рекламы в приложении'
+  ]) assert.ok(page.includes(heading), 'Missing parent feature: ' + heading);
+});
