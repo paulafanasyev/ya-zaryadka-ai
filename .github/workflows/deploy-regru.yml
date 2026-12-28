@@ -119,9 +119,14 @@ jobs:
           REGRU_REMOTE_PATH: ${{ secrets.REGRU_REMOTE_PATH }}
         run: |
           set -euo pipefail
-          rsync -az --omit-dir-times --no-perms --no-owner --no-group \
-            -e "ssh -i ~/.ssh/regru_deploy -p $REGRU_SFTP_PORT -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=~/.ssh/known_hosts" \
-            site/ "$REGRU_SFTP_USER@$REGRU_SFTP_HOST:$REGRU_REMOTE_PATH/"
+          {
+            printf 'cd "%s"\n' "$REGRU_REMOTE_PATH"
+            printf 'put -R site/* .\n'
+            if [ -f site/.nojekyll ]; then printf 'put site/.nojekyll .\n'; fi
+          } > /tmp/regru-sftp.batch
+          sftp -b /tmp/regru-sftp.batch -i ~/.ssh/regru_deploy -P "$REGRU_SFTP_PORT" \
+            -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=~/.ssh/known_hosts \
+            "$REGRU_SFTP_USER@$REGRU_SFTP_HOST"
 
       - name: Verify published release stamp
         env:
