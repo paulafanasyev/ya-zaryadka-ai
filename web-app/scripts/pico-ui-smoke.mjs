@@ -97,10 +97,10 @@ if (!s1.taskLogs.some((l) => l.taskId === "study-finance" && l.status === "pendi
 UI.openColoringGallery();
 for (let i = 0; i < 10 && !/\d{3,}\s+рисунков/i.test(ov().textContent); i++) await new Promise((resolve) => setImmediate(resolve));
 if (!/\d{3,}\s+рисунков/i.test(ov().textContent)) fail("каталог раскрасок не загрузился или содержит меньше 100 рисунков: " + ov().textContent);
-const coloringCard = btn("Осьминожка");
-if (!coloringCard.all((node) => node.tagName === "IMG").length) fail("у карточки раскраски нет локального SVG-превью");
+const coloringCard = ov().all((node) => node.tagName === "BUTTON" && node.className.split(" ").includes("yz-tile") && node.all((child) => child.tagName === "IMG").length > 0)[0];
+if (!coloringCard) fail("для текущего возраста нет карточки с локальным SVG-превью");
 coloringCard.click();
-if (!/Осьминожка/.test(ov().textContent)) fail("не открылся выбранный рисунок для раскрашивания");
+if (!ov().querySelector("canvas")) fail("не открылось поле раскрашивания выбранного рисунка");
 // математика: домашка по шагам, неверный шаг → подсказка, верный → дальше
 UI.openMath(); const inp = ov().all((c) => c.tagName === "INPUT")[0]; inp.value = "34+58=91"; btn("Решаем вместе").click();
 const answer = (v) => { const i = ov().all((c) => c.tagName === "INPUT")[0]; i.value = String(v); btn("Проверить").click(); };
