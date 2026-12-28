@@ -18,10 +18,10 @@ The API subdomain is the production convention prepared in the repository. Creat
 4. Create a PostgreSQL database and dedicated user in ISPmanager. Do not expose PostgreSQL to the public internet.
 5. Create a Node.js application in ISPmanager:
    - Node.js version: 22
-   - application directory: repository `backend/`
-   - startup file: `server.js`
-   - install dependencies: `npm install --omit=dev`
-   - start command: `npm start`
+   - application directory: repository root (the full repository must be present because the API imports the existing `api/` Pico/video handlers)
+   - startup file: `backend/server.js`
+   - install dependencies from repository root: `npm install --omit=dev`
+   - start command from repository root: `npm start`
    - port: the port assigned by ISPmanager; the app reads `PORT` from the environment.
 6. Configure environment variables in ISPmanager, not in Git:
    - `NODE_ENV=production`

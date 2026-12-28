@@ -6,9 +6,11 @@
     "node": ">=22"
   },
   "scripts": {
-    "test": "node --test tests/payments.test.js"
+    "test": "node --test tests/payments.test.js",
+    "start": "node backend/server.js"
   },
-  "devDependencies": {
+  "dependencies": {
+    "express": "^5.1.0",
     "pg": "^8.16.3"
   }
 }
