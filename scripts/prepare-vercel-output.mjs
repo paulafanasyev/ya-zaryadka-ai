@@ -7,7 +7,7 @@ const output = path.join(root, '.vercel-output');
 const excludedDirs = new Set([
   '.git', '.github', '.vercel', '.vercel-output',
   'backend', 'migrations', 'deploy', 'tests', 'node_modules',
-  'coverage', 'dist', 'build', 'android', 'ios'
+  'coverage', 'dist', 'build', 'android', 'ios', 'docs', 'scripts'
 ]);
 const excludedFiles = new Set([
   'package.json', 'package-lock.json', 'Dockerfile', 'docker-compose.yml',

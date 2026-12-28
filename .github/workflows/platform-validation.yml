@@ -37,6 +37,15 @@ jobs:
           node --check web-app/app.js
           node --check web-app/cloud-sync.js
           node --check web-app/platform-config.js
+          node scripts/prepare-vercel-output.mjs
+          test -f .vercel-output/index.html
+          test -f .vercel-output/parent.html
+          test -f .vercel-output/admin.html
+          test -f .vercel-output/web-app/index.html
+          test -f .vercel-output/api/pico/chat.js
+          test ! -e .vercel-output/backend
+          test ! -e .vercel-output/migrations
+          test ! -e .vercel-output/docs
 
       - name: Test payment adapter utilities
         run: npm test
