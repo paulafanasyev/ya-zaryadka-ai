@@ -34,7 +34,7 @@ function copyTree(from, to) {
   }
 }
 copyTree(root, output);
-for (const required of ['index.html', 'web-app/index.html', 'api/pico/chat.js', 'api/champion-video.js']) {
+for (const required of ['index.html', 'web-app/index.html', 'web-app/parent-account.js', 'api/pico/chat.js', 'api/champion-video.js']) {
   if (!fs.existsSync(path.join(output, required))) throw new Error('Vercel static output missing ' + required);
 }
 for (const forbidden of ['backend', 'migrations', 'Dockerfile', 'docker-compose.yml', '.env.example', 'package.json', 'server.js']) {
