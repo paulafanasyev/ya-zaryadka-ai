@@ -143,8 +143,7 @@ var NATIVE = (function () {
   return { on: on, platform: on && Cap.getPlatform ? Cap.getPlatform() : 'web', tts: plug('TextToSpeech'), awake: plug('KeepAwake'), app: plug('App'), splash: plug('SplashScreen'), bar: plug('StatusBar') };
 })();
 // ---------- голос Пико ----------
-// Пико использует встроенный офлайн-голос Irina из APK/веб-сборки.
-// Системные голоса Android/iOS не перечисляются и не выбираются.
+// Пико использует встроенную Ирину Piper в Android-релизе; если её нет (например, в web-сборке), автоматически выбирает русский голос устройства.
 var VQ = { cur: null, queue: [], timer: 0, keep: 0, gen: 0, cancelledAt: 0, fails: 0, ok: 0, warned: false };
 function bundledTTS() { return window.PikoBundledTTS || null; }
 function canTalk() { var t = bundledTTS(); return state.settings.voice && !!(t && typeof t.speak === 'function' && (t.isBundled || (typeof t.available === 'function' && t.available()))); }
@@ -208,15 +207,20 @@ function pump() {
 function voiceProblem(kind) {
   if (VQ.warned) return; VQ.warned = true;
   toast(kind === 'bundled'
-    ? 'Встроенный голос Пико не запустился. Переустановите последнюю версию приложения.'
+    ? 'Голос Пико не запустился. Проверьте громкость и наличие русского синтезатора речи в настройках телефона.'
     : 'Голос Пико недоступен.'); 
 }
-function voiceInfoNative() {
-  return Promise.resolve('Встроенный офлайн-голос Пико: Irina. Интернет и системные голоса для речи не требуются.');
-}
 function voiceInfo() {
-  return 'Встроенный офлайн-голос Пико: Irina. Системные голоса не используются.';
+  var t = bundledTTS();
+  if (t && t.isBundled) return Promise.resolve('Встроенный офлайн-голос Пико: Irina (Piper).');
+  if (!window.PikoVoice) return Promise.resolve('Модуль голосового выбора не загружен.');
+  var cfg = window.PikoVoice.get();
+  return window.PikoVoice.voices().then(function (list) {
+    var chosen = cfg.mode === 'system' ? list.find(function (v) { return v.id === cfg.voice || v.name === cfg.voice; }) : list.find(function (v) { return v.female && v.local; }) || list.find(function (v) { return v.local; }) || list.find(function (v) { return v.female; }) || list[0];
+    return chosen ? 'Голос телефона: ' + chosen.name + (chosen.local ? ' (доступен офлайн).' : ' (нужен интернет).') : 'Русский голос телефона не найден. Установите его в настройках синтеза речи.';
+  });
 }
+function voiceInfoNative() { return voiceInfo(); }
 function speak(text, after) {
   setAvatarTalking(true);
   clearTimeout(window.__avatarTalkTimer);
@@ -1048,7 +1052,7 @@ var ACT = {
     else { S.exStart += t - S.pausedAt; S.det.reset(t); $('#pauseBtn').innerHTML = IC.pause; Music.resume(); speak('Продолжаем!'); }
   },
   's-music': function () { update(function (s) { return Object.assign({}, s, { settings: Object.assign({}, s.settings, { music: !s.settings.music }) }); }); var b = $('#musicBtn'); if (b) { b.innerHTML = state.settings.music ? IC.note : IC.noteOff; b.setAttribute('aria-pressed', String(!!state.settings.music)); } if (state.settings.music) { if (!S || !S.paused) Music.start(); } else Music.stop(0.3); },
-  'sound-test': function () { var ok = Music.beep(); hush(); VQ.warned = false; say('Привет! Это Пико. Ты меня слышишь?', { prio: 3, mood: 'happy' }); var el = $('#soundInfo'); var pre = ok ? 'Музыка: работает. ' : 'Музыка: звук не поддерживается. '; if (NATIVE.tts) { if (el) el.textContent = pre + 'Проверяю голос…'; voiceInfoNative().then(function (t) { var e2 = $('#soundInfo'); if (e2) e2.textContent = pre + t; }); } else if (el) el.textContent = pre + voiceInfo(); },
+  'sound-test': function () { var ok = Music.beep(); hush(); VQ.warned = false; say('Привет! Это Пико. Ты меня слышишь?', { prio: 3, mood: 'happy' }); var el = $('#soundInfo'); var pre = ok ? 'Музыка: работает. ' : 'Музыка: звук не поддерживается. '; if (el) { el.textContent = pre + 'Проверяю голос…'; voiceInfo().then(function (t) { var e2 = $('#soundInfo'); if (e2) e2.textContent = pre + t; }).catch(function () { var e2 = $('#soundInfo'); if (e2) e2.textContent = pre + 'Голос не ответил. Проверьте настройки синтеза речи.'; }); } },
   's-voice': function () { update(function (s) { return Object.assign({}, s, { settings: Object.assign({}, s.settings, { voice: !s.settings.voice }) }); }); var b = $('#voiceBtn'); if (b) { b.innerHTML = state.settings.voice ? IC.speak : IC.mute; b.setAttribute('aria-pressed', String(!!state.settings.voice)); } if (!state.settings.voice) { hush(); toast('Пико говорит субтитрами'); } else say('Я снова с тобой! Слушай подсказки.', { prio: 3 }); },
   's-skip': function () { if (S && S.phase === 'go') finishExercise(false); },
   's-manual': function () { if (!S || S.phase !== 'go' || S.paused) return; var t = performance.now(); var last = S.lastManual || S.exStart; S.lastManual = t; onRep({ amp: 70, form: 75, dur: Math.max(0.3, (t - last) / 1000) }); },
