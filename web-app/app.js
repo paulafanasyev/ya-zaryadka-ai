@@ -395,7 +395,7 @@ function stepDots(n) { var s = ''; for (var i = 1; i <= 3; i++) s += '<i class="
 function vOnboarding() {
   if (ui.ob === 0) return vSplash('ob-next');
   if (ui.ob === 1) {
-    var ages = ''; for (var a = 4; a <= 16; a++) ages += '<button data-act="ob-age" data-arg="' + a + '" aria-pressed="' + (ui.obAge === a) + '">' + a + '</button>';
+    var ages = ''; for (var a = 4; a <= 17; a++) ages += '<button data-act="ob-age" data-arg="' + a + '" aria-pressed="' + (ui.obAge === a) + '">' + a + '</button>';
     return '<div class="ob"><div class="ob-top">' + logo('sm') + stepDots(1) + '</div><div class="stack g24"><h1>Как тебя зовут?</h1>' +
       '<label class="field">Имя или прозвище<input type="text" id="obName" maxlength="24" autocomplete="off" value="' + esc(ui.obName) + '" placeholder="Например, Катенька"></label>' +
       '<div class="stack g12"><span class="eyebrow">Сколько тебе лет</span><div class="age">' + ages + '</div><p class="hint">По возрасту Пико подберёт, сколько повторов делать.</p></div>' +
@@ -638,7 +638,7 @@ function vMenu() {
 }
 function subPage(title, body) { return hdr('<div class="row hdr-sub"><button class="round-back light" data-act="menu-view" data-arg="" aria-label="Назад">' + IC.back + '</button><h1 class="hdr-t">' + title + '</h1></div>') + '<div class="page">' + body + '</div>'; }
 function aboutHtml() {
-  return logo('md dark') + '<p>Детская утренняя зарядка с тренером Пико для детей 4–16 лет. Пико смотрит через камеру, считает повторы и подсказывает технику.</p>' +
+  return logo('md dark') + '<p>Детская утренняя зарядка с тренером Пико для детей 4–17 лет. Пико смотрит через камеру, считает повторы и подсказывает технику.</p>' +
     '<h3>Камера</h3><p class="hint">Кадры обрабатываются на устройстве моделью MediaPipe Pose Landmarker. Видео и фото не записываются и никуда не отправляются. Микрофон не используется.</p>' +
     '<h3>Сеть</h3><p class="hint">Кадры камеры, имя, возраст, баланс и история остаются на устройстве. Если модель распознавания не встроена в установку, при первой зарядке браузер скачивает её с публичного сервера (jsDelivr, Google): этот сервер видит технические данные запроса, например IP-адрес.</p>' +
     '<h3>Данные</h3><p class="hint">Имя, возраст, баланс, дела и история хранятся только в этом браузере. PIN хранится как хеш PBKDF2 с солью. Удалить всё можно в родительском режиме.</p>' +
@@ -762,7 +762,7 @@ function pCloud() {
 }
 
 function pSafety() {
-  var ages = ''; for (var a = 4; a <= 16; a++) ages += '<option value="' + a + '"' + (state.profile.age === a ? ' selected' : '') + '>' + a + '</option>';
+  var ages = ''; for (var a = 4; a <= 17; a++) ages += '<option value="' + a + '"' + (state.profile.age === a ? ' selected' : '') + '>' + a + '</option>';
   return '<section class="section"><h3>Ребёнок</h3><div class="row"><input type="text" id="pfName" maxlength="24" value="' + esc(state.profile.name) + '" aria-label="Имя"><select id="pfAge" style="max-width:90px" aria-label="Возраст">' + ages + '</select></div><button class="btn sm soft" data-act="save-profile">Сохранить</button></section>' +
     '<section class="section"><h3>PIN</h3><button class="btn sm soft" data-act="change-pin">Сменить PIN</button></section>' +
     '<section class="section"><h3>Удалить все данные</h3><p class="small muted">Профиль, баланс, дела, история и PIN будут удалены с устройства. Восстановить нельзя.</p>' +

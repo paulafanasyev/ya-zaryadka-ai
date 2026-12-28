@@ -56,6 +56,12 @@ test('у каждого финансового урока есть коррек�
   }
 });
 
+test('профиль ребёнка принимает возраст 17 лет', () => {
+  const C = require('../core.js');
+  const profile = C.sanitize({ profile: { name: 'Проба', age: 17, consent: true } }).profile;
+  assert.equal(profile.age, 17);
+});
+
 test('мотивация разнообразна, не оценивает художественный талант и работает при пустом счётчике', () => {
   const C = require('../core.js');
   const phrases = new Set(Array.from({ length: 30 }, (_, i) => C.motivation('rep', i)));
