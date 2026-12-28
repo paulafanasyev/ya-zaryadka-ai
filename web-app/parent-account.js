@@ -1,6 +1,6 @@
 (function (root) {
   'use strict';
-  var API = root.YZ_API_BASE ? root.YZ_API_BASE.replace(/\\/$/,'') + '/api' : '';
+  var API = root.YZ_API_BASE ? root.YZ_API_BASE.replace(/\/$/,'') + '/api' : '';
   var TOKEN_KEY = 'yz_parent_access_v1';
   var CACHE_KEY = 'yz_parent_account_cache_v1';
   var message = '';
