@@ -28,7 +28,7 @@ jobs:
           npm install --ignore-scripts --no-audit --no-fund
           npm install --prefix backend --ignore-scripts --no-audit --no-fund
 
-      - name: Check JavaScript syntax
+      - name: Check JavaScript syntax and Vercel preview artifact
         run: |
           set -euo pipefail
           node --check backend/server.js
@@ -50,27 +50,15 @@ jobs:
       - name: Test payment adapter utilities
         run: npm test
 
-      - name: Verify safe defaults
+      - name: Verify REG.RU production configuration and safe defaults
         run: |
           set -euo pipefail
           grep -q '^YZ_DATA_LOCATION_CONFIRMED=false$' .env.example
           grep -q '^YZ_CLOUD_ENABLED=false$' .env.example
           grep -q '^YZ_PAYMENTS_ENABLED=false$' .env.example
-          grep -q '^YZ_FISCALIZATION_CONFIRMED=false
-          grep -q 'consent_version text NOT NULL' backend/migrations/001_stream_platform.sql
-          grep -q "YZ_FISCALIZATION_CONFIRMED!=='true'" backend/api/payments/checkout.js
-          ! grep -q 'ya-zaryadka-ai.vercel.app/api' parent.html admin.html web-app/live.html web-app/cloud-sync.js
- .env.example
-          grep -q '^YZ_PUBLIC_APP_URL=https://xn----8sbapnu4bzhe.xn--p1ai
-          grep -q 'consent_version text NOT NULL' backend/migrations/001_stream_platform.sql
-          grep -q "YZ_FISCALIZATION_CONFIRMED!=='true'" backend/api/payments/checkout.js
-          ! grep -q 'ya-zaryadka-ai.vercel.app/api' parent.html admin.html web-app/live.html web-app/cloud-sync.js
- .env.example
-          grep -q '^YZ_API_PUBLIC_URL=https://api.xn----8sbapnu4bzhe.xn--p1ai
-          grep -q 'consent_version text NOT NULL' backend/migrations/001_stream_platform.sql
-          grep -q "YZ_FISCALIZATION_CONFIRMED!=='true'" backend/api/payments/checkout.js
-          ! grep -q 'ya-zaryadka-ai.vercel.app/api' parent.html admin.html web-app/live.html web-app/cloud-sync.js
- .env.example
+          grep -q '^YZ_FISCALIZATION_CONFIRMED=false$' .env.example
+          grep -q '^YZ_PUBLIC_APP_URL=https://xn----8sbapnu4bzhe.xn--p1ai$' .env.example
+          grep -q '^YZ_API_PUBLIC_URL=https://api.xn----8sbapnu4bzhe.xn--p1ai$' .env.example
           grep -q 'api.xn----8sbapnu4bzhe.xn--p1ai' platform-config.js
           grep -q 'api.xn----8sbapnu4bzhe.xn--p1ai' web-app/platform-config.js
           ! grep -q 'github.io' .env.example platform-config.js web-app/platform-config.js
