@@ -57,7 +57,8 @@
     });
   }
   var api = {
-    voiceId: orig ? orig.voiceId : 'system', isBundled: true,
+    voiceId: orig ? orig.voiceId : 'system', isBundled: !!orig,
+    available: function () { var c = cfg(); return !!orig || (c.mode === 'system' && !!c.voice) || (c.mode === 'auto' && !!autoPick); },
     ready: function () { return Promise.all([bundledReady(), voices()]); },
     speak: function (text) {
       var c = cfg();

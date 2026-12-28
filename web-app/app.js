@@ -147,7 +147,7 @@ var NATIVE = (function () {
 // Системные голоса Android/iOS не перечисляются и не выбираются.
 var VQ = { cur: null, queue: [], timer: 0, keep: 0, gen: 0, cancelledAt: 0, fails: 0, ok: 0, warned: false };
 function bundledTTS() { return window.PikoBundledTTS || null; }
-function canTalk() { return state.settings.voice && (!!bundledTTS() || ('speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined')); }
+function canTalk() { var t = bundledTTS(); return state.settings.voice && !!(t && typeof t.speak === 'function' && (t.isBundled || (typeof t.available === 'function' && t.available()))); }
 function showSub(text) { document.querySelectorAll('[data-sub]').forEach(function (el) { el.textContent = text; }); }
 function say(text, o) {
   o = o || {};
@@ -193,39 +193,16 @@ function pump() {
     VQ.timer = setTimeout(function () { VQ.fails++; voiceProblem('bundled'); finished(); }, est + 15000);
     b.speak(it.text).then(function () { VQ.ok++; VQ.fails = 0; finished(); }).catch(function () {
       VQ.fails++;
-      // В веб-режиме допускаем системный fallback только при сбое встроенного движка.
-      // В нативном APK/IPA встроенный голос остаётся единственным источником речи.
-      if (!NATIVE.on && 'speechSynthesis' in window) {
-        try {
-          var u = new SpeechSynthesisUtterance(it.text);
-          u.lang = 'ru-RU'; u.rate = 0.96; u.pitch = 1.05; u.volume = 1;
-          u.onstart = function () { VQ.ok++; VQ.fails = 0; };
-          u.onend = finished;
-          u.onerror = finished;
-          speechSynthesis.speak(u);
-          VQ.keep = setInterval(function () { try { if (speechSynthesis.paused) speechSynthesis.resume(); } catch (e) { } }, 4000);
-          return;
-        } catch (e) { }
-      }
-      voiceProblem('bundled'); finished();
+      voiceProblem('bundled');
+      finished();
     });
     return;
   }
 
-  // Веб-запасной режим: системный синтезатор без перечисления/выбора голосов.
-  if (canTalk() && 'speechSynthesis' in window && !NATIVE.on) {
-    try {
-      var u2 = new SpeechSynthesisUtterance(it.text);
-      u2.lang = 'ru-RU'; u2.rate = 0.96; u2.pitch = 1.05; u2.volume = 1;
-      u2.onstart = function () { VQ.ok++; VQ.fails = 0; };
-      u2.onend = finished; u2.onerror = finished;
-      speechSynthesis.speak(u2);
-      VQ.keep = setInterval(function () { try { if (speechSynthesis.paused) speechSynthesis.resume(); } catch (e) { } }, 4000);
-      VQ.timer = setTimeout(finished, est + 8000);
-      return;
-    } catch (e) { }
-  }
-
+  // Без встроенного нейросетевого голоса и без явно выбранного родителем
+  // системного голоса оставляем текстовую подсказку. Не подменяем Пико
+  // браузерным синтезатором, который звучит роботизированно и зависит от ОС.
+  voiceProblem('bundled');
   VQ.timer = setTimeout(finished, est);
 }
 function voiceProblem(kind) {
