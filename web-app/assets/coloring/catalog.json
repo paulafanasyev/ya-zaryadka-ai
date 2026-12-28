@@ -1,13 +1,13 @@
 {
   "version": 1,
-  "title": "100 раскрасок для детей",
+  "title": "105 раскрасок для детей",
   "license": {
     "name": "Public Domain",
     "standard": "Openclipart public-domain collection",
     "source": "https://openclipart.org/faq",
     "note": "Openclipart заявляет, что графика в коллекции находится в общественном достоянии. Каждая карточка ведёт на исходную страницу автора."
   },
-  "count": 100,
+  "count": 105,
   "items": [
     {
       "id": "245072",
@@ -1108,6 +1108,66 @@
       "sourceUrl": "https://openclipart.org/detail/276792",
       "downloadUrl": "https://openclipart.org/download/276792?disposition=attachment",
       "license": "Public Domain — Openclipart"
+    },
+    {
+      "id": "75883",
+      "title": "Кот — контур",
+      "category": "Животные",
+      "minAge": 4,
+      "maxAge": 7,
+      "level": "Начальный",
+      "sourceUrl": "https://openclipart.org/75883/cat-line-art",
+      "downloadUrl": "https://openclipart.org/download/75883?disposition=attachment",
+      "license": "CC0 1.0 — Openclipart Public Domain",
+      "sourceAuthor": "gammillian"
+    },
+    {
+      "id": "75271",
+      "title": "Сова — контур",
+      "category": "Птицы",
+      "minAge": 4,
+      "maxAge": 7,
+      "level": "Начальный",
+      "sourceUrl": "https://openclipart.org/75271/owl-line-art",
+      "downloadUrl": "https://openclipart.org/download/75271?disposition=attachment",
+      "license": "CC0 1.0 — Openclipart Public Domain",
+      "sourceAuthor": "gammillian"
+    },
+    {
+      "id": "75529",
+      "title": "Жёлудь — контур",
+      "category": "Растения",
+      "minAge": 4,
+      "maxAge": 7,
+      "level": "Начальный",
+      "sourceUrl": "https://openclipart.org/75529/nut-line-art",
+      "downloadUrl": "https://openclipart.org/download/75529?disposition=attachment",
+      "license": "CC0 1.0 — Openclipart Public Domain",
+      "sourceAuthor": "gammillian"
+    },
+    {
+      "id": "75535",
+      "title": "Муравей — контур",
+      "category": "Насекомые",
+      "minAge": 4,
+      "maxAge": 7,
+      "level": "Начальный",
+      "sourceUrl": "https://openclipart.org/75535/ant-line-art",
+      "downloadUrl": "https://openclipart.org/download/75535?disposition=attachment",
+      "license": "CC0 1.0 — Openclipart Public Domain",
+      "sourceAuthor": "gammillian"
+    },
+    {
+      "id": "19891",
+      "title": "Мальчик бежит — контур",
+      "category": "Движение и спорт",
+      "minAge": 6,
+      "maxAge": 7,
+      "level": "Начальный",
+      "sourceUrl": "https://openclipart.org/19891/running-boy",
+      "downloadUrl": "https://openclipart.org/download/19891?disposition=attachment",
+      "license": "CC0 1.0 — Openclipart Public Domain",
+      "sourceAuthor": "ossidiana"
     }
   ]
 }
