@@ -100,9 +100,25 @@ test('галерея выводит локальные SVG-превью из к�
   assert.match(ui, /h\('img', \{ src: 'assets\/coloring\/openclipart\/' \+ item\.id \+ '\.svg'/);
 });
 
+test('настройки Пико включают GigaChat и скачиваемую локальную ONNX-модель', () => {
+  const app = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  const settings = fs.readFileSync(path.join(root, 'assets/pico/ai-settings.js'), 'utf8');
+  const chat = fs.readFileSync(path.join(root, 'assets/pico/pico-chat.js'), 'utf8');
+  assert.match(app, /YZAiSettings\.render\(\)/);
+  assert.match(html, /assets\/pico\/ai-settings\.js/);
+  assert.match(settings, /value="gigachat"/);
+  assert.match(settings, /onnx-community\/Qwen2\.5-0\.5B-Instruct/);
+  assert.match(settings, /useBrowserCache = true/);
+  assert.match(settings, /device: webgpu \? 'webgpu' : 'wasm'/);
+  assert.match(chat, /provider: provider === 'gigachat'/);
+  assert.match(chat, /YZAiSettings\.generate\(history, text\)/);
+  assert.match(settings, /localStorage\.setItem\('yz_local_ai_downloaded_v1'/);
+});
+
 test('служебный worker обновляет офлайн-кэш и заранее загружает раскраски', () => {
   const sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
-  assert.match(sw, /yz-v25/);
+  assert.match(sw, /yz-v26/);
   assert.match(sw, /assets\/coloring\/catalog\.json/);
   assert.match(sw, /prefetchColoring/);
   assert.match(sw, /assets\/pico\/coloring-library\.js/);
