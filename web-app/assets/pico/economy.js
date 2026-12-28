@@ -105,6 +105,16 @@
       if (pending) return [s, 'Эту цель нельзя убрать: ребёнок уже попросил её, ответьте на запрос.'];
       return [Object.assign({}, s, { goals: goals.filter(function (x) { return x.id !== op.id; }), selectedGoalId: s.selectedGoalId === op.id ? null : s.selectedGoalId }), 'Цель убрана.'];
     }
+    if (op.type === 'task-add') {
+      var tasks = Array.isArray(s.tasks) ? s.tasks.slice() : [];
+      var taskId = String(op.taskId || '').slice(0, 64);
+      var taskTitle = String(op.title || '').slice(0, 60).trim();
+      if (!taskId || !taskTitle || tasks.some(function (t) { return t.id === taskId; })) return [s, ''];
+      tasks.push({ id: taskId, title: taskTitle, category: 'study',
+        hearts: Math.max(1, Math.min(20, Math.round(Number(op.hearts) || 2))),
+        description: String(op.description || '').slice(0, 240) });
+      return [Object.assign({}, s, { tasks: tasks.slice(-200) }), 'Пико добавил новое задание в раздел «Учёба».'];
+    }
     if (op.type === 'task-submit') {
       var task = (s.tasks || []).find(function (t) { return t.id === op.taskId; });
       if (!task) return [s, ''];
