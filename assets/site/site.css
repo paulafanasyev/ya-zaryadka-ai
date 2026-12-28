@@ -285,9 +285,9 @@ audio{width:100%;height:44px}
 /* родителям */
 .parents{display:grid;grid-template-columns:1fr 1.2fr;gap:56px;padding:72px 56px}
 .p-list{display:grid;gap:0}
-.p-list div{display:grid;grid-template-columns:48px 1fr;gap:18px;padding:22px 0;border-bottom:1px solid var(--line)}
-.p-list div:first-child{padding-top:0}
-.p-list div:last-child{border-bottom:0}
+.p-list>div{display:grid;grid-template-columns:48px 1fr;gap:18px;padding:22px 0;border-bottom:1px solid var(--line)}
+.p-list>div:first-child{padding-top:0}
+.p-list>div:last-child{border-bottom:0}
 .p-list .ic{width:48px;height:48px;border-radius:14px;background:var(--g-soft);color:var(--g3);display:grid;place-items:center}
 .p-list .ic svg{width:24px;height:24px}
 .p-list h3{font-size:1.12rem;margin-bottom:4px}
