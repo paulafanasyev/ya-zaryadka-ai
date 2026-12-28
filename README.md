@@ -6,9 +6,14 @@
 
 ## Сайт
 
-GitHub Pages: https://paulafanasyev.github.io/ya-zaryadka-ai/
+Production: https://я-зарядка.рф (REG.RU / ISPmanager). Vercel используется только для preview и тестирования.
 
-Основные страницы:
+Основные страницы production-сайта:
+- кабинет родителя: `/parent.html`
+- панель администратора: `/admin.html`
+- онлайн-стримы: `/web-app/live.html`
+
+Основные страницы приложения:
 - главная: `/`
 - веб-версия приложения: `/web-app/`
 - политика конфиденциальности: `/privacy.html`

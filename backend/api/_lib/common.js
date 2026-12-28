@@ -3,11 +3,8 @@ const crypto = require('node:crypto');
 const { query } = require('./db');
 
 const ALLOWED_ORIGINS = new Set([
-  'https://paulafanasyev.github.io',
   'https://xn----8sbapnu4bzhe.xn--p1ai',
   'https://www.xn----8sbapnu4bzhe.xn--p1ai',
-  'https://ya-zaryadka-ai.vercel.app',
-  'https://ya-zaryadka-ai-xongphavietnam-8810.vercel.app',
   'capacitor://localhost',
   'https://localhost',
   'http://localhost'
