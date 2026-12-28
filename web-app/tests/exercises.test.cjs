@@ -1,0 +1,30 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const C = require('../core.js');
+const Detector = require('../detector.js');
+
+test('каталог не содержит дублирующее упражнение «Пружинка»', () => {
+  assert.equal(C.EXERCISES.spring, undefined);
+  assert.equal(Detector.createDetector('spring').supported, false);
+});
+
+test('новое упражнение «Повороты корпуса» имеет детектор и инструкцию', () => {
+  assert.equal(C.EXERCISES.twist.name, 'Повороты корпуса');
+  assert.equal(Detector.createDetector('twist').supported, true);
+});
+
+test('все программы ссылаются только на существующие упражнения', () => {
+  for (const program of C.PROGRAMS) {
+    for (const id of program.exercises) assert.ok(C.EXERCISES[id], program.id + ' -> ' + id);
+  }
+});
+
+test('обновлённые комплексы включают повороты корпуса вместо пружинки', () => {
+  const easy = C.PROGRAMS.find((p) => p.id === 'easy');
+  const all = C.PROGRAMS.find((p) => p.id === 'all');
+  assert.ok(easy.exercises.includes('twist'));
+  assert.ok(all.exercises.includes('twist'));
+  assert.ok(!easy.exercises.includes('spring'));
+  assert.ok(!all.exercises.includes('spring'));
+});
