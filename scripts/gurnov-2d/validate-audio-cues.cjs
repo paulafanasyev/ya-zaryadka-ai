@@ -30,6 +30,9 @@ function validate(payload) {
     if (!Number.isInteger(endMs) || !Number.isFinite(endMs)) {
       errors.push(`${prefix}.endMs must be a finite integer`);
     }
+    if (!ALLOWED_FRAMES.has(mouthFrame)) {
+      errors.push(`${prefix}.mouthFrame must be closed, open, or wide`);
+    }
     if (!Number.isInteger(startMs) || !Number.isInteger(endMs)) return;
     if (startMs < 0 || startMs >= endMs) {
       errors.push(`${prefix} must satisfy 0 <= startMs < endMs`);
@@ -38,9 +41,6 @@ function validate(payload) {
     if (startMs < previousEnd) errors.push(`${prefix} overlaps the preceding cue`);
     if (Number.isInteger(duration) && endMs > duration) {
       errors.push(`${prefix}.endMs exceeds audioDurationMs`);
-    }
-    if (!ALLOWED_FRAMES.has(mouthFrame)) {
-      errors.push(`${prefix}.mouthFrame must be closed, open, or wide`);
     }
     previousStart = startMs;
     previousEnd = endMs;
