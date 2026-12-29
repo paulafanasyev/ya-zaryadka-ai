@@ -104,3 +104,12 @@ test("rejects non-integer and non-finite end timestamps", () => {
   });
   assert(infinite.some(x => x.includes("endMs must be a finite integer")));
 });
+
+test("rejects primitive and array cue entries without throwing", () => {
+  for (const cue of [0, "open", true, []]) {
+    const errors = validate({ audioDurationMs: 100, cues: [cue] });
+    assert(errors.some(x => x.includes("cues[0].startMs")));
+    assert(errors.some(x => x.includes("cues[0].endMs")));
+    assert(errors.some(x => x.includes("cues[0].mouthFrame")));
+  }
+});
