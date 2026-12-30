@@ -1,0 +1,120 @@
+name: Deploy Ya-Zaryadka to REG.RU VPS
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: "Type DEPLOY_VPS_1592002168 to deploy to the new VPS"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: regru-vps-production
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: ${{ inputs.confirm == 'DEPLOY_VPS_1592002168' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build site assets
+        working-directory: web-app
+        run: |
+          set -euo pipefail
+          npm install --no-audit --no-fund
+          node scripts/fetch-coloring.mjs
+          node scripts/build-piko-tts.mjs
+      - name: Validate deploy payload
+        run: |
+          set -euo pipefail
+          test -s index.html
+          test -s privacy.html
+          test -s terms.html
+          test -s web-app/index.html
+          test -s web-app/assets/tts/piko-tts.js
+          test -s web-app/assets/tts/ru_RU-irina-medium.onnx
+          test "$(find web-app/assets/coloring/openclipart -maxdepth 1 -name '*.svg' | wc -l)" -eq 100
+          test -s Dockerfile
+          test -s docker-compose.yml
+          test -s backend/migrations/001_stream_platform.sql
+          printf 'commit=%s\nbuilt_at=%s\n' "$GITHUB_SHA" "$(date -u +%FT%TZ)" > DEPLOY_STAMP.txt
+      - name: Package immutable release
+        run: |
+          tar --exclude=.git --exclude='**/node_modules' --exclude='web-app/android' --exclude='web-app/ios' -czf ya-zaryadka-vps.tgz .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ya-zaryadka-vps-release
+          path: ya-zaryadka-vps.tgz
+          if-no-files-found: error
+          retention-days: 3
+
+  deploy:
+    needs: build
+    if: ${{ inputs.confirm == 'DEPLOY_VPS_1592002168' }}
+    runs-on: ubuntu-latest
+    environment: regru-vps-production
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: ya-zaryadka-vps-release
+      - name: Validate VPS secrets
+        env:
+          VPS_SSH_KEY: ${{ secrets.REGRU_VPS_SSH_KEY }}
+          VPS_KNOWN_HOSTS: ${{ secrets.REGRU_VPS_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          test -n "$VPS_SSH_KEY" || { echo "::error::Missing REGRU_VPS_SSH_KEY"; exit 1; }
+          test -n "$VPS_KNOWN_HOSTS" || { echo "::error::Missing REGRU_VPS_KNOWN_HOSTS"; exit 1; }
+      - name: Configure SSH
+        env:
+          VPS_SSH_KEY: ${{ secrets.REGRU_VPS_SSH_KEY }}
+          VPS_KNOWN_HOSTS: ${{ secrets.REGRU_VPS_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$VPS_SSH_KEY" > ~/.ssh/regru_vps
+          chmod 600 ~/.ssh/regru_vps
+          printf '%s\n' "$VPS_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+      - name: Upload release to new VPS
+        run: |
+          set -euo pipefail
+          scp -i ~/.ssh/regru_vps -o BatchMode=yes -o StrictHostKeyChecking=yes ya-zaryadka-vps.tgz root@159.200.2.168:/tmp/ya-zaryadka-vps.tgz
+      - name: Run guarded server deployment
+        run: |
+          set -euo pipefail
+          ssh -i ~/.ssh/regru_vps -o BatchMode=yes -o StrictHostKeyChecking=yes root@159.200.2.168 'bash -s' <<'REMOTE'
+          set -euo pipefail
+          test "$(hostname)" != ""
+          test -s /opt/ya-zaryadka-ai/.env || { echo "STOP: /opt/ya-zaryadka-ai/.env missing; refusing first deployment"; exit 20; }
+          command -v docker >/dev/null || { echo "STOP: Docker missing"; exit 21; }
+          docker compose version >/dev/null || { echo "STOP: Docker Compose plugin missing"; exit 22; }
+          install -d -m 0750 /opt/ya-zaryadka-ai/releases /opt/ya-zaryadka-ai/backups
+          release="$(date -u +%Y%m%dT%H%M%SZ)"
+          mkdir -p "/opt/ya-zaryadka-ai/releases/$release"
+          tar -xzf /tmp/ya-zaryadka-vps.tgz -C "/opt/ya-zaryadka-ai/releases/$release"
+          cd "/opt/ya-zaryadka-ai/releases/$release"
+          docker compose --env-file /opt/ya-zaryadka-ai/.env config -q
+          docker compose --env-file /opt/ya-zaryadka-ai/.env up -d db
+          for i in $(seq 1 60); do
+            docker compose --env-file /opt/ya-zaryadka-ai/.env exec -T db pg_isready -U yz_app -d ya_zaryadka >/dev/null 2>&1 && break
+            sleep 2
+          done
+          docker compose --env-file /opt/ya-zaryadka-ai/.env exec -T db pg_isready -U yz_app -d ya_zaryadka >/dev/null
+          if docker compose --env-file /opt/ya-zaryadka-ai/.env exec -T db psql -U yz_app -d ya_zaryadka -Atqc "SELECT to_regclass('public.parents')" | grep -q parents; then
+            docker compose --env-file /opt/ya-zaryadka-ai/.env exec -T db pg_dump -U yz_app -d ya_zaryadka | gzip -c > "/opt/ya-zaryadka-ai/backups/predeploy-$release.sql.gz"
+            test -s "/opt/ya-zaryadka-ai/backups/predeploy-$release.sql.gz"
+          fi
+          docker compose --env-file /opt/ya-zaryadka-ai/.env exec -T db psql -v ON_ERROR_STOP=1 -U yz_app -d ya_zaryadka < backend/migrations/001_stream_platform.sql
+          docker compose --env-file /opt/ya-zaryadka-ai/.env up -d --build api
+          ln -sfn "/opt/ya-zaryadka-ai/releases/$release" /opt/ya-zaryadka-ai/current
+          echo "RELEASE=$release"
+          docker compose --env-file /opt/ya-zaryadka-ai/.env ps
+          REMOTE
