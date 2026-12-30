@@ -611,7 +611,7 @@ function vDeeds() {
     '<div class="seg" role="group">' + Object.keys(CATS).map(function (k) { return '<button data-act="cat" data-arg="' + k + '" aria-pressed="' + (ui.deedCat === k) + '">' + CATS[k] + '</button>'; }).join('') + '</div>' +
     (list.length ? '<div class="card list">' + list.map(function (t) {
       var log = C.todayLog(state, t.id), st = t.category === 'habit' ? C.habitStreak(state, t.id) : 0;
-      return '<div class="item"><div class="grow"><b>' + esc(t.title) + '</b><div class="hint">+' + t.hearts + ' ♥' + (st ? ' · ' + st + ' ' + plural(st, 'день', 'дня', 'дней') + ' подряд' : '') + '</div></div>' +
+      return '<div class="item"><div class="grow"><b>' + esc(t.title) + '</b>' + (t.description ? '<div class="hint">' + esc(t.description) + '</div>' : '') + '<div class="hint">+' + t.hearts + ' ♥' + (st ? ' · ' + st + ' ' + plural(st, 'день', 'дня', 'дней') + ' подряд' : '') + '</div></div>' +
         (log ? statusPill(log.status) : '<button class="btn-green sm" data-act="done-task" data-arg="' + esc(t.id) + '">Сделал!</button>') + '</div>';
     }).join('') + '</div>' : '<div class="card"><p class="hint">В этой категории пока пусто. Родитель может добавить свои дела.</p></div>') + '</div>';
 }
@@ -736,10 +736,14 @@ function pInbox() {
       '<p class="small muted">Изображения читаются только из галереи этого устройства. Проверьте рисунок перед подтверждением задания.</p></div>';
   }
   return (reqs.length ? '<section class="section"><h3>Награды и Копилка</h3><div class="list">' + reqs.map(function (r) { return row(r.title, (r.kind === 'withdraw' ? 'Вывести ' : 'Списать ') + r.amount + ' ♥ · ' + fmtTime(r.at), 'req', r.id); }).join('') + '</div></section>' : '') +
-    (logs.length ? '<section class="section"><h3>Дела</h3>' + drawingGallery + '<div class="list">' + logs.map(function (l) { return row(l.title, '+' + l.hearts + ' ♥ · ' + fmtTime(l.at), 'log', l.id); }).join('') + '</div></section>' : '');
+    (logs.length ? '<section class="section"><h3>Дела</h3>' + drawingGallery + '<div class="list">' + logs.map(function (l) {
+      var task = state.tasks.find(function (t) { return t.id === l.taskId; });
+      var detail = task && task.description ? ' · ' + esc(task.description) : '';
+      return row(l.title, '+' + l.hearts + ' ♥ · ' + fmtTime(l.at) + detail, 'log', l.id);
+    }).join('') + '</div></section>' : '');
 }
 function pTasks() {
-  return '<section class="section"><h3>Дела</h3><div class="list">' + (state.tasks.length ? '' : '<p class="empty">Дел пока нет. Добавьте первое ниже.</p>') + state.tasks.map(function (t) { return '<div class="item"><div class="grow"><b>' + esc(t.title) + '</b><div class="small muted">' + CATS[t.category] + ' · +' + t.hearts + ' ♥</div></div><button class="btn sm ghost" data-act="del-task" data-arg="' + esc(t.id) + '">Убрать</button></div>'; }).join('') + '</div>' +
+  return '<section class="section"><h3>Дела</h3><div class="list">' + (state.tasks.length ? '' : '<p class="empty">Дел пока нет. Добавьте первое ниже.</p>') + state.tasks.map(function (t) { return '<div class="item"><div class="grow"><b>' + esc(t.title) + '</b>' + (t.description ? '<div class="small muted">' + esc(t.description) + '</div>' : '') + '<div class="small muted">' + CATS[t.category] + ' · +' + t.hearts + ' ♥</div></div><button class="btn sm ghost" data-act="del-task" data-arg="' + esc(t.id) + '">Убрать</button></div>'; }).join('') + '</div>' +
     '<div class="panel stack g12"><b>Новое дело</b><input type="text" id="ntTitle" maxlength="60" placeholder="Например, Сделал уроки"><div class="row"><select id="ntCat">' + Object.keys(CATS).map(function (k) { return '<option value="' + k + '">' + CATS[k] + '</option>'; }).join('') + '</select><input type="number" id="ntHearts" min="1" max="20" value="3" style="max-width:90px" aria-label="Сердец"></div><button class="btn sm" data-act="add-task">Добавить</button></div></section>' +
     '<section class="section"><h3>Цели</h3><div class="list">' + (state.goals.length ? '' : '<p class="empty">Целей пока нет. Добавьте, на что ребёнок копит.</p>') + state.goals.map(function (g) { return '<div class="item"><div class="grow"><b>' + esc(g.title) + '</b><div class="small muted">' + g.price + ' ♥</div></div><button class="btn sm ghost" data-act="del-goal" data-arg="' + esc(g.id) + '">Убрать</button></div>'; }).join('') + '</div>' +
     '<div class="panel stack g12"><b>Новая цель</b><div class="row"><input type="text" id="ngTitle" maxlength="40" placeholder="Например, Самокат"><input type="number" id="ngPrice" min="1" max="99999" value="100" style="max-width:110px" aria-label="Цена"></div><button class="btn sm" data-act="add-goal">Добавить</button></div></section>';

@@ -8,8 +8,13 @@ on:
       - 'api/_pico/**'
       - 'api-tests/pico-chat.test.js'
       - 'web-app/assets/pico/**'
+      - 'web-app/app.js'
+      - 'web-app/core.js'
+      - 'web-app/index.html'
+      - 'web-app/sw.js'
       - 'web-app/assets/coloring/**'
       - 'web-app/tests/pico-learning.test.cjs'
+      - 'web-app/scripts/pico-ui-smoke.mjs'
       - 'web-app/tests/pico-drawing.test.cjs'
       - '.github/workflows/pico-learning-ci.yml'
   push:
@@ -39,6 +44,7 @@ jobs:
           node --check web-app/assets/pico/pico-chat.js
           node --check web-app/assets/pico/tutor.js
           node --check web-app/assets/pico/learning-data.js
+          node --check web-app/assets/pico/finance-curriculum.js
           node --check web-app/assets/pico/ui.js
       - name: Run Pico API, drawing and learning tests
         run: node --test api-tests/pico-chat.test.js web-app/tests/pico-drawing.test.cjs web-app/tests/pico-learning.test.cjs

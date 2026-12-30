@@ -517,58 +517,148 @@
     speak(lesson.steps[0] || lesson.goal);
   }
 
-  // ---------- финансовая грамотность: 6–17 лет ----------
+  // ---------- финансовая грамотность: 4–17 лет; четыре возрастные траектории ----------
+  var FIN_PROGRESS_KEY = 'yz_finance_progress_v2';
+  function financeProgress() {
+    var p = {}; try { p = JSON.parse(LS.getItem(FIN_PROGRESS_KEY) || '{}') || {}; } catch (e) { p = {}; }
+    if (!p.completed || typeof p.completed !== 'object') p.completed = {};
+    if (!p.assigned || typeof p.assigned !== 'object') p.assigned = {};
+    return p;
+  }
+  function saveFinanceProgress(p) {
+    try { LS.setItem(FIN_PROGRESS_KEY, JSON.stringify(p)); return true; }
+    catch (e) { toast('Не удалось сохранить прогресс на устройстве.'); return false; }
+  }
+  function bandDone(band, progress) {
+    return band.lessons.filter(function (lesson) { return progress.completed[lesson.id] === true; }).length;
+  }
   function openFinance() {
     var data = window.YZLearning, profile = st() && st().profile, age = profile ? profile.age : 8;
-    if (!data || !Array.isArray(data.finance)) { toast('Финансовая программа ещё не загружена.'); return; }
-    var lessons = data.finance.filter(function (lesson) { return age >= lesson.minAge && age <= lesson.maxAge; });
-    var root = screen('Финансовая грамотность', [
-      h('div', { class: 'yz-say' }, [h('i', { text: '₽' }), 'Учимся обращаться с деньгами, понимать семейный бюджет, банки и экономику России. Все примеры учебные.'])
-    ], { back: openHub });
-    var body = root.querySelector('.yzo-b');
-    lessons.forEach(function (lesson) {
-      body.appendChild(h('button', { class: 'yz-tile', on: { click: function () { openFinanceLesson(lesson); } } }, [
-        h('b', { text: lesson.title }), h('span', { text: lesson.topic + ' · ' + lesson.minAge + '–' + lesson.maxAge + ' лет' }),
-        h('span', { text: lesson.intro.slice(0,120) + (lesson.intro.length>120?'…':'') })
-      ]));
+    var bands = data && data.financeBands;
+    if (!Array.isArray(bands) || !bands.length) { toast('Возрастная программа Пико ещё не загружена.'); return; }
+    var progress = financeProgress();
+    if (age < 5) {
+      screen('Финансы вместе с родителем', [
+        h('div', { class:'yz-say' }, [h('i', { text:'🤖' }), 'Привет! До пяти лет мы знакомимся с вещами, трудом и выбором через короткие игры со взрослым. Никаких проверок и настоящих денег.']),
+        h('div', { class:'panel stack g8' }, [h('b',{text:'Игра «Кто это сделал?»'}),h('p',{text:'Покажи ребёнку хлеб, игрушку или одежду. Вместе придумайте, кто помог создать эту вещь: фермер, мастер, водитель, продавец.'})]),
+        h('div', { class:'panel stack g8' }, [h('b',{text:'Игра «Нужно или хочется?»'}),h('p',{text:'Покажите две картинки — например, тёплую одежду и новую игрушку. Обсудите, что необходимо сейчас, а что может подождать.'})]),
+        h('p',{class:'hint',text:'Полная игровая программа начинается с 5 лет: 16 занятий по 20–25 минут.'})
+      ], { back:openHub });
+      speak('Давай играть вместе со взрослым. Мы будем узнавать, кто создаёт вещи и как бережно выбирать.');
+      return;
+    }
+    var visible = [];
+    if (age <= 7) {
+      var starter = bands.find(function (x) { return x.id === 'finance-5-7'; });
+      if (starter) visible.push(starter);
+      if (age === 7 && starter && bandDone(starter, progress) === starter.count) {
+        var next = bands.find(function (x) { return x.id === 'finance-7-10'; });
+        if (next) visible.push(next);
+      }
+    } else {
+      var current = bands.find(function (x) { return age >= x.minAge && age <= x.maxAge && x.id !== 'finance-5-7'; });
+      if (current) visible.push(current);
+    }
+    var intro = h('div', { class:'yz-say' }, [h('i',{text:'🤖'}), 'Я Пико. Проведу тебя через короткое объяснение, игру-вопрос и практическое задание. После урока задание появится в разделе «Дела → Учёба».']);
+    var body = [intro, h('div',{class:'yz-note',text:'Важно: Сердца и Молнии — только игровые баллы приложения, не рубли и не настоящие деньги. В уроках используются вымышленные суммы. Пароли, PIN и коды подтверждения не вводи и никому не сообщай.'})];
+    visible.forEach(function (band) {
+      var done = bandDone(band, progress), wrap = h('div',{class:'panel stack g8'});
+      wrap.appendChild(h('b',{text:band.title}));
+      wrap.appendChild(h('p',{class:'hint',text:band.ageLabel+' · '+band.count+' занятий · '+band.duration}));
+      wrap.appendChild(h('p',{text:band.outcome}));
+      wrap.appendChild(h('div',{class:'pbar'},[h('i',{style:'width:'+Math.round(done/band.count*100)+'%'})]));
+      wrap.appendChild(h('p',{class:'hint',text:done+' из '+band.count+' занятий пройдено'}));
+      wrap.appendChild(h('button',{class:'btn-green wide',text:'Открыть программу',on:{click:function(){openFinanceBand(band);}}}));
+      body.push(wrap);
     });
-    body.appendChild(h('div', { class: 'panel stack g8' }, [
-      h('b', { text: 'Официальные материалы' }),
-      h('p', { class: 'hint', text: 'Курс Банка России включает уроки для 3–6 и 7–11 классов. FinCult публикует игровые материалы, раскраски и задачи. Наша программа — авторское дополнение, а не замена учебного курса.' }),
-      h('button', { class: 'btn-ghost wide', text: 'Материалы Банка России', on: { click: function () { openUrl('https://www.cbr.ru/press/event/?id=26899'); } } }),
-      h('button', { class: 'btn-ghost wide', text: 'Детские материалы FinCult', on: { click: function () { openUrl('https://fincult.info/teaching/'); } } }),
-      h('button', { class: 'btn-ghost wide', text: 'Раскраска FinCult про банковскую карту', on: { click: function () { openUrl('https://fincult.info/teaching/knizhka-raskraska-kak-soroka-kartu-poteryala/'); } } })
+    if (age === 7 && visible.length === 1) {
+      body.push(h('p',{class:'hint',text:'В 7 лет сначала проходится базовый маршрут 5–7 лет. После всех 16 занятий откроется следующая программа 7–10 лет.'}));
+    }
+    body.push(h('div',{class:'panel stack g8'},[
+      h('b',{text:'Источники и дополнительные материалы'}),
+      h('p',{class:'hint',text:'Курс Пико разработан как игровое дополнение к материалам Банка России и FinCult. Он не заменяет занятия педагога и разбор реальных договоров со взрослым.'}),
+      h('button',{class:'btn-ghost wide',text:'Банк России: финансовая грамотность',on:{click:function(){openUrl('https://www.cbr.ru/');}}}),
+      h('button',{class:'btn-ghost wide',text:'FinCult: материалы для обучения',on:{click:function(){openUrl('https://fincult.info/teaching/');}}})
     ]));
+    screen('Финансовая грамотность', body, { back:openHub });
+    speak('Я подготовил для тебя программу по возрасту. Сначала выберем маршрут, а потом пройдём игру, пример и практическое задание.');
   }
-  function openFinanceLesson(lesson) {
-    var tries = 0;
-    var body = [
-      h('p', { class: 'hint', text: lesson.topic + ' · возраст ' + lesson.minAge + '–' + lesson.maxAge }),
-      h('p', { text: lesson.intro }),
-      h('div', { class: 'panel stack g8' }, [h('b', { text: 'Пример' }), h('p', { text: lesson.example })]),
-      h('b', { text: lesson.question })
-    ];
-    var feedback = h('div', { class: 'yz-note', hidden: true });
-    var choices = h('div', { class: 'stack g8' });
-    var done = false;
-    lesson.options.forEach(function (option, index) {
-      choices.appendChild(h('button', { class: 'btn-ghost wide', text: option, on: { click: function () {
-        if (done) return;
-        if (index === lesson.correct) {
-          done = true;
-          feedback.hidden = false;
-          feedback.textContent = 'Верно. ' + lesson.explanation + ' Практика: ' + lesson.practice;
-          choices.appendChild(h('button', { class: 'btn-green wide', text: 'Отправить родителю (+♥ после проверки)', on: { click: function () { if (apply({type:'task-submit',taskId:'study-finance',note:lesson.title,at:Date.now()})) reloadSoon(); } } }));
-          speak('Верно. ' + lesson.explanation);
-        } else {
-          tries++;
-          feedback.hidden = false;
-          feedback.textContent = tries < 3 ? 'Не совсем. Подумай ещё раз и перечитай пример.' : 'Пока неверно. Перечитай объяснение в примере и попробуй снова.';
-        }
-      } } }));
+  function openFinanceBand(band) {
+    var p = financeProgress(), root = screen(band.title, [
+      h('div',{class:'yz-say'},[h('i',{text:'🤖'}),'Я буду вести уроки по порядку. Сначала послушай объяснение, затем реши игровой кейс и забери практическое задание.'])
+    ],{back:openFinance});
+    var body = root.querySelector('.yzo-b');
+    body.appendChild(h('p',{class:'hint',text:band.ageLabel+' · '+band.count+' занятий · '+band.duration+' · '+band.format}));
+    var done = bandDone(band,p);
+    body.appendChild(h('div',{class:'pbar'},[h('i',{style:'width:'+Math.round(done/band.count*100)+'%'})]));
+    body.appendChild(h('p',{class:'hint',text:'Результат обучения: '+band.outcome}));
+    body.appendChild(h('div',{class:'panel stack g8'},[h('b',{text:'Разделы курса'}),h('p',{text:band.modules.join(' · ')})]));
+    band.lessons.forEach(function(lesson){
+      var isDone=p.completed[lesson.id]===true, isAssigned=p.assigned[lesson.id]===true;
+      var btn=h('button',{class:'yz-tile',on:{click:function(){openFinanceLesson(lesson,band);}}},[
+        h('b',{text:String(lesson.index)+'. '+lesson.title}),
+        h('span',{text:lesson.topic+' · '+lesson.duration}),
+        h('span',{text:isDone?(isAssigned?'Пройдено · задание выдано':'Пройдено'):lesson.gameLabel})
+      ]);
+      if(isDone) btn.appendChild(h('span',{class:'pill ok',text:'Пройдено'}));
+      body.appendChild(btn);
     });
-    body.push(choices, feedback);
-    screen(lesson.title, body, { back: openFinance });
+    body.appendChild(h('p',{class:'hint',text:band.familyPractice}));
+  }
+  function openFinanceLesson(lesson, band) {
+    var progress=financeProgress(), tries=0, solved=false, stage=0;
+    var root=null, body=null;
+    function draw() {
+      root=screen(lesson.title,[],{back:function(){openFinanceBand(band);}});
+      body=root.querySelector('.yzo-b');
+      body.appendChild(h('p',{class:'hint',text:band.ageLabel+' · занятие '+lesson.index+' из '+band.count+' · '+lesson.duration}));
+      if(stage===0){
+        body.appendChild(h('div',{class:'yz-say'},[h('i',{text:'🤖'}),'Привет! Сегодня я научу тебя одному полезному финансовому правилу. Сначала разберёмся, потом сыграем.']));
+        body.appendChild(h('div',{class:'panel stack g8'},[h('b',{text:'Объяснение Пико'}),h('p',{text:lesson.intro})]));
+        body.appendChild(h('div',{class:'panel stack g8'},[h('b',{text:'Разберём пример'}),h('p',{text:lesson.example})]));
+        body.appendChild(h('div',{class:'yz-note'},[h('b',{text:lesson.gameLabel}),h('p',{text:'Внимательно посмотри на ситуацию и выбери решение. Ошибаться можно: я подскажу и объясню.'})]));
+        body.appendChild(h('button',{class:'btn-green wide',text:'Начать игру',on:{click:function(){stage=1;draw();speak(lesson.question);}}}));
+        speak(lesson.intro+' Пример. '+lesson.example);
+      } else if(stage===1){
+        body.appendChild(h('div',{class:'yz-say'},[h('i',{text:'🤖'}),'Теперь твой ход. Не торопись и подумай, какой ответ лучше всего объясняется нашим примером.']));
+        body.appendChild(h('div',{class:'panel stack g8'},[h('b',{text:lesson.gameLabel}),h('p',{text:lesson.question})]));
+        var feedback=h('div',{class:'yz-note',hidden:true});
+        var choices=h('div',{class:'stack g8'});
+        lesson.options.forEach(function(option,index){
+          choices.appendChild(h('button',{class:'btn-ghost wide',text:option,on:{click:function(){
+            if(solved)return;
+            if(index===lesson.correct){
+              solved=true; feedback.hidden=false;
+              feedback.textContent='Верно! '+lesson.explanation;
+              speak('Верно! '+lesson.explanation);
+              choices.appendChild(h('button',{class:'btn-green wide',text:'Перейти к практическому заданию',on:{click:function(){stage=2;draw();speak('Теперь выполни практическое задание. Я добавлю его в твои задачи.');}}}));
+            }else{
+              tries++; feedback.hidden=false;
+              feedback.textContent=tries<2?'Пока не так. Вернись к примеру и проверь, что важно в этой ситуации.':'Подсказка: '+lesson.explanation+' Попробуй выбрать ещё раз.';
+              speak(tries<2?'Подумай ещё раз и проверь пример.':lesson.explanation);
+            }
+          }}}));
+        });
+        body.appendChild(choices); body.appendChild(feedback);
+      } else {
+        body.appendChild(h('div',{class:'yz-say'},[h('i',{text:'🤖'}),'Отлично! Теперь применим правило в жизни. Выполни небольшое задание дома или вместе со взрослым.']));
+        body.appendChild(h('div',{class:'panel stack g8'},[h('b',{text:'Практика'}),h('p',{text:lesson.practice})]));
+        body.appendChild(h('div',{class:'yz-note'},[h('b',{text:'Что будет дальше'}),h('p',{text:'Я добавлю это задание в раздел приложения «Дела → Учёба». Когда выполнишь его, нажми «Сделал!». Родитель сможет проверить задание и подтвердить игровые Сердца.'})]));
+        var already=progress.assigned[lesson.id]===true;
+        body.appendChild(h('button',{class:'btn-green wide',text:already?'Задание уже выдано — открыть программу':'Добавить задание в «Дела → Учёба»',on:{click:function(){
+          if(already){openFinanceBand(band);return;}
+          var ok=apply({type:'task-add',taskId:'finance-'+lesson.id,title:'Финансы: '+lesson.title,category:'study',hearts:2,description:'Пико: '+lesson.practice});
+          if(!ok){toast('Не удалось добавить задание. Освободи место в памяти приложения и повтори.');return;}
+          progress.completed[lesson.id]=true; progress.assigned[lesson.id]=true; saveFinanceProgress(progress);
+          speak('Задание добавлено. Найди его в разделе Дела, категория Учёба. Когда выполнишь, нажми Сделал.');
+          toast('Задание добавлено в «Дела → Учёба».');
+          reloadSoon();
+        }}}));
+        body.appendChild(h('button',{class:'btn-ghost wide',text:'Вернуться к урокам',on:{click:function(){openFinanceBand(band);}}}));
+        speak(lesson.practice);
+      }
+    }
+    draw();
   }
 
   // ---------- математика ----------
