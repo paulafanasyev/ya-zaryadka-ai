@@ -8,7 +8,7 @@ const { cors } = require('./api/_lib/common');
 app.use('/api', (req, res, next) => {
   cors(req, res);
   if (req.method === 'OPTIONS') return res.status(204).end();
-  if (['/pico/chat', '/champion-video'].includes(req.path)) return next();
+  if (req.path === '/champion-video') return next();
   if (process.env.YZ_CLOUD_ENABLED !== 'true') {
     return res.status(503).json({
       error: 'cloud_features_disabled',
