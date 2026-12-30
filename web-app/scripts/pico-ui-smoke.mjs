@@ -49,7 +49,7 @@ load("core.js");
 const C = ctx.YZCore;
 const s0 = C.initialData(); s0.profile = { name: "Маша", age: 8, consent: true }; s0.hearts = 120; s0.lightning = 3;
 localStorage.setItem(C.STORAGE_KEY, JSON.stringify(s0));
-for (const f of ["assets/pico/tutor.js", "assets/pico/economy.js", "assets/pico/voice.js", "assets/pico/learning-data.js", "assets/pico/ui.js"]) load(f);
+for (const f of ["assets/pico/tutor.js", "assets/pico/economy.js", "assets/pico/voice.js", "assets/pico/learning-data.js", "assets/pico/finance-curriculum.js", "assets/pico/ui.js"]) load(f);
 const UI = ctx.PicoUI, E = ctx.YZShop; if (!UI) fail("экраны Пико не поднялись");
 const ov = () => shell.querySelector(".yzo");
 const btn = (text) => { const b = ov().all((c) => (c.tagName === "BUTTON" || c.tagName === "A") && c.textContent.includes(text))[0]; if (!b) fail("нет кнопки «" + text + "» на экране «" + ov().querySelector("h2").textContent + "»"); return b; };
