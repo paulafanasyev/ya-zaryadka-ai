@@ -113,3 +113,11 @@ test("rejects primitive and array cue entries without throwing", () => {
     assert(errors.some(x => x.includes("cues[0].mouthFrame")));
   }
 });
+
+test("rejects non-integer, non-finite, and non-positive audio durations", () => {
+  for (const audioDurationMs of [0, -1, 100.5, Infinity, NaN]) {
+    const errors = validate({ audioDurationMs, cues: [] });
+    assert(errors.some(x => x.includes("audioDurationMs must be a finite positive integer")),
+      `expected invalid duration to be rejected: ${String(audioDurationMs)}`);
+  }
+});
