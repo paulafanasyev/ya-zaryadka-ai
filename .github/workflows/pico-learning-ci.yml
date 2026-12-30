@@ -14,6 +14,7 @@ on:
       - 'web-app/sw.js'
       - 'web-app/assets/coloring/**'
       - 'web-app/tests/pico-learning.test.cjs'
+      - 'web-app/scripts/pico-ui-smoke.mjs'
       - 'web-app/tests/pico-drawing.test.cjs'
       - '.github/workflows/pico-learning-ci.yml'
   push:
