@@ -58,9 +58,10 @@ jobs:
           grep -q '^YZ_PAYMENTS_ENABLED=false$' .env.example
           grep -q '^YZ_FISCALIZATION_CONFIRMED=false$' .env.example
           grep -q '^YZ_PUBLIC_APP_URL=https://xn----8sbapnu4bzhe.xn--p1ai$' .env.example
-          grep -q '^YZ_API_PUBLIC_URL=https://api.xn----8sbapnu4bzhe.xn--p1ai$' .env.example
-          grep -q 'api.xn----8sbapnu4bzhe.xn--p1ai' platform-config.js
-          grep -q 'api.xn----8sbapnu4bzhe.xn--p1ai' web-app/platform-config.js
+          grep -q '^YZ_API_PUBLIC_URL=https://xn----8sbapnu4bzhe.xn--p1ai$' .env.example
+          grep -q "window.YZ_API_BASE = 'https://xn----8sbapnu4bzhe.xn--p1ai'" platform-config.js
+          grep -q "window.YZ_API_BASE = 'https://xn----8sbapnu4bzhe.xn--p1ai'" web-app/platform-config.js
+          ! grep -q 'api.xn----8sbapnu4bzhe.xn--p1ai' .env.example platform-config.js web-app/platform-config.js
           ! grep -q 'github.io' .env.example platform-config.js web-app/platform-config.js
           grep -q 'consent_version text NOT NULL' backend/migrations/001_stream_platform.sql
           grep -q "YZ_FISCALIZATION_CONFIRMED!=='true'" backend/api/payments/checkout.js
