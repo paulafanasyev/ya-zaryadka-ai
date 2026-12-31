@@ -5,8 +5,8 @@ export function validateAudioMouthCues(track) {
     throw new TypeError("track must be an object");
   }
   const duration = track.audioDurationMs;
-  if (!Number.isFinite(duration) || duration <= 0) {
-    throw new RangeError("audioDurationMs must be a finite positive number");
+  if (!Number.isFinite(duration) || !Number.isInteger(duration) || duration <= 0) {
+    throw new RangeError("audioDurationMs must be a finite positive integer");
   }
   if (!Array.isArray(track.cues)) throw new TypeError("cues must be an array");
   const allowed = new Set(["closed", "open", "wide"]);
