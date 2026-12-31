@@ -37,3 +37,12 @@ test("rejects malformed bounds, unsupported frames, overlap, ordering and out-of
   ];
   for (const track of invalidTracks) assert.throws(() => validateAudioMouthCues(track));
 });
+
+test("rejects non-integer and non-finite audio durations", () => {
+  for (const audioDurationMs of [0, -1, 100.5, Infinity, NaN]) {
+    assert.throws(
+      () => validateAudioMouthCues({ audioDurationMs, cues: [] }),
+      /audioDurationMs must be a finite positive integer/
+    );
+  }
+});
