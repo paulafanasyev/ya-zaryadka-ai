@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { validateAudioMouthCues } from "./audio-mouth-cues.mjs";
+import { mouthFrameAtAudioTime, validateAudioMouthCues } from "./audio-mouth-cues.mjs";
 
 test("accepts ordered non-overlapping cues within the source audio duration", () => {
   assert.deepEqual(
@@ -43,6 +43,34 @@ test("rejects non-integer and non-finite audio durations", () => {
     assert.throws(
       () => validateAudioMouthCues({ audioDurationMs, cues: [] }),
       /audioDurationMs must be a finite positive integer/
+    );
+  }
+});
+
+test("samples half-open cue boundaries and defaults gaps and the ended track to closed", () => {
+  const track = {
+    audioDurationMs: 1000,
+    cues: [
+      { startMs: 100, endMs: 200, mouthFrame: "open" },
+      { startMs: 200, endMs: 350, mouthFrame: "wide" },
+      { startMs: 600, endMs: 700, mouthFrame: "open" }
+    ]
+  };
+  assert.equal(mouthFrameAtAudioTime(track, 0), "closed");
+  assert.equal(mouthFrameAtAudioTime(track, 0.1), "open");
+  assert.equal(mouthFrameAtAudioTime(track, 0.2), "wide");
+  assert.equal(mouthFrameAtAudioTime(track, 0.35), "closed");
+  assert.equal(mouthFrameAtAudioTime(track, 0.6), "open");
+  assert.equal(mouthFrameAtAudioTime(track, 0.7), "closed");
+  assert.equal(mouthFrameAtAudioTime(track, 1), "closed");
+});
+
+test("rejects invalid audio clock samples", () => {
+  const track = { audioDurationMs: 1000, cues: [] };
+  for (const currentTimeSeconds of [-0.01, Infinity, NaN]) {
+    assert.throws(
+      () => mouthFrameAtAudioTime(track, currentTimeSeconds),
+      /currentTimeSeconds must be a finite non-negative number/
     );
   }
 });
