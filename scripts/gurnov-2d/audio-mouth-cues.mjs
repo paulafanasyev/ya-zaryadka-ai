@@ -26,6 +26,31 @@ export function validateAudioMouthCues(track) {
   return { valid: true, cueCount: track.cues.length, audioDurationMs: duration };
 }
 
+/**
+ * Sample the mouth pose from the media element's currentTime (seconds).
+ * Cue intervals are half-open [startMs, endMs); uncovered time is closed.
+ * No wall-clock timer is created, so pause/seek/rate changes stay in sync.
+ */
+export function mouthFrameAtAudioTime(track, currentTimeSeconds) {
+  validateAudioMouthCues(track);
+  if (!Number.isFinite(currentTimeSeconds) || currentTimeSeconds < 0) {
+    throw new RangeError("currentTimeSeconds must be a finite non-negative number");
+  }
+  const timeMs = currentTimeSeconds * 1000;
+  if (timeMs >= track.audioDurationMs) return "closed";
+
+  let low = 0;
+  let high = track.cues.length - 1;
+  while (low <= high) {
+    const middle = Math.floor((low + high) / 2);
+    const cue = track.cues[middle];
+    if (timeMs < cue.startMs) high = middle - 1;
+    else if (timeMs >= cue.endMs) low = middle + 1;
+    else return cue.mouthFrame;
+  }
+  return "closed";
+}
+
 if (process.argv[1] && import.meta.url === new URL(`file://${process.argv[1]}`).href) {
   const path = process.argv[2];
   if (!path) {
